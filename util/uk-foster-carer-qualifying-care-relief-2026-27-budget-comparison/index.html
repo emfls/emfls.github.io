@@ -406,6 +406,7 @@ if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
       return;
     }
     const weeks = { under: 0, older: 0 };
+    const maxPossibleWeeks = Math.min(53, currentDays, budgetDays);
     for (const row of placements.children) {
       const under = row.querySelector('[data-band="under"]').valueAsNumber;
       const older = row.querySelector('[data-band="older"]').valueAsNumber;
@@ -413,12 +414,16 @@ if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
         showError(row.querySelector('legend').textContent + ' has more than 53 weeks for one person.');
         return;
       }
+      if ((currentDays === 0 || budgetDays === 0) && under + older > 0) {
+        showError('Enter approved days in both years to compare placement weeks.');
+        return;
+      }
+      if (under + older > maxPossibleWeeks) {
+        showError(row.querySelector('legend').textContent + ' exceeds the maximum placement weeks possible within the entered approved days (' + maxPossibleWeeks + '). If placement counts differ between tax years, compare each year separately.');
+        return;
+      }
       weeks.under += under;
       weeks.older += older;
-    }
-    if ((currentDays === 0 || budgetDays === 0) && weeks.under + weeks.older > 0) {
-      showError('Enter approved days in both years to compare placement weeks.');
-      return;
     }
 
     const statutory = calculate(current, currentDays, carers, weeks);
