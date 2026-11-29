@@ -202,9 +202,9 @@ if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
     <ul>
       <li>CloudFormation templates use ECMA-404 JSON or AWS's YAML 1.1 subset. Each declaration in <code>Resources</code> needs a unique alphanumeric logical ID and a <code>Type</code>. The audit counts declarations before transforms and checks basic structure. <a href="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/template-formats.html">CloudFormation template format</a> · <a href="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/resources-section-structure.html">Resources syntax</a></li>
       <li>AWS SAM recognizes local paths and S3 locations for properties including <code>AWS::Serverless::Function.Properties.CodeUri</code> and <code>AWS::Serverless::Api.Properties.DefinitionUri</code>. The checker resolves local paths relative to the template directory, including <code>../</code> within the inventory root. The SAM build or packaging workflow handles artifacts for deployment. <a href="https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-resource-function.html#sam-function-codeuri">Function CodeUri</a> · <a href="https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-resource-api.html#sam-api-definitionuri">API DefinitionUri</a> · <a href="https://docs.aws.amazon.com/cli/latest/reference/cloudformation/package.html">CloudFormation package reference</a></li>
-      <li>Composer can use external OpenAPI and Step Functions definition files. Copy them with the template. This audit also recognizes common package properties and <code>AWS::Include</code> locations. Nested template files are checked by path. Audit their contents separately. <a href="https://docs.aws.amazon.com/infrastructure-composer/latest/dg/using-composer-external-files.html">Composer external file references</a></li>
+      <li>Composer can use external OpenAPI and Step Functions definition files. Copy them with the template. Supported artifact properties checked here are <code>Code</code>, <code>Content</code>, <code>CodeUri</code>, <code>ContentUri</code>, <code>DefinitionUri</code>, <code>BodyS3Location</code>, <code>DefinitionS3Location</code>, <code>RequestMappingTemplateS3Location</code>, <code>ResponseMappingTemplateS3Location</code>, <code>CodeS3Location</code>, <code>SchemaUri</code>, <code>Command.ScriptLocation</code>, <code>SourceBundle</code>, <code>Code.S3</code>, <code>TemplateURL</code>, <code>Location</code>, and <code>AWS::Include</code> <code>Parameters.Location</code>. Nested templates are checked by path only; audit their contents separately. <a href="https://docs.aws.amazon.com/infrastructure-composer/latest/dg/using-composer-external-files.html">Composer external file references</a></li>
     </ul>
-    <p>The check covers one template and the supplied inventory. S3 objects, expressions, transform output, nested file contents, resource schemas, and deployment permissions require separate verification. A folder match requires a listed file within that folder. Empty folders and symlink targets cannot be verified from the file list.</p>
+    <p>The check covers one template and the supplied inventory. S3 objects, expressions, transform output, nested file contents, unlisted custom resource properties, resource schemas, and deployment permissions require separate verification. <em>Local migration checks complete</em> confirms only the listed property paths and your manual checkboxes—it does not guarantee full backup integrity. A folder match requires a listed file within that folder; empty folders and symlink targets cannot be verified from the file list.</p>
     <p class="note"><strong>Educational use only.</strong> This technical preflight offers general educational information. It provides no individualized tax, legal, or financial advice and no CPA, legal, or other professional services.</p>
   </section>
 
@@ -329,9 +329,28 @@ const cloudFormationSchema = yaml.CORE_SCHEMA.withTags(scalarTags.flatMap(tag =>
 
 const MAX_TEMPLATE = 1048576;
 const isMap = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const isIntrinsicMap = value => {
+  if (!isMap(value)) return false;
+  const keys = Object.keys(value);
+  return keys.length === 1 && (keys[0] === 'Ref' || keys[0] === 'Condition' || keys[0].startsWith('Fn::'));
+};
 const artifactProperties = {
   'AWS::Lambda::Function': { Code: 'either' },
   'AWS::Lambda::LayerVersion': { Content: 'either' },
+  'AWS::Glue::Job': { 'Command.ScriptLocation': 'either' },
+  'AWS::AppSync::GraphQLSchema': { DefinitionS3Location: 'file' },
+  'AWS::AppSync::Resolver': {
+    RequestMappingTemplateS3Location: 'file',
+    ResponseMappingTemplateS3Location: 'file',
+    CodeS3Location: 'file'
+  },
+  'AWS::AppSync::FunctionConfiguration': {
+    RequestMappingTemplateS3Location: 'file',
+    ResponseMappingTemplateS3Location: 'file',
+    CodeS3Location: 'file'
+  },
+  'AWS::ElasticBeanstalk::ApplicationVersion': { SourceBundle: 'either' },
+  'AWS::CodeCommit::Repository': { 'Code.S3': 'either' },
   'AWS::ApiGateway::RestApi': { BodyS3Location: 'file' },
   'AWS::ApiGatewayV2::Api': { BodyS3Location: 'file' },
   'AWS::StepFunctions::StateMachine': { DefinitionS3Location: 'file' },
@@ -340,10 +359,45 @@ const artifactProperties = {
   'AWS::Serverless::LayerVersion': { ContentUri: 'either' },
   'AWS::Serverless::HttpApi': { DefinitionUri: 'file' },
   'AWS::Serverless::Api': { DefinitionUri: 'file' },
+  'AWS::Serverless::GraphQLApi': { SchemaUri: 'file' },
   'AWS::Serverless::StateMachine': { DefinitionUri: 'file' },
   'AWS::Serverless::Function': { CodeUri: 'either' },
   'AWS::Serverless::WebFunction': { CodeUri: 'either' }
 };
+
+function inspectArtifactPaths(properties, expected, logicalId, addReference) {
+  const checkedTopKeys = new Set();
+  for (const [propPath, kind] of Object.entries(expected)) {
+    const steps = propPath.split('.');
+    checkedTopKeys.add(steps[0]);
+    let cur = properties;
+    let aborted = false;
+    for (let i = 0; i < steps.length - 1; i++) {
+      const step = steps[i];
+      if (!isMap(cur) || !Object.hasOwn(cur, step)) {
+        aborted = true;
+        break;
+      }
+      const next = cur[step];
+      if (!isMap(next) || isIntrinsicMap(next)) {
+        addReference(logicalId + ' · ' + propPath, next, kind);
+        aborted = true;
+        break;
+      }
+      cur = next;
+    }
+    if (aborted) continue;
+    const leaf = steps[steps.length - 1];
+    if (isMap(cur) && Object.hasOwn(cur, leaf)) {
+      addReference(logicalId + ' · ' + propPath, cur[leaf], kind);
+    }
+  }
+  for (const [key, value] of Object.entries(properties)) {
+    if (checkedTopKeys.has(key)) continue;
+    const fallbackKind = key === 'CodeUri' ? 'either' : key === 'DefinitionUri' ? 'file' : '';
+    if (fallbackKind) addReference(logicalId + ' · ' + key, value, fallbackKind);
+  }
+}
 
 function normalizePath(input, base = '') {
   if (!input || /^[\\/]|^[a-z][a-z\d+.-]*:|[\u0000-\u001f\u007f]/i.test(input)) return null;
@@ -486,10 +540,7 @@ function auditTemplate(source, templatePath, items) {
       if (!isMap(resource?.Properties)) continue;
       const properties = resource.Properties;
       const expected = Object.hasOwn(artifactProperties, type) ? artifactProperties[type] : {};
-      for (const [key, value] of Object.entries(properties)) {
-        const kind = Object.hasOwn(expected, key) ? expected[key] : key === 'CodeUri' ? 'either' : key === 'DefinitionUri' ? 'file' : '';
-        if (kind) addReference(logicalId + ' · ' + key, value, kind);
-      }
+      inspectArtifactPaths(properties, expected, logicalId, addReference);
       addIncludes(properties, logicalId, addReference, warnings);
     }
     if (!resources.length) warnings.add('No literal resource declarations found.');
@@ -663,7 +714,7 @@ function render() {
 }
 
 function backedUpText(lane, confirmations) {
-  if (confirmations === 2) return 'Saved and reopened, as confirmed by you.';
+  if (confirmations === 2) return 'Saved and reopened, as confirmed by you (checks listed paths only, not full backup integrity).';
   if (lane === 'browser' && !saved.checked) return 'Download the current canvas template while you still have access.';
   return 'Confirm the saved copy and reopen it to verify your changes.';
 }
