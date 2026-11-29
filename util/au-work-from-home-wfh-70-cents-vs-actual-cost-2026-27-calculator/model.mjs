@@ -1,4 +1,5 @@
 export const FIXED_RATE = 0.70;
+export const STANDARD_DEDUCTION_MAX = 1000;
 
 const BANDS = [
   [18_200, 45_000, 0.15],
@@ -55,9 +56,13 @@ export function taxSaving(income, deduction, levyRate = 0) {
 
 export function compareMethods({
   daysPerWeek = 0, hoursPerDay = 0, weeks = 0, loggedHours, income = 0, levyRate = 0,
+  baselineMode = 'unconfirmed', eligibleLabourIncome = 0, otherCoveredClaims = 0,
   energy = { method: 'share' }, internet = 0, internetPercent = 0, phone = 0, phonePercent = 0,
   supplies = 0, dedicatedOffice = false, cleaning = 0, repairs = 0, assets = [],
 } = {}) {
+  if (!['unconfirmed', 'standard_eligible', 'ineligible'].includes(baselineMode)) {
+    throw new RangeError('Select a valid 2026–27 standard-deduction baseline mode.');
+  }
   const hours = loggedHours == null
     ? amount(daysPerWeek, 'days per week', 7)
       * amount(hoursPerDay, 'hours per day', 24) * amount(weeks, 'weeks worked', 365 / 7)
@@ -87,12 +92,44 @@ export function compareMethods({
   const fixedTotal = cents(fixedBase + shared);
   const actualTotal = cents(actualBase + shared);
   const winner = fixedTotal === actualTotal ? 'tie' : fixedTotal > actualTotal ? 'fixed' : 'actual';
-  const fixedSaving = taxSaving(income, fixedTotal, levyRate);
-  const actualSaving = taxSaving(income, actualTotal, levyRate);
+
+  const isolatedFixedSaving = taxSaving(income, fixedTotal, levyRate);
+  const isolatedActualSaving = taxSaving(income, actualTotal, levyRate);
+
+  let standardCap = 0;
+  let baselineCoveredDeduction = 0;
+  let fixedIncrementalDeduction = fixedTotal;
+  let actualIncrementalDeduction = actualTotal;
+  let residualStandardFixed = 0;
+  let residualStandardActual = 0;
+  let fixedSaving = isolatedFixedSaving;
+  let actualSaving = isolatedActualSaving;
+
+  if (baselineMode === 'standard_eligible') {
+    const labour = amount(eligibleLabourIncome, 'eligible assessable labour income');
+    const priorCovered = amount(otherCoveredClaims, 'other covered work-related deductions');
+    standardCap = cents(Math.min(STANDARD_DEDUCTION_MAX, labour));
+    baselineCoveredDeduction = cents(Math.max(priorCovered, standardCap));
+    const fixedTotalWithBase = cents(Math.max(priorCovered + fixedTotal, standardCap));
+    const actualTotalWithBase = cents(Math.max(priorCovered + actualTotal, standardCap));
+    fixedIncrementalDeduction = cents(Math.max(0, fixedTotalWithBase - baselineCoveredDeduction));
+    actualIncrementalDeduction = cents(Math.max(0, actualTotalWithBase - baselineCoveredDeduction));
+    residualStandardFixed = cents(Math.max(0, standardCap - (priorCovered + fixedTotal)));
+    residualStandardActual = cents(Math.max(0, standardCap - (priorCovered + actualTotal)));
+    const baselineTaxEffect = taxSaving(income, baselineCoveredDeduction, levyRate);
+    fixedSaving = cents(Math.max(0, taxSaving(income, fixedTotalWithBase, levyRate) - baselineTaxEffect));
+    actualSaving = cents(Math.max(0, taxSaving(income, actualTotalWithBase, levyRate) - baselineTaxEffect));
+  }
+
   return {
     hours, fixedBase, actualBase, energy: energyCost, internet: internetCost, phone: phoneCost,
     assets: assetsTotal, cleaning: officeCleaning, repairs: repairCost, shared, fixedTotal, actualTotal,
-    winner, extraDeduction: cents(Math.abs(fixedTotal - actualTotal)), fixedSaving, actualSaving,
+    winner, extraDeduction: cents(Math.abs(fixedTotal - actualTotal)),
+    baselineMode, standardCap, baselineCoveredDeduction,
+    fixedIncrementalDeduction, actualIncrementalDeduction,
+    residualStandardFixed, residualStandardActual,
+    isolatedFixedSaving, isolatedActualSaving,
+    fixedSaving, actualSaving,
     winningSaving: Math.max(fixedSaving, actualSaving),
     extraTaxSaving: cents(Math.abs(fixedSaving - actualSaving)),
   };

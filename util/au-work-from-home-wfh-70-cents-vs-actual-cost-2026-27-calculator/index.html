@@ -76,10 +76,18 @@
     },
     {
       "@type": "Question",
-      "name": "How does a deduction affect my refund?",
+      "name": "How does the 2026–27 A$1,000 standard deduction affect WFH tax savings?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The calculator applies progressive resident income tax before and after the deduction and optionally includes the standard 2% Medicare levy. The difference is the estimated tax and levy saved. Your final refund or tax bill depends on withholding, offsets, levy reductions and the rest of your return."
+        "text": "From 2026–27, covered work-related expenses reduce an eligible taxpayer's up-to-A$1,000 standard deduction dollar-for-dollar rather than stacking on top. If you qualify for the full A$1,000 standard deduction and have no other covered work claims, an A$806.40 or A$1,000 WFH claim leaves total covered deductions at A$1,000 (A$0 incremental tax reduction above the standard baseline), while A$1,200 adds A$200 above the baseline. Confirm eligibility and covered claims explicitly in the calculator."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does a deduction affect my tax estimate?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The calculator applies progressive resident income tax before and after the applicable baseline and optionally includes the standard 2% Medicare levy. It estimates tax liability reduction rather than a guaranteed cash refund; your actual assessment depends on PAYG withholding, offsets, levy adjustments and the rest of your return."
       }
     }
   ]
@@ -171,6 +179,7 @@
   <h2>Key takeaways</h2>
   <ul>
     <li><strong>1,152 hours × 70¢ = A$806.40</strong> before eligible equipment, repairs and dedicated-office cleaning.</li>
+    <li><strong>2026–27 A$1,000 standard deduction baseline:</strong> for eligible individuals, covered work expenses reduce the standard deduction dollar-for-dollar (so total covered claims up to A$1,000 yield A$0 incremental tax reduction above the standard baseline). <a href="https://www.ato.gov.au/individuals-and-families/income-deductions-offsets-and-records/deductions-you-can-claim/work-related-deductions/standard-deduction-for-work-related-expenses">ATO standard deduction rules</a>.</li>
     <li><strong>Actual cost wins when your eligible energy, internet, phone and supplies exceed the hourly amount.</strong> Eligible shared costs raise both totals equally.</li>
     <li>The ATO confirms 70¢ through 2025–26. This comparison assumes the same rate for 2026–27. <a href="https://www.ato.gov.au/Individuals/Income-deductions-offsets-and-records/Deductions-you-can-claim/Working-from-home-expenses/Fixed-rate-method---67-cents/">Check the ATO fixed rate</a>.</li>
   </ul>
@@ -189,6 +198,18 @@
           <div><label for="logged">Logged annual WFH hours (optional)</label><input id="logged" aria-describedby="hours-help" type="number" inputmode="decimal" min="0" max="8760" step="any" value=""></div>
           <div><label for="income">Taxable income before WFH (A$)</label><input id="income" type="number" inputmode="decimal" min="0" max="1000000000" step="any" value="90000" required></div>
           <div><label for="levy">Medicare levy</label><select id="levy"><option value="0.02">Standard 2% scenario</option><option value="0">Income tax only</option></select></div>
+        </div>
+        <div style="margin-top:12px;">
+          <label for="baselineMode">2026–27 A$1,000 standard-deduction baseline</label>
+          <select id="baselineMode">
+            <option value="unconfirmed">Eligibility not yet confirmed (show isolated vs A$0 benchmark)</option>
+            <option value="standard_eligible">Confirmed eligible for 2026–27 standard deduction (enter L &amp; D)</option>
+            <option value="ineligible">Confirmed ineligible for 2026–27 standard deduction (standalone vs A$0)</option>
+          </select>
+        </div>
+        <div class="grid energy-fields" id="standard-eligible-fields" hidden>
+          <div><label for="eligibleLabourIncome">Confirmed eligible assessable labour income L (A$)</label><input id="eligibleLabourIncome" type="number" inputmode="decimal" min="0" max="1000000000" step="any" value="90000" required></div>
+          <div><label for="otherCoveredClaims">Other covered work deductions already claimed D (A$)</label><input id="otherCoveredClaims" type="number" inputmode="decimal" min="0" max="1000000000" step="any" value="0" required></div>
         </div>
         <p class="note" id="hours-help">Logged hours override the weekly schedule. Use your actual full-year log when lodging a fixed-rate claim.</p>
       </fieldset>
@@ -241,9 +262,10 @@
         <div><dt>Actual cost total deduction</dt><dd id="actual-total"></dd></div>
         <div class="winner"><dt>Larger deduction</dt><dd id="winner"></dd></div>
         <div><dt>Extra deduction with the larger method</dt><dd id="extra-deduction"></dd></div>
-        <div><dt>Estimated cash tax saving with the larger method</dt><dd id="winning-saving"></dd></div>
-        <div><dt>Extra cash saving versus the other method</dt><dd id="extra-saving"></dd></div>
+        <div><dt id="winning-saving-label">Isolated benchmark tax effect vs A$0 claims (standard deduction unconfirmed)</dt><dd id="winning-saving"></dd></div>
+        <div><dt id="extra-saving-label">Isolated benchmark difference between WFH methods (vs A$0 claims)</dt><dd id="extra-saving"></dd></div>
       </dl>
+      <p class="note" id="baseline-note"></p>
       <p class="note" id="tax-detail"></p>
       <p class="note" id="levy-note"></p>
       <details>
@@ -294,7 +316,8 @@
   <details><summary>What records do I need for the fixed rate?</summary><p>Keep a contemporaneous record of your actual working-from-home hours covering the full income year. A four-week sample cannot substitute for that hours log. Keep at least one record for each covered expense you incurred, such as one internet bill and one electricity bill if you paid both, plus evidence for separate deductions.</p></details>
   <details><summary>Which costs can I add to either method?</summary><p>Both methods allow eligible work-related equipment decline in value, repairs and dedicated-office cleaning. The fixed hourly amount already covers energy, internet, phone and work supplies, so those costs cannot be added again. The actual cost method uses supported work-use shares of those expenses.</p></details>
   <details><summary>When can I deduct equipment costing A$300 or less immediately?</summary><p>The cost test applies to the whole item before apportionment. Claim only the work share in the eligible first year. The asset must be used mainly to produce non-business assessable income, and same-year sets or substantially identical items costing more than A$300 together are excluded. Other assets may qualify for decline in value.</p></details>
-  <details><summary>How does a deduction affect my refund?</summary><p>The calculator applies progressive resident income tax before and after the deduction and optionally includes the standard 2% Medicare levy. The difference is the estimated tax and levy saved. Your final refund or tax bill depends on withholding, offsets, levy reductions and the rest of your return.</p></details>
+  <details><summary>How does the 2026–27 A$1,000 standard deduction affect WFH tax savings?</summary><p>From 2026–27, covered work-related expenses reduce an eligible taxpayer's up-to-A$1,000 standard deduction dollar-for-dollar rather than stacking on top. If you qualify for the full A$1,000 standard deduction and have no other covered work claims, an A$806.40 or A$1,000 WFH claim leaves total covered deductions at A$1,000 (A$0 incremental tax reduction above the standard baseline), while A$1,200 adds A$200 above the baseline. Confirm eligibility and covered claims explicitly in the calculator.</p></details>
+  <details><summary>How does a deduction affect my tax estimate?</summary><p>The calculator applies progressive resident income tax before and after the applicable baseline and optionally includes the standard 2% Medicare levy. It estimates tax liability reduction rather than a guaranteed cash refund; your actual assessment depends on PAYG withholding, offsets, levy adjustments and the rest of your return.</p></details>
 </section>
 <aside class="ad-space" aria-label="Advertisement">
   <div>Advertisement</div>
