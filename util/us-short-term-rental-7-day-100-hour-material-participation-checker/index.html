@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>US Short-Term Rental (Airbnb/VRBO) &lt;=7-Day Stay &amp; 100-Hour Material Participation Qualification Checker</title>
+<meta name="description" content="Calculate exact average guest stays, screen the 7-day and 30-day passive activity exceptions, and compare owner and spouse hours with contractor hours.">
+<link rel="canonical" href="https://emfls.github.io/util/us-short-term-rental-7-day-100-hour-material-participation-checker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="US Short-Term Rental Material Participation Checker">
+<meta property="og:description" content="Check the 7-day and 30-day stay rules, material participation tests, and Schedule E or C reporting considerations.">
+<meta property="og:url" content="https://emfls.github.io/util/us-short-term-rental-7-day-100-hour-material-participation-checker/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="US Short-Term Rental Material Participation Checker">
+<meta name="twitter:description" content="Calculate average stays and screen the federal material participation tests.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-9V95B488B2"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-9V95B488B2')</script>
+<script>
+let adsEnabled = false;
+const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+if (hostname && hostname !== 'localhost' && !hostname.endsWith('.localhost') &&
+    !/^127(?:\.\d{1,3}){3}$/.test(hostname) && hostname !== '[::1]' &&
+    !/^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname)) {
+  adsEnabled = true;
+  for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+    const hint = document.createElement('link');
+    hint.rel = 'preconnect';
+    hint.href = origin;
+    hint.crossOrigin = '';
+    document.head.append(hint);
+  }
+  const adScript = document.createElement('script');
+  adScript.async = true;
+  adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+  adScript.crossOrigin = 'anonymous';
+  document.head.append(adScript);
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "US Short-Term Rental (Airbnb/VRBO) <=7-Day Stay & 100-Hour Material Participation Qualification Checker",
+  "url": "https://emfls.github.io/util/us-short-term-rental-7-day-100-hour-material-participation-checker/",
+  "description": "Screen federal short-term rental stay exceptions, material participation tests, and Schedule E or C reporting considerations.",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "EMFLS", "item": "https://emfls.github.io/"},
+    {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://emfls.github.io/util/"},
+    {"@type": "ListItem", "position": 3, "name": "US Short-Term Rental Material Participation Checker", "item": "https://emfls.github.io/util/us-short-term-rental-7-day-100-hour-material-participation-checker/"}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does an average stay of exactly seven days qualify?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Yes. For one property class, 140 qualifying days divided by 20 customer use periods equals exactly seven days and meets Treas. Reg. §1.469-1T(e)(3)(ii)(A). An average above seven fails that exception even if a rounded display shows 7.0."}
+    },
+    {
+      "@type": "Question",
+      "name": "What if I tie my cleaner at 120 hours?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Test 3 is met if your 120 qualified hours include any countable spouse hours and nobody else individually exceeds 120 hours. A tie qualifies above 100 hours. Exactly 100 hours fails Test 3."}
+    },
+    {
+      "@type": "Question",
+      "name": "Does a 30-day average and daily maid service automatically qualify?",
+      "acceptedAnswer": {"@type": "Answer", "text": "The 30-day limit is inclusive. Treas. Reg. §1.469-1T(e)(3)(iv) also requires significant personal services. Assess their frequency, labor and value relative to the lodging charge, after removing excluded services."}
+    },
+    {
+      "@type": "Question",
+      "name": "Does the seven-day exception require Schedule C?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Stay length determines a passive activity exception under IRC §469. For a sole proprietor, Schedule E generally applies to ordinary real estate rental, while Schedule C generally applies when you provide substantial services primarily for guests’ convenience. Schedule SE may also apply."}
+    }
+  ]
+}
+</script>
+<style>
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .tool-shell [hidden] { display: none; }
+  .hero, .panel { overflow-wrap: anywhere; }
+  .grid > *, select, input { min-width: 0; max-width: 100%; }
+  .input-grid { margin-top: 18px; }
+  .input-grid p { margin: 5px 0 0; }
+  .result { white-space: normal; }
+  .result h3, .result h4, .result p { margin: 0 0 6px; }
+  .finding { min-width: 0; padding: 12px; border-inline-start: 4px solid #64748b; border-radius: 8px; background: #fff; }
+  .finding.pass { border-color: #15803d; }
+  .finding.fail { border-color: #b45309; }
+  .verdict { font-weight: 800; }
+  .pass .verdict { color: #166534; }
+  .fail .verdict { color: #92400e; }
+  table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+  caption { text-align: left; margin-bottom: 6px; font-weight: 800; }
+  th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid #d9e0ea; overflow-wrap: anywhere; }
+  th:first-child { width: 39%; }
+  .test-list { padding-inline-start: 1.65rem; }
+  .test-list li { margin: 7px 0; }
+  .test-list .verdict { display: block; }
+  .checklist { padding: 0; list-style: none; }
+  .checklist label { display: flex; gap: 8px; align-items: baseline; font-weight: 400; }
+  .checklist input { flex: none; width: 1rem; margin: 0; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-width: 0; min-height: 278px; margin: 36px auto; text-align: center; overflow: hidden; }
+  .ad-label { height: 28px; font: 12px/20px system-ui,sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins { width: 100%; height: 250px; }
+  @media (max-width: 450px) {
+    .actions > * { flex-basis: 100%; min-width: 0; }
+    th, td { padding: 6px 4px; }
+  }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>US Short-Term Rental (Airbnb/VRBO) &lt;=7-Day Stay &amp; 100-Hour Material Participation Qualification Checker</h1>
+    <p>Calculate average guest use, compare your hours with the busiest other participant, and review federal passive activity and reporting rules.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="checker-title">
+    <h2 id="checker-title">Check one rental activity for one tax year</h2>
+    <p class="note">Use this calculator for a single property class. For multiple classes, Treas. Reg. §1.469-1(e)(3)(iii) weights each class’s average by its share of gross rental income.</p>
+    <noscript><p>Enable JavaScript for instant calculations. The worked examples and rules are available below.</p></noscript>
+    <form id="checker-form" autocomplete="off" novalidate>
+      <p id="examples-label"><strong>Load an example</strong></p>
+      <div class="actions" role="group" aria-labelledby="examples-label">
+        <button class="secondary" type="button" data-preset="tie">7 days · 120-hour tie</button>
+        <button class="secondary" type="button" data-preset="hotel">30 days · hotel services</button>
+        <button class="secondary" type="button" data-preset="managed">6 days · co-host leads</button>
+      </div>
+      <div class="grid input-grid">
+        <div>
+          <label for="nights">Total rented nights for the tax-year calculation</label>
+          <input id="nights" type="text" inputmode="numeric" maxlength="12" aria-describedby="stay-help" placeholder="140">
+        </div>
+        <div>
+          <label for="periods">Separate customer rental periods</label>
+          <input id="periods" type="text" inputmode="numeric" maxlength="12" aria-describedby="stay-help" placeholder="20">
+        </div>
+        <p id="stay-help" class="note full">Use the full duration of each customer-use period that ends during the tax year or includes the year’s final day. A customer’s continuous or recurring right may span renewals. Include nights covered by that right even if the customer leaves early. Exclude vacant nights and owner use. Use a reasonable duration estimate for a period still open at year-end.</p>
+        <div>
+          <label for="owner">Owner + spouse qualified operational hours</label>
+          <input id="owner" type="text" inputmode="decimal" maxlength="16" aria-describedby="owner-help" placeholder="120">
+          <p id="owner-help" class="note">Use up to six decimal places. Include qualifying day-to-day operating work. Exclude investor research and financial review done outside day-to-day management or operations.</p>
+        </div>
+        <div>
+          <label for="other">Highest hours by any single other individual</label>
+          <input id="other" type="text" inputmode="decimal" maxlength="16" aria-describedby="other-help" placeholder="120">
+          <p id="other-help" class="note">Check each cleaner, co-host, manager, employee and other owner separately. Enter 0 only if nobody else participated. Leave blank if the maximum is unknown.</p>
+        </div>
+        <div>
+          <label for="significant">Significant personal services under §469?</label>
+          <select id="significant" aria-describedby="significant-help">
+            <option value="unknown">Unknown or needs review</option>
+            <option value="yes">Yes, after reviewing the facts</option>
+            <option value="no">No</option>
+          </select>
+          <p id="significant-help" class="note">Assess services performed by people on your behalf, including frequency, labor and value relative to rent. Exclude routine long-term rental services, work needed for lawful use, and qualifying improvements or life-extending repairs.</p>
+        </div>
+        <div>
+          <label for="guest">Substantial guest services, such as daily maid or concierge service?</label>
+          <select id="guest" aria-describedby="guest-help">
+            <option value="unknown">Unknown or needs review</option>
+            <option value="yes">Yes, substantial guest-convenience services</option>
+            <option value="no">No, ordinary occupancy services only</option>
+          </select>
+          <p id="guest-help" class="note">Assess the services you provide to guests during occupancy. Ordinary utilities, trash collection and common-area upkeep generally support Schedule E.</p>
+        </div>
+      </div>
+    </form>
+    <section class="result" id="results" aria-labelledby="results-title" hidden>
+      <h3 id="results-title">Your screening results</h3>
+      <div id="cards" class="grid" aria-live="polite" aria-atomic="true"></div>
+    </section>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" id="calculation" aria-labelledby="calculation-title" hidden>
+    <h2 id="calculation-title">Step-by-step calculation</h2>
+    <table>
+      <caption>Inputs, comparisons and results</caption>
+      <thead><tr><th scope="col">Step</th><th scope="col">Calculation</th></tr></thead>
+      <tbody id="steps"></tbody>
+    </table>
+  </section>
+
+  <section class="panel" aria-labelledby="tests-title">
+    <h2 id="tests-title">All seven material participation tests</h2>
+    <p>For an individual’s trade or business activity, any one applicable test can establish material participation. The rules below follow <a href="https://www.ecfr.gov/current/title-26/section-1.469-5T">Treas. Reg. §1.469-5T(a)</a>. Limited partnership interests generally use only Tests 1, 5 and 6 under §1.469-5T(e).</p>
+    <ol class="test-list">
+      <li><strong>Over 500 hours.</strong> Your qualifying participation exceeds 500 hours during the tax year. <span class="verdict" id="test-1"></span></li>
+      <li><strong>Substantially all participation.</strong> You performed substantially all the work across all participants. When others also worked, their combined participation matters. The regulation gives no fixed percentage here. <span class="verdict" id="test-2"></span></li>
+      <li><strong>Over 100 hours and at least as much as anyone else.</strong> Your qualified hours exceed 100 and equal or exceed the hours of every other individual, including nonowners. <span class="verdict" id="test-3"></span></li>
+      <li><strong>Significant participation activities.</strong> You worked over 100 hours in this trade or business activity, would fail the other material participation tests for it, and worked over 500 hours across all of your significant participation activities this year. <span class="verdict" id="test-4"></span></li>
+      <li><strong>Five of the prior ten tax years.</strong> You materially participated in this activity in at least five of the ten immediately preceding tax years, without relying on Test 5 for those years. The years can be nonconsecutive. <span class="verdict" id="test-5"></span></li>
+      <li><strong>Personal service activity in three prior tax years.</strong> You materially participated in a qualifying personal service activity in at least three prior tax years. The years can be nonconsecutive. Section 1.469-5T(d) covers listed service fields and other businesses where capital plays no material role in producing income. <span class="verdict" id="test-6"></span></li>
+      <li><strong>Facts and circumstances.</strong> You participated regularly, continuously and substantially, with over 100 countable hours. Disregard your management work for this test if another person was paid to manage or another individual spent more time managing than you did. <span class="verdict" id="test-7"></span></li>
+    </ol>
+    <p class="note">A spouse’s qualifying work counts even with separate returns or no ownership interest. Exclude work owners do not customarily perform if a principal purpose was to avoid the passive loss or credit rules. See Treas. Reg. §1.469-5T(f)(2)–(3).</p>
+  </section>
+
+  <section class="panel" aria-labelledby="examples-title">
+    <h2 id="examples-title">Worked examples</h2>
+    <ul>
+      <li><strong>7-day boundary and a tie.</strong> 140 ÷ 20 = 7 days. Owner and spouse total 120 hours. The busiest other person logs 120 hours. The seven-day exception and Test 3 are met. Ordinary occupancy services point toward Schedule E.</li>
+      <li><strong>30-day boundary with guest services.</strong> 180 ÷ 6 = 30 days. The assumed significant personal services qualify the activity for the 30-day exception. The owner’s 510 hours meet Test 1, even though the manager’s 600 hours defeat Test 3. With substantial guest-convenience services, review Schedule C and Schedule SE.</li>
+      <li><strong>Short stays with a busier co-host.</strong> 120 ÷ 20 = 6 days. Owner and spouse total 110 hours and the co-host logs 150. The seven-day exception is met and Test 3 fails. Review the other material participation tests before classifying the activity.</li>
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="reporting-title">
+    <h2 id="reporting-title">Passive activity and Schedule E or C</h2>
+    <p>Under IRC §469(c), rental activities are generally passive. If a stay exception applies, evaluate the activity under the trade or business rules. For a qualifying trade or business, material participation generally makes the activity nonpassive. Other rental exceptions, real estate professional treatment under §469(c)(7), grouping, personal-use rules under §280A and separate loss limits can affect the return. <a href="https://uscode.house.gov/us/usc/t26/s469/">IRC §469</a> · <a href="https://www.ecfr.gov/current/title-26/section-1.469-1T">Treas. Reg. §1.469-1T(e)(3)</a> · <a href="https://www.irs.gov/publications/p925">IRS Publication 925</a></p>
+    <p>For an individual reporting a directly owned property, ordinary rental services generally point to Schedule E. Substantial services primarily for guest convenience, such as regular in-stay maid and linen service, generally point to Schedule C. The reporting and self-employment rules apply independently of the stay and participation results. <a href="https://www.irs.gov/publications/p527">IRS Publication 527</a> · <a href="https://www.irs.gov/instructions/i1040se">Schedule E instructions</a> · <a href="https://www.ecfr.gov/current/title-26/section-1.1402(a)-4">Treas. Reg. §1.1402(a)-4(c)(2)</a></p>
+    <p>The standard self-employment tax rate is 15.3%, consisting of 12.4% Social Security and 2.9% Medicare. Under the regular method, generally start with 92.35% of net business profit. The $400 net earnings threshold, Social Security wage base and any Additional Medicare Tax affect the result. <a href="https://www.irs.gov/publications/p334">IRS Publication 334</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="records-title">
+    <h2 id="records-title">Audit-log documentation checklist</h2>
+    <ul class="checklist">
+      <li><label><input type="checkbox"> Export booking calendars, agreements, renewals and statements. Reconcile customer-use dates and document any cross-year estimates.</label></li>
+      <li><label><input type="checkbox"> Record each owner and spouse task by date, activity, duration and supporting evidence. Separate investor work from operating tasks.</label></li>
+      <li><label><input type="checkbox"> Request hours by individual from cleaners, co-hosts and managers. Retain schedules, invoices or other records supporting each total.</label></li>
+      <li><label><input type="checkbox"> Document guest services, when they were performed, who performed them and their value relative to the lodging charge.</label></li>
+      <li><label><input type="checkbox"> Retain the property-class calculation, relevant prior-year participation records and support for the filing schedule.</label></li>
+    </ul>
+    <p class="note">Treas. Reg. §1.469-5T(f)(4) allows any reasonable proof of participation, including calendars and service narratives with approximate hours. A contemporaneous log is one way to document the work.</p>
+    <div class="gumroad-workbook-cta" style="margin-top:16px;padding:16px 18px;border:1px solid #bfdbfe;border-radius:12px;background:#eff6ff;color:#1e293b">
+      <div style="font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#1d4ed8;margin-bottom:4px">Audit-Ready Excel Workbook (.xlsx)</div>
+      <div style="font-size:16px;font-weight:700;margin-bottom:6px;color:#0f172a">US Short-Term Rental (STR) 7-Day &amp; 100-Hour Material Participation Audit Log</div>
+      <p style="margin:0 0 12px;font-size:14px;line-height:1.55;color:#334155">Download an unlocked 3-sheet Excel workbook covering ADR/occupancy break-even cash flow, the ≤7-day average customer-use exception (Treas. Reg. §1.469-1T(e)(3)(ii)(A)) and, separately, the &gt;100-hours material participation test where qualifying hours exceed 100 and equal or exceed any other individual (Treas. Reg. §1.469-5T(a)(3)), plus cost-segregation modeling.</p>
+      <a href="https://qordlet.gumroad.com/l/pcoqca" target="_blank" rel="noopener sponsored" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#1d4ed8;color:#ffffff;font-weight:700;font-size:14px;text-decoration:none">Get the STR Audit Log Workbook ($24.99) →</a>
+      <span style="display:block;margin-top:8px;font-size:12px;color:#64748b">Disclosure: Digital workbook sold directly by our editorial team on Gumroad.</span>
+    </div>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>Does an average stay of exactly seven days qualify?</summary>
+      <p>Yes. For one property class, 140 qualifying days divided by 20 customer use periods equals exactly seven days and meets Treas. Reg. §1.469-1T(e)(3)(ii)(A). An average above seven fails that exception even if a rounded display shows 7.0.</p>
+    </details>
+    <details>
+      <summary>What if I tie my cleaner at 120 hours?</summary>
+      <p>Test 3 is met if your 120 qualified hours include any countable spouse hours and nobody else individually exceeds 120 hours. A tie qualifies above 100 hours. Exactly 100 hours fails Test 3.</p>
+    </details>
+    <details>
+      <summary>Does a 30-day average and daily maid service automatically qualify?</summary>
+      <p>The 30-day limit is inclusive. Treas. Reg. §1.469-1T(e)(3)(iv) also requires significant personal services. Assess their frequency, labor and value relative to the lodging charge, after removing excluded services.</p>
+    </details>
+    <details>
+      <summary>Does the seven-day exception require Schedule C?</summary>
+      <p>Stay length determines a passive activity exception under IRC §469. For a sole proprietor, Schedule E generally applies to ordinary real estate rental, while Schedule C generally applies when you provide substantial services primarily for guests’ convenience. Schedule SE may also apply.</p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="related-title">
+    <h2 id="related-title">Related tools</h2>
+    <div class="links">
+      <a href="/util/us-rental-property-depreciation-cash-flow-calculator/">Rental property depreciation and cash flow</a>
+      <a href="/util/us-1099-self-employment-quarterly-tax-calculator/">Self-employment and quarterly tax</a>
+      <a href="/util/us-augusta-rule-section-280a-14-day-tax-free-home-rental-scorp-2026-calculator/">IRC §280A home rental checker</a>
+    </div>
+    <p class="note"><strong>Educational use only.</strong> This tool does not provide individualized tax, legal or financial advice and does not replace a CPA, enrolled agent or tax attorney. Confirm the treatment of your activity and any loss deductions before filing.</p>
+  </section>
+</main>
+<footer>US short-term rental tax screening · emfls.github.io</footer>
+
+<script id="checker-script">
+'use strict';
+
+const get = id => document.getElementById(id);
+const form = get('checker-form');
+const fields = ['nights', 'periods', 'owner', 'other', 'significant', 'guest'];
+const presets = {
+  tie: ['140', '20', '120', '120', 'no', 'no'],
+  hotel: ['180', '6', '510', '600', 'yes', 'yes'],
+  managed: ['120', '20', '110', '150', 'no', 'no']
+};
+const hourScale = 1000000n;
+
+function readNumber(id, hours = false) {
+  const input = get(id);
+  const raw = input.value.trim();
+  const pattern = hours ? /^(?:\d{1,9}(?:\.\d{0,6})?|\.\d{1,6})$/ : /^\d{1,12}$/;
+  const valid = pattern.test(raw);
+  input.setAttribute('aria-invalid', String(raw !== '' && !valid));
+  if (!valid) return { raw, value: null };
+  if (!hours) return { raw, value: BigInt(raw) };
+  const [whole, fraction = ''] = raw.split('.');
+  const value = BigInt(whole || '0') * hourScale + BigInt(fraction.padEnd(6, '0'));
+  return { raw, value };
+}
+
+function getStay(nights, periods) {
+  if (nights.value === null || periods.value === null) {
+    return { error: 'Enter both stay counts as whole numbers without commas.' };
+  }
+  const days = nights.value;
+  const count = periods.value;
+  if (days === 0n && count === 0n) return { error: 'No customer-use periods. The average is undefined.' };
+  if (count === 0n || days < count) {
+    get('periods').setAttribute('aria-invalid', 'true');
+    return { error: 'Enter at least one qualifying night per rental period and at least one period.' };
+  }
+  const divisor = greatestCommonDivisor(days, count);
+  const exact = count === divisor ? String(days / divisor) : (days / divisor) + '/' + (count / divisor);
+  const decimal = days % count !== 0n ? ' (≈ ' + (Number(days) / Number(count)).toFixed(3) + ')' : '';
+  return { days, count, average: exact + decimal + ' days', seven: days <= 7n * count, thirty: days <= 30n * count };
+}
+
+function greatestCommonDivisor(left, right) {
+  while (right !== 0n) [left, right] = [right, left % right];
+  return left;
+}
+
+function evaluateTests(owner, other, meetsException) {
+  const hours = owner.value;
+  const highest = other.value;
+  if (hours === null) {
+    return [
+      'Enter valid owner + spouse hours.',
+      'Review all participants’ work.',
+      'Enter valid owner + spouse hours.',
+      'Enter activity hours and review combined significant participation activities.',
+      'Review qualifying participation in the prior ten tax years.',
+      'Review activity type and qualifying participation in prior tax years.',
+      'Enter activity hours and review qualifying work patterns.'
+    ];
+  }
+  const over100 = hours > 100n * hourScale;
+  const test1 = hours > 500n * hourScale;
+  const test2 = hours > 0n && highest === 0n;
+  const test3 = over100 && highest !== null && hours >= highest;
+  return [
+    test1 ? 'Met · over 500 hours.' : 'Not met · 500 hours or less.',
+    hours === 0n ? 'Not met · no owner or spouse participation.' :
+      test2 ? 'Met on entered facts · nobody else participated.' : 'Needs review · the highest individual total cannot establish substantially all participation.',
+    !over100 ? 'Not met · 100 hours or less.' :
+      highest === null ? 'Needs review · verify the highest hours by any other individual.' :
+      test3 ? 'Met · over 100 hours and at least tied for the highest individual total.' :
+      'Not met · another individual logged more hours.',
+    !over100 ? 'Not met · this activity requires over 100 hours.' :
+      test1 || test2 || test3 ? 'Not applicable · an independent material participation test is met.' :
+      meetsException ? 'Needs review · verify other tests and combined significant participation activity hours.' :
+      'Needs review · this test requires a trade or business activity and qualifying combined hours.',
+    'Needs review · supply participation history for the prior ten tax years.',
+    'Needs review · establish personal service activity status and prior participation.',
+    over100 ? 'Needs review · document the pattern of work and apply the management-hour restrictions.' :
+      'Not met · 100 hours or less.'
+  ];
+}
+
+function addCard(title, verdict, detail, state = '') {
+  const card = document.createElement('article');
+  card.className = 'finding ' + state;
+  const heading = document.createElement('h4');
+  heading.textContent = title;
+  const status = document.createElement('p');
+  status.className = 'verdict';
+  status.textContent = verdict;
+  const body = document.createElement('p');
+  body.textContent = detail;
+  card.append(heading, status, body);
+  get('cards').append(card);
+}
+
+function addStep(label, detail) {
+  const row = document.createElement('tr');
+  const heading = document.createElement('th');
+  heading.scope = 'row';
+  heading.textContent = label;
+  const value = document.createElement('td');
+  value.textContent = detail;
+  row.append(heading, value);
+  get('steps').append(row);
+}
+
+function render() {
+  const stay = getStay(readNumber('nights'), readNumber('periods'));
+  const owner = readNumber('owner', true);
+  const other = readNumber('other', true);
+  const significant = get('significant').value;
+  const guest = get('guest').value;
+  const thirtyMet = stay.thirty && significant === 'yes';
+  const meetsException = stay.seven || thirtyMet;
+  const tests = evaluateTests(owner, other, meetsException);
+  const met = [1, 2, 3].filter(test => tests[test - 1].startsWith('Met'));
+  const ownerText = owner.value === null ? 'unknown' : owner.raw;
+  const otherText = other.value === null ? 'unknown' : other.raw;
+
+  get('results').hidden = false;
+  get('calculation').hidden = false;
+  get('cards').replaceChildren();
+  get('steps').replaceChildren();
+
+  if (stay.error) {
+    addCard('7-day exception', 'Average unavailable', stay.error);
+    addCard('30-day exception', 'Average unavailable', 'Resolve the stay inputs to evaluate the 30-day limit.');
+    addStep('1. Average customer use', stay.error);
+    addStep('2. Stay exceptions', 'Enter valid stay counts to evaluate both thresholds.');
+  } else {
+    const thirtyPending = stay.thirty && significant === 'unknown';
+    const thirtyStatus = thirtyMet ? 'Met on entered facts' : thirtyPending ? 'Service review needed' : 'Not met';
+    const thirtyDetail = !stay.thirty ? 'The exact average exceeds 30 days.' :
+      significant === 'yes' ? 'Average is at most 30 days and significant personal services were reported.' :
+      significant === 'no' ? 'Average is at most 30 days, but no significant personal services were reported.' :
+      'Average is at most 30 days. Assess significant personal services under §1.469-1T(e)(3)(iv).';
+    addCard('7-day exception', stay.seven ? 'Met' : 'Not met', 'Exact average: ' + stay.average + '.', stay.seven ? 'pass' : 'fail');
+    addCard('30-day exception', thirtyStatus, thirtyDetail, thirtyMet ? 'pass' : thirtyPending ? '' : 'fail');
+    addStep('1. Average customer use', stay.days + ' ÷ ' + stay.count + ' = ' + stay.average + '. The fraction is exact.');
+    addStep('2. Stay exceptions', stay.days + (stay.seven ? ' ≤ ' : ' > ') + (7n * stay.count) +
+      ' (7 × periods). ' + stay.days + (stay.thirty ? ' ≤ ' : ' > ') + (30n * stay.count) +
+      ' (30 × periods). 30-day exception: ' + thirtyStatus.toLowerCase() + '.');
+  }
+
+  const participationDetail = meetsException
+    ? 'A stay exception is met. If this is a trade or business and an applicable participation test is met, the activity is generally nonpassive under §469.'
+    : 'A stay exception has not been established here. Participation results alone do not resolve §469 treatment for a rental activity.';
+  addCard('Material participation', met.length ? 'Test(s) met: ' + met.join(', ') : 'No test established',
+    participationDetail + ' See all seven tests below.', met.length ? 'pass' : '');
+
+  const filing = {
+    yes: ['Review Schedule C and Schedule SE', 'Substantial guest services generally point to Schedule C for a sole proprietor. The standard SE tax rate is 15.3% on applicable net earnings.'],
+    no: ['Schedule E generally applies', 'Ordinary rental real estate services generally point to Schedule E for an individual reporting a directly owned property.'],
+    unknown: ['Reporting needs service review', 'Review the services provided to occupants before choosing Schedule E or Schedule C.']
+  };
+  addCard('Federal reporting', ...filing[guest]);
+  addStep('3. Test 1 · owner hours > 500', 'Owner + spouse: ' + ownerText + ' hours. ' + tests[0]);
+  addStep('4. Test 2 · substantially all', tests[1]);
+  addStep('5. Test 3 · owner hours > 100 and ≥ highest other', 'Owner + spouse: ' + ownerText +
+    ' hours. Highest other: ' + otherText + ' hours. ' + tests[2]);
+  addStep('6. Reporting and SE tax', filing[guest].join('. '));
+  tests.forEach((status, index) => { get('test-' + (index + 1)).textContent = status; });
+}
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  render();
+});
+form.addEventListener('input', render);
+for (const button of form.querySelectorAll('[data-preset]')) {
+  button.addEventListener('click', () => {
+    const values = presets[button.dataset.preset];
+    fields.forEach((id, index) => { get(id).value = values[index]; });
+    render();
+  });
+}
+</script>
+</body>
+</html>
