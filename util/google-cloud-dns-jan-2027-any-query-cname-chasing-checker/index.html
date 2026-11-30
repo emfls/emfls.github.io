@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Cloud DNS Jan 5, 2027 Changes: Authoritative QTYPE ANY vs VPC CNAME Chasing Diagnostic Checker</title>
+<meta name="description" content="Check which January 5, 2027 Cloud DNS change affects your query path and get staging tests for public QTYPE ANY, VPC CNAME chasing, and DNS peering.">
+<link rel="canonical" href="https://emfls.github.io/util/google-cloud-dns-jan-2027-any-query-cname-chasing-checker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Google Cloud DNS January 2027 Diagnostic Checker">
+<meta property="og:description" content="Get separate staging checks for public authoritative ANY responses and VPC CNAME chasing.">
+<meta property="og:url" content="https://emfls.github.io/util/google-cloud-dns-jan-2027-any-query-cname-chasing-checker/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Google Cloud DNS January 2027 Diagnostic Checker">
+<meta name="twitter:description" content="Trace the resolver path and test the two January 5 Cloud DNS changes in staging.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { window.dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-QP5Q67GE5B');
+</script>
+<script>
+const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+const adsEnabled = Boolean(hostname) && hostname !== 'localhost' &&
+  !hostname.endsWith('.localhost') && !/^127(?:\.\d{1,3}){3}$/.test(hostname) &&
+  hostname !== '[::1]' && !/^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+if (adsEnabled) {
+  for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+    const hint = document.createElement('link');
+    hint.rel = 'preconnect';
+    hint.href = origin;
+    hint.crossOrigin = '';
+    document.head.append(hint);
+  }
+  const adScript = document.createElement('script');
+  adScript.async = true;
+  adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+  adScript.crossOrigin = 'anonymous';
+  document.head.append(adScript);
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Google Cloud DNS Jan 5, 2027 Changes: Authoritative QTYPE ANY vs VPC CNAME Chasing Diagnostic Checker",
+  "url": "https://emfls.github.io/util/google-cloud-dns-jan-2027-any-query-cname-chasing-checker/",
+  "description": "Get separate staging verification steps for Cloud DNS public authoritative ANY and VPC CNAME chasing.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "EMFLS", "item": "https://emfls.github.io/"},
+    {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://emfls.github.io/util/"},
+    {"@type": "ListItem", "position": 3, "name": "Google Cloud DNS January 2027 Checker", "item": "https://emfls.github.io/util/google-cloud-dns-jan-2027-any-query-cname-chasing-checker/"}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question", "name": "What does a public authoritative ANY query return after January 5?",
+      "acceptedAnswer": {"@type": "Answer", "text": "When records match the query, Cloud DNS returns one matching resource record. Treat the choice of record and type as unspecified. Query specific types or enumerate an owned managed zone with resourceRecordSets.list."}
+    },
+    {
+      "@type": "Question", "name": "Can an A query change after January 5?",
+      "acceptedAnswer": {"@type": "Answer", "text": "The authoritative ANY change leaves direct A queries unchanged. An A query through the Cloud DNS VPC resolver can yield a different answer if resolution has to follow a CNAME."}
+    },
+    {
+      "@type": "Question", "name": "Can a private zone hide a public CNAME target?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Yes. An applicable response policy or a matching private zone can determine the target answer. A selected private zone with no matching target name can return NXDOMAIN even when the public target exists."}
+    },
+    {
+      "@type": "Question", "name": "How does a single CNAME returned by a peering zone get chased?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Cloud DNS checks for a matching private zone authorized in the target VPC. That zone can answer or return NXDOMAIN. If no target private zone matches, follow-up uses the resolution order of the VPC authorized to use the peering zone."}
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { word-break: keep-all; overflow-wrap: anywhere; }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .tool-shell [hidden] { display: none; }
+  .questions { display: grid; gap: 14px; margin-top: 20px; }
+  .questions > div, .grid > * { min-width: 0; }
+  select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+  button { min-width: 0; max-width: 100%; white-space: normal; }
+  button[aria-pressed="true"] { background: #173f8a; }
+  .result { white-space: normal; }
+  .result h3, .finding h4 { margin: 0 0 8px; }
+  .finding { border-inline-start: 4px solid #64748b; border-radius: 8px; background: #fff; padding: 12px; }
+  .finding[data-state="test"] { border-color: #b45309; }
+  .finding[data-state="test"] .verdict { color: #92400e; }
+  .finding[data-state="confirm"] { border-color: #2563eb; }
+  .finding[data-state="confirm"] .verdict { color: #1e40af; }
+  .verdict { font-weight: 800; }
+  .steps { padding-inline-start: 1.25rem; margin-bottom: 0; }
+  .steps li + li { margin-top: 8px; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 36px auto; text-align: center; }
+  .ad-label { height: 28px; font: 12px/20px system-ui, sans-serif; color: #cbd5e1; }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>Google Cloud DNS Jan 5, 2027 Changes: Authoritative QTYPE ANY vs VPC CNAME Chasing Diagnostic Checker</h1>
+    <p>One rollout date, two DNS behaviors. Trace the initial query and any CNAME follow-up to find the staging checks that apply.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="checker-title">
+    <h2 id="checker-title">Check your DNS query path</h2>
+    <p class="note">Selections are processed in this browser. The checker has no hostname field and makes no DNS queries. Site analytics and advertising services may process standard usage data.</p>
+    <noscript><p>Enable JavaScript for interactive triage. The worked examples and release details are available below.</p></noscript>
+    <div id="checker" hidden>
+      <p id="preset-label"><strong>Load an example</strong></p>
+      <div class="actions" role="group" aria-labelledby="preset-label">
+        <button type="button" class="secondary" data-preset="publicAny" aria-pressed="false">Public ANY monitor</button>
+        <button type="button" class="secondary" data-preset="vpcOverlap" aria-pressed="false">Public alias, private target</button>
+        <button type="button" class="secondary" data-preset="peering" aria-pressed="false">CNAME from a peering zone</button>
+      </div>
+      <div class="questions">
+        <div>
+          <label for="query">1. What type does the client query?</label>
+          <select id="query">
+            <option value="unknown">Unknown</option>
+            <option value="any">ANY (QTYPE 255)</option>
+            <option value="typed">A, AAAA, MX, TXT or other specific data type</option>
+            <option value="cname">CNAME (inspect the alias itself)</option>
+          </select>
+        </div>
+        <div>
+          <label for="path">2. Which resolver path does the client use?</label>
+          <select id="path">
+            <option value="unknown">Unknown or another resolver</option>
+            <option value="public">Direct to a Cloud DNS public authoritative server</option>
+            <option value="recursive">Public recursive resolver</option>
+            <option value="vpc">Cloud DNS VPC resolver via the metadata server (zone scope unconfirmed or mixed)</option>
+            <option value="vpcPrivateOnly">Confirmed Cloud DNS private zone only (via VPC resolver)</option>
+          </select>
+        </div>
+        <div>
+          <label for="topology">3. What do you know about the CNAME path?</label>
+          <select id="topology">
+            <option value="unknown">Unknown</option>
+            <option value="none">No CNAME observed for this query</option>
+            <option value="overlap">Public/private boundary or response policy on the path</option>
+            <option value="peering">DNS peering zone on the path</option>
+            <option value="both">Public/private overlap and DNS peering</option>
+            <option value="alias">CNAME observed without known overlap or peering</option>
+          </select>
+        </div>
+      </div>
+
+      <section class="result" aria-labelledby="results-title">
+        <h3 id="results-title">January 5 staging checks</h3>
+        <p class="note" id="result-status" role="status"></p>
+        <div class="grid">
+          <article class="finding" id="any-result">
+            <h4>Public authoritative ANY</h4>
+            <p class="verdict"></p>
+            <ol class="steps"></ol>
+          </article>
+          <article class="finding" id="cname-result">
+            <h4>VPC CNAME chasing</h4>
+            <p class="verdict"></p>
+            <ol class="steps"></ol>
+          </article>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/date-difference/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Date Difference Calculator &rarr;</a>
+    <a href="/util/url-encoder/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">URL Encoder and Decoder &rarr;</a>
+    <a href="/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Azure Key Vault Management API Retirement Checker &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel" aria-labelledby="changes-title">
+    <h2 id="changes-title">What changes on January 5, 2027</h2>
+    <p><strong>Public authoritative zones.</strong> An ANY query with matching data returns one resource record selected from the matching record sets. Treat the returned type and record as unspecified. Direct queries for specific types keep their normal behavior. For a managed zone you own and can read, inventory it with <code>resourceRecordSets.list</code> and follow each <code>nextPageToken</code> until enumeration is complete. <a href="https://docs.cloud.google.com/dns/docs/reference/rest/v1/resourceRecordSets/list">Cloud DNS REST API reference</a></p>
+    <p><strong>VPC resolver.</strong> For a single unresolved alias from a public zone, a private zone with records, a forwarding zone, or a response-policy local-data rule, follow-up uses the VPC resolution order. Response policies, eligible private, forwarding or peering zones, and internal DNS can take precedence over public DNS. Check cluster scope for GKE and confirm whether outbound DNS policy routes queries to an alternate resolver. <a href="https://docs.cloud.google.com/dns/docs/vpc-name-res-order">VPC name resolution order</a></p>
+    <p><strong>DNS peering.</strong> If the selected peering zone supplies the single CNAME, Cloud DNS checks for a matching private zone authorized in the target VPC. A match can return a record or <code>NXDOMAIN</code>. If no private zone there matches, follow-up uses the resolution order of the VPC authorized to query through the peering zone. Google documents additional rules for answers that already contain the full chain. <a href="https://docs.cloud.google.com/dns/docs/cnamechasing">Cloud DNS CNAME chasing rules</a></p>
+    <p class="note">Google announced both product changes in its October 27, 2026 release notes. <a href="https://docs.cloud.google.com/dns/docs/release-notes">Google Cloud DNS release notes</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="examples-title">
+    <h2 id="examples-title">Worked staging examples</h2>
+    <ol class="steps">
+      <li><strong>Public ANY monitor.</strong> Seed one staging owner with one A record, one AAAA record, and one TXT record. After the change, expect one matching record in the ANY answer rather than a three-record checklist. Test the monitor with one-record fixtures for each of those three types and verify that the new typed probes validate all three records independently.</li>
+      <li><strong>Public alias with a private overlap.</strong> Suppose a public alias points to a target with a public A answer of <code>203.0.113.10</code> and an authorized private answer of <code>10.20.0.10</code>. If the VPC chase reaches the private zone for that target, expect the private address in the workload. In an isolated staging copy, remove the target name from the matching private zone and check for <code>NXDOMAIN</code> while a public control still returns the public address.</li>
+      <li><strong>CNAME from a peering zone.</strong> A consumer VM queries an alias served via a producer VPC. Test the target once with an authorized matching private zone in the producer, once with that zone present and the target name missing, and once with no matching producer private zone. Compare the terminal answer or rcode from both VPCs. The third case tests the consumer’s resolution order.</li>
+    </ol>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>What does a public authoritative ANY query return after January 5?</summary>
+      <p>When records match the query, Cloud DNS returns one matching resource record. Treat the choice of record and type as unspecified. Query specific types or enumerate an owned managed zone with resourceRecordSets.list.</p>
+    </details>
+    <details>
+      <summary>Can an A query change after January 5?</summary>
+      <p>The authoritative ANY change leaves direct A queries unchanged. An A query through the Cloud DNS VPC resolver can yield a different answer if resolution has to follow a CNAME.</p>
+    </details>
+    <details>
+      <summary>Can a private zone hide a public CNAME target?</summary>
+      <p>Yes. An applicable response policy or a matching private zone can determine the target answer. A selected private zone with no matching target name can return NXDOMAIN even when the public target exists.</p>
+    </details>
+    <details>
+      <summary>How does a single CNAME returned by a peering zone get chased?</summary>
+      <p>Cloud DNS checks for a matching private zone authorized in the target VPC. That zone can answer or return NXDOMAIN. If no target private zone matches, follow-up uses the resolution order of the VPC authorized to use the peering zone.</p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="related-title">
+    <h2 id="related-title">Related tools</h2>
+    <div class="links">
+      <a href="/util/">All EMFLS tools</a>
+      <a href="/util/date-difference/">Date Difference Calculator</a>
+      <a href="/util/url-encoder/">URL Encoder and Decoder</a>
+    </div>
+    <p class="note">For educational and staging-planning purposes only. This checker provides no individualized cloud-support, CPA, tax, or legal advice.</p>
+  </section>
+</main>
+<footer>Cloud DNS staging checker · emfls.github.io</footer>
+
+<script id="checker-script">
+'use strict';
+
+const query = document.getElementById('query');
+const path = document.getElementById('path');
+const topology = document.getElementById('topology');
+const presetButtons = document.querySelectorAll('[data-preset]');
+const presets = {
+  publicAny: ['any', 'public', 'none'],
+  vpcOverlap: ['typed', 'vpc', 'overlap'],
+  peering: ['typed', 'vpc', 'peering']
+};
+
+const anyProbe = 'In an owned public staging zone, seed a name with several record types. Discover an assigned Google Cloud authoritative server in the zone details and run dig @AUTH STAGE_OWNER. ANY +norecurse. Check the AA flag and record the rcode and answer section.';
+const typedProbes = 'Repeat the direct probe separately with A, AAAA, MX and TXT as required. Feed a single-record ANY answer into legacy parsers and alerts before rollout. Pass when monitoring relies on typed answers and owned-zone inventory uses resourceRecordSets.list with pagination.';
+const vpcProbe = 'From the staging workload on the same VPC or GKE cluster, run dig STAGE_ALIAS. A with its configured resolver, or dig @169.254.169.254 STAGE_ALIAS. A from an eligible VM. Use the workload’s actual data type if different. Record the CNAME chain, terminal answer and rcode. Repeat for STAGE_TARGET. to isolate the follow-up lookup.';
+const compareProbe = 'Capture a baseline before rollout and repeat after January 5 against the same resolver and staged records. Wait for relevant positive and negative cache entries to expire, or use fresh equivalent test names. Compare the workload answer with a public recursive control. Pass when the final data and rcode match the workload’s intended DNS view.';
+
+function assessAny(type, resolver) {
+  if (type === 'unknown') {
+    return ['confirm', 'Confirm the query type', [
+      'Inspect the staging client, monitor or sanitized DNS logs for QTYPE 255. Record the actual QTYPE and resolver.',
+      'If the client sends ANY and uses a Cloud DNS public zone, select ANY above to get the direct authoritative test.'
+    ]];
+  }
+  if (type !== 'any') {
+    return ['scope', 'Specific type falls outside the ANY change', [
+      'Repeat the client’s explicit query in staging. Verify its expected record type, value and rcode.',
+      'Check zone inventory jobs separately for ANY. Use the managed zone listing API for inventories.'
+    ]];
+  }
+  if (resolver === 'vpcPrivateOnly') {
+    return ['scope', 'Outside the public authoritative ANY change', [
+      'The January 5, 2027 single-record QTYPE ANY change applies to Cloud DNS public authoritative zones. A query confirmed to stay strictly inside an authorized Cloud DNS private zone is outside the public authoritative ANY change.',
+      'Confirm in staging that no missing-name path falls through to a public, forwarding, or peering zone, and still run the separate VPC CNAME chasing check if the private answer returns an alias.'
+    ]];
+  }
+
+  const direct = resolver === 'public';
+  const firstStep = direct ? anyProbe : 'Identify the authoritative provider and whether the name is public. A recursive resolver can answer from cache or policy. Apply this probe only to a public staging name served by Cloud DNS. ' + anyProbe;
+  return [direct ? 'test' : 'confirm', direct ? 'Test the one-record response' : 'Isolate the authoritative answer', [
+    firstStep,
+    'Capture a baseline before rollout and repeat on or after January 5. For a matching owner, expect one matching resource record after rollout. Accept any matching type and value.',
+    typedProbes
+  ]];
+}
+
+function assessCname(type, resolver, shape) {
+  const peering = shape === 'peering' || shape === 'both';
+  const overlap = shape === 'overlap' || shape === 'both';
+  const steps = [];
+
+  if (resolver === 'public' || resolver === 'recursive') {
+    return ['scope', 'Selected path is outside VPC chasing', [
+      'Use the selected public path as a control. Probe the alias with the workload’s required data type, and query the target separately.',
+      'If a VPC workload also queries this alias, select its resolver path and run a separate test from that workload.'
+    ]];
+  }
+  if (resolver === 'unknown') {
+    return ['confirm', 'Confirm the workload resolver', [
+      'Check the workload’s effective DNS configuration, including GKE DNS and outbound server policies. Record which server handles the request and whether an alternate resolver bypasses Cloud DNS chasing.',
+      'If the workload resolves through Cloud DNS in the VPC, select that path and test a query for the terminal record type.'
+    ]];
+  }
+
+  if (type === 'any' || type === 'cname' || type === 'unknown') {
+    steps.push('Use the workload’s explicit terminal record type to test chasing. An explicit CNAME lookup can inspect the alias, and an ANY answer alone cannot establish how an A or AAAA lookup will resolve.');
+  }
+  steps.push(vpcProbe);
+  if (shape === 'none') {
+    steps.push('Verify the typed workload query has no alias hop in the answer. If it returns a CNAME, update the selection and trace the target.');
+    return ['confirm', 'No alias reported for this query', steps];
+  }
+  if (shape === 'unknown') {
+    steps.push('Identify the CNAME source and target suffix, then check the VPC’s response policies and longest-matching private, forwarding and peering zones. Update the selection once the path is known.');
+  }
+  if (overlap) {
+    steps.push('Stage the alias with and without the applicable private record or response-policy override. Include a case where the matching private zone exists but the target name is absent. In a separate private-to-public case, point a private alias or response-policy alias at a target with only public data and no matching private zone or policy. Compare each terminal answer or rcode with the public control.');
+  }
+  if (peering) {
+    steps.push('Identify the consumer and target VPCs and confirm the consumer can use the peering zone, the configuration is authorized to target the producer VPC, and the producer is authorized for the expected private zone.');
+    steps.push('Run the alias and target probes from both VPCs. For a single CNAME supplied by the peering zone, test a matching producer private zone with and without the target name, then test with no matching producer private zone. For the last case, verify the target against the consumer’s resolution order.');
+  }
+  if (shape === 'alias') {
+    steps.push('Confirm which source supplies the CNAME and which branch resolves the target. Check response policies and eligible zones for each target suffix even if the initial alias appears only in public DNS.');
+  }
+  steps.push(compareProbe);
+  if (shape === 'unknown') return ['confirm', 'Trace the CNAME path', steps];
+  return ['test', peering ? 'Test from the consumer and target VPCs' : 'Test the CNAME follow-up in the VPC', steps];
+}
+
+function showFinding(id, [state, verdict, steps]) {
+  const card = document.getElementById(id);
+  card.dataset.state = state;
+  card.querySelector('.verdict').textContent = verdict;
+  const items = steps.map(step => {
+    const item = document.createElement('li');
+    item.textContent = step;
+    return item;
+  });
+  card.querySelector('.steps').replaceChildren(...items);
+}
+
+function update() {
+  const anyFinding = assessAny(query.value, path.value);
+  const cnameFinding = assessCname(query.value, path.value, topology.value);
+  showFinding('any-result', anyFinding);
+  showFinding('cname-result', cnameFinding);
+  document.getElementById('result-status').textContent =
+    'ANY — ' + anyFinding[1] + '. CNAME — ' + cnameFinding[1] + '.';
+  for (const button of presetButtons) {
+    const [type, resolver, shape] = presets[button.dataset.preset];
+    button.setAttribute('aria-pressed', String(query.value === type && path.value === resolver && topology.value === shape));
+  }
+}
+
+for (const select of [query, path, topology]) select.addEventListener('change', update);
+for (const button of presetButtons) {
+  button.addEventListener('click', () => {
+    [query.value, path.value, topology.value] = presets[button.dataset.preset];
+    update();
+  });
+}
+update();
+document.getElementById('checker').hidden = false;
+</script>
+</body>
+</html>

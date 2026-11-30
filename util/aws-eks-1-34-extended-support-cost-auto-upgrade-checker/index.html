@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amazon EKS 1.34 Standard Support End (Dec 2, 2026): Extended Cost ($0.60/hr) &amp; Auto-Upgrade Policy Checker</title>
+<meta name="description" content="Check Amazon EKS 1.34 support deadlines in UTC, compare $0.10 and $0.60 per cluster-hour, and see when STANDARD or EXTENDED triggers control-plane upgrade eligibility.">
+<link rel="canonical" href="https://emfls.github.io/util/aws-eks-1-34-extended-support-cost-auto-upgrade-checker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Amazon EKS 1.34 Support Cost &amp; Auto-Upgrade Checker">
+<meta property="og:description" content="Check Amazon EKS 1.34 support deadlines in UTC, compare $0.10 and $0.60 per cluster-hour, and see when STANDARD or EXTENDED triggers control-plane upgrade eligibility.">
+<meta property="og:url" content="https://emfls.github.io/util/aws-eks-1-34-extended-support-cost-auto-upgrade-checker/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Amazon EKS 1.34 Support Cost &amp; Auto-Upgrade Checker">
+<meta name="twitter:description" content="Check Amazon EKS 1.34 support deadlines in UTC, compare $0.10 and $0.60 per cluster-hour, and see when STANDARD or EXTENDED triggers control-plane upgrade eligibility.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-QP5Q67GE5B');</script>
+<script>
+let adsEnabled = false;
+if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+  const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+  const loopback = hostname === 'localhost' || hostname.endsWith('.localhost') ||
+    /^127(?:\.\d{1,3}){3}$/.test(hostname) || hostname === '[::1]' ||
+    /^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+  if (!loopback) {
+    adsEnabled = true;
+    for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+      const hint = document.createElement('link');
+      hint.rel = 'preconnect';
+      hint.href = origin;
+      hint.crossOrigin = '';
+      document.head.append(hint);
+    }
+    const adScript = document.createElement('script');
+    adScript.async = true;
+    adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+    adScript.crossOrigin = 'anonymous';
+    document.head.append(adScript);
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Amazon EKS 1.34 Support Cost & Auto-Upgrade Checker",
+      "url": "https://emfls.github.io/util/aws-eks-1-34-extended-support-cost-auto-upgrade-checker/",
+      "description": "Check Amazon EKS 1.34 support deadlines in UTC, compare $0.10 and $0.60 per cluster-hour, and see when STANDARD or EXTENDED triggers control-plane upgrade eligibility.",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "EMFLS",
+          "item": "https://emfls.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Tools",
+          "item": "https://emfls.github.io/util/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Amazon EKS 1.34 Support Cost & Auto-Upgrade Checker",
+          "item": "https://emfls.github.io/util/aws-eks-1-34-extended-support-cost-auto-upgrade-checker/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "When does Amazon EKS 1.34 leave standard and extended support?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Standard support ends on December 2, 2026. Extended support ends on December 2, 2027. Both dates use UTC. For clusters that enter extended support, the higher rate begins at 00:00 UTC on December 2, 2026."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much extra do three EKS 1.34 clusters cost in extended support for 30 days?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Three continuously running clusters use 2,160 cluster-hours. At $0.60 per cluster-hour the control plane costs $1,296, versus a $216 standard-rate baseline at $0.10. The incremental charge is $1,080. The estimate excludes EC2, networking and other AWS charges."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "When do STANDARD and EXTENDED trigger automatic control-plane upgrades?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "STANDARD makes an unchanged control plane eligible at the end of standard support and avoids extended-support charges. EXTENDED lets the cluster stay on that version at the higher rate until an upgrade or the end of extended support. A cluster still on the old version at that later cutoff is eligible for automatic upgrade. The cutoff does not give an exact upgrade time."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do managed node groups, Fargate Pods and add-ons upgrade with the EKS control plane?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Update managed node groups separately, roll Fargate Pods to obtain an updated kubelet, and check compatibility before updating each add-on."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  .tool-shell { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+  .tool-shell [hidden] { display: none; }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .grid > *, .actions > *, .results-grid > *, fieldset { min-width: 0; }
+  .tool-shell input, .tool-shell select { min-width: 0; max-width: 100%; }
+  fieldset { margin: 16px 0 0; padding: 12px; border: 1px solid #d9e0ea; border-radius: 10px; }
+  legend { color: #173f8a; font-weight: 800; padding-inline: 4px; }
+  .preset-label { margin-bottom: 6px; }
+  .result { white-space: normal; }
+  .result h3 { margin: 0 0 8px; }
+  .results-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .finding { background: #fff; border-radius: 8px; border-inline-start: 4px solid #2563eb; padding: 12px; }
+  .finding h4, .finding p { margin: 0; }
+  .finding strong { display: block; color: #173f8a; font-size: 1.16rem; line-height: 1.35; margin: 5px 0; }
+  .breakdown { margin: 0; padding-inline-start: 1.4rem; }
+  .breakdown li + li { margin-top: 6px; }
+  .takeaways { border-inline-start: 5px solid #60a5fa; }
+  .table-wrap { max-width: 100%; overflow-x: auto; }
+  .calendar { width: 100%; min-width: 325px; border-collapse: collapse; }
+  .calendar th, .calendar td { text-align: left; padding: 8px; border-bottom: 1px solid #d9e0ea; }
+  .calendar .featured { background: #eaf3ff; font-weight: 700; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 36px auto; overflow: hidden; text-align: center; }
+  .ad-label { height: 28px; font: 12px/20px system-ui,sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins { width: 100%; max-width: 100%; height: 250px; }
+  @media (max-width: 650px) { .results-grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>Amazon EKS 1.34 Standard Support End (Dec 2, 2026): Extended Cost ($0.60/hr) &amp; Auto-Upgrade Policy Checker</h1>
+    <p>Amazon EKS Kubernetes 1.34 standard support ends <strong><time datetime="2026-12-02">December 2, 2026</time> UTC</strong>. Extended support ends <strong><time datetime="2027-12-02">December 2, 2027</time> UTC</strong>. Staying on 1.34 in extended support adds <strong>$0.50 per cluster-hour</strong> to the standard rate.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="checker-title">
+    <h2 id="checker-title">Check your fleet’s cost and upgrade policy</h2>
+    <p>Group <strong>Regional Amazon EKS control-plane</strong> clusters with the same Kubernetes version, policy and runtime. Do not auto-apply this model to <strong>Amazon EKS on AWS Outposts local clusters</strong>, whose version support, upgrade behavior, and pricing vary by Outposts deployment option (local EBS vs. local EC2 instance store) and AWS Region. The calculator runs in your browser and asks for zero AWS credentials.</p>
+    <noscript><p>Enable JavaScript to calculate your scenario. The support calendar and worked example are available below.</p></noscript>
+    <form id="checker-form" aria-labelledby="checker-title" autocomplete="off">
+      <p id="presets-label" class="preset-label"><strong>Load an example</strong></p>
+      <div class="actions" role="group" aria-labelledby="presets-label">
+        <button class="secondary" type="button" data-preset="extended">1.34 · Extend 3 clusters</button>
+        <button class="secondary" type="button" data-preset="standard">1.34 · Upgrade on STANDARD</button>
+        <button class="secondary" type="button" data-preset="expired">1.31 · Extended support ended</button>
+      </div>
+      <fieldset>
+        <legend>Cluster Kubernetes version</legend>
+        <label for="version">Control-plane minor version</label>
+        <select id="version">
+          <option value="1.31">1.31</option>
+          <option value="1.32">1.32</option>
+          <option value="1.33">1.33</option>
+          <option value="1.34" selected>1.34</option>
+          <option value="1.35">1.35</option>
+          <option value="1.36">1.36</option>
+          <option value="1.37">1.37</option>
+        </select>
+      </fieldset>
+      <fieldset>
+        <legend>Cluster upgrade policy</legend>
+        <label for="policy">AWS EKS supportType</label>
+        <select id="policy">
+          <option value="EXTENDED">EXTENDED</option>
+          <option value="STANDARD">STANDARD</option>
+        </select>
+      </fieldset>
+      <fieldset>
+        <legend>Cluster count and runtime</legend>
+        <div class="grid">
+          <div>
+            <label for="count">Cluster count</label>
+            <input id="count" type="number" min="1" max="1000000" step="1" value="3" required>
+          </div>
+          <div>
+            <label for="hours">Hours per cluster</label>
+            <input id="hours" type="number" min="1" max="87600" step="1" value="720" required>
+          </div>
+          <div class="full">
+            <label for="start">Window start date (00:00 UTC)</label>
+            <input id="start" type="date" min="2024-01-01" max="2099-12-31" value="2026-12-02" required aria-describedby="window-help">
+            <p id="window-help" class="note">Enter whole hours. For continuous operation, 30 days is 720 hours per cluster.</p>
+          </div>
+        </div>
+      </fieldset>
+    </form>
+    <p id="input-error" class="error" role="status" hidden></p>
+    <section class="result" id="results" aria-labelledby="results-title" hidden>
+      <h3 id="results-title">Scenario results</h3>
+      <div class="results-grid" role="status" aria-atomic="true">
+        <div class="finding">
+          <h4>Modeled control-plane charge</h4>
+          <strong id="cost"></strong>
+          <p id="cost-detail"></p>
+        </div>
+        <div class="finding">
+          <h4>Modeled extended premium</h4>
+          <strong id="premium"></strong>
+          <p id="premium-detail"></p>
+        </div>
+        <div class="finding">
+          <h4>Control-plane auto-upgrade</h4>
+          <strong id="upgrade"></strong>
+          <p id="upgrade-detail"></p>
+        </div>
+      </div>
+      <h4>Calculation breakdown</h4>
+      <ol class="breakdown">
+        <li id="step-usage"></li>
+        <li id="step-rates"></li>
+        <li id="step-window"></li>
+      </ol>
+      <p class="note"><strong>Scope:</strong> Models <strong>Regional Amazon EKS control planes</strong> only ($0.10/hr standard, $0.60/hr extended). Excludes Amazon EKS on AWS Outposts local clusters (see <a href="https://docs.aws.amazon.com/eks/latest/userguide/eks-outposts.html">EKS on Outposts cluster types</a>), EC2, Fargate, storage, networking, and other AWS charges. Under <code>STANDARD</code>, runtime after the standard-support cutoff falls outside this old-version model (it is not $0 control-plane runtime).</p>
+    </section>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/dataconvert/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Data format converter &rarr;</a>
+    <a href="/util/url-encoder/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">URL encoder and decoder &rarr;</a>
+    <a href="/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Azure Key Vault Management API Retirement Checker &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel takeaways" aria-labelledby="calendar-title">
+    <h2 id="calendar-title">Amazon EKS Kubernetes support calendar (UTC)</h2>
+    <p>Read each deadline by version and support tier. Version 1.31’s November 26, 2026 and 1.32’s March 23, 2027 dates end <strong>extended</strong> support. Version 1.35’s March 27, 2027 date ends <strong>standard</strong> support.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="calendar-title">
+      <table class="calendar">
+        <thead>
+          <tr><th scope="col">Version</th><th scope="col">Standard support ends</th><th scope="col">Extended support ends</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">1.31</th><td><time datetime="2025-11-26">2025-11-26</time></td><td><time datetime="2026-11-26">2026-11-26</time></td></tr>
+          <tr><th scope="row">1.32</th><td><time datetime="2026-03-23">2026-03-23</time></td><td><time datetime="2027-03-23">2027-03-23</time></td></tr>
+          <tr><th scope="row">1.33</th><td><time datetime="2026-07-29">2026-07-29</time></td><td><time datetime="2027-07-29">2027-07-29</time></td></tr>
+          <tr class="featured"><th scope="row">1.34</th><td><time datetime="2026-12-02">2026-12-02</time></td><td><time datetime="2027-12-02">2027-12-02</time></td></tr>
+          <tr><th scope="row">1.35</th><td><time datetime="2027-03-27">2027-03-27</time></td><td><time datetime="2028-03-27">2028-03-27</time></td></tr>
+          <tr><th scope="row">1.36</th><td><time datetime="2027-08-02">2027-08-02</time></td><td><time datetime="2028-08-02">2028-08-02</time></td></tr>
+          <tr><th scope="row">1.37</th><td><time datetime="2027-12-01">2027-12-01</time></td><td><time datetime="2028-12-01">2028-12-01</time></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">AWS starts extended-support billing at 00:00 UTC on the standard-support cutoff date for clusters that enter extended support. AWS does not guarantee an upgrade time for an individual cluster. <a href="https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html#kubernetes-release-calendar">Amazon EKS Kubernetes release calendar and lifecycle</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="policy-title">
+    <h2 id="policy-title">Policy, billing and rollout</h2>
+    <ul>
+      <li><strong>STANDARD.</strong> If the cluster still runs that minor version when standard support ends, EKS can automatically upgrade its control plane to the next supported version in standard support. This policy avoids the extended-support charge.</li>
+      <li><strong>EXTENDED.</strong> Setting this policy leaves the rate at $0.10 during standard support. A cluster that enters extended support pays $0.60 per cluster-hour. Upgrade to a version in standard support to end the premium. AWS does not let you disable extended support while the cluster is in that period. A control plane still on the version at the extended cutoff is subject to an automatic upgrade. <a href="https://docs.aws.amazon.com/eks/latest/userguide/view-upgrade-policy.html">AWS EKS upgrade policy</a> · <a href="https://docs.aws.amazon.com/eks/latest/APIReference/API_UpgradePolicyRequest.html">EKS UpgradePolicyRequest API reference</a></li>
+      <li><strong>Managed node groups, Fargate Pods and add-ons require separate action.</strong> They do not auto-upgrade simultaneously with the control plane. Update the managed node groups, perform a rolling restart of Fargate workloads, and check version compatibility before updating add-ons. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html">AWS cluster upgrade guidance</a></li>
+    </ul>
+    <p>For a 1.34 to 1.35 rollout, review node images and runtime compatibility before scheduling the upgrade. The 1.34 release notes identify containerd 2.1 and the end of new EKS-optimized Amazon Linux 2 AMIs for that version. <a href="https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions-standard.html">AWS Kubernetes release notes</a> · <a href="https://docs.aws.amazon.com/eks/latest/userguide/platform-versions.html">EKS platform version release history</a></p>
+    <p><strong>Worked example.</strong> Three clusters that remain on 1.34 in extended support for 30 days use 3 × 30 × 24 = 2,160 cluster-hours. At $0.60 per hour, the control-plane charge is $1,296. The same runtime at $0.10 is $216. The extended premium is 2,160 × $0.50 = <strong>+$1,080</strong>, excluding EC2 and networking. <a href="https://aws.amazon.com/eks/pricing/">Amazon EKS pricing</a></p>
+    <p class="note"><strong>Educational use only.</strong> This planning estimate does not constitute individualized tax, accounting or CPA advice, legal advice, or AWS cloud-support advice. Confirm the live version and support period in your AWS account and verify actual charges against your AWS bill.</p>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>When does Amazon EKS 1.34 leave standard and extended support?</summary>
+      <p>Standard support ends on December 2, 2026. Extended support ends on December 2, 2027. Both dates use UTC. For clusters that enter extended support, the higher rate begins at 00:00 UTC on December 2, 2026.</p>
+    </details>
+    <details>
+      <summary>How much extra do three EKS 1.34 clusters cost in extended support for 30 days?</summary>
+      <p>Three continuously running clusters use 2,160 cluster-hours. At $0.60 per cluster-hour the control plane costs $1,296, versus a $216 standard-rate baseline at $0.10. The incremental charge is $1,080. The estimate excludes EC2, networking and other AWS charges.</p>
+    </details>
+    <details>
+      <summary>When do STANDARD and EXTENDED trigger automatic control-plane upgrades?</summary>
+      <p>STANDARD makes an unchanged control plane eligible at the end of standard support and avoids extended-support charges. EXTENDED lets the cluster stay on that version at the higher rate until an upgrade or the end of extended support. A cluster still on the old version at that later cutoff is eligible for automatic upgrade. The cutoff does not give an exact upgrade time.</p>
+    </details>
+    <details>
+      <summary>Do managed node groups, Fargate Pods and add-ons upgrade with the EKS control plane?</summary>
+      <p>No. Update managed node groups separately, roll Fargate Pods to obtain an updated kubelet, and check compatibility before updating each add-on.</p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="related-title">
+    <h2 id="related-title">Related tools</h2>
+    <div class="links">
+      <a href="/util/">All EMFLS tools</a>
+      <a href="/util/dataconvert/">Data format converter</a>
+      <a href="/util/url-encoder/">URL encoder and decoder</a>
+    </div>
+  </section>
+</main>
+<footer>Amazon EKS upgrade planning · emfls.github.io</footer>
+<script id="checker-script">
+'use strict';
+
+const calendar = {
+  "1.31": ["2024-09-26", "2025-11-26", "2026-11-26"],
+  "1.32": ["2025-01-23", "2026-03-23", "2027-03-23"],
+  "1.33": ["2025-05-29", "2026-07-29", "2027-07-29"],
+  "1.34": ["2025-10-02", "2026-12-02", "2027-12-02"],
+  "1.35": ["2026-01-27", "2027-03-27", "2028-03-27"],
+  "1.36": ["2026-06-02", "2027-08-02", "2028-08-02"],
+  "1.37": ["2026-10-01", "2027-12-01", "2028-12-01"]
+};
+const presets = {
+  extended: ['1.34', 'EXTENDED', 3, 720, '2026-12-02'],
+  standard: ['1.34', 'STANDARD', 3, 720, '2026-12-01'],
+  expired: ['1.31', 'EXTENDED', 1, 24, '2026-11-26']
+};
+
+const standardCents = 10;
+const extendedCents = 60;
+const extraCents = extendedCents - standardCents;
+const hourMs = 3600000;
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const units = new Intl.NumberFormat('en-US');
+const money = cents => usd.format(cents / 100);
+const midnight = date => Date.parse(date + 'T00:00:00Z');
+const overlapHours = (start, end, from, to) =>
+  Math.max(0, Math.min(end, to) - Math.max(start, from)) / hourMs;
+const get = id => document.getElementById(id);
+const set = (id, value) => { get(id).textContent = value; };
+
+const form = get('checker-form');
+const version = get('version');
+const policy = get('policy');
+const count = get('count');
+const hours = get('hours');
+const start = get('start');
+const error = get('input-error');
+const results = get('results');
+
+function updateResults() {
+  const dates = calendar[version.value];
+  const valid = dates && form.checkValidity();
+  results.hidden = !valid;
+  error.hidden = Boolean(valid);
+  if (!valid) {
+    error.textContent = 'Enter a listed version, 1–1,000,000 clusters, 1–87,600 whole hours per cluster, and a UTC start date in 2024–2099.';
+    return;
+  }
+
+  const clusters = count.valueAsNumber;
+  const runtime = hours.valueAsNumber;
+  const windowStart = midnight(start.value);
+  const windowEnd = windowStart + runtime * hourMs;
+  const [release, standardEnd, extendedEnd] = dates.map(midnight);
+  const usesExtended = policy.value === 'EXTENDED';
+  const cutoff = usesExtended ? extendedEnd : standardEnd;
+  const cutoffLabel = dates[usesExtended ? 2 : 1] + ' UTC';
+  const standardHours = overlapHours(windowStart, windowEnd, release, standardEnd) * clusters;
+  const extendedHours = usesExtended
+    ? overlapHours(windowStart, windowEnd, standardEnd, extendedEnd) * clusters
+    : 0;
+  const allHours = clusters * runtime;
+  const pricedHours = standardHours + extendedHours;
+  const unpricedHours = allHours - pricedHours;
+  const cost = standardHours * standardCents + extendedHours * extendedCents;
+  const premium = extendedHours * extraCents;
+
+  set('cost', pricedHours ? money(cost) : 'No hours priced');
+  set('cost-detail', unpricedHours
+    ? units.format(pricedHours) + ' of ' + units.format(allHours) + ' cluster-hours priced.'
+    : 'All ' + units.format(allHours) + ' cluster-hours priced.');
+  set('premium', pricedHours || !usesExtended ? (premium ? '+' : '') + money(premium) : 'No hours priced');
+  set('premium-detail', usesExtended
+    ? units.format(extendedHours) + ' modeled extended cluster-hours × $0.50 (Regional control plane).'
+    : unpricedHours
+      ? 'STANDARD avoids extended charges; post-cutoff runtime is outside this old-version model (not $0).'
+      : 'STANDARD avoids extended-support charges (Regional control plane).');
+  set('upgrade', windowStart >= cutoff ? 'Eligible if still on ' + version.value
+    : windowEnd > cutoff ? 'Becomes eligible during this window' : 'Eligibility begins ' + cutoffLabel);
+  set('upgrade-detail', policy.value + ' cutoff: ' + cutoffLabel + '. AWS determines the actual upgrade timing.');
+
+  set('step-usage', units.format(clusters) + ' clusters × ' + units.format(runtime) +
+    ' hours = ' + units.format(allHours) + ' cluster-hours.');
+  set('step-rates', 'For the same runtime, the tier comparison is ' + money(allHours * standardCents) +
+    ' at $0.10 per cluster-hour and ' + money(allHours * extendedCents) +
+    ' at $0.60 per cluster-hour. The difference is +' + money(allHours * extraCents) +
+    ' if all hours qualify for extended support.');
+  set('step-window', 'In this policy window, ' +
+    units.format(standardHours) + ' standard cluster-hours × $0.10 + ' +
+    units.format(extendedHours) + ' extended cluster-hours × $0.60 = ' +
+    money(cost) + ' for the priced hours.' + (unpricedHours
+      ? ' The remaining ' + units.format(unpricedHours) +
+        ' cluster-hours fall outside the modeled policy window. For hours after the cutoff, use the observed upgrade time and resulting version to estimate charges.'
+      : ' The modeled premium over the standard rate for these hours is ' + money(premium) + '.'));
+}
+
+form.addEventListener('input', updateResults);
+form.addEventListener('change', updateResults);
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  updateResults();
+});
+for (const button of form.querySelectorAll('[data-preset]')) {
+  button.addEventListener('click', () => {
+    [version.value, policy.value, count.value, hours.value, start.value] = presets[button.dataset.preset];
+    updateResults();
+  });
+}
+updateResults();
+</script>
+</body>
+</html>

@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Cloud DSPM Shutdown (Feb 1, 2027): BigQuery Compliance Manager &amp; Sensitive Data Protection Control Mapper</title>
+<meta name="description" content="Map Google Cloud DSPM BigQuery controls to Compliance Manager and Sensitive Data Protection. Check which active findings pair on the same resource.">
+<link rel="canonical" href="https://emfls.github.io/util/google-cloud-dspm-shutdown-bigquery-controls-mapper/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Google Cloud DSPM BigQuery Control Mapper">
+<meta property="og:description" content="Map Google Cloud DSPM BigQuery controls to Compliance Manager and Sensitive Data Protection. Check which active findings pair on the same resource.">
+<meta property="og:url" content="https://emfls.github.io/util/google-cloud-dspm-shutdown-bigquery-controls-mapper/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Google Cloud DSPM BigQuery Control Mapper">
+<meta name="twitter:description" content="Map Google Cloud DSPM BigQuery controls to Compliance Manager and Sensitive Data Protection. Check which active findings pair on the same resource.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-QP5Q67GE5B')</script>
+<script>
+let adsEnabled = false;
+if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+  const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+  const loopback = hostname === 'localhost' || hostname.endsWith('.localhost') ||
+    /^127(?:\.\d{1,3}){3}$/.test(hostname) || hostname === '[::1]' ||
+    /^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+  if (!loopback) {
+    adsEnabled = true;
+    for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+      const hint = document.createElement('link');
+      hint.rel = 'preconnect';
+      hint.href = origin;
+      hint.crossOrigin = '';
+      document.head.append(hint);
+    }
+    const adScript = document.createElement('script');
+    adScript.async = true;
+    adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+    adScript.crossOrigin = 'anonymous';
+    document.head.append(adScript);
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Google Cloud DSPM Shutdown (Feb 1, 2027): BigQuery Compliance Manager & Sensitive Data Protection Control Mapper",
+      "url": "https://emfls.github.io/util/google-cloud-dspm-shutdown-bigquery-controls-mapper/",
+      "description": "Map Google Cloud DSPM BigQuery controls to Compliance Manager and Sensitive Data Protection. Check which active findings pair on the same resource.",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "EMFLS",
+          "item": "https://emfls.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Tools",
+          "item": "https://emfls.github.io/util/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Google Cloud DSPM Control Mapper",
+          "item": "https://emfls.github.io/util/google-cloud-dspm-shutdown-bigquery-controls-mapper/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "When does Google Cloud DSPM shut down?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Google lists September 14, 2026 as the DSPM deprecation date. The November 5, 2026 release notes say DSPM is unavailable to new organizations. DSPM shuts down on or after February 1, 2027. The separate SCC Enterprise tier shuts down on or after May 21, 2027."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a BigQuery table CMEK finding prove that the table contains sensitive data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. BIGQUERY_TABLE_CMEK_DISABLED identifies a table without a customer-managed encryption key. Correlate it with an ACTIVE DATA_SENSITIVITY finding on the same table and check the reported sensitivity level."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a table sensitivity finding be paired with a public dataset finding?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A table and its parent dataset have different resource names. For the documented public-dataset mapping, pair ACTIVE PUBLIC_DATASET and DATA_SENSITIVITY findings on the same dataset. Investigate child table profiles separately."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens to custom controls and historical DSPM findings?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Verify each custom control against its actual policy, resource scope and replacement evidence. Historical DSPM findings are not automatically migrated into the replacement findings. Export the evidence you need to retain before shutdown."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  .tool-shell, footer { word-break: keep-all; overflow-wrap: anywhere; }
+  .tool-shell [hidden] { display: none; }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .takeaways { border-inline-start: 5px solid #60a5fa; }
+  .tool-shell :is(fieldset, .grid > *, .actions > *, .links > *) { min-width: 0; }
+  .tool-shell select { min-width: 0; max-width: 100%; }
+  fieldset { margin: 16px 0 0; padding: 12px; border: 1px solid #d9e0ea; border-radius: 10px; }
+  legend { padding-inline: 4px; color: #173f8a; font-weight: 800; }
+  .control { margin-top: 16px; }
+  .result { white-space: normal; }
+  .result h3 { margin-top: 0; }
+  .finding { border-inline-start: 4px solid #2563eb; background: #fff; border-radius: 8px; padding: 12px; }
+  .finding h4 { margin: 0 0 6px; }
+  .finding p { margin: 4px 0; }
+  .steps { padding-inline-start: 1.4rem; }
+  .steps li + li { margin-top: 6px; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 36px auto; text-align: center; }
+  .ad-label { height: 28px; font: 12px/20px system-ui,sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins { width: 100%; height: 250px; }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>Google Cloud DSPM Shutdown (Feb 1, 2027): BigQuery Compliance Manager &amp; Sensitive Data Protection Control Mapper</h1>
+    <p>Map legacy BigQuery controls to two sources of evidence. Compliance Manager identifies the configuration issue. Sensitive Data Protection supplies the sensitivity signal for that same resource.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="mapper-title">
+    <h2 id="mapper-title">Map a BigQuery control</h2>
+    <p class="note">Use the findings you already reviewed in Security Command Center (SCC). The mapper uses dropdowns only and collects zero Google Cloud project IDs, resource names, credentials, or keys.</p>
+    <noscript><p>Enable JavaScript to use the mapper. The worked examples below also show the mappings.</p></noscript>
+    <div id="mapper" hidden>
+      <p id="preset-label"><strong>Load a worked scenario</strong></p>
+      <div class="actions" role="group" aria-labelledby="preset-label">
+        <button type="button" class="secondary" data-preset="table">Sensitive table without CMEK</button>
+        <button type="button" class="secondary" data-preset="public">Public sensitive dataset</button>
+        <button type="button" class="secondary" data-preset="dataset">Dataset CMEK finding only</button>
+      </div>
+      <div class="control">
+        <label for="control">Legacy DSPM control</label>
+        <select id="control">
+          <option value="table">Sensitive table without CMEK</option>
+          <option value="public">Publicly accessible sensitive dataset</option>
+          <option value="dataset">Sensitive dataset without default CMEK</option>
+          <option value="custom">Custom or advanced DSPM control</option>
+        </select>
+      </div>
+      <fieldset id="evidence">
+        <legend>Evidence from SCC</legend>
+        <div class="grid">
+          <div>
+            <label for="configuration">Configuration finding</label>
+            <select id="configuration">
+              <option value="unknown">Unverified or missing</option>
+              <option value="active">ACTIVE</option>
+              <option value="inactive">INACTIVE</option>
+            </select>
+          </div>
+          <div>
+            <label for="sensitivity">Sensitivity finding</label>
+            <select id="sensitivity">
+              <option value="unknown">Unverified or missing</option>
+              <option value="active">ACTIVE, sensitivity confirmed</option>
+              <option value="unconfirmed">ACTIVE, sensitivity unconfirmed</option>
+              <option value="inactive">INACTIVE</option>
+            </select>
+          </div>
+          <div class="full">
+            <label for="resource-match">Do the resource names match exactly?</label>
+            <select id="resource-match">
+              <option value="unknown">Match unverified</option>
+              <option value="same">Same resource</option>
+              <option value="different">Different resources</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+      <section class="result" aria-labelledby="result-title">
+        <h3 id="result-title">Result</h3>
+        <p id="verdict" role="status"></p>
+        <div class="grid" id="finding-cards">
+          <article class="finding">
+            <h4>Compliance Manager</h4>
+            <p><code id="configuration-code"></code></p>
+            <p id="configuration-detail"></p>
+          </article>
+          <article class="finding">
+            <h4>Sensitive Data Protection</h4>
+            <p><code>DATA_SENSITIVITY</code></p>
+            <p id="sensitivity-detail"></p>
+          </article>
+        </div>
+        <h4>How to verify the mapping</h4>
+        <ol class="steps">
+          <li id="check-configuration"></li>
+          <li id="check-sensitivity"></li>
+          <li id="check-resource"></li>
+        </ol>
+      </section>
+    </div>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/unix-timestamp/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Unix timestamp converter &rarr;</a>
+    <a href="/util/url-encoder/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">URL encoder and decoder &rarr;</a>
+    <a href="/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Azure Key Vault Management API Retirement Checker &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel takeaways" aria-labelledby="timeline-title">
+    <h2 id="timeline-title">DSPM and SCC Enterprise shutdown dates</h2>
+    <ul class="steps">
+      <li><strong><time datetime="2026-09-14">September 14, 2026</time>.</strong> Google announced the DSPM deprecation.</li>
+      <li><strong><time datetime="2026-11-05">November 5, 2026</time>.</strong> The SCC release notes report that DSPM is no longer available to new organizations. Previously enabled organizations retain access until shutdown.</li>
+      <li><strong>On or after <time datetime="2027-02-01">February 1, 2027</time>.</strong> DSPM shuts down.</li>
+      <li><strong>On or after <time datetime="2027-05-21">May 21, 2027</time>.</strong> The separate SCC Enterprise service tier shuts down. Google says Enterprise organizations move to Premium by default.</li>
+    </ul>
+    <p class="note"><a href="https://docs.cloud.google.com/security-command-center/docs/deprecations">SCC deprecation schedule</a> · <a href="https://docs.cloud.google.com/security-command-center/docs/release-notes#November_05_2026">SCC release notes for November 5, 2026</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="examples-title">
+    <h2 id="examples-title">Worked BigQuery examples</h2>
+    <ol class="steps">
+      <li><strong>Table without CMEK.</strong> One active <code>BIGQUERY_TABLE_CMEK_DISABLED</code> finding plus one active <code>DATA_SENSITIVITY</code> finding confirming sensitive data on that same table gives one comparable match for <code>SENSITIVE_DATA_BIGQUERY_TABLE_CMEK_DISABLED</code>. CMEK means customer-managed encryption key.</li>
+      <li><strong>Public dataset.</strong> If three datasets have active <code>PUBLIC_DATASET</code> findings and only two have active <code>DATA_SENSITIVITY</code> findings confirming sensitive data on the same datasets, two of the three match <code>SENSITIVE_DATA_PUBLIC_DATASET</code>. The third still has a public-access finding and needs sensitivity verification.</li>
+      <li><strong>Dataset without default CMEK.</strong> One active <code>DATASET_CMEK_DISABLED</code> finding and zero verified sensitivity findings yield zero confirmed pairs and leave sensitivity unresolved. A qualifying <code>DATA_SENSITIVITY</code> finding on that dataset supplies the second signal for <code>SENSITIVE_DATA_DATASET_CMEK_DISABLED</code>.</li>
+    </ol>
+    <p>Check that both findings are <code>ACTIVE</code> and compare the full resource name at the correct table or dataset level. In BigQuery findings exports, correlate on <code>resource_name</code>. Check that both signals describe the current resource state and verify scanning coverage when evidence is missing.</p>
+    <p class="note">These mappings come from the Premium and Enterprise DSPM Data security and privacy essentials framework. Verify control availability and scan scope for your SCC tier. <a href="https://docs.cloud.google.com/security-command-center/docs/dspm-data-security#data_security_and_privacy_essentials_framework_baseline_controls">Google Cloud baseline mapping</a> · <a href="https://docs.cloud.google.com/security-command-center/docs/dspm-data-security#correlate_findings_from_compliance_manager_and_sensitive_data_protection">Google Cloud finding correlation</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="migration-title">
+    <h2 id="migration-title">Custom controls and audit evidence</h2>
+    <p>Verify custom DSPM controls per resource. Record the policy revision, scope, thresholds and exceptions. For each in-scope asset, confirm the replacement detector or enforcement mechanism and test that it applies the intended policy. Track uncovered assets explicitly.</p>
+    <p>Historical DSPM findings are not automatically migrated. Export the findings you need for audit or incident review before shutdown. Preserve their original categories, timestamps and resource references in an approved evidence store. Keep those records distinct from new replacement findings. <a href="https://docs.cloud.google.com/security-command-center/docs/dspm-data-security#advanced_data_governance_and_security_cloud_controls">Google Cloud advanced controls</a> · <a href="https://docs.cloud.google.com/security-command-center/docs/bulk-exports-to-big-query">SCC bulk export guide</a></p>
+    <p>Where GDPR applies, Regulation (EU) 2016/679 Article 32(1) requires technical and organisational measures appropriate to the risk and lists encryption as appropriate. A correlated finding can inform that assessment. Determining compliance requires evaluating the processing context and applicable obligations. <a href="https://eur-lex.europa.eu/eli/reg/2016/679/2016-05-04/eng/pdf">Official GDPR text, Article 32</a></p>
+    <p class="note"><strong>Educational use only.</strong> This tool does not provide individualized tax, accounting, legal, or cloud-support advice. It does not replace advice from a CPA, legal counsel, or Google Cloud Support.</p>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>When does Google Cloud DSPM shut down?</summary>
+      <p>Google lists September 14, 2026 as the DSPM deprecation date. The November 5, 2026 release notes say DSPM is unavailable to new organizations. DSPM shuts down on or after February 1, 2027. The separate SCC Enterprise tier shuts down on or after May 21, 2027.</p>
+    </details>
+    <details>
+      <summary>Does a BigQuery table CMEK finding prove that the table contains sensitive data?</summary>
+      <p>No. BIGQUERY_TABLE_CMEK_DISABLED identifies a table without a customer-managed encryption key. Correlate it with an ACTIVE DATA_SENSITIVITY finding on the same table and check the reported sensitivity level.</p>
+    </details>
+    <details>
+      <summary>Can a table sensitivity finding be paired with a public dataset finding?</summary>
+      <p>A table and its parent dataset have different resource names. For the documented public-dataset mapping, pair ACTIVE PUBLIC_DATASET and DATA_SENSITIVITY findings on the same dataset. Investigate child table profiles separately.</p>
+    </details>
+    <details>
+      <summary>What happens to custom controls and historical DSPM findings?</summary>
+      <p>Verify each custom control against its actual policy, resource scope and replacement evidence. Historical DSPM findings are not automatically migrated into the replacement findings. Export the evidence you need to retain before shutdown.</p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="related-title">
+    <h2 id="related-title">More EMFLS tools</h2>
+    <div class="links">
+      <a href="/util/">All EMFLS tools</a>
+      <a href="/util/unix-timestamp/">Unix timestamp converter</a>
+      <a href="/util/url-encoder/">URL encoder and decoder</a>
+    </div>
+  </section>
+</main>
+<footer>BigQuery control mapper · emfls.github.io</footer>
+<script id="mapper-script">
+'use strict';
+
+const controls = {
+  table: {
+    category: 'BIGQUERY_TABLE_CMEK_DISABLED',
+    legacy: 'SENSITIVE_DATA_BIGQUERY_TABLE_CMEK_DISABLED',
+    resource: 'table',
+    detail: 'Identifies a table without a customer-managed encryption key.'
+  },
+  public: {
+    category: 'PUBLIC_DATASET',
+    legacy: 'SENSITIVE_DATA_PUBLIC_DATASET',
+    resource: 'dataset',
+    detail: 'Identifies a publicly accessible dataset.'
+  },
+  dataset: {
+    category: 'DATASET_CMEK_DISABLED',
+    legacy: 'SENSITIVE_DATA_DATASET_CMEK_DISABLED',
+    resource: 'dataset',
+    detail: 'Identifies a dataset without a default customer-managed encryption key.'
+  }
+};
+
+const presets = {
+  table: { sensitivity: 'active', match: 'same' },
+  public: { sensitivity: 'active', match: 'same' },
+  dataset: { sensitivity: 'unknown', match: 'unknown' }
+};
+
+const get = id => document.getElementById(id);
+const mapper = get('mapper');
+const control = get('control');
+const configuration = get('configuration');
+const sensitivity = get('sensitivity');
+const resourceMatch = get('resource-match');
+
+function baselineVerdict(mapping, configurationState, sensitivityState, match) {
+  if (configurationState !== 'active') {
+    return 'No comparable match. Verify that the configuration finding is ACTIVE.';
+  }
+  if (sensitivityState !== 'active') {
+    return 'Configuration issue only. Verify an ACTIVE sensitivity finding and its reported level.';
+  }
+  if (match === 'different') {
+    return 'Resource mismatch. The two findings describe different resources.';
+  }
+  if (match !== 'same') {
+    return 'Resource match unverified. Compare both full resource names.';
+  }
+  return 'Comparable DSPM condition for ' + mapping.legacy + '.';
+}
+
+function render() {
+  const mapping = controls[control.value];
+  get('evidence').hidden = !mapping;
+  get('finding-cards').hidden = !mapping;
+
+  if (!mapping) {
+    get('verdict').textContent = 'Manual verification required for a custom or advanced DSPM control.';
+    get('check-configuration').textContent = 'Inventory the original policy, revision, scope, thresholds and exceptions.';
+    get('check-sensitivity').textContent = 'Identify the replacement evidence each rule requires and test it per resource.';
+    get('check-resource').textContent = 'Record gaps and preserve original findings separately from replacement evidence.';
+    return;
+  }
+
+  get('configuration-code').textContent = mapping.category;
+  get('configuration-detail').textContent = mapping.detail;
+  get('sensitivity-detail').textContent = 'Reports the assessed data sensitivity for the same BigQuery ' + mapping.resource + '. Review the reported level.';
+  get('verdict').textContent = baselineVerdict(mapping, configuration.value, sensitivity.value, resourceMatch.value);
+  get('check-configuration').textContent = 'Find an ACTIVE ' + mapping.category + ' finding from Compliance Manager at ' + mapping.resource + ' scope.';
+  get('check-sensitivity').textContent = 'Find an ACTIVE DATA_SENSITIVITY finding from Sensitive Data Protection and verify that its level indicates sensitive data.';
+  get('check-resource').textContent = 'Compare the full resource_name values in the findings export. Both must identify the same ' + mapping.resource + '.';
+}
+
+control.addEventListener('change', () => {
+  configuration.value = 'unknown';
+  sensitivity.value = 'unknown';
+  resourceMatch.value = 'unknown';
+  render();
+});
+get('evidence').addEventListener('change', render);
+for (const button of mapper.querySelectorAll('[data-preset]')) {
+  button.addEventListener('click', () => {
+    const preset = presets[button.dataset.preset];
+    control.value = button.dataset.preset;
+    configuration.value = 'active';
+    sensitivity.value = preset.sensitivity;
+    resourceMatch.value = preset.match;
+    render();
+  });
+}
+render();
+mapper.hidden = false;
+</script>
+</body>
+</html>
