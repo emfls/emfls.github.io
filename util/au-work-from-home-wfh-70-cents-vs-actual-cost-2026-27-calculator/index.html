@@ -191,12 +191,25 @@
     <form id="calculator" novalidate>
       <fieldset>
         <legend>Hours and taxable income</legend>
+        <div style="margin-bottom:12px;">
+          <label for="fixedEligible">Did you incur eligible additional running expenses because you worked from home, and do you have records of the hours and those expenses?</label>
+          <select id="fixedEligible">
+            <option value="not_sure" selected>Not sure (show conditional planning figures only — no eligible badge)</option>
+            <option value="yes">Yes — incurred eligible additional running expenses &amp; kept actual full-year hours + expense records</option>
+            <option value="no">No — no eligible additional running expenses incurred (or required records missing)</option>
+          </select>
+          <p class="note" style="margin-top:6px;">ATO fixed-rate eligibility requires incurring eligible additional running costs from working at home plus contemporaneous full-year actual-hours records (not estimated hours alone) and at least one record per covered expense. The 70¢/hr rate is confirmed through 2025–26 and assumed for 2026–27.</p>
+        </div>
         <div class="grid">
           <div><label for="days">WFH days per week</label><input id="days" type="number" inputmode="decimal" min="0" max="7" step="any" value="3" required></div>
           <div><label for="hours">Hours per WFH day</label><input id="hours" type="number" inputmode="decimal" min="0" max="24" step="any" value="8" required></div>
           <div><label for="weeks">Weeks worked from home</label><input id="weeks" type="number" inputmode="decimal" min="0" max="52.14" step="any" value="48" required></div>
           <div><label for="logged">Logged annual WFH hours (optional)</label><input id="logged" aria-describedby="hours-help" type="number" inputmode="decimal" min="0" max="8760" step="any" value=""></div>
-          <div><label for="income">Taxable income before WFH (A$)</label><input id="income" type="number" inputmode="decimal" min="0" max="1000000000" step="any" value="90000" required></div>
+          <div style="grid-column:1 / -1;">
+            <label for="income">Taxable income before the deductions entered below (A$)</label>
+            <p class="note" id="income-help" style="margin:4px 0 6px;">Enter income before this WFH claim and before the other covered work deductions you enter below. If your starting figure already deducts those other expenses, add them back here first (do not add back unrelated non-covered deductions).</p>
+            <input id="income" aria-describedby="income-help" type="number" inputmode="decimal" min="0" max="1000000000" step="any" value="90000" required>
+          </div>
           <div><label for="levy">Medicare levy</label><select id="levy"><option value="0.02">Standard 2% scenario</option><option value="0">Income tax only</option></select></div>
         </div>
         <div style="margin-top:12px;">
@@ -209,7 +222,11 @@
         </div>
         <div class="grid energy-fields" id="standard-eligible-fields" hidden>
           <div><label for="eligibleLabourIncome">Confirmed eligible assessable labour income L (A$)</label><input id="eligibleLabourIncome" type="number" inputmode="decimal" min="0" max="1000000000" step="any" value="90000" required></div>
-          <div><label for="otherCoveredClaims">Other covered work deductions already claimed D (A$)</label><input id="otherCoveredClaims" type="number" inputmode="decimal" min="0" max="1000000000" step="any" value="0" required></div>
+          <div>
+            <label for="otherCoveredClaims">Other covered work deductions already claimed D (A$)</label>
+            <p class="note" id="other-claims-help" style="margin:4px 0 6px;">Do not deduct the same covered expenses twice: make sure the taxable income entered above is before subtracting D.</p>
+            <input id="otherCoveredClaims" aria-describedby="other-claims-help" type="number" inputmode="decimal" min="0" max="1000000000" step="any" value="0" required>
+          </div>
         </div>
         <p class="note" id="hours-help">Logged hours override the weekly schedule. Use your actual full-year log when lodging a fixed-rate claim.</p>
       </fieldset>
