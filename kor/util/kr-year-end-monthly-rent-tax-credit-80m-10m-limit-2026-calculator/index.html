@@ -185,7 +185,7 @@ details .calc-grid{margin:10px 0 0}
   <article>
     <header class="hero">
       <h1>2026 연말정산 월세 세액공제(총급여 8,000만 원·한도 1,000만 원) 15%·17% 환급액 &amp; 현금영수증 비교 계산기</h1>
-      <p>2026년에 낸 월세 중 최대 1,000만 원에 국세 공제율 15% 또는 17%를 적용합니다. 세액공제 요건을 충족하지 못했다면 월세 현금영수증으로 세금이 얼마나 줄어드는지 확인해 보세요.</p>
+      <p>2026년 임차일수에 해당하는 적격 월세 중 최대 1,000만 원에 국세 공제율 15% 또는 17%를 적용합니다. 세액공제 요건을 충족하지 못했다면 월세 현금영수증으로 세금이 얼마나 줄어드는지 확인해 보세요.</p>
     </header>
     <div class="layout">
       <section class="section" aria-labelledby="calculator">
@@ -246,20 +246,62 @@ details .calc-grid{margin:10px 0 0}
               </select>
             </div>
             <div class="calc-field">
+              <label for="credit-mode">세액공제 월세 산정 방식</label>
+              <select id="credit-mode" aria-describedby="mode-help">
+                <option value="direct" selected>직접 입력 · 2026년 이체액에서 제외분 차감</option>
+                <option value="prorate">계약일수 안분 계산 · 선납·중도 이사·2건 합산 (시행령 제95조 제3항)</option>
+              </select>
+              <small id="mode-help">선납·후납 월세는 조세특례제한법 시행령 제95조 제3항(계약 전체 월세 ÷ 계약일수 × 2026년 적격 임차일수)으로 안분합니다.</small>
+            </div>
+            <div class="calc-field" id="direct-rent-wrap">
               <label for="rent">2026년 실제 이체한 월세 합계 (원)</label>
               <input id="rent" type="text" inputmode="numeric" maxlength="15" autocomplete="off" required aria-describedby="rent-help">
-              <small id="rent-help">보증금과 관리비를 빼세요. 전입 전 월세 등 주소 요건을 충족하지 못한 금액은 아래에서 뺄 수 있습니다.</small>
+              <small id="rent-help">보증금과 관리비는 처음부터 빼세요. 1년치 선납 등 타년도 임차분이나 전입 전 월세는 아래 제외 칸에서 빼거나 ‘계약일수 안분 계산’을 선택하세요(전년도 선납 등으로 2026년 귀속분이 올해 이체액을 넘으면 안분 계산 모드를 쓰세요).</small>
             </div>
-            <div class="calc-field">
-              <label for="excluded">세액공제 요건을 충족하지 못한 월세 (원)</label>
+            <div class="calc-field" id="direct-excluded-wrap">
+              <label for="excluded">타년도 귀속·전입 전 등 세액공제 제외 월세 (원)</label>
               <input id="excluded" type="text" inputmode="numeric" maxlength="15" autocomplete="off" aria-describedby="excluded-help">
-              <small id="excluded-help">해당 금액이 있을 때 입력하세요. 현금영수증 비교에는 연간 월세 전액을 씁니다.</small>
+              <small id="excluded-help">예: 2026.12.01~2027.11.30 계약분 730만 원을 2026.12.01 선납 시 2026년 귀속분은 62만 원(31/365일)이므로 타년도 귀속 668만 원을 제외합니다(전입 전 월세·보증금과 이중 차감 주의).</small>
+            </div>
+          </div>
+          <div id="prorate-wrap" hidden style="margin-top:12px;padding:12px;border:1px solid #30363d;border-radius:10px;">
+            <p class="estimate-note" style="margin-top:0;"><strong>계약일수 안분 계산 (계약 시작일·종료일 모두 포함한 총 일수 기준):</strong> 전입신고·주소·무주택 요건을 충족한 2026년 임차일수만 넣으세요. 보증금·관리비는 제외하며, 두 계약을 합산할 때 2026년 임차기간이 서로 겹치지 않아야 합니다(합산 365일 이내).</p>
+            <div class="calc-grid">
+              <div class="calc-field">
+                <label for="c1-total">계약 A · 계약기간 전체 월세 합계 (원)</label>
+                <input id="c1-total" type="text" inputmode="numeric" maxlength="15" autocomplete="off" disabled>
+              </div>
+              <div class="calc-field">
+                <label for="c1-days">계약 A · 전체 계약일수 (일, 예: 365)</label>
+                <input id="c1-days" type="text" inputmode="numeric" maxlength="5" autocomplete="off" disabled>
+              </div>
+              <div class="calc-field">
+                <label for="c1-2026">계약 A · 2026년 적격 임차일수 (일, 0~365)</label>
+                <input id="c1-2026" type="text" inputmode="numeric" maxlength="3" autocomplete="off" disabled>
+              </div>
+              <div class="calc-field">
+                <label for="c2-total">계약 B (선택, 이사 시) · 전체 월세 합계 (원)</label>
+                <input id="c2-total" type="text" inputmode="numeric" maxlength="15" autocomplete="off" disabled>
+              </div>
+              <div class="calc-field">
+                <label for="c2-days">계약 B (선택) · 전체 계약일수 (일)</label>
+                <input id="c2-days" type="text" inputmode="numeric" maxlength="5" autocomplete="off" disabled>
+              </div>
+              <div class="calc-field">
+                <label for="c2-2026">계약 B (선택) · 2026년 적격 임차일수 (일)</label>
+                <input id="c2-2026" type="text" inputmode="numeric" maxlength="3" autocomplete="off" disabled>
+              </div>
             </div>
           </div>
           <details id="cash-inputs">
             <summary>현금영수증 비교에 필요한 추가 입력</summary>
-            <p class="estimate-note">월세를 뺀 공제 대상 결제액을 입력하세요. 빈 결제액은 0원으로 계산합니다. 아래 비교는 입력한 월세 전액을 본인의 소득공제용 현금영수증으로 인정받는 경우를 가정합니다.</p>
+            <p class="estimate-note">월세를 뺀 공제 대상 결제액을 입력하세요. 빈 결제액은 0원으로 계산합니다. 현금영수증 비교 금액은 홈택스 실제 발급내역에서 확인한 2026년 소득공제 대상 금액을 따로 넣을 수 있으며(비워 두면 직접 입력 모드의 2026년 실제 이체 월세 사용), 세액공제를 받는 월세와 중복 적용할 수 없습니다.</p>
             <div class="calc-grid">
+              <div class="calc-field">
+                <label for="cash-rent">현금영수증 비교용 월세 발급액 (원, 선택)</label>
+                <input id="cash-rent" type="text" inputmode="numeric" maxlength="15" autocomplete="off" aria-describedby="cash-rent-help">
+                <small id="cash-rent-help">홈택스 발급내역 기준 금액(미입력 시 직접 입력한 2026년 이체 월세 적용; 선납분 전액의 당해 현금영수증 인정 여부를 자동 보장하지 않음)</small>
+              </div>
               <div class="calc-field"><label for="credit">일반 신용카드 사용액 (원)</label><input id="credit" type="text" inputmode="numeric" maxlength="15" autocomplete="off"></div>
               <div class="calc-field"><label for="debit">일반 체크카드·현금영수증 사용액 (원)</label><input id="debit" type="text" inputmode="numeric" maxlength="15" autocomplete="off"></div>
               <div class="calc-field"><label for="market">전통시장·대중교통 사용액 (원)</label><input id="market" type="text" inputmode="numeric" maxlength="15" autocomplete="off"></div>
@@ -397,8 +439,9 @@ details .calc-grid{margin:10px 0 0}
   const results = get('results');
   const formatter = new Intl.NumberFormat('ko-KR', {maximumFractionDigits: 2});
   const won = amount => formatter.format(amount) + '원';
-  const moneyIds = ['salary', 'rent', 'excluded', 'spouse-rent', 'credit', 'debit', 'market', 'culture', 'tax-base'];
+  const moneyIds = ['salary', 'rent', 'excluded', 'spouse-rent', 'c1-total', 'c1-days', 'c1-2026', 'c2-total', 'c2-days', 'c2-2026', 'cash-rent', 'credit', 'debit', 'market', 'culture', 'tax-base'];
   const choiceIds = ['income', 'household', 'address', 'home', 'contract'];
+  const prorateIds = ['c1-total', 'c1-days', 'c1-2026', 'c2-total', 'c2-days', 'c2-2026'];
   const rentLimit = 10_000_000;
 
   function readWon(field) {
@@ -470,9 +513,18 @@ details .calc-grid{margin:10px 0 0}
 
   function render(submitted = false) {
     const spouse = get('household').value === 'spouse';
+    const isProrate = get('credit-mode').value === 'prorate';
     get('spouse-field').hidden = !spouse;
     get('spouse-rent').disabled = !spouse;
     get('spouse-rent').required = spouse;
+    get('direct-rent-wrap').hidden = isProrate;
+    get('direct-excluded-wrap').hidden = isProrate;
+    get('rent').disabled = isProrate;
+    get('rent').required = !isProrate;
+    get('excluded').disabled = isProrate;
+    get('prorate-wrap').hidden = !isProrate;
+    for (const id of prorateIds) get(id).disabled = !isProrate;
+    for (const id of ['c1-total', 'c1-days', 'c1-2026']) get(id).required = isProrate;
     get('culture').disabled = readWon(get('salary')) > 70_000_000;
     const amounts = Object.fromEntries(moneyIds.map(id => [id, get(id).disabled ? null : readWon(get(id))]));
     const activeFields = [...moneyIds, ...choiceIds].map(get).filter(field => !field.disabled);
@@ -481,27 +533,45 @@ details .calc-grid{margin:10px 0 0}
     get('calc-status').textContent = '';
     get('form-error').textContent = '';
 
+    const c2Any = isProrate && ['c2-total', 'c2-days', 'c2-2026'].some(id => amounts[id] !== null);
+    const c2Incomplete = c2Any && ['c2-total', 'c2-days', 'c2-2026'].some(id => amounts[id] === null);
+
     const invalid = activeFields.find(field => {
       const value = amounts[field.id];
       return Number.isNaN(value) || (field.id === 'salary' && value === 0)
         || (field.id === 'excluded' && value !== null && amounts.rent !== null && value > amounts.rent)
+        || ((field.id === 'c1-days' || (c2Any && field.id === 'c2-days')) && value !== null && value < 1)
+        || (field.id === 'c1-2026' && value !== null && ((amounts['c1-days'] !== null && value > amounts['c1-days']) || value > 365))
+        || (c2Any && field.id === 'c2-2026' && value !== null && ((amounts['c2-days'] !== null && value > amounts['c2-days']) || value > 365))
         || (submitted && field.required && !field.value.trim());
     });
-    if (invalid) {
-      invalid.setAttribute('aria-invalid', 'true');
-      const message = invalid.id === 'excluded' && amounts.excluded > amounts.rent
-        ? '세액공제 요건을 충족하지 못한 월세는 연간 월세 합계 이하여야 합니다.'
-        : invalid.labels[0].textContent + ' 항목을 확인하세요. 금액은 원 단위 정수로 입력합니다.';
+    if (invalid || c2Incomplete || (isProrate && (amounts['c1-2026'] ?? 0) + (amounts['c2-2026'] ?? 0) > 365)) {
+      const errField = invalid || (c2Incomplete ? get(['c2-total', 'c2-days', 'c2-2026'].find(id => amounts[id] === null)) : get('c2-2026'));
+      errField.setAttribute('aria-invalid', 'true');
+      const message = errField.id === 'excluded' && amounts.excluded > amounts.rent
+        ? '세액공제 제외 월세는 2026년 실제 이체 월세 합계 이하여야 합니다.'
+        : isProrate && (amounts['c1-2026'] ?? 0) + (amounts['c2-2026'] ?? 0) > 365
+        ? '두 계약의 2026년 적격 임차일수 합계는 365일을 넘을 수 없습니다(중복 기간 합산 불가).'
+        : c2Incomplete
+        ? '계약 B를 합산하려면 계약 B의 전체 월세, 계약일수, 2026년 임차일수를 모두 입력하세요.'
+        : (errField.id.endsWith('-days') || errField.id.endsWith('-2026'))
+        ? '계약일수(1일 이상)와 2026년 적격 임차일수(0~계약일수, 최대 365일)를 확인하세요.'
+        : errField.labels[0].textContent + ' 항목을 확인하세요. 금액·일수는 정수로 입력합니다.';
       get('form-error').textContent = message;
       if (submitted) {
-        if (invalid.closest('details')) invalid.closest('details').open = true;
-        invalid.focus();
+        if (errField.closest('details')) errField.closest('details').open = true;
+        errField.focus();
       }
       return false;
     }
     if (activeFields.some(field => field.required && !field.value.trim())) return false;
 
     const {salary, rent, excluded} = amounts;
+    const c1Share = isProrate ? Math.floor(amounts['c1-total'] * amounts['c1-2026'] / amounts['c1-days']) : 0;
+    const c2Share = isProrate && c2Any ? Math.floor(amounts['c2-total'] * amounts['c2-2026'] / amounts['c2-days']) : 0;
+    const netCreditRent = isProrate ? (c1Share + c2Share) : (rent - (excluded ?? 0));
+    const cashRentBasis = amounts['cash-rent'] !== null ? amounts['cash-rent'] : (isProrate ? 0 : rent);
+
     const income = get('income').value;
     const earned = income === 'wage' ? wageIncome(salary) : null;
     const lowIncome = income === 'low' || (earned !== null && earned <= 45_000_000);
@@ -516,9 +586,15 @@ details .calc-grid{margin:10px 0 0}
 
     const rate = reasons.length ? 0 : salary <= 55_000_000 && lowIncome ? 17 : 15;
     const available = Math.max(0, rentLimit - (amounts['spouse-rent'] ?? 0));
-    const eligibleRent = Math.min(rent - (excluded ?? 0), available);
+    const eligibleRent = Math.min(netCreditRent, available);
     const national = Math.floor(eligibleRent * rate / 100);
-    const cash = calculateCash(salary, rent, amounts, Number(get('children').value));
+    const cash = calculateCash(salary, cashRentBasis, amounts, Number(get('children').value));
+
+    const creditStepLabel = isProrate
+      ? '계약일수 안분 귀속 월세 합계 ' + won(netCreditRent) + (c2Any ? ' (계약 A ' + won(c1Share) + ' + 계약 B ' + won(c2Share) + ')' : '')
+        + '에 ' + won(available) + ' 한도를 적용하면 ' + won(eligibleRent) + '입니다. 여기에 국세 ' + rate + '%를 곱하면 ' + won(national) + '입니다.'
+      : '연간 월세에서 제외분을 빼고 ' + won(available) + ' 한도를 적용하면 '
+        + won(eligibleRent) + '입니다. 여기에 국세 ' + rate + '%를 곱하면 ' + won(national) + '입니다.';
 
     const values = {
       'credit-result': rate ? won(national) + ' · ' + rate + '%' : '0원 · 요건 미충족',
@@ -528,8 +604,7 @@ details .calc-grid{margin:10px 0 0}
         : won(cash.saving) + ' (국세) / 약 ' + won(cash.saving + Math.round(cash.saving / 10)) + ' (지방세 포함)',
       'step-eligibility': '월세 세액공제 요건 · ' + (reasons.join(', ') || '입력 기준 충족')
         + (earned === null ? '' : ' · 근로소득금액 ' + won(earned)),
-      'step-credit': rate ? '연간 월세에서 제외분을 빼고 ' + won(available) + ' 한도를 적용하면 '
-        + won(eligibleRent) + '입니다. 여기에 국세 ' + rate + '%를 곱하면 ' + won(national) + '입니다.'
+      'step-credit': rate ? creditStepLabel
         : '세액공제 요건을 충족하지 않아 국세 공제율을 적용하지 않았습니다.',
       'step-threshold': '총급여 25%인 ' + won(cash.threshold) + '을 공제율이 낮은 사용액부터 차감했습니다. 기본한도 '
         + won(cash.baseLimit) + '와 시장·교통 등 추가한도를 적용한 카드 소득공제액은 월세 포함 전 '
@@ -547,6 +622,7 @@ details .calc-grid{margin:10px 0 0}
   }
 
   form.addEventListener('input', () => render());
+  form.addEventListener('change', () => render());
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (render(true)) get('result-heading').focus();
@@ -558,6 +634,7 @@ details .calc-grid{margin:10px 0 0}
   for (const button of form.querySelectorAll('[data-preset]')) {
     button.addEventListener('click', () => {
       const preset = presets[Number(button.dataset.preset)];
+      get('credit-mode').value = 'direct';
       for (const id of moneyIds) get(id).value = id in preset ? formatter.format(preset[id]) : '';
       get('income').value = 'wage';
       get('household').value = preset.household;

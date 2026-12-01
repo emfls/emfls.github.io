@@ -114,7 +114,7 @@ if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
           "name": "Do managed node groups, Fargate Pods and add-ons upgrade with the EKS control plane?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. Update managed node groups separately, roll Fargate Pods to obtain an updated kubelet, and check compatibility before updating each add-on."
+            "text": "No. Update managed node groups separately, roll Fargate Pods to obtain an updated kubelet, and check compatibility before updating each add-on. With EKS Auto Mode, nodes roll gradually after a user-initiated control-plane upgrade, respecting pod disruption budgets; nodes may also update after an AWS-initiated lifecycle upgrade, but you still need to review your workloads and separately installed add-ons."
           }
         }
       ]
@@ -294,6 +294,7 @@ if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
       <li><strong>STANDARD.</strong> If the cluster still runs that minor version when standard support ends, EKS can automatically upgrade its control plane to the next supported version in standard support. This policy avoids the extended-support charge.</li>
       <li><strong>EXTENDED.</strong> Setting this policy leaves the rate at $0.10 during standard support. A cluster that enters extended support pays $0.60 per cluster-hour. Upgrade to a version in standard support to end the premium. AWS does not let you disable extended support while the cluster is in that period. A control plane still on the version at the extended cutoff is subject to an automatic upgrade. <a href="https://docs.aws.amazon.com/eks/latest/userguide/view-upgrade-policy.html">AWS EKS upgrade policy</a> · <a href="https://docs.aws.amazon.com/eks/latest/APIReference/API_UpgradePolicyRequest.html">EKS UpgradePolicyRequest API reference</a></li>
       <li><strong>Managed node groups, Fargate Pods and add-ons require separate action.</strong> They do not auto-upgrade simultaneously with the control plane. Update the managed node groups, perform a rolling restart of Fargate workloads, and check version compatibility before updating add-ons. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html">AWS cluster upgrade guidance</a></li>
+      <li><strong>EKS Auto Mode node rollout.</strong> With EKS Auto Mode, nodes roll gradually after a user-initiated control-plane upgrade, respecting pod disruption budgets; nodes may also update after an AWS-initiated lifecycle upgrade, but you still need to review your workloads and separately installed add-ons. <a href="https://docs.aws.amazon.com/eks/latest/userguide/auto-upgrade.html">EKS Auto Mode upgrade guide</a></li>
     </ul>
     <p>For a 1.34 to 1.35 rollout, review node images and runtime compatibility before scheduling the upgrade. The 1.34 release notes identify containerd 2.1 and the end of new EKS-optimized Amazon Linux 2 AMIs for that version. <a href="https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions-standard.html">AWS Kubernetes release notes</a> · <a href="https://docs.aws.amazon.com/eks/latest/userguide/platform-versions.html">EKS platform version release history</a></p>
     <p><strong>Worked example.</strong> Three clusters that remain on 1.34 in extended support for 30 days use 3 × 30 × 24 = 2,160 cluster-hours. At $0.60 per hour, the control-plane charge is $1,296. The same runtime at $0.10 is $216. The extended premium is 2,160 × $0.50 = <strong>+$1,080</strong>, excluding EC2 and networking. <a href="https://aws.amazon.com/eks/pricing/">Amazon EKS pricing</a></p>
@@ -316,7 +317,7 @@ if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
     </details>
     <details>
       <summary>Do managed node groups, Fargate Pods and add-ons upgrade with the EKS control plane?</summary>
-      <p>No. Update managed node groups separately, roll Fargate Pods to obtain an updated kubelet, and check compatibility before updating each add-on.</p>
+      <p>No. Update managed node groups separately, roll Fargate Pods to obtain an updated kubelet, and check compatibility before updating each add-on. With EKS Auto Mode, nodes roll gradually after a user-initiated control-plane upgrade, respecting pod disruption budgets; nodes may also update after an AWS-initiated lifecycle upgrade, but you still need to review your workloads and separately installed add-ons.</p>
     </details>
   </section>
 
