@@ -4,10 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="preconnect" href="https://googleads.g.doubleclick.net" crossorigin>
-  <title>2026년 연말정산 의료비·교육비 & 고향사랑기부금(44% 공제) 세액공제 계산기</title>
-  <meta name="description" content="2026년 세법 기준 일반 의료비(총급여 3% 차감 초과분 700만 한도 15%·산후조리원 200만), 교육비(초중고 300만·대학 900만), 고향사랑기부금 10~20만 구간 44% 이론상 공제 한도 및 답례품 최대 30% 포인트 분리 계산기.">
+  <title>2026년 연말정산 의료비(일반·본인 구분)·교육비 & 고향사랑기부금(44% 공제) 세액공제 계산기</title>
+  <meta name="description" content="2026년 세법 기준 일반 부양가족 의료비(700만 원 한도)와 본인·65세+·장애인·6세 이하 한도 없는 의료비 분리, 산후조리원(200만 원) 수혜자 귀속, 교육비 15%, 고향사랑기부금 44% 이론상 공제 한도 및 답례품 포인트 분리 계산기.">
   <link rel="canonical" href="https://emfls.github.io/kor/util/year-end-medical-education-hometown-donation-44pct-2026/">
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754" crossorigin="anonymous"></script>
+  <script>
+    if (!['127.0.0.1', 'localhost', ''].includes(location.hostname)) {
+      var adsScript = document.createElement('script');
+      adsScript.async = true;
+      adsScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+      adsScript.crossOrigin = 'anonymous';
+      document.head.appendChild(adsScript);
+    }
+  </script>
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
   <script>
@@ -154,15 +162,32 @@
         </div>
 
         <div class="form-group">
-          <label for="generalMedical">일반 의료비 지출액 (원)</label>
+          <label for="generalMedical">일반 부양가족 의료비 지출액 (원 · 연 700만 원 한도)</label>
+          <div class="input-desc" style="margin-top:0;margin-bottom:6px;color:#065f46;font-weight:600;">※ 일반 부양가족 지출만 입력하세요. 근로자 본인·65세 이상·장애인·6세 이하 지출은 700만 원 한도가 없으므로 아래 '한도 없는 의료비' 입력란에 분리 입력해야 정확한 공제액(예: 900만 원 시 112만 5천 원)이 계산됩니다.</div>
           <input inputmode="decimal" type="number" id="generalMedical" value="2500000" min="0" step="100000">
-          <div class="input-desc">병원비, 약값 등 (총급여 3% 초과분부터 연 700만 원 한도 · 소득세법 제59조의4 제2항).</div>
+          <div class="input-desc">총급여 3% 문턱을 일반 의료비에서 먼저 차감한 뒤 초과분에 연 700만 원 한도를 적용합니다(소득세법 제59조의4 제2항).</div>
         </div>
 
         <div class="form-group">
-          <label for="postpartumCare">산후조리원 지출액 (원)</label>
+          <label for="unlimitedMedical">본인 · 65세 이상 · 장애인 · 6세 이하 의료비 (원 · 연 한도 없음)</label>
+          <input inputmode="decimal" type="number" id="unlimitedMedical" value="0" min="0" step="100000">
+          <div class="input-desc">일반 의료비 차감 후 남은 총급여 3% 문턱 잔액만 뺀 나머지 전액에 15% 공제 적용 (미숙아 20%·난임 30% 특례 미포함).</div>
+        </div>
+
+        <div class="form-group">
+          <label for="postpartumCare">산후조리원 지출액 (원 · 출산 1회당 200만 원 한도)</label>
           <input inputmode="decimal" type="number" id="postpartumCare" value="2000000" min="0" max="2000000" step="100000">
-          <div class="input-desc">출산 1회당 200만 원 한도 (소득제한 폐지).</div>
+          <div class="input-desc">총급여 소득제한 폐지. 직접 부담액 기준 출산 1회당 200만 원 한도를 유지합니다(중복 합산 없음).</div>
+        </div>
+
+        <div class="form-group">
+          <label for="postpartumBeneficiary">산후조리원 수혜자 구분</label>
+          <select id="postpartumBeneficiary">
+            <option value="unlimited" selected>근로자 본인 (한도 없는 의료비 귀속 · 조리비 200만 원 한도 유지)</option>
+            <option value="general">일반 부양가족 (연 700만 원 일반 한도 내 귀속)</option>
+          </select>
+          <div class="input-desc">본인 출산·직접 부담 시 700만 원 일반 한도와 별개로 계산되며, 산후조리비 자체 200만 원 한도는 동일하게 적용됩니다. 실손보험 보전액은 제외하고 입력하세요.</div>
+          <div class="input-desc" style="color:#b45309;font-weight:600;margin-top:6px;">※ 미숙아·선천성이상아(20%) 및 난임시술비(30%) 별도 공제율은 본 계산기 지원 대상이 아닙니다.</div>
         </div>
 
         <div class="form-group">
@@ -191,6 +216,14 @@
         <div class="result-row">
           <span>의료비 문턱 (총급여 3%)</span>
           <strong id="outMedThreshold">1,500,000원</strong>
+        </div>
+        <div class="result-row">
+          <span>일반 의료비 공제대상액 (700만 한도 내)</span>
+          <strong id="outMedGeneralEligible">1,000,000원</strong>
+        </div>
+        <div class="result-row">
+          <span>본인·한도없는 의료비 공제대상액</span>
+          <strong id="outMedUnlimitedEligible">2,000,000원</strong>
         </div>
         <div class="result-row">
           <span>의료비 이론상 공제액 (15%)</span>
@@ -264,11 +297,12 @@
         <li><strong>20만 원 / 30만 원 이론상 공제 비교:</strong> 일반 지자체 20만 원 기부 시 이론상 공제액은 144,000원(답례품 최대 60,000P, 이론상 합산 최대치 204,000원 상당), 30만 원 기부 시 이론상 공제액은 160,500원(답례품 최대 90,000P)입니다.</li>
       </ul>
 
-      <h3>2. 의료비 세액공제 계산 순서 및 한도</h3>
+      <h3>2. 의료비 세액공제 계산 순서 및 한도 (일반 vs 본인·한도없는 대상)</h3>
       <ul>
-        <li><strong>3% 문턱 차감 후 700만 원 한도 적용 (소득세법 제59조의4 제2항 제1호):</strong> 일반 의료비(산후조리원 1회당 200만 원 포함)에서 총급여의 3%를 먼저 차감한 <strong>초과액</strong>에 대해 연 700만 원 한도를 적용(15%)합니다.</li>
-        <li><strong>산후조리원:</strong> 총급여 7,000만 원 이하 소득제한 폐지로 출산 1회당 200만 원 한도 내 대상 포함.</li>
-        <li><strong>한도 없는 대상:</strong> 본인, 65세 이상 부양가족, 장애인, 6세 이하 영유아 지출액은 3% 미차감 잔액만 반영한 뒤 700만 원 한도 없이 15% 공제 적용.</li>
+        <li><strong>3% 문턱 차감 순서 (소득세법 제59조의4 제2항 제1호):</strong> 일반 부양가족 의료비에서 총급여의 3%를 먼저 차감한 초과액에 연 700만 원 한도를 적용하고, 남은 문턱 잔액만 본인·65세 이상·장애인·6세 이하 항목에서 추가 차감합니다.</li>
+        <li><strong>한도 없는 대상 (연 700만 원 한도 미적용):</strong> 근로자 본인, 65세 이상 부양가족, 장애인, 6세 이하 영유아의 일반 적격 의료비는 700만 원 한도 없이 전액 15% 공제 대상에 포함됩니다(예: 총급여 5,000만 원·본인 의료비 900만 원 시 750만 원×15% = 112만 5,000원).</li>
+        <li><strong>산후조리원 수혜자 귀속:</strong> 총급여 7,000만 원 이하 소득제한 폐지로 출산 1회당 200만 원 한도가 유지되며, 근로자 본인 지출 선택 시 700만 원 일반 한도와 별도로 본인 한도 없는 의료비 항목에 귀속됩니다(중복 합산 없음 · 실손보험 보전액 제외).</li>
+        <li><strong>지원 범위 제외 안내:</strong> 미숙아·선천성이상아 의료비(20%) 및 난임시술비(30%) 별도 공제율은 본 계산기에서 별도 계산하지 않습니다.</li>
       </ul>
 
       <div class="hub-links">
@@ -294,7 +328,9 @@
     function update() {
       const salary = parseFloat(document.getElementById('salary').value) || 0;
       const generalMedical = parseFloat(document.getElementById('generalMedical').value) || 0;
+      const unlimitedMedical = parseFloat(document.getElementById('unlimitedMedical').value) || 0;
       const postpartumCare = parseFloat(document.getElementById('postpartumCare').value) || 0;
+      const postpartumBeneficiary = document.getElementById('postpartumBeneficiary').value;
       const collegeExpense = parseFloat(document.getElementById('collegeExpense').value) || 0;
       const donationAmount = parseFloat(document.getElementById('donationAmount').value) || 0;
       const availableTaxLimitRaw = document.getElementById('availableTaxLimit').value;
@@ -302,7 +338,9 @@
       const res = calcYearEndTaxCreditSpecialPack({
         salary,
         generalMedical,
+        unlimitedMedical,
         postpartumCare,
+        postpartumBeneficiary,
         collegeCount: 1,
         collegeExpense,
         donationAmount,
@@ -310,6 +348,8 @@
       });
 
       document.getElementById('outMedThreshold').textContent = fmtWon(res.medical.threshold);
+      document.getElementById('outMedGeneralEligible').textContent = fmtWon(res.medical.totalGeneralEligible);
+      document.getElementById('outMedUnlimitedEligible').textContent = fmtWon(res.medical.unlimitedEligible);
       document.getElementById('outMedCredit').textContent = fmtWon(res.medical.taxCredit);
       document.getElementById('outEduCredit').textContent = fmtWon(res.education.taxCredit);
       document.getElementById('outDonationCredit').textContent = fmtWon(res.donation.theoreticalTaxCredit);
@@ -329,8 +369,12 @@
         '최대 ' + fmtWon(res.donation.theoreticalCombinedMax) + ' 상당 (산출세액 충분 가정 · 현금 아님)';
     }
 
-    const inputs = ['salary', 'generalMedical', 'postpartumCare', 'collegeExpense', 'donationAmount', 'availableTaxLimit'];
-    inputs.forEach(id => document.getElementById(id).addEventListener('input', update));
+    const inputs = ['salary', 'generalMedical', 'unlimitedMedical', 'postpartumCare', 'postpartumBeneficiary', 'collegeExpense', 'donationAmount', 'availableTaxLimit'];
+    inputs.forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', update);
+      el.addEventListener('change', update);
+    });
     update();
   </script>
 

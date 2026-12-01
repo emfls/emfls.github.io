@@ -18,17 +18,19 @@ export function calcMedicalDeduction(params) {
   const salary = Math.max(0, Number(params.salary) || 0);
   const generalMedical = Math.max(0, Number(params.generalMedical) || 0);
   const postpartumCare = Math.min(POSTPARTUM_CARE_LIMIT, Math.max(0, Number(params.postpartumCare) || 0));
+  const postpartumBeneficiary = params.postpartumBeneficiary === 'unlimited' ? 'unlimited' : 'general';
   const unlimitedMedical = Math.max(0, Number(params.unlimitedMedical) || 0); // 본인, 65세+, 장애인, 6세 이하
 
   const threshold = Math.round(salary * MEDICAL_THRESHOLD_RATE);
-  const generalGross = generalMedical + postpartumCare;
+  const generalGross = generalMedical + (postpartumBeneficiary === 'general' ? postpartumCare : 0);
+  const unlimitedGross = unlimitedMedical + (postpartumBeneficiary === 'unlimited' ? postpartumCare : 0);
   const remainingThreshold = Math.max(0, threshold - generalGross);
   const generalExcessBeforeLimit = Math.max(0, generalGross - threshold);
   const totalGeneralEligible = Math.min(MEDICAL_GENERAL_LIMIT, generalExcessBeforeLimit);
-  const unlimitedEligible = Math.max(0, unlimitedMedical - remainingThreshold);
+  const unlimitedEligible = Math.max(0, unlimitedGross - remainingThreshold);
   const deductionBase = totalGeneralEligible + unlimitedEligible;
 
-  // 기본 공제율 15%
+  // 기본 공제율 15% (미숙아·선천성이상아 20% 및 난임시술비 30% 특례 미지원)
   const taxCredit = Math.round(deductionBase * 0.15);
 
   return {
@@ -36,7 +38,9 @@ export function calcMedicalDeduction(params) {
     threshold,
     generalMedical,
     postpartumCare,
+    postpartumBeneficiary,
     generalGross,
+    unlimitedGross,
     remainingThreshold,
     unlimitedMedical,
     totalGeneralEligible,
