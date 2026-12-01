@@ -55,7 +55,7 @@
       "name": "Who is subject to the 2-year GST/HST ITC time limit instead of the 4-year limit?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Under Excise Tax Act subsection 225(4), a 2-year time limit applies to a specified person: either a listed financial institution under section 149 (excluding deemed financial institutions under section 150), or a registrant other than a charity whose section 249 threshold amounts exceeded $6,000,000 in both comparative preceding fiscal years and whose taxable non-financial supplies were less than 90% in both of those years. Most other registrants, including charities that are not listed financial institutions, fall under the 4-year time limit."
+        "text": "Under Excise Tax Act subsection 225(4), a 2-year time limit applies to a specified person: either a listed financial institution under section 149 (excluding deemed financial institutions under section 150), or a registrant other than a charity that fails two distinct fiscal-year tests. First, section 249 threshold amounts must exceed C$6,000,000 in BOTH the particular fiscal year (FY containing earliest period E) and the immediately preceding fiscal year (FY-1). Second, taxable non-financial supplies must be below 90% in BOTH the immediately preceding fiscal year (FY-1) and the second preceding fiscal year (FY-2). Do not enter the particular FY's own taxable supply percentage (for example, 95% in the particular FY does not grant a 4-year clock if FY-1 and FY-2 were both under 90%). Charities that are not listed financial institutions remain on the 4-year clock."
       }
     },
     {
@@ -63,7 +63,7 @@
       "name": "What date starts the 2-year clock versus the 4-year clock?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The 2-year specified-person cutoff boundary is measured as 2 years after the end of the fiscal year (F) in which the ITC could first have been claimed. The 4-year general cutoff boundary is measured as 4 years after the end of the earliest reporting period (E) in which the ITC could first have been claimed. You then select the latest CRA-verified reporting period ending on or before that cutoff boundary and check its official return due date."
+        "text": "The 2-year specified-person cutoff boundary is measured as 2 years after the end of the particular fiscal year (F) in which the ITC could first have been claimed. The 4-year general cutoff boundary is measured as 4 years after the end of the earliest reporting period (E) in which the ITC could first have been claimed. Neither E, F, nor the statutory period-end cutoff shifts for weekends; instead, you select the latest CRA-verified reporting period ending on or before that cutoff boundary and check its effective CRA business-day return due date."
       }
     },
     {
@@ -87,7 +87,7 @@
       "name": "How are weekends, Canadian public holidays, and special ETA §225(4.1) exceptions handled?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "This calculator does not guess statutory weekend or holiday extensions; enter the exact due dates shown in your CRA My Business Account or official CRA notices. Special exceptions such as delayed assessments or tax charged or claimed in error by another person under ETA §§225(4)(c) and (4.1) are outside this tool and require review with a qualified Canadian tax advisor."
+        "text": "Under CRA GST/HST rules, when a return due date falls on a Saturday, Sunday, or CRA-recognized public holiday, the return is timely if received on the next business day (for example, nominal Sunday 2027-01-31 shifts to Monday 2027-02-01). The period-end cutoff (F+2y or E+4y) does not shift. Any unconfirmed nominal or weekend due date triggers REVIEW until verified in CRA My Business Account. Special exceptions under ETA §§225(4)(c) and (4.1) are outside this tool and require review with a qualified Canadian tax advisor."
       }
     }
   ]
@@ -169,9 +169,9 @@
   <section class="panel takeaways">
     <h2>Key statutory rules (ETA §§225(4), (4.1), §249)</h2>
     <ul>
-      <li><strong>2-Year Specified Person Clock:</strong> Applies to listed financial institutions under §149 (excluding deemed §150) OR non-charity registrants whose §249 threshold exceeded <strong>$6,000,000</strong> in both comparative preceding fiscal years <em>and</em> whose taxable non-financial supplies were <strong>below 90%</strong> in both years. Cutoff boundary = <strong>fiscal year-end (F) + 2 years</strong>.</li>
-      <li><strong>4-Year General Clock:</strong> Applies to most other registrants, including charities (unless a listed §149 FI) and businesses at or below $6,000,000 or at/above 90% taxable non-financial supplies in either comparative year. Cutoff boundary = <strong>earliest reporting period end (E) + 4 years</strong>.</li>
-      <li><strong>Deadline Timing vs Substantive Eligibility:</strong> This tool checks only the statutory filing window against CRA-verified period dates. Documentary invoice requirements (ETA §169(4)) and commercial-activity entitlement must be verified separately with official CRA records and a qualified Canadian tax advisor.</li>
+      <li><strong>2-Year Specified Person Clock (Different FY Windows):</strong> Applies to listed financial institutions under §149 (excluding deemed §150) OR non-charity registrants where: (a) §249 threshold exceeded <strong>$6,000,000</strong> in both the <strong>particular FY (containing E)</strong> and the <strong>immediately preceding FY (FY&minus;1)</strong>, <em>AND</em> (b) taxable non-financial supplies were <strong>below 90%</strong> in both the <strong>immediately preceding FY (FY&minus;1)</strong> and the <strong>second preceding FY (FY&minus;2)</strong>. Cutoff boundary = <strong>fiscal year-end (F) + 2 years</strong>.</li>
+      <li><strong>4-Year General Clock:</strong> Applies to charities (unless a listed §149 FI), registrants at or below $6,000,000 in FY or FY&minus;1, or registrants with <strong>&ge; 90%</strong> taxable non-financial supplies in either FY&minus;1 or FY&minus;2. Cutoff boundary = <strong>earliest reporting period end (E) + 4 years</strong>.</li>
+      <li><strong>CRA Effective Deadlines &amp; Eligibility Separation:</strong> Period-end cutoffs (F+2y / E+4y) stay fixed, while filing due dates falling on a weekend or CRA holiday roll to the next business day (e.g., Sunday 2027-01-31 &rarr; Monday 2027-02-01). Documentary invoice compliance (ETA §169(4)) must still be verified independently.</li>
     </ul>
   </section>
 
@@ -212,21 +212,26 @@
             </select>
           </div>
           <div>
-            <label for="input-T1">Comparative FY 1 threshold amount (T1, CAD)</label>
-            <input id="input-T1" type="number" inputmode="decimal" min="0" max="100000000" step="0.01" placeholder="e.g. 7500000">
+            <label for="input-T1">Particular FY (FY containing E) &sect;249 threshold (T<sub>FY</sub>, CAD)</label>
+            <input id="input-T1" type="number" inputmode="decimal" min="0" max="100000000" step="0.01" placeholder="e.g. 7000000">
           </div>
           <div>
-            <label for="input-T0">Comparative FY 0 threshold amount (T0, CAD)</label>
-            <input id="input-T0" type="number" inputmode="decimal" min="0" max="100000000" step="0.01" placeholder="e.g. 7200000">
+            <label for="input-T0">Immediately preceding FY (FY&minus;1) &sect;249 threshold (T<sub>FY&minus;1</sub>, CAD)</label>
+            <input id="input-T0" type="number" inputmode="decimal" min="0" max="100000000" step="0.01" placeholder="e.g. 7000000">
           </div>
           <div>
-            <label for="input-P1">Comparative FY 1 taxable non-financial supplies (P1, %)</label>
+            <label for="input-P1">Immediately preceding FY (FY&minus;1) taxable supplies (P<sub>FY&minus;1</sub>, % &mdash; NOT particular FY)</label>
             <input id="input-P1" type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="0 to 100">
           </div>
           <div>
-            <label for="input-P0">Comparative FY 0 taxable non-financial supplies (P0, %)</label>
+            <label for="input-P0">Second preceding FY (FY&minus;2) taxable supplies (P<sub>FY&minus;2</sub>, %)</label>
             <input id="input-P0" type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="0 to 100">
           </div>
+        </div>
+        <div class="info-box" style="margin:0 0 12px;font-size:.88rem;">
+          <strong>Important Fiscal-Year Pairing (ETA &sect;225(4)(a) &amp; &sect;225(4.1)):</strong> The two tests use <strong>offset fiscal-year pairs</strong>: &sect;249 thresholds test <strong>Particular FY</strong> and <strong>FY&minus;1</strong>, whereas the 90% taxable non-financial supply share tests <strong>FY&minus;1</strong> and <strong>FY&minus;2</strong>. <strong>Do NOT enter the particular FY's own taxable supply percentage</strong> (for example, if FY2024/2023/2022 thresholds are $7M/$7M/$5M and taxable shares are 95%/80%/80%, enter T<sub>FY</sub>=$7M, T<sub>FY&minus;1</sub>=$7M, P<sub>FY&minus;1</sub>=80%, P<sub>FY&minus;2</sub>=80% &rarr; 2-year clock; FY2024's 95% and FY2022's $5M do not apply here).
+        </div>
+        <div class="grid">
           <div class="full">
             <label for="input-reg-status">Registration &amp; reporting-period verification status</label>
             <select id="input-reg-status">
@@ -261,13 +266,17 @@
             <input id="input-D" type="date">
           </div>
           <div class="full">
-            <label for="input-schedule">CRA-verified reporting period schedule (one <code>periodEnd, dueDate</code> per line, ISO <code>YYYY-MM-DD</code>)</label>
+            <label for="input-schedule">CRA-verified reporting period schedule (one <code>periodEnd, effectiveDueDate</code> per line, ISO <code>YYYY-MM-DD</code>)</label>
             <textarea id="input-schedule" class="mono-area" spellcheck="false" aria-describedby="schedule-help"></textarea>
-            <p id="schedule-help" class="note" style="margin:6px 0 0;">Copy official period-end and due dates directly from CRA My Business Account or CRA notices. Statutory weekend/holiday extensions are <strong>not</strong> guessed automatically — enter CRA-verified due dates directly.</p>
+            <p id="schedule-help" class="note" style="margin:6px 0 0;">Enter CRA official <strong>effective business-day due dates</strong> from CRA My Business Account or notices. Under CRA rules, a due date falling on a Saturday, Sunday, or CRA-recognized public holiday shifts to the next business day (e.g., Sunday 2027-01-31 &rarr; Monday 2027-02-01), while period ends and cutoffs never shift. Weekend dates or unconfirmed schedules trigger <strong>REVIEW</strong>.</p>
+            <label class="toggle" style="margin-top:8px;">
+              <input id="input-confirm-due-dates" type="checkbox">
+              I confirm every due date above is a verified CRA effective business-day deadline (already adjusted for weekends and CRA-recognized public holidays; automatically unchecked if you edit the schedule manually).
+            </label>
             <div class="schedule-actions">
               <button type="button" class="secondary" id="btn-restore-preset">Restore Preset Schedule</button>
               <button type="button" class="secondary" id="btn-clear-schedule">Clear Schedule (Test REVIEW)</button>
-              <button type="button" class="secondary" id="btn-test-day-after">Set D = Due + 1 Day</button>
+              <button type="button" class="secondary" id="btn-test-day-after">Set D = Effective Due + 1 Day</button>
             </div>
           </div>
         </div>
@@ -352,13 +361,13 @@
         <tbody>
           <tr>
             <th scope="row">Who qualifies</th>
-            <td>Listed financial institution under §149 (excluding deemed §150), OR non-charity with §249 threshold &gt; $6,000,000 in both comparative years AND &lt; 90% taxable non-financial supplies in both years.</td>
-            <td>Charities (unless listed §149 FI), registrants with threshold &le; $6,000,000 in either comparative year, or registrants with &ge; 90% taxable non-financial supplies in either comparative year.</td>
+            <td>Listed financial institution under §149 (excluding deemed §150), OR non-charity with §249 threshold &gt; $6,000,000 in both <strong>Particular FY</strong> and <strong>FY&minus;1</strong> AND &lt; 90% taxable non-financial supplies in both <strong>FY&minus;1</strong> and <strong>FY&minus;2</strong> (Particular FY's supply % is excluded).</td>
+            <td>Charities (unless listed §149 FI), registrants with threshold &le; $6,000,000 in Particular FY or FY&minus;1, or registrants with &ge; 90% taxable non-financial supplies in either FY&minus;1 or FY&minus;2.</td>
           </tr>
           <tr>
             <th scope="row">Cutoff boundary</th>
-            <td>Fiscal year-end (<strong>F</strong>) + 2 years</td>
-            <td>Earliest reporting period end (<strong>E</strong>) + 4 years</td>
+            <td>Fiscal year-end (<strong>F</strong>) + 2 years (period cutoff does not shift for weekends)</td>
+            <td>Earliest reporting period end (<strong>E</strong>) + 4 years (period cutoff does not shift for weekends)</td>
           </tr>
           <tr>
             <th scope="row">Last qualifying return</th>
@@ -367,8 +376,8 @@
           </tr>
           <tr>
             <th scope="row">CRA RC4022 example</th>
-            <td>Monthly filer: E = 2024-09-30, F = 2024-12-31 &rarr; cutoff 2026-12-31 &rarr; Dec 2026 monthly return due <strong>2027-01-31</strong>.</td>
-            <td>Quarterly filer: E = 2024-12-31 &rarr; cutoff 2028-12-31 &rarr; Q4 2028 return due <strong>2029-01-31</strong>.</td>
+            <td>Monthly filer: E = 2024-09-30, F = 2024-12-31 &rarr; cutoff 2026-12-31 &rarr; Dec 2026 nominal Sunday 2027-01-31 shifts to CRA effective next-business-day due <strong>2027-02-01</strong>.</td>
+            <td>Quarterly filer: E = 2024-12-31 &rarr; cutoff 2028-12-31 (stays unshifted) &rarr; Q4 2028 effective due Wednesday <strong>2029-01-31</strong>.</td>
           </tr>
         </tbody>
       </table>
@@ -389,6 +398,7 @@
       <a href="https://laws-lois.justice.gc.ca/eng/acts/E-15/section-225.html" rel="noopener noreferrer">Excise Tax Act, s. 225 (Justice Laws Canada)</a>
       <a href="https://laws-lois.justice.gc.ca/eng/acts/E-15/section-249.html" rel="noopener noreferrer">Excise Tax Act, s. 249 (Justice Laws Canada)</a>
       <a href="https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4022/general-information-gst-hst-registrants.html" rel="noopener noreferrer">CRA Guide RC4022 (General Information for GST/HST Registrants)</a>
+      <a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/file-gst-hst-return/reporting-requirements-deadlines.html" rel="noopener noreferrer">CRA Reporting Requirements &amp; Weekend/Holiday Deadlines</a>
     </div>
   </section>
 
@@ -396,15 +406,15 @@
     <h2>Frequently asked questions</h2>
     <details>
       <summary>Who is subject to the 2-year GST/HST ITC time limit instead of the 4-year limit?</summary>
-      <p>Under Excise Tax Act subsection 225(4), a 2-year time limit applies to a specified person: either a listed financial institution under section 149 (excluding deemed financial institutions under section 150), or a registrant other than a charity whose section 249 threshold amounts exceeded $6,000,000 in both comparative preceding fiscal years and whose taxable non-financial supplies were less than 90% in both of those years. Most other registrants, including charities that are not listed financial institutions, fall under the 4-year time limit.</p>
+      <p>Under Excise Tax Act subsection 225(4), a 2-year time limit applies to a specified person: either a listed financial institution under section 149 (excluding deemed financial institutions under section 150), or a registrant other than a charity that fails two distinct fiscal-year tests: section 249 thresholds exceeded $6,000,000 in both the <strong>particular fiscal year (FY containing E)</strong> and the <strong>immediately preceding fiscal year (FY&minus;1)</strong>, AND taxable non-financial supplies were less than 90% in both the <strong>immediately preceding fiscal year (FY&minus;1)</strong> and the <strong>second preceding fiscal year (FY&minus;2)</strong>. Do not enter the particular FY's own taxable supply percentage (e.g., 95% in the particular FY does not rescue a business whose FY&minus;1 and FY&minus;2 were both below 90%). Charities that are not listed financial institutions fall under the 4-year limit.</p>
     </details>
     <details>
       <summary>What date starts the 2-year clock versus the 4-year clock?</summary>
-      <p>The 2-year specified-person cutoff boundary is measured as 2 years after the end of the fiscal year (F) in which the ITC could first have been claimed. The 4-year general cutoff boundary is measured as 4 years after the end of the earliest reporting period (E) in which the ITC could first have been claimed. You then select the latest CRA-verified reporting period ending on or before that cutoff boundary and check its official return due date.</p>
+      <p>The 2-year specified-person cutoff boundary is measured as 2 years after the end of the particular fiscal year (F) in which the ITC could first have been claimed. The 4-year general cutoff boundary is measured as 4 years after the end of the earliest reporting period (E) in which the ITC could first have been claimed. Cutoff boundaries (F+2y / E+4y) do not shift on weekends; you select the latest CRA-verified reporting period ending on or before that boundary and check its effective CRA business-day due date.</p>
     </details>
     <details>
       <summary>Why does leaving a threshold or percentage blank return REVIEW instead of assuming $0?</summary>
-      <p>A missing prior-year threshold or taxable supply percentage is fundamentally different from a confirmed zero. Silently treating an unverified blank field as $0 could misclassify a specified person as a 4-year filer. Returning REVIEW flags that comparative fiscal-year records, registration history, or CRA reporting period dates must be verified before relying on a filing clock.</p>
+      <p>A missing prior-year threshold or taxable supply percentage is fundamentally different from a confirmed zero. Silently treating an unverified blank field as $0 could misclassify a specified person as a 4-year filer. Returning REVIEW flags that fiscal-year records, registration history, or CRA effective due dates must be verified before relying on a filing clock.</p>
     </details>
     <details>
       <summary>Does falling within the ETA §225(4) clock mean my ITC is automatically eligible?</summary>
@@ -412,7 +422,7 @@
     </details>
     <details>
       <summary>How are weekends, Canadian public holidays, and special ETA §225(4.1) exceptions handled?</summary>
-      <p>This calculator does not guess statutory weekend or holiday extensions; enter the exact due dates shown in your CRA My Business Account or official CRA notices. Special exceptions such as delayed assessments or tax charged or claimed in error by another person under ETA §§225(4)(c) and (4.1) are outside this tool and require review with a qualified Canadian tax advisor.</p>
+      <p>Under CRA rules, when a return due date falls on a Saturday, Sunday, or CRA-recognized public holiday, the return is timely if received on the next business day (for example, Dec 2026 monthly nominal due Sunday 2027-01-31 becomes effective due Monday 2027-02-01). Period-end cutoffs never shift for weekends. Any weekend due date or unconfirmed manually edited schedule triggers REVIEW until confirmed against CRA My Business Account. Special exceptions under ETA §§225(4)(c) and (4.1) require review with a qualified Canadian tax advisor.</p>
     </details>
   </section>
 
@@ -444,6 +454,7 @@ const elE = document.getElementById('input-E');
 const elF = document.getElementById('input-F');
 const elD = document.getElementById('input-D');
 const elSchedule = document.getElementById('input-schedule');
+const elConfirmDue = document.getElementById('input-confirm-due-dates');
 
 const statusBanner = document.getElementById('status-banner');
 const metricClock = document.getElementById('metric-clock');
@@ -503,6 +514,7 @@ function loadPreset(presetId) {
   elF.value = preset.fiscalYearEnd || '';
   elD.value = preset.actualFilingDate || '';
   elSchedule.value = formatScheduleToText(preset.schedule);
+  elConfirmDue.checked = Boolean(preset.confirmedEffectiveDueDates);
   recompute();
 }
 
@@ -524,6 +536,7 @@ function recompute() {
     earliestPeriodEnd: elE.value,
     fiscalYearEnd: elF.value,
     actualFilingDate: elD.value,
+    confirmedEffectiveDueDates: elConfirmDue.checked,
     schedule: parsedSched.ok ? parsedSched.schedule : [],
   });
 
@@ -553,9 +566,9 @@ function recompute() {
       : ' 4-Year ITC Late Claim Clock Applies (Cutoff = E + 4 Years)';
     const basisExplain = {
       LISTED_FI_149: 'Classified as a specified person because Listed Financial Institution (§149) is Yes.',
-      THRESHOLD_AND_TAXABLE_PCT: 'Classified as a specified person because non-charity thresholds exceed $6,000,000 and taxable non-financial supplies are under 90% in both comparative years.',
+      THRESHOLD_AND_TAXABLE_PCT: 'Classified as a specified person because §249 thresholds exceed $6,000,000 in both Particular FY and FY−1 while taxable non-financial supplies are under 90% in both FY−1 and FY−2.',
       CHARITY_EXEMPT_FROM_THRESHOLD: 'Charity (not a listed §149 FI) stays on the 4-year general clock regardless of the $6,000,000 threshold.',
-      BELOW_THRESHOLD_OR_90_PCT: 'Does not meet both >$6,000,000 and <90% criteria across both comparative years; 4-year general clock applies.',
+      BELOW_THRESHOLD_OR_90_PCT: 'Does not meet both >$6,000,000 (FY & FY−1) and <90% (FY−1 & FY−2) criteria; 4-year general clock applies.',
     };
     detail.textContent = basisExplain[res.basis] || '';
   } else {
@@ -654,6 +667,10 @@ function recompute() {
   notesOutput.textContent = res.notes.join(' ');
 }
 
+elSchedule.addEventListener('input', () => {
+  // Require explicit re-confirmation when a user edits schedule dates manually
+  elConfirmDue.checked = false;
+});
 form.addEventListener('input', recompute);
 form.addEventListener('change', recompute);
 
@@ -665,6 +682,7 @@ document.getElementById('btn-restore-preset').addEventListener('click', () => {
   const preset = CRA_PRESETS[activePresetId];
   if (preset) {
     elSchedule.value = formatScheduleToText(preset.schedule);
+    elConfirmDue.checked = Boolean(preset.confirmedEffectiveDueDates);
     recompute();
   }
 });

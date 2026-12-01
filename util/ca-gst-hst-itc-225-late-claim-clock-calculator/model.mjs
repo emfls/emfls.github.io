@@ -74,6 +74,24 @@ function isoToUtcEpochDays(iso) {
   return Math.floor(Date.UTC(y, m - 1, d) / 86_400_000);
 }
 
+export function isWeekendIso(iso) {
+  if (!isValidIsoDate(iso)) return false;
+  const match = ISO_DATE_RE.exec(iso.trim());
+  const dt = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  const dow = dt.getUTCDay();
+  return dow === 0 || dow === 6;
+}
+
+export function shiftWeekendToMondayIso(iso) {
+  if (!isValidIsoDate(iso)) return iso;
+  const match = ISO_DATE_RE.exec(iso.trim());
+  const dt = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  const dow = dt.getUTCDay();
+  if (dow === 6) dt.setUTCDate(dt.getUTCDate() + 2);
+  else if (dow === 0) dt.setUTCDate(dt.getUTCDate() + 1);
+  return `${pad4(dt.getUTCFullYear())}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
+}
+
 /**
  * Adds whole calendar years to an ISO YYYY-MM-DD date.
  * Handles leap day (Feb 29 -> Feb 28 in non-leap target years) deterministically in UTC calendar math.
@@ -241,28 +259,41 @@ export function parseStrictBoolean(raw, label = 'Flag') {
 }
 
 /**
- * Classifies whether the 2-year specified-person limit or 4-year general limit applies under ETA s. 225(4) & s. 249.
- * Exact statutory short-limit rule:
- *   short = L || (!C && T1 > $6,000,000 && T0 > $6,000,000 && P1 < 90 && P0 < 90)
+ * Classifies whether the 2-year specified-person limit or 4-year general limit applies under ETA ss. 225(4), 225(4.1) & 249.
+ * Statutory fiscal-year pairing (different windows for threshold vs 90% supply share):
+ *   - §249(1) threshold amount: particular FY (FY containing E -> T1 / thresholdParticularFy)
+ *     and immediately preceding FY (FY-1 -> T0 / thresholdPriorFy) must BOTH strictly exceed C$6,000,000.
+ *   - Taxable non-financial supply share (<90%): immediately preceding FY (FY-1 -> P1 / supplyPriorFy)
+ *     and second preceding FY (FY-2 -> P0 / supplySecondPriorFy) must BOTH be below 90% (i.e. >=90% in either FY-1 or FY-2 gives 4-year).
+ *   short = L || (!C && T(FY) > $6,000,000 && T(FY-1) > $6,000,000 && P(FY-1) < 90 && P(FY-2) < 90)
  */
-export function classifyItcLimit({
-  L,
-  C,
-  T1,
-  T0,
-  P1,
-  P0,
-  registrationStatus = REGISTRATION_STATUSES.STANDARD,
-  specialException = false,
-} = {}) {
+export function classifyItcLimit(params = {}) {
+  const {
+    L,
+    C,
+    T1,
+    T0,
+    P1,
+    P0,
+    thresholdParticularFy,
+    thresholdPriorFy,
+    supplyPriorFy,
+    supplySecondPriorFy,
+    registrationStatus = REGISTRATION_STATUSES.STANDARD,
+    specialException = false,
+  } = params;
+  const rawT1 = thresholdParticularFy !== undefined ? thresholdParticularFy : T1;
+  const rawT0 = thresholdPriorFy !== undefined ? thresholdPriorFy : T0;
+  const rawP1 = supplyPriorFy !== undefined ? supplyPriorFy : P1;
+  const rawP0 = supplySecondPriorFy !== undefined ? supplySecondPriorFy : P0;
   const reasons = [];
 
   const parsedL = parseStrictBoolean(L, 'Listed financial institution (§149) status (L)');
   const parsedC = parseStrictBoolean(C, 'Charity status (C)');
-  const parsedT1 = parseCadToCents(T1, 'Current comparative fiscal year threshold amount (T1)');
-  const parsedT0 = parseCadToCents(T0, 'Prior comparative fiscal year threshold amount (T0)');
-  const parsedP1 = parsePercentage(P1, 'Current comparative year taxable non-financial supply share (P1)');
-  const parsedP0 = parsePercentage(P0, 'Prior comparative year taxable non-financial supply share (P0)');
+  const parsedT1 = parseCadToCents(rawT1, 'Particular FY (FY containing E) §249 threshold amount');
+  const parsedT0 = parseCadToCents(rawT0, 'Immediately preceding FY (FY-1) §249 threshold amount');
+  const parsedP1 = parsePercentage(rawP1, 'Immediately preceding FY (FY-1) taxable non-financial supply share');
+  const parsedP0 = parsePercentage(rawP0, 'Second preceding FY (FY-2) taxable non-financial supply share');
 
   for (const res of [parsedL, parsedC, parsedT1, parsedT0, parsedP1, parsedP0]) {
     if (!res.ok) reasons.push(res.reason);
@@ -427,10 +458,15 @@ export function evaluateItcClock(input = {}) {
     T0,
     P1,
     P0,
+    thresholdParticularFy,
+    thresholdPriorFy,
+    supplyPriorFy,
+    supplySecondPriorFy,
     earliestPeriodEnd = input.E,
     fiscalYearEnd = input.F,
     schedule = input.R,
     actualFilingDate = input.D,
+    confirmedEffectiveDueDates = true,
     registrationStatus = REGISTRATION_STATUSES.STANDARD,
     specialException = false,
   } = input;
@@ -442,7 +478,20 @@ export function evaluateItcClock(input = {}) {
       'Timing clock result is separate from substantive ITC entitlement. Valid commercial-activity use, GST/HST registration at the relevant time, and prescribed invoice/documentary evidence under ETA s. 169(4) must be verified independently against official CRA records and with a qualified Canadian tax advisor.',
   });
 
-  const rule = classifyItcLimit({ L, C, T1, T0, P1, P0, registrationStatus, specialException });
+  const rule = classifyItcLimit({
+    L,
+    C,
+    T1,
+    T0,
+    P1,
+    P0,
+    thresholdParticularFy,
+    thresholdPriorFy,
+    supplyPriorFy,
+    supplySecondPriorFy,
+    registrationStatus,
+    specialException,
+  });
   const reasons = [...rule.reasons];
   const notes = [];
 
@@ -565,7 +614,27 @@ export function evaluateItcClock(input = {}) {
     }
   }
 
-  // Check actual/planned filing date D against latest qualifying period's due date
+  if (scheduleStatus === 'OK') {
+    if (confirmedEffectiveDueDates !== true) {
+      scheduleStatus = 'UNCONFIRMED_NOMINAL_DUE_DATES';
+      reasons.push(
+        'Entered schedule due dates are not yet confirmed as CRA-verified effective business-day deadlines (after weekend/public-holiday adjustments). Confirm in CRA My Business Account or CRA notices before relying on a timing judgment (nominal calendar dates stay REVIEW).'
+      );
+    } else if (latestQualifyingPeriod && isWeekendIso(latestQualifyingPeriod.dueDate)) {
+      scheduleStatus = 'WEEKEND_NOMINAL_DUE_DATE';
+      reasons.push(
+        `Qualifying due date (${latestQualifyingPeriod.dueDate} for period ending ${latestQualifyingPeriod.periodEnd}) falls on a Saturday or Sunday and appears to be an unadjusted nominal date. Under CRA weekend rules, a return due on a Saturday, Sunday, or CRA-recognized public holiday is timely if received on the next business day (e.g., Sunday 2027-01-31 -> Monday 2027-02-01). Verify the exact CRA effective due date in CRA My Business Account before adjudicating.`
+      );
+    } else if (qualifyingPeriods.some(item => isWeekendIso(item.dueDate))) {
+      const wk = qualifyingPeriods.find(item => isWeekendIso(item.dueDate));
+      scheduleStatus = 'WEEKEND_NOMINAL_DUE_DATE';
+      reasons.push(
+        `Schedule includes a weekend due date (${wk.dueDate} for period ending ${wk.periodEnd}); confirm all CRA effective business-day due dates rather than using unadjusted weekend calendar dates.`
+      );
+    }
+  }
+
+  // Check actual/planned filing date D against latest qualifying period's effective due date
   let filingTimingStatus = 'NOT_PROVIDED';
   let withinDeadline = null;
   let daysRemainingOrOver = null;
@@ -579,7 +648,7 @@ export function evaluateItcClock(input = {}) {
       reasons.push(
         `Filing date (${dTrimmed}) is earlier than the earliest reporting period end (${eTrimmed}); verify which reporting period applies.`
       );
-    } else if (latestQualifyingPeriod) {
+    } else if (latestQualifyingPeriod && scheduleStatus === 'OK') {
       daysRemainingOrOver =
         isoToUtcEpochDays(latestQualifyingPeriod.dueDate) - isoToUtcEpochDays(dTrimmed);
       if (dTrimmed <= latestQualifyingPeriod.dueDate) {
@@ -593,7 +662,7 @@ export function evaluateItcClock(input = {}) {
   }
 
   notes.push(
-    'Weekend/public-holiday due-date extensions are never guessed automatically; enter CRA-verified due dates directly from CRA My Business Account or official CRA notices.'
+    'Period-end cutoff boundaries (F + 2y or E + 4y) never shift for weekends; only CRA filing due dates adjust to the next business day for weekends or CRA-recognized public holidays. Always confirm effective due dates in CRA My Business Account.'
   );
 
   const status = reasons.length === 0 ? 'OK' : 'REVIEW';
@@ -629,7 +698,7 @@ export function evaluateItcClock(input = {}) {
  * Generates standard calendar-month CRA period schedules (periodEnd = month-end, dueDate = last day of following month).
  * Used ONLY to populate illustrative RC4022 presets; users must replace with CRA-verified dates when holidays/special due dates apply.
  */
-export function buildMonthlyCalendarSchedule(startYear, startMonth, count) {
+export function buildMonthlyCalendarSchedule(startYear, startMonth, count, { adjustWeekends = false } = {}) {
   const rows = [];
   let y = startYear;
   let m = startMonth;
@@ -638,9 +707,10 @@ export function buildMonthlyCalendarSchedule(startYear, startMonth, count) {
     const nextM = m === 12 ? 1 : m + 1;
     const nextY = m === 12 ? y + 1 : y;
     const dueDay = daysInMonth(nextY, nextM);
+    const rawDue = `${pad4(nextY)}-${pad2(nextM)}-${pad2(dueDay)}`;
     rows.push({
       periodEnd: `${pad4(y)}-${pad2(m)}-${pad2(endDay)}`,
-      dueDate: `${pad4(nextY)}-${pad2(nextM)}-${pad2(dueDay)}`,
+      dueDate: adjustWeekends ? shiftWeekendToMondayIso(rawDue) : rawDue,
     });
     m = nextM;
     y = nextY;
@@ -651,7 +721,7 @@ export function buildMonthlyCalendarSchedule(startYear, startMonth, count) {
 /**
  * Generates standard calendar-quarter CRA period schedules (periodEnd = quarter-end, dueDate = last day of month following quarter-end).
  */
-export function buildQuarterlyCalendarSchedule(startYear, startQuarter, count) {
+export function buildQuarterlyCalendarSchedule(startYear, startQuarter, count, { adjustWeekends = false } = {}) {
   const rows = [];
   let y = startYear;
   let q = startQuarter; // 1..4
@@ -661,9 +731,10 @@ export function buildQuarterlyCalendarSchedule(startYear, startQuarter, count) {
     const dueMonth = endMonth === 12 ? 1 : endMonth + 1;
     const dueYear = endMonth === 12 ? y + 1 : y;
     const dueDay = daysInMonth(dueYear, dueMonth);
+    const rawDue = `${pad4(dueYear)}-${pad2(dueMonth)}-${pad2(dueDay)}`;
     rows.push({
       periodEnd: `${pad4(y)}-${pad2(endMonth)}-${pad2(endDay)}`,
-      dueDate: `${pad4(dueYear)}-${pad2(dueMonth)}-${pad2(dueDay)}`,
+      dueDate: adjustWeekends ? shiftWeekendToMondayIso(rawDue) : rawDue,
     });
     if (q === 4) {
       q = 1;
@@ -680,25 +751,26 @@ export const CRA_PRESETS = Object.freeze({
     id: 'cra_monthly_specified_2y',
     label: 'CRA Monthly Example (Specified Person — 2-Year)',
     description:
-      'Specified monthly filer (threshold > $6M & < 90% taxable non-financial supplies in both comparative years). E = 2024-09-30, F = 2024-12-31 -> cutoff 2026-12-31, latest due 2027-01-31.',
+      'Specified monthly filer example: particular FY (FY2024)=$7M, FY-1 (FY2023)=$7M (both >$6M) while FY-1/FY-2 taxable supplies are 80%/80% (<90%; FY2024 own 95% does NOT enter the 90% test). E=2024-09-30, F=2024-12-31 -> cutoff 2026-12-31. Nominal Sunday 2027-01-31 shifts under CRA weekend rule to effective business-day due 2027-02-01.',
     L: false,
     C: false,
-    T1: 7_500_000,
-    T0: 7_200_000,
-    P1: 75,
+    T1: 7_000_000,
+    T0: 7_000_000,
+    P1: 80,
     P0: 80,
     earliestPeriodEnd: '2024-09-30',
     fiscalYearEnd: '2024-12-31',
-    actualFilingDate: '2027-01-31',
+    actualFilingDate: '2027-02-01',
+    confirmedEffectiveDueDates: true,
     registrationStatus: REGISTRATION_STATUSES.STANDARD,
     specialException: false,
-    schedule: Object.freeze(buildMonthlyCalendarSchedule(2024, 9, 29)), // 2024-09-30 through 2027-01-31
+    schedule: Object.freeze(buildMonthlyCalendarSchedule(2024, 9, 29, { adjustWeekends: true })), // 2026-12-31 effective due 2027-02-01 (Mon)
   }),
   cra_quarterly_regular_4y: Object.freeze({
     id: 'cra_quarterly_regular_4y',
     label: 'CRA Quarterly Example (Regular Registrant — 4-Year)',
     description:
-      'General quarterly filer (4-year limit). E = 2024-12-31 -> cutoff 2028-12-31, latest due 2029-01-31.',
+      'General quarterly filer (4-year limit). E = 2024-12-31 -> cutoff 2028-12-31 (stays unshifted even though 2028-12-31 is a Sunday); Q4 2028 return effective due Wednesday 2029-01-31.',
     L: false,
     C: false,
     T1: 1_200_000,
@@ -708,9 +780,10 @@ export const CRA_PRESETS = Object.freeze({
     earliestPeriodEnd: '2024-12-31',
     fiscalYearEnd: '2024-12-31',
     actualFilingDate: '2029-01-31',
+    confirmedEffectiveDueDates: true,
     registrationStatus: REGISTRATION_STATUSES.STANDARD,
     specialException: false,
-    schedule: Object.freeze(buildQuarterlyCalendarSchedule(2024, 4, 18)), // 2024-12-31 through 2029-03-31
+    schedule: Object.freeze(buildQuarterlyCalendarSchedule(2024, 4, 18, { adjustWeekends: true })), // 2024-12-31 through 2029-03-31
   }),
   listed_fi_2y: Object.freeze({
     id: 'listed_fi_2y',
@@ -726,15 +799,16 @@ export const CRA_PRESETS = Object.freeze({
     earliestPeriodEnd: '2025-03-31',
     fiscalYearEnd: '2025-12-31',
     actualFilingDate: '2028-01-31',
+    confirmedEffectiveDueDates: true,
     registrationStatus: REGISTRATION_STATUSES.STANDARD,
     specialException: false,
-    schedule: Object.freeze(buildMonthlyCalendarSchedule(2025, 3, 35)),
+    schedule: Object.freeze(buildMonthlyCalendarSchedule(2025, 3, 35, { adjustWeekends: true })),
   }),
   charity_over_6m_4y: Object.freeze({
     id: 'charity_over_6m_4y',
     label: 'Charity Over $6M (4-Year)',
     description:
-      'Registered charity (not a listed FI under §149) remains on the 4-year clock even when both prior thresholds exceed $6M.',
+      'Registered charity (not a listed FI under §149) remains on the 4-year clock even when both particular FY and FY-1 thresholds exceed $6M.',
     L: false,
     C: true,
     T1: 6_500_000,
@@ -744,15 +818,16 @@ export const CRA_PRESETS = Object.freeze({
     earliestPeriodEnd: '2024-12-31',
     fiscalYearEnd: '2024-12-31',
     actualFilingDate: '2029-01-31',
+    confirmedEffectiveDueDates: true,
     registrationStatus: REGISTRATION_STATUSES.STANDARD,
     specialException: false,
-    schedule: Object.freeze(buildQuarterlyCalendarSchedule(2024, 4, 18)),
+    schedule: Object.freeze(buildQuarterlyCalendarSchedule(2024, 4, 18, { adjustWeekends: true })),
   }),
   missing_input_review: Object.freeze({
     id: 'missing_input_review',
     label: 'Missing Prior Threshold (REVIEW Demo)',
     description:
-      'Demonstrates strict missing-value preservation: blank T0 returns REVIEW rather than silently treating blank as $0.',
+      'Demonstrates strict missing-value preservation: blank FY-1 threshold returns REVIEW rather than silently treating blank as $0.',
     L: false,
     C: false,
     T1: 6_000_001,
@@ -762,8 +837,9 @@ export const CRA_PRESETS = Object.freeze({
     earliestPeriodEnd: '2024-09-30',
     fiscalYearEnd: '2024-12-31',
     actualFilingDate: '',
+    confirmedEffectiveDueDates: true,
     registrationStatus: REGISTRATION_STATUSES.STANDARD,
     specialException: false,
-    schedule: Object.freeze(buildMonthlyCalendarSchedule(2024, 9, 29)),
+    schedule: Object.freeze(buildMonthlyCalendarSchedule(2024, 9, 29, { adjustWeekends: true })),
   }),
 });
