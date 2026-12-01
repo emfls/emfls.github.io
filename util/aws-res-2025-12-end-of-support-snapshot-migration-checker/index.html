@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Research and Engineering Studio (RES) 2025.12 End of Support (Dec 31, 2026) &amp; Snapshot Migration Checker</title>
+<meta name="description" content="Look up exact AWS RES end-of-support dates and plan a major upgrade. Check what a configuration snapshot carries and what VDI sessions, EFS and FSx need separately.">
+<link rel="canonical" href="https://emfls.github.io/util/aws-res-2025-12-end-of-support-snapshot-migration-checker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AWS Research and Engineering Studio (RES) 2025.12 End of Support (Dec 31, 2026) &amp; Snapshot Migration Checker">
+<meta property="og:description" content="Look up exact AWS RES end-of-support dates and plan a major upgrade. Check what a configuration snapshot carries and what VDI sessions, EFS and FSx need separately.">
+<meta property="og:url" content="https://emfls.github.io/util/aws-res-2025-12-end-of-support-snapshot-migration-checker/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="AWS Research and Engineering Studio (RES) 2025.12 End of Support (Dec 31, 2026) &amp; Snapshot Migration Checker">
+<meta name="twitter:description" content="Look up exact AWS RES end-of-support dates and plan a major upgrade. Check what a configuration snapshot carries and what VDI sessions, EFS and FSx need separately.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { window.dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-QP5Q67GE5B');
+</script>
+<script>
+const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+const adsEnabled = Boolean(hostname) && hostname !== 'localhost' && !hostname.endsWith('.localhost') &&
+  !/^127(?:\.\d{1,3}){3}$/.test(hostname) && hostname !== '[::1]' &&
+  !/^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+if (adsEnabled) {
+  for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+    const hint = document.createElement('link');
+    hint.rel = 'preconnect';
+    hint.href = origin;
+    hint.crossOrigin = '';
+    document.head.append(hint);
+  }
+  const adScript = document.createElement('script');
+  adScript.async = true;
+  adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+  adScript.crossOrigin = 'anonymous';
+  document.head.append(adScript);
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "AWS Research and Engineering Studio (RES) 2025.12 End of Support (Dec 31, 2026) & Snapshot Migration Checker",
+  "url": "https://emfls.github.io/util/aws-res-2025-12-end-of-support-snapshot-migration-checker/",
+  "description": "Look up exact AWS RES end-of-support dates and plan a major upgrade. Check what a configuration snapshot carries and what VDI sessions, EFS and FSx need separately.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "EMFLS",
+      "item": "https://emfls.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tools",
+      "item": "https://emfls.github.io/util/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "AWS RES Snapshot Migration Checker",
+      "item": "https://emfls.github.io/util/aws-res-2025-12-end-of-support-snapshot-migration-checker/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "When does AWS support end for RES 2025.12.x and 2026.03.x?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "AWS lists December 31, 2026 for 2025.12.x and March 30, 2027 for 2026.03.x. Each release family has its own published date. The final family, 2026.09.x, is supported through September 30, 2027."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will my deployment shut down after its AWS RES end-of-support date?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Existing customer-hosted RES deployments can keep running. AWS technical support and fixes for that release end after its published date. Operators are responsible for patching their EC2 infrastructure and VDI hosts after deployment."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does a RES configuration snapshot move active VDI sessions or shared files?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A snapshot can restore projects, permissions, software stack records and filesystem mount configuration to a fresh deployment. Active VDI sessions do not transfer. Verify EFS and FSx data, backups, mounts and retention separately."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can WorkSpaces or PCS with DCV directly replace RES?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "AWS identifies Amazon WorkSpaces and Amazon WorkSpaces Applications for virtual desktops or application delivery, and AWS Parallel Computing Service with Amazon DCV login nodes for HPC access. Evaluate each option against your identity, storage, application and workflow requirements. AWS makes no claim of drop-in parity."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { word-break: keep-all; overflow-wrap: anywhere; }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .tool-shell, .hero, .panel, .grid > *, .actions > *, .result, .finding { min-width: 0; }
+  .tool-shell [hidden] { display: none !important; }
+  input, select, button { width: 100%; min-width: 0; max-width: 100%; }
+  .actions { margin-bottom: 16px; }
+  .result { white-space: normal; }
+  .result h3, .finding h4 { margin: 0 0 6px; }
+  .finding { background: #fff; border-inline-start: 4px solid #2563eb; border-radius: 8px; padding: 12px; }
+  .finding p { margin: 0; }
+  .finding p + p { margin-top: 6px; }
+  .verdict { font-weight: 800; color: #173f8a; }
+  .finding[data-state="action"] { border-inline-start-color: #b45309; }
+  .finding[data-state="action"] .verdict { color: #92400e; }
+  .table-scroll { max-width: 100%; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 9px 8px; border-bottom: 1px solid #d9e0ea; text-align: left; vertical-align: top; }
+  thead th { background: #edf4ff; }
+  .support-dates time { font-variant-numeric: tabular-nums; }
+  .migration-table { min-width: 34rem; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 36px auto; text-align: center; overflow: hidden; }
+  .ad-label { height: 28px; font: 12px/20px system-ui,sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins { width: 100%; height: 250px; }
+  li + li { margin-top: 5px; }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="/util/">All tools</a>
+  </nav>
+  <header class="hero">
+    <h1>AWS Research and Engineering Studio (RES) 2025.12 End of Support (Dec 31, 2026) &amp; Snapshot Migration Checker</h1>
+    <p>AWS support for 2025.12.x ends <strong>December 31, 2026</strong>. Existing customer-hosted deployments keep running after support ends. AWS support and fixes for that release end, and operators are responsible for patching EC2 infrastructure and virtual desktop infrastructure (VDI) hosts.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="checker-title">
+    <h2 id="checker-title">Check your release and migration plan</h2>
+    <p id="input-scope" class="note">The checker runs in your browser and collects zero AWS credentials. Enter only a release number, a planning date and the status of your migration checks.</p>
+    <noscript><p>Enable JavaScript to use the checker. The AWS dates and migration steps are also listed below.</p></noscript>
+    <div id="checker" hidden>
+      <p id="presets-label"><strong>Load a scenario</strong></p>
+      <div class="actions" role="group" aria-labelledby="presets-label">
+        <button class="secondary" type="button" data-preset="stay">Keep running 2025.12</button>
+        <button class="secondary" type="button" data-preset="upgrade">Migrate from 2026.03</button>
+        <button class="secondary" type="button" data-preset="unlisted">Check an unlisted release</button>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="version">Installed RES version</label>
+          <input id="version" type="text" value="2025.12" maxlength="32" autocomplete="off" spellcheck="false" aria-describedby="version-help">
+          <p class="note" id="version-help">Use a release family such as 2025.12 or a numeric patch such as 2025.12.01.</p>
+        </div>
+        <div>
+          <label for="as-of">Planning date</label>
+          <input id="as-of" type="date" min="1900-01-01" max="9999-12-31" required>
+        </div>
+        <div class="full">
+          <label for="plan">Intended path</label>
+          <select id="plan">
+            <option value="stay">Keep this deployment running</option>
+            <option value="upgrade">Move to a newer major RES release</option>
+            <option value="alternative">Evaluate a managed AWS service</option>
+          </select>
+        </div>
+        <div>
+          <label for="sessions">Active VDI sessions at cutover</label>
+          <select id="sessions">
+            <option value="unknown">Inventory pending</option>
+            <option value="active">Active sessions expected</option>
+            <option value="clear">None expected</option>
+          </select>
+        </div>
+        <div>
+          <label for="storage">EFS/FSx retention and restore checks</label>
+          <select id="storage">
+            <option value="pending">Verification pending</option>
+            <option value="verified">Independently verified by operator</option>
+          </select>
+        </div>
+      </div>
+      <section class="result" aria-labelledby="results-title">
+        <h3 id="results-title">Your planning results</h3>
+        <div class="grid" role="status">
+          <article class="finding" id="support-card">
+            <h4>Release support</h4>
+            <p class="verdict" id="support-verdict"></p>
+            <p id="support-detail"></p>
+          </article>
+          <article class="finding">
+            <h4>Deployment after support ends</h4>
+            <p class="verdict">No automatic shutdown</p>
+            <p>Technical support and AWS fixes for the release end. Keep EC2 and VDI host patching under operator ownership.</p>
+          </article>
+          <article class="finding">
+            <h4>Configuration snapshot</h4>
+            <p class="verdict" id="plan-verdict"></p>
+            <p id="plan-detail"></p>
+          </article>
+          <article class="finding" id="sessions-card">
+            <h4>Active VDI sessions</h4>
+            <p class="verdict">Sessions do not transfer</p>
+            <p id="sessions-detail"></p>
+          </article>
+          <article class="finding full" id="storage-card">
+            <h4>Underlying EFS/FSx storage</h4>
+            <p class="verdict" id="storage-verdict"></p>
+            <p id="storage-detail"></p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/date-difference/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Date Difference Calculator &rarr;</a>
+    <a href="/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Azure Key Vault Management API Retirement Checker &rarr;</a>
+    <a href="/util/loan-payment-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Loan Payment &amp; Amortization Calculator &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel" aria-labelledby="dates-title">
+    <h2 id="dates-title">AWS RES end-of-support dates</h2>
+    <p>The checker uses the exact dates in the AWS support table. The 2026.03.x date is March 30, 2027. AWS identifies 2026.09 as the final release and supports each listed family through its own date. An unlisted version returns <strong>Verification Required</strong>. A family match does not establish that a particular patch was published. <a href="https://docs.aws.amazon.com/res/latest/ug/support-policy.html">AWS RES Support Policy</a> · <a href="https://github.com/aws/res/releases/tag/2026.09">AWS RES 2026.09 release notes</a></p>
+    <div class="table-scroll" role="region" aria-labelledby="dates-title" tabindex="0">
+      <table class="support-dates" id="support-dates">
+        <thead><tr><th scope="col">Release family</th><th scope="col">End of Support Life (EOSL)</th></tr></thead>
+        <tbody>
+          <tr data-family="2023.11"><th scope="row">2023.11.x</th><td><time datetime="2024-11-30">2024-11-30</time></td></tr>
+          <tr data-family="2024.01"><th scope="row">2024.01.x</th><td><time datetime="2025-01-31">2025-01-31</time></td></tr>
+          <tr data-family="2024.04"><th scope="row">2024.04.x</th><td><time datetime="2025-04-30">2025-04-30</time></td></tr>
+          <tr data-family="2024.06"><th scope="row">2024.06.x</th><td><time datetime="2025-06-30">2025-06-30</time></td></tr>
+          <tr data-family="2024.08"><th scope="row">2024.08.x</th><td><time datetime="2025-08-31">2025-08-31</time></td></tr>
+          <tr data-family="2024.10"><th scope="row">2024.10.x</th><td><time datetime="2025-10-31">2025-10-31</time></td></tr>
+          <tr data-family="2024.12"><th scope="row">2024.12.x</th><td><time datetime="2025-12-31">2025-12-31</time></td></tr>
+          <tr data-family="2025.03"><th scope="row">2025.03.x</th><td><time datetime="2026-03-30">2026-03-30</time></td></tr>
+          <tr data-family="2025.06"><th scope="row">2025.06.x</th><td><time datetime="2026-06-30">2026-06-30</time></td></tr>
+          <tr data-family="2025.09"><th scope="row">2025.09.x</th><td><time datetime="2026-09-30">2026-09-30</time></td></tr>
+          <tr data-family="2025.12"><th scope="row">2025.12.x</th><td><time datetime="2026-12-31">2026-12-31</time></td></tr>
+          <tr data-family="2026.03"><th scope="row">2026.03.x</th><td><time datetime="2027-03-30">2027-03-30</time></td></tr>
+          <tr data-family="2026.06"><th scope="row">2026.06.x</th><td><time datetime="2027-06-30">2027-06-30</time></td></tr>
+          <tr data-family="2026.09"><th scope="row">2026.09.x (final release)</th><td><time datetime="2027-09-30">2027-09-30</time></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="migration-title">
+    <h2 id="migration-title">What moves in a major RES upgrade</h2>
+    <div class="table-scroll" role="region" aria-labelledby="migration-title" tabindex="0">
+      <table class="migration-table">
+        <thead><tr><th scope="col">Item</th><th scope="col">Snapshot behavior</th><th scope="col">Cutover check</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">RES configuration</th><td>Apply projects, user permissions, permission profiles, software stack records and filesystem mount configuration to a fresh RES deployment.</td><td>Check access, AMI and filesystem dependencies, and project associations. AWS can skip unavailable resources or omit unavailable dependencies.</td></tr>
+          <tr><th scope="row">Active VDI sessions</th><td>User sessions are not replicated.</td><td>Have users save work, end old sessions and launch new desktops on the target.</td></tr>
+          <tr><th scope="row">EFS/FSx data</th><td>Mount records describe how to reach storage. The RES snapshot does not back up filesystem contents.</td><td>Verify the retention and deletion behavior of each filesystem. Test access from the target and verify backup restoration before retiring source storage.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note"><a href="https://docs.aws.amazon.com/res/latest/ug/apply-snapshot.html">AWS instructions for applying a snapshot</a> · <a href="https://docs.aws.amazon.com/res/latest/ug/uninstall-the-product.html#deleting-the-shared-storage-security-group">AWS RES shared-storage cleanup guidance</a></p>
+
+    <h3>Plan the cutover</h3>
+    <ol>
+      <li>Confirm the installed version in the primary CloudFormation stack and check the published date for that family.</li>
+      <li>Create an RES configuration snapshot and deploy the new major release as a fresh environment. Grant the target read access to the snapshot bucket as documented by AWS.</li>
+      <li>Apply the snapshot and review its status and CloudWatch logs. Test project access, permissions, desktop launches and mounts with pilot users.</li>
+      <li>Plan session turnover and test EFS/FSx backups and restores. Verify retention and continued access before removing any source resources.</li>
+    </ol>
+    <p>Check the documented path even for patch updates. AWS requires the major upgrade process for 2025.06 to 2025.06.01. <a href="https://docs.aws.amazon.com/res/latest/ug/update-the-product.html">AWS RES update procedures</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="examples-title">
+    <h2 id="examples-title">Worked scenarios</h2>
+    <ul>
+      <li><strong>2025.12 on December 2, 2026.</strong> December 31 is 29 calendar days away. On January 1, 2027, the date has passed by one day. The deployment can still run and the operator owns ongoing maintenance.</li>
+      <li><strong>2026.03 on March 31, 2027.</strong> The published date was March 30, so support ended one calendar day earlier. If eight users have active desktops, all eight must start new sessions after saving work. An EFS mount record can carry over, while the files remain on storage that must be retained or moved separately.</li>
+      <li><strong>2026.12 on December 2, 2026.</strong> This family is absent from the AWS table. The checker returns Verification Required without extrapolating a date.</li>
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="options-title">
+    <h2 id="options-title">AWS services to evaluate</h2>
+    <ul>
+      <li><strong>Amazon WorkSpaces</strong> for managed virtual desktops.</li>
+      <li><strong>Amazon WorkSpaces Applications</strong> (formerly AppStream 2.0) for streamed applications or desktops.</li>
+      <li><strong>AWS Parallel Computing Service (PCS) with Amazon DCV login nodes</strong> for interactive HPC cluster access.</li>
+    </ul>
+    <p>AWS also identifies continued self-management or partner maintenance as options. Evaluate identity, entitlements, image and application delivery, storage and user workflows for each target. The managed options require workflow changes and offer no drop-in RES portal parity. <a href="https://aws.amazon.com/blogs/hpc/whats-next-for-research-and-engineering-studio-on-aws/">AWS announcement, September 29, 2026</a> · <a href="https://docs.aws.amazon.com/res/latest/ug/res-end-of-support.html">AWS RES end-of-support guidance</a></p>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>When does AWS support end for RES 2025.12.x and 2026.03.x?</summary>
+      <p>AWS lists December 31, 2026 for 2025.12.x and March 30, 2027 for 2026.03.x. Each release family has its own published date. The final family, 2026.09.x, is supported through September 30, 2027.</p>
+    </details>
+    <details>
+      <summary>Will my deployment shut down after its AWS RES end-of-support date?</summary>
+      <p>No. Existing customer-hosted RES deployments can keep running. AWS technical support and fixes for that release end after its published date. Operators are responsible for patching their EC2 infrastructure and VDI hosts after deployment.</p>
+    </details>
+    <details>
+      <summary>Does a RES configuration snapshot move active VDI sessions or shared files?</summary>
+      <p>A snapshot can restore projects, permissions, software stack records and filesystem mount configuration to a fresh deployment. Active VDI sessions do not transfer. Verify EFS and FSx data, backups, mounts and retention separately.</p>
+    </details>
+    <details>
+      <summary>Can WorkSpaces or PCS with DCV directly replace RES?</summary>
+      <p>AWS identifies Amazon WorkSpaces and Amazon WorkSpaces Applications for virtual desktops or application delivery, and AWS Parallel Computing Service with Amazon DCV login nodes for HPC access. Evaluate each option against your identity, storage, application and workflow requirements. AWS makes no claim of drop-in parity.</p>
+    </details>
+  </section>
+
+  <section class="panel" aria-labelledby="disclaimer-title">
+    <h2 id="disclaimer-title">Educational use</h2>
+    <p>This checker summarizes AWS product lifecycle policy for planning purposes. It does not provide individualized tax, CPA, legal or cloud-support advice. Confirm release support with AWS and verify migration and storage behavior in your own environment.</p>
+    <div class="links">
+      <a href="/util/date-difference/">Date Difference Calculator</a>
+    </div>
+  </section>
+</main>
+<footer>AWS RES lifecycle planning · emfls.github.io</footer>
+<script id="checker-script">
+'use strict';
+
+const get = id => document.getElementById(id);
+const checker = get('checker');
+const versionInput = get('version');
+const dateInput = get('as-of');
+const planInput = get('plan');
+const sessionsInput = get('sessions');
+const storageInput = get('storage');
+const supportDates = new Map(
+  Array.from(get('support-dates').querySelectorAll('[data-family]'), row =>
+    [row.dataset.family, row.querySelector('time').dateTime])
+);
+const presets = {
+  stay: ['2025.12', '2026-12-02', 'stay', 'unknown', 'pending'],
+  upgrade: ['2026.03', '2027-03-31', 'upgrade', 'active', 'pending'],
+  unlisted: ['2026.12', '2026-12-02', 'alternative', 'unknown', 'pending']
+};
+const plans = {
+  stay: ['Keep the current deployment', 'Assign ongoing RES maintenance. Rehearse configuration recovery and check filesystem backups separately.'],
+  upgrade: ['Fresh RES deployment required', 'For a move to a newer major release, take a source configuration snapshot and apply it to the fresh target. For an earlier listed family, evaluate the final 2026.09 release, supported through 2027-09-30.'],
+  alternative: ['Plan a separate migration', 'Use the snapshot for RES configuration. For a managed service, map identity, applications, desktop or HPC access, and storage to the target independently.']
+};
+const upgradeChecks = {
+  final: ['Final release already installed', 'AWS lists no newer major RES release. Plan for self-management, partner maintenance or a separate migration to another service.'],
+  unknown: ['Verification Required', 'Confirm the installed release and a documented target before choosing a snapshot migration path.']
+};
+const sessionDetails = {
+  unknown: 'Inventory sessions and identify work that must be saved before cutover.',
+  active: 'Schedule a handoff. Have users save work and launch fresh desktops on the target.',
+  clear: 'Reconfirm the session inventory at cutover and test a fresh desktop launch on the target.'
+};
+const millisecondsPerDay = 86400000;
+const calendarDate = new Intl.DateTimeFormat('en-CA', {
+  year: 'numeric', month: '2-digit', day: '2-digit'
+}).formatToParts(new Date());
+const today = Object.fromEntries(calendarDate.map(part => [part.type, part.value]));
+dateInput.value = [today.year, today.month, today.day].join('-');
+
+function renderSupport() {
+  const match = /^v?(\d{4}\.\d{2})(?:\.(?:\d+|x))?$/i.exec(versionInput.value.trim());
+  const family = match?.[1];
+  const deadline = supportDates.get(family);
+  const card = get('support-card');
+  const verdict = get('support-verdict');
+  const detail = get('support-detail');
+  if (!deadline) {
+    card.dataset.state = 'action';
+    verdict.textContent = 'Verification Required';
+    detail.textContent = 'Enter a listed release family or numeric patch. Confirm unlisted or custom builds against AWS release records.';
+    return '';
+  }
+
+  verdict.textContent = family + '.x EOSL · ' + deadline;
+  const finalRelease = family === '2026.09' ? 'Final release family. ' : '';
+  if (!dateInput.value || !dateInput.validity.valid) {
+    card.dataset.state = 'action';
+    detail.textContent = finalRelease + 'Enter a valid planning date to compare it with this deadline.';
+    return family;
+  }
+
+  // Compare UTC calendar dates so local time and daylight saving do not shift the result.
+  const days = (Date.parse(deadline) - dateInput.valueAsNumber) / millisecondsPerDay;
+  const count = Math.abs(days) + ' calendar ' + (Math.abs(days) === 1 ? 'day' : 'days');
+  card.dataset.state = days <= 0 ? 'action' : 'info';
+  if (days > 0) {
+    detail.textContent = finalRelease + count + ' until the published end-of-support date.';
+  } else if (days === 0) {
+    detail.textContent = finalRelease + 'This is the published final day of support for this release family.';
+  } else {
+    detail.textContent = finalRelease + 'The published end-of-support date passed ' + count + ' ago.';
+  }
+  return family;
+}
+
+function render() {
+  const family = renderSupport();
+  let plan = plans[planInput.value];
+  if (planInput.value === 'upgrade') {
+    if (!family) plan = upgradeChecks.unknown;
+    else if (family === '2026.09') plan = upgradeChecks.final;
+  }
+  const [planVerdict, planDetail] = plan;
+  get('plan-verdict').textContent = planVerdict;
+  get('plan-detail').textContent = planDetail;
+  get('sessions-card').dataset.state = sessionsInput.value === 'clear' ? 'info' : 'action';
+  get('sessions-detail').textContent = sessionDetails[sessionsInput.value];
+  const storageVerified = storageInput.value === 'verified';
+  get('storage-card').dataset.state = storageVerified ? 'info' : 'action';
+  get('storage-verdict').textContent = storageVerified ? 'Operator reports verification' : 'Separate verification required';
+  get('storage-detail').textContent = storageVerified ?
+    'Reconfirm source retention and target mount access at cutover. A RES snapshot does not contain your files.' :
+    'Confirm file system ownership, deletion behavior, backups, restore and target access before retiring the source.';
+}
+
+checker.addEventListener('input', render);
+for (const button of checker.querySelectorAll('[data-preset]')) {
+  button.addEventListener('click', () => {
+    [versionInput.value, dateInput.value, planInput.value, sessionsInput.value, storageInput.value] =
+      presets[button.dataset.preset];
+    render();
+  });
+}
+render();
+checker.hidden = false;
+</script>
+</body>
+</html>

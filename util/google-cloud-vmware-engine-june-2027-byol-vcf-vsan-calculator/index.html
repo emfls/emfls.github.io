@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Cloud VMware Engine BYOL Deadline (June 30, 2027): VCF Cores vs vSAN TiB Node Reference Calculator</title>
+<meta name="description" content="Compare VCF cores and standalone vSAN TiB by VMware Engine node type. Check the June 30, 2027 on-demand deadline and the separate CUD expiration rule.">
+<link rel="canonical" href="https://emfls.github.io/util/google-cloud-vmware-engine-june-2027-byol-vcf-vsan-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Google Cloud VMware Engine BYOL Calculator">
+<meta property="og:description" content="Compare VCF cores and standalone vSAN TiB by VMware Engine node type. Check the June 30, 2027 on-demand deadline and the separate CUD expiration rule.">
+<meta property="og:url" content="https://emfls.github.io/util/google-cloud-vmware-engine-june-2027-byol-vcf-vsan-calculator/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Google Cloud VMware Engine BYOL Calculator">
+<meta name="twitter:description" content="Compare VCF cores and standalone vSAN TiB by VMware Engine node type. Check the June 30, 2027 on-demand deadline and the separate CUD expiration rule.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-QP5Q67GE5B')</script>
+<script>
+let adsEnabled = false;
+if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+  const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+  const loopback = hostname === 'localhost' || hostname.endsWith('.localhost') ||
+    /^127(?:\.\d{1,3}){3}$/.test(hostname) || hostname === '[::1]' ||
+    /^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+  if (!loopback) {
+    adsEnabled = true;
+    for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+      const hint = document.createElement('link');
+      hint.rel = 'preconnect';
+      hint.href = origin;
+      hint.crossOrigin = '';
+      document.head.append(hint);
+    }
+    const adScript = document.createElement('script');
+    adScript.async = true;
+    adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+    adScript.crossOrigin = 'anonymous';
+    document.head.append(adScript);
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Google Cloud VMware Engine BYOL Deadline (June 30, 2027): VCF Cores vs vSAN TiB Node Reference Calculator",
+      "url": "https://emfls.github.io/util/google-cloud-vmware-engine-june-2027-byol-vcf-vsan-calculator/",
+      "description": "Compare VCF cores and standalone vSAN TiB by VMware Engine node type. Check the June 30, 2027 on-demand deadline and the separate CUD expiration rule.",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "EMFLS",
+          "item": "https://emfls.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Tools",
+          "item": "https://emfls.github.io/util/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Google Cloud VMware Engine BYOL Calculator",
+          "item": "https://emfls.github.io/util/google-cloud-vmware-engine-june-2027-byol-vcf-vsan-calculator/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "When does license-included on-demand usage end?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It ends on June 30, 2027. Plan to finish BYOL key onboarding before June 30. The November 24, 2026 release notes say existing on-demand customers must provide a valid customer-managed VCF key before July 1, 2027."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do existing license-included CUDs end on June 30, 2027?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Existing license-included committed use discounts remain valid through their respective contract terms. Have valid BYOL coverage ready when each CUD expires. Track uncovered on-demand usage against the separate June 30 deadline."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many licenses do two ve2-mega-80 nodes need in the reference table?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Option A is 94 VCF cores. Option B is 80 VCF cores plus 14 TiB of standalone vSAN entitlement. The 14 TiB is the add-on quantity, and raw capacity in decimal TB is a different measure."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do storage-only nodes affect the estimate?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Apply the corresponding licensing option for the hyperconverged infrastructure node type in the attached cluster. For example, one ve2-mega-so attached to a ve2-mega-80 cluster adds 47 VCF cores under Option A, or 40 VCF cores plus 7 vSAN TiB under Option B."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  .tool-shell { word-break: keep-all; overflow-wrap: anywhere; }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .tool-shell [hidden] { display: none; }
+  .takeaways { border-inline-start: 5px solid #60a5fa; }
+  .takeaways p:last-child, #breakdown ol { margin-bottom: 0; }
+  .node-fields { margin-top: 18px; }
+  .node-fields > *, .result-cards > *, input, select, button { min-width: 0; max-width: 100%; }
+  .result-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .result-cards .result { white-space: normal; }
+  .result-cards h3 { margin: 0 0 5px; font-size: 1rem; }
+  .result-cards p { margin: 0; font-size: 1.15rem; font-weight: 800; }
+  #breakdown { margin-top: 14px; }
+  #breakdown summary { cursor: pointer; font-weight: 700; }
+  #breakdown li + li { margin-top: 6px; }
+  .table-wrap { max-width: 100%; overflow-x: auto; }
+  table { width: 100%; min-width: 28rem; border-collapse: collapse; text-align: left; }
+  caption { text-align: left; font-weight: 700; padding-bottom: 8px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid #d9e0ea; }
+  thead { background: #eaf3ff; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 36px auto; text-align: center; }
+  .ad-label { height: 28px; font: 12px/20px system-ui,sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins { width: 100%; height: 250px; }
+  @media (max-width: 360px) {
+    .result-cards { gap: 6px; }
+    .result-cards .result { padding: 9px; }
+    .result-cards p { font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>Google Cloud VMware Engine BYOL Deadline (June 30, 2027): VCF Cores vs vSAN TiB Node Reference Calculator</h1>
+    <p>Compare VMware Cloud Foundation (VCF) core entitlements with VCF cores plus standalone vSAN TiB for a Google Cloud-managed VMware Engine cluster. Check which Bring Your Own License (BYOL) deadline applies to your usage.</p>
+  </header>
+
+  <section class="panel takeaways" aria-labelledby="deadlines-title">
+    <h2 id="deadlines-title">BYOL deadlines by billing model</h2>
+    <ul>
+      <li><strong>Existing license-included on-demand usage ends June 30, 2027.</strong> Plan to finish BYOL key onboarding before June 30. The release notes require a valid customer-managed VCF key before July 1, 2027.</li>
+      <li><strong>Existing license-included committed use discounts (CUDs) continue through each contract’s expiration.</strong> Have valid BYOL coverage ready when each commitment expires. For example, a covered commitment expiring September 30, 2027 retains its bundled license through its term. Track uncovered on-demand nodes separately against the June deadline.</li>
+    </ul>
+    <p class="note"><a href="https://docs.cloud.google.com/vmware-engine/docs/release-notes#November_24_2026">November 24, 2026 VMware Engine release notes</a> · <a href="https://docs.cloud.google.com/vmware-engine/docs/service-announcements#november_24_2026">Service announcement</a></p>
+    <p>This calculator applies to the existing Google Cloud-managed service. <strong>VMware solution on Google Cloud</strong> is a separate BYOL offering where customers manage VCF on dedicated Compute Engine bare metal. <a href="https://docs.cloud.google.com/vmware-engine/docs/vmware-solution/compare-models">Google’s comparison of VMware offerings</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="calculator-title">
+    <h2 id="calculator-title">Compare licensing options for one cluster</h2>
+    <p id="calculator-help">Select the hyperconverged infrastructure (HCI) node type and enter whole-node counts. Run the calculator separately for each cluster. Calculations run in your browser and collect zero license keys or account IDs.</p>
+    <noscript><p>Enable JavaScript for live results. The reference table and worked examples are available below.</p></noscript>
+    <form id="calculator" autocomplete="off" aria-describedby="calculator-help" hidden>
+      <div class="actions" role="group" aria-label="Preset scenarios">
+        <button type="button" class="secondary" data-node="ve2-mega-80" data-hci="2" data-storage="0">2 × Mega 80</button>
+        <button type="button" class="secondary" data-node="ve1-standard-72" data-hci="3" data-storage="0">3 × VE1 Standard 72</button>
+        <button type="button" class="secondary" data-node="ve2-mega-80" data-hci="3" data-storage="1">3 × Mega 80 + 1 storage-only</button>
+      </div>
+      <div class="grid node-fields">
+        <div class="full">
+          <label for="node-type">HCI node type</label>
+          <select id="node-type">
+            <option value="ve2-mega-80">ve2-mega-80</option>
+            <option value="ve1-standard-72">ve1-standard-72</option>
+            <option value="ve2-mega-128">ve2-mega-128</option>
+            <option value="ve2-mega-112">ve2-mega-112</option>
+            <option value="ve2-mega-96">ve2-mega-96</option>
+            <option value="ve2-mega-64">ve2-mega-64</option>
+            <option value="ve2-large-128">ve2-large-128</option>
+            <option value="ve2-large-112">ve2-large-112</option>
+            <option value="ve2-large-96">ve2-large-96</option>
+            <option value="ve2-large-80">ve2-large-80</option>
+            <option value="ve2-large-64">ve2-large-64</option>
+            <option value="ve2-standard-128">ve2-standard-128</option>
+            <option value="ve2-standard-112">ve2-standard-112</option>
+            <option value="ve2-standard-96">ve2-standard-96</option>
+            <option value="ve2-standard-80">ve2-standard-80</option>
+            <option value="ve2-standard-64">ve2-standard-64</option>
+            <option value="ve2-small-128">ve2-small-128</option>
+            <option value="ve2-small-112">ve2-small-112</option>
+            <option value="ve2-small-96">ve2-small-96</option>
+            <option value="ve2-small-80">ve2-small-80</option>
+            <option value="ve2-small-64">ve2-small-64</option>
+            <option value="ve2-standard-72">ve2-standard-72 (unlisted)</option>
+          </select>
+        </div>
+        <div>
+          <label for="hci-count">HCI nodes</label>
+          <input id="hci-count" type="number" min="1" max="1000000" step="1" value="2" required>
+        </div>
+        <div>
+          <label for="storage-count">Attached storage-only nodes</label>
+          <input id="storage-count" type="number" min="0" max="1000000" step="1" value="0" required aria-describedby="storage-help">
+          <p class="note" id="storage-help"></p>
+        </div>
+      </div>
+    </form>
+
+    <div aria-live="polite" aria-atomic="true">
+      <p class="error" id="input-error" hidden></p>
+      <div class="result-cards" id="results" hidden>
+        <section class="result">
+          <h3>Option A · VCF only</h3>
+          <p id="option-a"></p>
+        </section>
+        <section class="result">
+          <h3>Option B · VCF + vSAN</h3>
+          <p id="option-b"></p>
+        </section>
+      </div>
+    </div>
+    <details id="breakdown" open hidden>
+      <summary>Step-by-step calculation</summary>
+      <ol>
+        <li id="step-rate"></li>
+        <li id="step-count"></li>
+        <li id="step-a"></li>
+        <li id="step-b"></li>
+      </ol>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/date-difference/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Date difference calculator &rarr;</a>
+    <a href="/util/percentage-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Percentage calculator &rarr;</a>
+    <a href="/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Azure Key Vault Management API Retirement Checker &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel" aria-labelledby="table-title">
+    <h2 id="table-title">Per-node VCF and vSAN reference</h2>
+    <p>Options A and B correspond to Google’s Options 1 and 2. Use each published row as a set of entitlement quantities. Option A covers compute and storage with VCF core licenses. Option B covers base compute with VCF core licenses and uses standalone vSAN entitlements for any listed storage add-on. <a href="https://docs.cloud.google.com/vmware-engine/docs/vcf-license-management#vcf_license_calculation_model">Google Cloud VCF licensing table</a></p>
+    <div class="table-wrap" role="region" aria-label="Scrollable VMware Engine node license reference" tabindex="0">
+      <table>
+        <caption>HCI node license quantities</caption>
+        <thead>
+          <tr><th scope="col">HCI node type</th><th scope="col">A: VCF cores</th><th scope="col">B: VCF cores</th><th scope="col">B: extra vSAN TiB</th></tr>
+        </thead>
+        <tbody id="node-rates">
+          <tr><th scope="row"><code>ve2-mega-80</code></th><td>47</td><td>40</td><td>7</td></tr>
+          <tr><th scope="row"><code>ve1-standard-72</code></th><td>36</td><td>36</td><td>0</td></tr>
+          <tr><th scope="row"><code>ve2-mega-128</code></th><td>64</td><td>64</td><td>0</td></tr>
+          <tr><th scope="row"><code>ve2-mega-112</code></th><td>56</td><td>56</td><td>0</td></tr>
+          <tr><th scope="row"><code>ve2-mega-96</code></th><td>48</td><td>48</td><td>0</td></tr>
+          <tr><th scope="row"><code>ve2-mega-64</code></th><td>47</td><td>32</td><td>15</td></tr>
+          <tr><th scope="row"><code>ve2-large-128</code></th><td>64</td><td>64</td><td>0</td></tr>
+          <tr><th scope="row"><code>ve2-large-112</code></th><td>56</td><td>56</td><td>0</td></tr>
+          <tr><th scope="row"><code>ve2-large-96</code></th><td>48</td><td>48</td><td>0</td></tr>
+          <tr><th scope="row"><code>ve2-large-80</code></th><td>40</td><td>40</td><td>0</td></tr>
+          <tr><th scope="row"><code>ve2-large-64</code></th><td>35</td><td>32</td><td>3</td></tr>
+          <tr><th scope="row"><code>ve2-standard-128</code></th><td>64</td><td>64</td><td>0</td></tr>
+          <tr><th scope="row"><code>ve2-standard-112</code></th><td>56</td><td>56</td><td>0</td></tr>
+          <tr><th scope="row"><code>ve2-standard-96</code></th><td>48</td><td>48</td><td>0</td></tr>
+          <tr><th scope="row"><code>ve2-standard-80</code></th><td>40</td><td>40</td><td>0</td></tr>
+          <tr><th scope="row"><code>ve2-standard-64</code></th><td>32</td><td>32</td><td>0</td></tr>
+          <tr><th scope="row"><code>ve2-small-128</code></th><td>64</td><td>64</td><td>0</td></tr>
+          <tr><th scope="row"><code>ve2-small-112</code></th><td>56</td><td>56</td><td>0</td></tr>
+          <tr><th scope="row"><code>ve2-small-96</code></th><td>48</td><td>48</td><td>0</td></tr>
+          <tr><th scope="row"><code>ve2-small-80</code></th><td>40</td><td>40</td><td>0</td></tr>
+          <tr><th scope="row"><code>ve2-small-64</code></th><td>32</td><td>32</td><td>0</td></tr>
+        </tbody>
+        <tbody>
+          <tr><th scope="row"><code>ve2-standard-72</code></th><td colspan="3">Unlisted in Google’s licensing and node-type tables. Verify the exact SKU in your inventory.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Storage-only nodes.</strong> Each same-family storage-only node follows the corresponding option for the HCI node type in its attached cluster. For example, three <code>ve2-mega-80</code> nodes plus one <code>ve2-mega-so</code> use four copies of the same reference rate, giving 188 VCF cores under Option A or 160 VCF cores plus 28 vSAN TiB under Option B. <a href="https://docs.cloud.google.com/vmware-engine/docs/concepts-node-types">Google Cloud node types and cluster compatibility</a></p>
+    <p><strong>TiB and TB.</strong> A tebibyte is 2<sup>40</sup> bytes. A terabyte is 10<sup>12</sup> bytes. The vSAN column gives the extra licensing quantity in binary TiB. The hardware table’s raw capacity in decimal TB is a separate figure.</p>
+    <p><strong>Worked example.</strong> For two <code>ve2-mega-80</code> nodes, Option A is 2 × 47 = <strong>94 VCF cores</strong>. Option B is 2 × 40 = <strong>80 VCF cores</strong> plus 2 × 7 = <strong>14 vSAN TiB</strong>. Three <code>ve1-standard-72</code> nodes give 108 VCF cores under either option, with zero extra vSAN TiB.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="verification-title">
+    <h2 id="verification-title">Verify coverage before the transition</h2>
+    <p>Google assesses coverage at the Cloud Billing account level across linked projects. Reconcile active usage, CUD coverage, vSAN and firewall usage, and registered entitlements. Verify official license compliance against your portable entitlements and agreement in the Broadcom portal and your registered coverage in the Google Cloud Billing License Management console. <a href="https://docs.cloud.google.com/vmware-engine/docs/license-management">Google Cloud BYOL registration guide</a> · <a href="https://cloud.google.com/terms/service-terms">Google Cloud Service Specific Terms, Google Cloud VMware Engine section</a></p>
+    <p class="note"><strong>Educational reference only.</strong> These per-node calculations are for planning. For individualized tax or accounting advice, consult a CPA. Refer legal and contract questions to counsel, and account-specific licensing or cloud-support questions to Broadcom or Google Cloud Customer Care.</p>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>When does license-included on-demand usage end?</summary>
+      <p>It ends on June 30, 2027. Plan to finish BYOL key onboarding before June 30. The November 24, 2026 release notes say existing on-demand customers must provide a valid customer-managed VCF key before July 1, 2027.</p>
+    </details>
+    <details>
+      <summary>Do existing license-included CUDs end on June 30, 2027?</summary>
+      <p>Existing license-included committed use discounts remain valid through their respective contract terms. Have valid BYOL coverage ready when each CUD expires. Track uncovered on-demand usage against the separate June 30 deadline.</p>
+    </details>
+    <details>
+      <summary>How many licenses do two ve2-mega-80 nodes need in the reference table?</summary>
+      <p>Option A is 94 VCF cores. Option B is 80 VCF cores plus 14 TiB of standalone vSAN entitlement. The 14 TiB is the add-on quantity, and raw capacity in decimal TB is a different measure.</p>
+    </details>
+    <details>
+      <summary>How do storage-only nodes affect the estimate?</summary>
+      <p>Apply the corresponding licensing option for the hyperconverged infrastructure node type in the attached cluster. For example, one ve2-mega-so attached to a ve2-mega-80 cluster adds 47 VCF cores under Option A, or 40 VCF cores plus 7 vSAN TiB under Option B.</p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="related-title">
+    <h2 id="related-title">Related tools</h2>
+    <div class="links">
+      <a href="/util/">All EMFLS tools</a>
+      <a href="/util/date-difference/">Date difference calculator</a>
+      <a href="/util/percentage-calculator/">Percentage calculator</a>
+    </div>
+  </section>
+</main>
+<footer>VMware Engine BYOL reference · emfls.github.io</footer>
+<script id="calculator-script">
+'use strict';
+
+const form = document.getElementById('calculator');
+const nodeType = document.getElementById('node-type');
+const hciCount = document.getElementById('hci-count');
+const storageCount = document.getElementById('storage-count');
+const results = document.getElementById('results');
+const breakdown = document.getElementById('breakdown');
+const inputError = document.getElementById('input-error');
+const storageHelp = document.getElementById('storage-help');
+const rates = new Map(Array.from(document.getElementById('node-rates').rows, row => [
+  row.cells[0].textContent,
+  Array.from(row.cells).slice(1).map(cell => Number(cell.textContent))
+]));
+const format = new Intl.NumberFormat('en-US');
+const cores = count => format.format(count) + ' VCF cores';
+const tib = count => format.format(count) + ' vSAN TiB';
+
+function render() {
+  const sku = nodeType.value;
+  const rate = rates.get(sku);
+  const hci = hciCount.valueAsNumber;
+  const storage = storageCount.valueAsNumber;
+  const countValid = field => Number.isInteger(field.valueAsNumber) && field.validity.valid;
+  let message = '';
+
+  if (!rate) {
+    message = sku + ' has no published rate in Google’s node license table. Verify the exact SKU before estimating.';
+  } else if (!countValid(hciCount) || !countValid(storageCount)) {
+    message = 'Enter whole counts from 1 to 1,000,000 for HCI nodes and 0 to 1,000,000 for storage-only nodes.';
+  }
+
+  const storageSku = sku.replace(/-\d+$/, '-so');
+  storageHelp.textContent = rate
+    ? 'Use ' + storageSku + ' nodes attached to this HCI cluster. Enter 0 if there are none.'
+    : 'Confirm the host HCI type before assigning a storage-only license rate.';
+  inputError.textContent = message;
+  inputError.hidden = message === '';
+  results.hidden = message !== '';
+  breakdown.hidden = message !== '';
+  if (message) return;
+
+  const [rateA, rateB, rateTiB] = rate;
+  const total = hci + storage;
+  const totalA = cores(total * rateA);
+  const totalB = cores(total * rateB);
+  const totalTiB = tib(total * rateTiB);
+  document.getElementById('option-a').textContent = totalA;
+  document.getElementById('option-b').textContent = totalB + ' + ' + totalTiB;
+  document.getElementById('step-rate').textContent = 'Look up ' + sku + ' per node. A uses ' +
+    cores(rateA) + '. B uses ' + cores(rateB) + ' plus ' + tib(rateTiB) + '.';
+  document.getElementById('step-count').textContent = 'Count ' + format.format(hci) + ' HCI + ' +
+    format.format(storage) + ' attached storage-only = ' + format.format(total) + ' nodes at that rate.';
+  document.getElementById('step-a').textContent = 'Option A: ' + format.format(total) + ' × ' +
+    rateA + ' = ' + totalA + '.';
+  document.getElementById('step-b').textContent = 'Option B: ' + format.format(total) + ' × ' +
+    rateB + ' = ' + totalB + ', plus ' + format.format(total) + ' × ' + rateTiB + ' = ' + totalTiB + '.';
+}
+
+form.addEventListener('input', render);
+form.addEventListener('submit', event => event.preventDefault());
+for (const button of form.querySelectorAll('button[data-node]')) {
+  button.addEventListener('click', () => {
+    nodeType.value = button.dataset.node;
+    hciCount.value = button.dataset.hci;
+    storageCount.value = button.dataset.storage;
+    render();
+  });
+}
+render();
+form.hidden = false;
+</script>
+</body>
+</html>

@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BigQuery Storage Read API v1beta1 Cutoff &amp; Aug 31, 2027 Shutdown: New/DR Project NOT_FOUND Migration Checker</title>
+<meta name="description" content="Check how the BigQuery Storage Read API v1beta1 restriction affects production and new DR projects. Plan the v1 migration and verify both read paths.">
+<link rel="canonical" href="https://emfls.github.io/util/bigquery-storage-read-api-v1beta1-deprecation-project-checker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BigQuery Storage Read API v1beta1 Cutoff &amp; Aug 31, 2027 Shutdown: New/DR Project NOT_FOUND Migration Checker">
+<meta property="og:description" content="Check how the BigQuery Storage Read API v1beta1 restriction affects production and new DR projects. Plan the v1 migration and verify both read paths.">
+<meta property="og:url" content="https://emfls.github.io/util/bigquery-storage-read-api-v1beta1-deprecation-project-checker/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="BigQuery Storage Read API v1beta1 Migration Checker">
+<meta name="twitter:description" content="Check how the BigQuery Storage Read API v1beta1 restriction affects production and new DR projects. Plan the v1 migration and verify both read paths.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-QP5Q67GE5B')</script>
+<script>
+let adsEnabled = false;
+if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+  const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+  const loopback = hostname === 'localhost' || hostname.endsWith('.localhost') ||
+    /^127(?:\.\d{1,3}){3}$/.test(hostname) || hostname === '[::1]' ||
+    /^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+  if (!loopback) {
+    adsEnabled = true;
+    for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+      const hint = document.createElement('link');
+      hint.rel = 'preconnect';
+      hint.href = origin;
+      hint.crossOrigin = '';
+      document.head.append(hint);
+    }
+    const adScript = document.createElement('script');
+    adScript.async = true;
+    adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+    adScript.crossOrigin = 'anonymous';
+    document.head.append(adScript);
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "BigQuery Storage Read API v1beta1 Cutoff & Aug 31, 2027 Shutdown: New/DR Project NOT_FOUND Migration Checker",
+  "url": "https://emfls.github.io/util/bigquery-storage-read-api-v1beta1-deprecation-project-checker/",
+  "description": "Check how the BigQuery Storage Read API v1beta1 restriction affects production and new DR projects. Plan the v1 migration and verify both read paths.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "EMFLS",
+      "item": "https://emfls.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tools",
+      "item": "https://emfls.github.io/util/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "BigQuery Storage Read API Migration Checker",
+      "item": "https://emfls.github.io/util/bigquery-storage-read-api-v1beta1-deprecation-project-checker/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why can production still read from v1beta1 when a new DR project fails?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Since November 20, 2026, v1beta1 access has been limited to projects that recorded active v1beta1 usage from March 1 through August 31, 2026. A new DR project has no usage from that window, even if it reads the same table with the same application."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What shuts down on August 31, 2027?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Google will fully shut down the Storage Read API v1beta1 and calls to that version will return NOT_FOUND after the shutdown. The standard BigQuery SQL Query API and Storage Write API are outside this shutdown."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does every NOT_FOUND error indicate the v1beta1 cutoff?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The error code alone is insufficient. Check the actual RPC version, the read-session parent project, and the table project, dataset, table name and location. For ReadRows, use a current stream name returned by CreateReadSession."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How can I prove my connector is ready for a new project?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Run the deployed connector and workload identity in both production and a newly created sandbox or DR project. Confirm v1 CreateReadSession and ReadRows in each project, decode the Arrow or Avro stream, and compare the schema and row count with a known fixture."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { word-break: keep-all; overflow-wrap: anywhere; }
+  .tool-shell { min-width: 0; }
+  .tool-shell [hidden] { display: none; }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .hero h1 code { font-size: .85em; }
+  .takeaways { border-inline-start: 5px solid #60a5fa; }
+  .takeaways p:last-child, .checklist li p:last-child { margin-bottom: 0; }
+  .grid > *, .actions > *, select, .finding { min-width: 0; max-width: 100%; }
+  .controls { margin-top: 16px; }
+  .controls .note { margin: 6px 0 0; }
+  .result { white-space: normal; }
+  .result h3, .finding h4 { margin: 0 0 6px; }
+  .result .grid { margin-top: 10px; }
+  .finding { margin: 0; padding: 12px; background: #fff; border-radius: 8px; border-inline-start: 4px solid #2563eb; }
+  .finding p { margin: 0; }
+  .finding[data-state="action"] { border-color: #b45309; }
+  .finding[data-state="verified"] { border-color: #15803d; }
+  .checklist { padding-inline-start: 1.4rem; }
+  .checklist > li + li { margin-top: 10px; }
+  .table-scroll { max-width: 100%; overflow-x: auto; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 36px auto; text-align: center; }
+  .ad-label { height: 28px; font: 12px/20px system-ui,sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins { width: 100%; height: 250px; }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>BigQuery Storage Read API v1beta1 Cutoff &amp; Aug 31, 2027 Shutdown: New/DR Project <code>NOT_FOUND</code> Migration Checker</h1>
+    <p>A legacy read can pass in production and fail in a new staging or disaster recovery (DR) project. Check which milestone applies and verify the migration in both projects.</p>
+  </header>
+
+  <section class="panel takeaways" aria-labelledby="dates-title">
+    <h2 id="dates-title">Two milestones for v1beta1 reads</h2>
+    <ul class="checklist">
+      <li><strong><time datetime="2026-11-20">November 20, 2026</time> · Project eligibility restriction.</strong> Only Google Cloud projects with recorded active <code>v1beta1</code> usage from <time datetime="2026-03-01">March 1, 2026</time> through <time datetime="2026-08-31">August 31, 2026</time> can keep calling <code>v1beta1</code>. A newly created staging or DR project cannot have usage in that window.</li>
+      <li><strong><time datetime="2027-08-31">August 31, 2027</time> · Full shutdown.</strong> After shutdown, <code>v1beta1</code> calls return <code>NOT_FOUND</code>, including calls from previously eligible production projects. Migrate before that date.</li>
+    </ul>
+    <p>The standard BigQuery SQL Query API (<code>jobs.query</code>) and the Storage Write API are outside this retirement. A successful SQL query can still be followed by a failing Storage Read call when a client downloads results.</p>
+    <p class="note"><a href="https://docs.cloud.google.com/bigquery/docs/release-notes#November_25_2026">Google Cloud BigQuery release notes · November 25, 2026</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="checker-title">
+    <h2 id="checker-title">Check one deployed read path</h2>
+    <p class="note">Use the API version your workload actually calls. The checker uses fixed choices and collects zero project IDs, logs, or keys. It does not contact Google Cloud.</p>
+    <noscript><p>Enable JavaScript for interactive results. The milestones and verification checklist are available below.</p></noscript>
+    <form id="checker-form" autocomplete="off">
+      <p id="preset-label"><strong>Load a worked scenario</strong></p>
+      <div class="actions" role="group" aria-labelledby="preset-label">
+        <button class="secondary" type="button" data-preset="direct">Legacy prod passes, new DR fails</button>
+        <button class="secondary" type="button" data-preset="connector">Connector version unknown</button>
+        <button class="secondary" type="button" data-preset="v1">Confirmed v1, table error</button>
+      </div>
+      <div class="grid controls">
+        <div>
+          <label for="path">Deployed read path</label>
+          <select id="path">
+            <option value="v1">Already on v1</option>
+            <option value="direct">Direct gRPC v1beta1 call</option>
+            <option value="connector" selected>Spark / Beam / Trino / Python connector</option>
+          </select>
+        </div>
+        <div id="connector-control">
+          <label for="connector-version">Connector’s observed API version</label>
+          <select id="connector-version">
+            <option value="unknown">Unknown or mixed</option>
+            <option value="beta">Confirmed v1beta1</option>
+            <option value="v1">Confirmed v1</option>
+          </select>
+        </div>
+        <div id="history-control">
+          <label for="history">Production’s v1beta1 usage in the 2026 window</label>
+          <select id="history" aria-describedby="history-help">
+            <option value="unknown">Unknown</option>
+            <option value="yes">Active usage recorded</option>
+            <option value="no">No active usage recorded</option>
+          </select>
+          <p id="history-help" class="note">March 1 through August 31. Check the production project that parents the read session.</p>
+        </div>
+        <div>
+          <label for="failure">Observed error</label>
+          <select id="failure">
+            <option value="none">None or not tested</option>
+            <option value="fresh">NOT_FOUND in new sandbox or DR</option>
+            <option value="prod">NOT_FOUND in production</option>
+            <option value="both">NOT_FOUND in both projects</option>
+          </select>
+        </div>
+      </div>
+    </form>
+
+    <section id="results" class="result" aria-labelledby="results-title" hidden>
+      <h3 id="results-title">Migration triage</h3>
+      <p id="verdict" role="status"></p>
+      <div class="grid">
+        <article class="finding" id="prod-card">
+          <h4>Existing production · before full shutdown</h4>
+          <p id="prod-result"></p>
+        </article>
+        <article class="finding" id="fresh-card">
+          <h4>New sandbox or DR · before full shutdown</h4>
+          <p id="fresh-result"></p>
+        </article>
+        <article class="finding" id="shutdown-card">
+          <h4>After the August 31, 2027 shutdown</h4>
+          <p id="shutdown-result"></p>
+        </article>
+        <article class="finding" id="error-card">
+          <h4>How to read <code>NOT_FOUND</code></h4>
+          <p id="error-result"></p>
+        </article>
+      </div>
+      <h4>Next steps for this caller</h4>
+      <ol class="checklist">
+        <li id="migration-step"></li>
+        <li id="verification-step"></li>
+      </ol>
+    </section>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Azure Key Vault API retirement checker &rarr;</a>
+    <a href="/util/url-encoder/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">URL encoder and decoder &rarr;</a>
+    <a href="/util/loan-payment-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Loan Payment &amp; Amortization Calculator &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel" aria-labelledby="verification-title">
+    <h2 id="verification-title">Verify v1 in production and a new project</h2>
+    <ol class="checklist">
+      <li><strong>Identify the actual RPC.</strong> For custom gRPC code, replace the <code>google.cloud.bigquery.storage.v1beta1</code> stub with the <a href="https://docs.cloud.google.com/bigquery/docs/reference/storage/rpc/google.cloud.bigquery.storage.v1">v1 <code>BigQueryRead</code> service</a> and update request types. For Spark, Beam, Trino or Python, check the deployed connector or SDK and its runtime dependencies, then verify the RPC emitted by the running job.</li>
+      <li><strong>Keep the two projects distinct.</strong> Use a non-empty, representative fixture and the workload identity for each environment. Verify API enablement and permissions, including read-session creation on the parent project and table access on the data project. Check the dataset location and the exact resource name <code>projects/PROJECT/datasets/DATASET/tables/TABLE</code>.</li>
+      <li><strong>Create a session in existing production.</strong> Call v1 <code>CreateReadSession</code> using the production parent and intended data source. Call v1 <code>ReadRows</code> on a stream from that session and decode the configured Arrow or Avro format. Compare schema, representative values and total rows across the returned streams with the expected fixture.</li>
+      <li><strong>Repeat from a newly created sandbox or DR project.</strong> Change the session parent to the new project and use its deployed identity and configuration. Repeat the session and stream checks. If the workload supports both Arrow and Avro, test both formats in both projects.</li>
+      <li><strong>Locate the failing operation.</strong> If session creation fails, verify the fully qualified table, dataset location and session parent. If streaming fails, check that the stream name belongs to the current session and that the session has not expired. Compare the actual RPC version and resource at the point of failure before attributing it to the cutoff.</li>
+    </ol>
+    <p class="note"><a href="https://docs.cloud.google.com/bigquery/docs/reference/storage">Storage Read API guide</a> · <a href="https://docs.cloud.google.com/bigquery/docs/errors">BigQuery error reference</a> · <a href="https://docs.cloud.google.com/bigquery/docs/reference/rest/v2/jobs/query">SQL Query API</a> · <a href="https://docs.cloud.google.com/bigquery/docs/write-api-grpc">Storage Write API</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="examples-title">
+    <h2 id="examples-title">Worked scenarios</h2>
+    <ul class="checklist">
+      <li><strong>Legacy gRPC in production and DR.</strong> Production recorded beta usage on July 15, 2026. A DR project created December 2, 2026 has no qualifying history. Production can retain beta access until shutdown, while DR is already ineligible. After migrating, a 120-row fixture should yield 120 decoded rows in production and 120 in DR when both read it without filters.</li>
+      <li><strong>Connector with an unknown runtime version.</strong> A Spark job returns an error during its first DR run. The installed artifact alone does not establish the active API. Inspect the RPC method, then compare the deployed v1 connector against a known table in both projects.</li>
+      <li><strong>Confirmed v1 with a missing table.</strong> The new project calls v1 but points to an absent DR table. Check the resource name, location and identity. When a 120-row fixture is expected, a stream that decodes 0 rows does not pass this verification.</li>
+    </ul>
+    <p class="note"><strong>Educational use only.</strong> This checker is not individualized cloud-support, tax, accounting or legal advice and does not replace guidance from Google Cloud Support, a CPA or legal counsel.</p>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>Why can production still read from v1beta1 when a new DR project fails?</summary>
+      <p>Since November 20, 2026, v1beta1 access has been limited to projects that recorded active v1beta1 usage from March 1 through August 31, 2026. A new DR project has no usage from that window, even if it reads the same table with the same application.</p>
+    </details>
+    <details>
+      <summary>What shuts down on August 31, 2027?</summary>
+      <p>Google will fully shut down the Storage Read API v1beta1 and calls to that version will return NOT_FOUND after the shutdown. The standard BigQuery SQL Query API and Storage Write API are outside this shutdown.</p>
+    </details>
+    <details>
+      <summary>Does every NOT_FOUND error indicate the v1beta1 cutoff?</summary>
+      <p>The error code alone is insufficient. Check the actual RPC version, the read-session parent project, and the table project, dataset, table name and location. For ReadRows, use a current stream name returned by CreateReadSession.</p>
+    </details>
+    <details>
+      <summary>How can I prove my connector is ready for a new project?</summary>
+      <p>Run the deployed connector and workload identity in both production and a newly created sandbox or DR project. Confirm v1 CreateReadSession and ReadRows in each project, decode the Arrow or Avro stream, and compare the schema and row count with a known fixture.</p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="links-title">
+    <h2 id="links-title">Related tools</h2>
+    <div class="links">
+      <a href="/util/">All EMFLS tools</a>
+      <a href="/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/">Azure Key Vault API retirement checker</a>
+      <a href="/util/url-encoder/">URL encoder and decoder</a>
+    </div>
+  </section>
+</main>
+<footer>BigQuery Storage Read API migration · emfls.github.io</footer>
+<script id="checker-script">
+'use strict';
+
+const form = document.getElementById('checker-form');
+const path = document.getElementById('path');
+const connector = document.getElementById('connector-version');
+const history = document.getElementById('history');
+const failure = document.getElementById('failure');
+const connectorControl = document.getElementById('connector-control');
+const historyControl = document.getElementById('history-control');
+const results = document.getElementById('results');
+
+const presets = {
+  direct: { path: 'direct', connector: 'unknown', history: 'yes', failure: 'fresh' },
+  connector: { path: 'connector', connector: 'unknown', history: 'unknown', failure: 'fresh' },
+  v1: { path: 'v1', connector: 'unknown', history: 'unknown', failure: 'fresh' }
+};
+
+const productionBeta = {
+  yes: 'Eligible under the usage rule. A successful legacy read can still depend on the table, permissions and session configuration.',
+  no: 'Ineligible under the usage rule. Project age alone does not confer access.',
+  unknown: 'Eligibility unknown. Check whether this project recorded active v1beta1 usage during the 2026 window.'
+};
+
+const laneSteps = {
+  direct: 'Replace the legacy gRPC stub with google.cloud.bigquery.storage.v1.BigQueryRead. Rebuild the caller and verify the emitted CreateReadSession and ReadRows RPCs.',
+  connector: 'Check the version of the Spark, Beam, Trino or Python connector actually loaded in the deployed job. If necessary, upgrade it and its dependencies to supported releases that use v1. Confirm the effective RPC and read mode.',
+  v1: 'Confirm v1 stays in use across production, staging and DR, including any fallback paths and separately deployed jobs.'
+};
+
+function setText(id, message) {
+  document.getElementById(id).textContent = message;
+}
+
+function setCard(id, message, state) {
+  setText(id + '-result', message);
+  document.getElementById(id + '-card').dataset.state = state;
+}
+
+function render() {
+  const isConnector = path.value === 'connector';
+  const version = isConnector ? connector.value : path.value === 'direct' ? 'beta' : 'v1';
+  connectorControl.hidden = !isConnector;
+  connector.disabled = !isConnector;
+  historyControl.hidden = version === 'v1';
+  history.disabled = version === 'v1';
+
+  if (version === 'v1') {
+    setText('verdict', 'v1 confirmed for this read path. Verify it end to end in both projects.');
+    setCard('prod', 'The beta usage restriction does not apply to v1.', 'verified');
+    setCard('fresh', 'The new project can use v1 once API access, the workload identity and table access are configured.', 'verified');
+    setCard('shutdown', 'The v1beta1 shutdown does not affect this v1 read path.', 'verified');
+  } else if (version === 'beta') {
+    setText('verdict', 'Migrate this v1beta1 caller before shutdown. A newly created project is already ineligible.');
+    setCard('prod', productionBeta[history.value], history.value === 'no' ? 'action' : 'review');
+    setCard('fresh', 'Ineligible for v1beta1. Moving the same application or reading the same table cannot give the new project qualifying usage history.', 'action');
+    setCard('shutdown', 'Expect NOT_FOUND from v1beta1 in both projects after shutdown, regardless of earlier eligibility.', 'action');
+  } else {
+    setText('verdict', 'Confirm the connector’s effective API version before assigning a cause.');
+    setCard('prod', 'If the connector uses v1beta1: ' + productionBeta[history.value] + ' If it uses v1, the restriction does not apply.', 'review');
+    setCard('fresh', 'A v1beta1 call is ineligible. A v1 call can work with the correct project, permissions and resource.', 'review');
+    setCard('shutdown', 'Any remaining v1beta1 calls will return NOT_FOUND after shutdown. Confirm the deployed path uses v1.', 'review');
+  }
+
+  let diagnosis = 'If you see NOT_FOUND, inspect the RPC version, read-session parent, table path and location, and the stream name.';
+  if (failure.value !== 'none') {
+    if (version === 'v1') {
+      diagnosis = 'For the confirmed v1 call, check the session parent, fully qualified table, dataset location and returned stream name.';
+    } else if (version === 'beta' && failure.value === 'fresh') {
+      diagnosis = 'Ineligibility explains why the fresh project cannot call v1beta1. Verify the resource and stream too, then rerun the same test with v1.';
+    } else if (version === 'beta' && history.value === 'no') {
+      diagnosis = 'The production project lacks qualifying usage, and the new project is also ineligible. Verify the RPC and resource before assigning the observed error.';
+    } else {
+      diagnosis = 'The error code alone cannot identify the cause. Identify the failing RPC, check production usage history for beta, and verify the table and stream names.';
+    }
+  }
+  setCard('error', diagnosis, 'review');
+  setText('migration-step', laneSteps[path.value]);
+  setText('verification-step', 'Create a v1 read session and decode Arrow or Avro rows in existing production and a newly created sandbox or DR project. Match both runs to the expected fixture.');
+  results.hidden = false;
+}
+
+form.addEventListener('submit', event => event.preventDefault());
+form.addEventListener('change', render);
+for (const button of form.querySelectorAll('[data-preset]')) {
+  button.addEventListener('click', () => {
+    const preset = presets[button.dataset.preset];
+    path.value = preset.path;
+    connector.value = preset.connector;
+    history.value = preset.history;
+    failure.value = preset.failure;
+    render();
+  });
+}
+render();
+</script>
+</body>
+</html>
