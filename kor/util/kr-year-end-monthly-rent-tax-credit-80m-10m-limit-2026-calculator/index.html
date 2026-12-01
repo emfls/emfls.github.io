@@ -295,12 +295,12 @@ details .calc-grid{margin:10px 0 0}
           </div>
           <details id="cash-inputs">
             <summary>현금영수증 비교에 필요한 추가 입력</summary>
-            <p class="estimate-note">월세를 뺀 공제 대상 결제액을 입력하세요. 빈 결제액은 0원으로 계산합니다. 현금영수증 비교 금액은 홈택스 실제 발급내역에서 확인한 2026년 소득공제 대상 금액을 따로 넣을 수 있으며(비워 두면 직접 입력 모드의 2026년 실제 이체 월세 사용), 세액공제를 받는 월세와 중복 적용할 수 없습니다.</p>
+            <p class="estimate-note">월세를 뺀 공제 대상 결제액을 입력하세요. 빈 결제액은 0원으로 계산합니다. 직접 입력 모드에서 아래 발급액을 비워 두면 2026년 실제 이체 월세를 비교 가정으로 사용하며, 계약일수 안분 모드에서 비워 두면 미계산 상태로 둡니다. 세액공제를 받는 월세와 현금영수증 소득공제는 중복 적용할 수 없습니다.</p>
             <div class="calc-grid">
               <div class="calc-field">
                 <label for="cash-rent">현금영수증 비교용 월세 발급액 (원, 선택)</label>
                 <input id="cash-rent" type="text" inputmode="numeric" maxlength="15" autocomplete="off" aria-describedby="cash-rent-help">
-                <small id="cash-rent-help">홈택스 발급내역 기준 금액(미입력 시 직접 입력한 2026년 이체 월세 적용; 선납분 전액의 당해 현금영수증 인정 여부를 자동 보장하지 않음)</small>
+                <small id="cash-rent-help">직접 입력 모드 미입력 시 2026년 이체 월세 적용 · 계약일수 안분 모드 미입력 시 미계산 (홈택스 실제 발급내역 확인 금액 입력; 적격·중복공제 자동 보장 아님)</small>
               </div>
               <div class="calc-field"><label for="credit">일반 신용카드 사용액 (원)</label><input id="credit" type="text" inputmode="numeric" maxlength="15" autocomplete="off"></div>
               <div class="calc-field"><label for="debit">일반 체크카드·현금영수증 사용액 (원)</label><input id="debit" type="text" inputmode="numeric" maxlength="15" autocomplete="off"></div>
@@ -330,6 +330,7 @@ details .calc-grid{margin:10px 0 0}
             <div><dt>현금영수증 · 추가 소득공제</dt><dd id="cash-deduction"></dd></div>
             <div><dt>현금영수증 · 예상 절세액</dt><dd id="cash-saving"></dd></div>
           </dl>
+          <p id="cash-open-wrap" hidden style="margin:10px 0 0;"><button type="button" id="open-cash-btn" class="secondary">현금영수증 비교용 월세 발급액 입력 열기</button></p>
           <h3>계산 순서</h3>
           <ol>
             <li id="step-eligibility"></li>
@@ -570,6 +571,7 @@ details .calc-grid{margin:10px 0 0}
     const c1Share = isProrate ? Math.floor(amounts['c1-total'] * amounts['c1-2026'] / amounts['c1-days']) : 0;
     const c2Share = isProrate && c2Any ? Math.floor(amounts['c2-total'] * amounts['c2-2026'] / amounts['c2-days']) : 0;
     const netCreditRent = isProrate ? (c1Share + c2Share) : (rent - (excluded ?? 0));
+    const cashNeedsInput = isProrate && amounts['cash-rent'] === null;
     const cashRentBasis = amounts['cash-rent'] !== null ? amounts['cash-rent'] : (isProrate ? 0 : rent);
 
     const income = get('income').value;
@@ -588,7 +590,7 @@ details .calc-grid{margin:10px 0 0}
     const available = Math.max(0, rentLimit - (amounts['spouse-rent'] ?? 0));
     const eligibleRent = Math.min(netCreditRent, available);
     const national = Math.floor(eligibleRent * rate / 100);
-    const cash = calculateCash(salary, cashRentBasis, amounts, Number(get('children').value));
+    const cash = cashNeedsInput ? null : calculateCash(salary, cashRentBasis, amounts, Number(get('children').value));
 
     const creditStepLabel = isProrate
       ? '계약일수 안분 귀속 월세 합계 ' + won(netCreditRent) + (c2Any ? ' (계약 A ' + won(c1Share) + ' + 계약 B ' + won(c2Share) + ')' : '')
@@ -599,27 +601,38 @@ details .calc-grid{margin:10px 0 0}
     const values = {
       'credit-result': rate ? won(national) + ' · ' + rate + '%' : '0원 · 요건 미충족',
       'credit-local': won(national + Math.round(national / 10)),
-      'cash-deduction': won(cash.extraDeduction),
-      'cash-saving': cash.saving === null ? '과세표준 입력 필요'
+      'cash-deduction': cashNeedsInput ? '현금영수증 발급액 입력 필요' : won(cash.extraDeduction),
+      'cash-saving': cashNeedsInput ? '현금영수증 발급액 입력 필요'
+        : cash.saving === null ? '과세표준 입력 필요'
         : won(cash.saving) + ' (국세) / 약 ' + won(cash.saving + Math.round(cash.saving / 10)) + ' (지방세 포함)',
       'step-eligibility': '월세 세액공제 요건 · ' + (reasons.join(', ') || '입력 기준 충족')
         + (earned === null ? '' : ' · 근로소득금액 ' + won(earned)),
       'step-credit': rate ? creditStepLabel
         : '세액공제 요건을 충족하지 않아 국세 공제율을 적용하지 않았습니다.',
-      'step-threshold': '총급여 25%인 ' + won(cash.threshold) + '을 공제율이 낮은 사용액부터 차감했습니다. 기본한도 '
-        + won(cash.baseLimit) + '와 시장·교통 등 추가한도를 적용한 카드 소득공제액은 월세 포함 전 '
-        + won(cash.before) + ', 포함 후 ' + won(cash.after) + '입니다.',
-      'step-saving': cash.extraDeduction === 0 ? '월세를 더해도 소득공제액이 늘지 않아 예상 절세액은 0원입니다.'
+      'step-threshold': cashNeedsInput
+        ? '계약일수 안분 모드에서는 현금영수증 비교용 월세 발급액을 따로 입력해야 카드 소득공제 비교를 계산합니다.'
+        : '총급여 25%인 ' + won(cash.threshold) + '을 공제율이 낮은 사용액부터 차감했습니다. 기본한도 '
+          + won(cash.baseLimit) + '와 시장·교통 등 추가한도를 적용한 카드 소득공제액은 월세 포함 전 '
+          + won(cash.before) + ', 포함 후 ' + won(cash.after) + '입니다.',
+      'step-saving': cashNeedsInput
+        ? '현금영수증 비교 미계산 상태입니다(비교용 월세 발급액 입력 필요).'
+        : cash.extraDeduction === 0 ? '월세를 더해도 소득공제액이 늘지 않아 예상 절세액은 0원입니다.'
         : cash.saving === null ? '월세 공제 전 과세표준을 입력하면 예상 절세액을 볼 수 있습니다.'
         : '과세표준에서 늘어난 소득공제액 ' + won(cash.extraDeduction) + '을 빼고 소득세를 다시 계산했습니다. 국세 차액은 '
           + won(cash.saving) + '입니다.'
     };
     for (const [id, value] of Object.entries(values)) get(id).textContent = value;
+    get('cash-open-wrap').hidden = !cashNeedsInput;
     results.hidden = false;
     get('calc-status').textContent = (rate ? '국세 월세 세액공제 ' + won(national) : '월세 세액공제 요건 미충족')
-      + ' · 월세 현금영수증 추가 소득공제 ' + won(cash.extraDeduction);
+      + (cashNeedsInput ? ' · 현금영수증 비교 미계산 (발급액 입력 필요)' : ' · 월세 현금영수증 추가 소득공제 ' + won(cash.extraDeduction));
     return true;
   }
+
+  get('open-cash-btn').addEventListener('click', () => {
+    get('cash-inputs').open = true;
+    get('cash-rent').focus();
+  });
 
   form.addEventListener('input', () => render());
   form.addEventListener('change', () => render());
