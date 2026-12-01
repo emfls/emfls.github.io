@@ -21,12 +21,12 @@ export function calcMedicalDeduction(params) {
   const unlimitedMedical = Math.max(0, Number(params.unlimitedMedical) || 0); // 본인, 65세+, 장애인, 6세 이하
 
   const threshold = Math.round(salary * MEDICAL_THRESHOLD_RATE);
-  const totalGeneralEligible = Math.min(MEDICAL_GENERAL_LIMIT, generalMedical + postpartumCare);
-
-  let deductionBase = 0;
-  if (totalGeneralEligible + unlimitedMedical > threshold) {
-    deductionBase = (totalGeneralEligible + unlimitedMedical) - threshold;
-  }
+  const generalGross = generalMedical + postpartumCare;
+  const remainingThreshold = Math.max(0, threshold - generalGross);
+  const generalExcessBeforeLimit = Math.max(0, generalGross - threshold);
+  const totalGeneralEligible = Math.min(MEDICAL_GENERAL_LIMIT, generalExcessBeforeLimit);
+  const unlimitedEligible = Math.max(0, unlimitedMedical - remainingThreshold);
+  const deductionBase = totalGeneralEligible + unlimitedEligible;
 
   // 기본 공제율 15%
   const taxCredit = Math.round(deductionBase * 0.15);
@@ -36,8 +36,11 @@ export function calcMedicalDeduction(params) {
     threshold,
     generalMedical,
     postpartumCare,
+    generalGross,
+    remainingThreshold,
     unlimitedMedical,
     totalGeneralEligible,
+    unlimitedEligible,
     deductionBase,
     taxCredit
   };
@@ -71,37 +74,61 @@ export function calcEducationDeduction(params) {
 }
 
 /**
- * 2026년 고향사랑기부금 세액공제 & 답례품 계산
- * 10만 이하: 100% (지방소득세 포함 전액 환급)
- * 10만 초과 ~ 20만 이하: 44.0% 신설 특급 공제! (국세 40% + 지방세 4%)
- * 20만 초과: 16.5% 공제 (국세 15% + 지방세 1.5%)
- * 답례품: 기부금의 30% 특산품 포인트
+ * 2026년 고향사랑기부금 이론상 세액공제 & 답례품 최대 한도(30% 범위) 계산
+ * (조세특례제한법 제58조 제2항: 실제 공제는 해당 과세기간 종합소득산출세액 한도 내)
+ * 10만 이하: 100% (국세 100/110 + 지방소득세 10/110)
+ * 10만 초과 ~ 20만 이하: 44.0% (국세 40% + 지방세 4%)
+ * 20만 초과: 16.5% (국세 15% + 지방세 1.5%)
+ * 답례품: 기부금의 30% 범위 특산품 포인트 (현금 아님 · 지자체별 상이)
  */
-export function calcHometownDonation(donationAmount) {
-  const donation = Math.max(0, Number(donationAmount) || 0);
-  let taxCredit = 0;
+export function calcHometownDonation(donationAmount, availableTaxLimit = null) {
+  let rawAmount = donationAmount;
+  let rawLimit = availableTaxLimit;
+  if (donationAmount && typeof donationAmount === 'object') {
+    rawAmount = donationAmount.donationAmount;
+    rawLimit = donationAmount.availableTaxLimit;
+  }
+  const donation = Math.max(0, Number(rawAmount) || 0);
+  let theoreticalTaxCredit = 0;
+  let nationalTaxCredit = 0;
 
   if (donation <= 100000) {
-    taxCredit = donation; // 100%
+    theoreticalTaxCredit = donation;
+    nationalTaxCredit = Math.round(donation * (100 / 110));
   } else if (donation <= 200000) {
     const tier2 = donation - 100000;
-    taxCredit = 100000 + Math.round(tier2 * 0.44); // 44%
+    theoreticalTaxCredit = 100000 + Math.round(tier2 * 0.44);
+    nationalTaxCredit = 90909 + Math.round(tier2 * 0.40);
   } else {
     const tier3 = donation - 200000;
-    taxCredit = 100000 + Math.round(100000 * 0.44) + Math.round(tier3 * 0.165); // 144,000원 + 16.5%
+    theoreticalTaxCredit = 100000 + Math.round(100000 * 0.44) + Math.round(tier3 * 0.165);
+    nationalTaxCredit = 90909 + 40000 + Math.round(tier3 * 0.15);
   }
+  const localTaxCredit = Math.max(0, theoreticalTaxCredit - nationalTaxCredit);
 
-  // 답례품 30%
-  const giftBenefit = Math.round(donation * 0.30);
-  const totalBenefit = taxCredit + giftBenefit;
-  const netProfit = totalBenefit - donation;
+  // 답례품 30% 범위 (최대치, 포인트)
+  const maxGiftPoints = Math.round(donation * 0.30);
+  const hasTaxLimit =
+    rawLimit !== null &&
+    rawLimit !== undefined &&
+    String(rawLimit).trim() !== '';
+  const taxLimit = hasTaxLimit ? Math.max(0, Number(rawLimit) || 0) : null;
+  const actualTaxCredit = hasTaxLimit ? Math.min(theoreticalTaxCredit, taxLimit) : null;
+  const netCashBurden = hasTaxLimit ? donation - actualTaxCredit : null;
 
   return {
     donation,
-    taxCredit,
-    giftBenefit,
-    totalBenefit,
-    netProfit
+    taxCredit: theoreticalTaxCredit,
+    theoreticalTaxCredit,
+    nationalTaxCredit,
+    localTaxCredit,
+    hasTaxLimit,
+    taxLimit,
+    actualTaxCredit,
+    netCashBurden,
+    giftBenefit: maxGiftPoints,
+    maxGiftPoints,
+    theoreticalCombinedMax: theoreticalTaxCredit + maxGiftPoints
   };
 }
 
@@ -111,10 +138,10 @@ export function calcHometownDonation(donationAmount) {
 export function calcYearEndTaxCreditSpecialPack(params) {
   const med = calcMedicalDeduction(params);
   const edu = calcEducationDeduction(params);
-  const donation = calcHometownDonation(params.donationAmount || 0);
+  const donation = calcHometownDonation(params.donationAmount || 0, params.availableTaxLimit);
 
-  const totalTaxCredit = med.taxCredit + edu.taxCredit + donation.taxCredit;
-  const totalFinancialBenefit = totalTaxCredit + donation.giftBenefit;
+  const totalTaxCredit = med.taxCredit + edu.taxCredit + donation.theoreticalTaxCredit;
+  const totalFinancialBenefit = totalTaxCredit + donation.maxGiftPoints;
 
   return {
     medical: med,
