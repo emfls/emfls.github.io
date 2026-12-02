@@ -1,0 +1,1283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Studio MySQL 5.6/5.7 Dec 15 Migration Capacity Checker | Looker Studio Cutover Calculator</title>
+<meta name="description" content="Check Looker Studio / Data Studio native MySQL 5.6 and 5.7 data sources against the accelerated December 15, 2026 cutover, deduplicate shared datasets across reports, and measure team capacity gap.">
+<link rel="canonical" href="https://emfls.github.io/util/gcp-data-studio-mysql-56-57-dec-15-migration-checker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Data Studio MySQL 5.6/5.7 Dec 15 Migration Capacity Checker">
+<meta property="og:description" content="Audit native Looker Studio / Data Studio MySQL 5.6 and 5.7 datasets for the December 15, 2026 cutover (accelerated 73 days from February 26, 2027) and calculate migration capacity gaps.">
+<meta property="og:url" content="https://emfls.github.io/util/gcp-data-studio-mysql-56-57-dec-15-migration-checker/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Data Studio MySQL 5.6/5.7 Dec 15 Migration Capacity Checker">
+<meta name="twitter:description" content="Calculate days to the Dec 15, 2026 Data Studio native MySQL 5.6/5.7 cutover, deduplicate shared datasets, and check team capacity shortfalls.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-QP5Q67GE5B')</script>
+<script>
+let adsEnabled = false;
+if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+  const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+  const loopback = hostname === 'localhost' || hostname.endsWith('.localhost') ||
+    /^127(?:\.\d{1,3}){3}$/.test(hostname) || hostname === '[::1]' ||
+    /^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+  if (!loopback) {
+    adsEnabled = true;
+    for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+      const hint = document.createElement('link');
+      hint.rel = 'preconnect';
+      hint.href = origin;
+      hint.crossOrigin = '';
+      document.head.append(hint);
+    }
+    const adScript = document.createElement('script');
+    adScript.async = true;
+    adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+    adScript.crossOrigin = 'anonymous';
+    document.head.append(adScript);
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Data Studio MySQL 5.6/5.7 December 15 Migration Capacity Checker",
+  "url": "https://emfls.github.io/util/gcp-data-studio-mysql-56-57-dec-15-migration-checker/",
+  "description": "Audit Looker Studio / Data Studio native MySQL 5.6 and 5.7 datasets against the December 15, 2026 cutover date (moved up 73 days from February 26, 2027), deduplicate shared datasets referenced by multiple reports, and calculate team capacity shortfalls.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What changes on December 15, 2026 for Data Studio MySQL data sources?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Per Google Cloud's November 23, 2026 release note, support for MySQL 5.6 and 5.7 in the native Data Studio / Looker Studio MySQL connector moved up 73 days from February 26, 2027 to December 15, 2026. After that date, existing and new native MySQL 5.6 or 5.7 data sources face connection and data-load failure risk."}
+    },
+    {
+      "@type": "Question",
+      "name": "Does the December 15, 2026 cutoff shut down all MySQL databases or other connectors?",
+      "acceptedAnswer": {"@type": "Answer", "text": "No. This change targets the Data Studio / Looker Studio native Google MySQL connector running against MySQL 5.6 or 5.7. It is not a blanket shutdown of all databases, and other connectors or database engines do not automatically fall under this cutoff."}
+    },
+    {
+      "@type": "Question",
+      "name": "How are multiple reports sharing the same MySQL dataset counted?",
+      "acceptedAnswer": {"@type": "Answer", "text": "When multiple reports reference the same unique dataset ID with consistent metadata, migration work hours are counted once per unique dataset while downstream report references are tracked separately. If two rows share a dataset ID with conflicting connector paths, versions, or work hours, the checker marks the input INVALID."}
+    },
+    {
+      "@type": "Question",
+      "name": "Does a capacity gap of 0 guarantee a safe migration?",
+      "acceptedAnswer": {"@type": "Answer", "text": "No. A modeled gap of 0 means estimated legacy dataset hours plus review hours do not exceed entered team hours, but it may still leave zero buffer for overruns and does not constitute migration verification, testing sign-off, or contract approval. MySQL 8.0+ replacements also require separate compatibility and report-loading verification."}
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "EMFLS", "item": "https://emfls.github.io/"},
+    {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://emfls.github.io/util/"},
+    {"@type": "ListItem", "position": 3, "name": "Data Studio MySQL 5.6/5.7 Dec 15 Migration Capacity Checker", "item": "https://emfls.github.io/util/gcp-data-studio-mysql-56-57-dec-15-migration-checker/"}
+  ]
+}
+</script>
+<style>
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .takeaways { border-inline-start: 5px solid #60a5fa; }
+  .takeaways p:last-child, .finding ul, .finding ol { margin-bottom: 0; }
+  .tool-shell [hidden] { display: none !important; }
+  .panel, .hero { overflow-wrap: anywhere; }
+  .lanes { margin: 0 0 14px; padding-inline-start: 1.35rem; }
+  .lanes li + li { margin-top: 6px; }
+  .privacy-box { margin: 12px 0 16px; padding: 11px 14px; border-radius: 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-inline-start: 4px solid #0f766e; font-size: 0.92rem; color: #1e293b; }
+  .preset-label { margin: 0 0 8px; }
+  .block { margin-top: 16px; }
+  fieldset, .grid > *, .kpi-grid > *, .row-grid > * { min-width: 0; }
+  fieldset { margin: 16px 0; padding: 14px; border: 1px solid #d9e0ea; border-radius: 12px; }
+  legend { color: #173f8a; font-weight: 800; padding-inline: 6px; }
+  .check-list { display: grid; gap: 8px; margin-top: 8px; }
+  .check-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 11px; border-radius: 9px; border: 1px solid #dbe3ee; background: #f8fafc; font-weight: 600; font-size: 0.92rem; margin: 0; cursor: pointer; }
+  .check-row input[type="checkbox"] { width: auto; min-width: 18px; height: 18px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #2563eb; }
+  .check-row.needs-attention { border-color: #d97706; background: #fffbeb; color: #78350f; }
+  .dataset-card { border: 1px solid #d9e0ea; border-radius: 12px; padding: 12px; background: #f8fafc; margin-bottom: 12px; }
+  .dataset-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .dataset-card-title { font-weight: 800; color: #0f172a; font-size: 0.95rem; }
+  .btn-remove { width: auto; padding: 6px 12px; font-size: 0.85rem; background: #64748b; }
+  .row-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)); gap: 10px; }
+  .row-grid label { font-size: 0.86rem; margin-bottom: 4px; }
+  .row-grid input, .row-grid select { padding: 9px 10px; font-size: 0.93rem; }
+  .bulk-details { margin: 14px 0; padding: 10px 12px; border: 1px dashed #94a3b8; border-radius: 10px; background: #f8fafc; }
+  .bulk-details summary { font-weight: 700; color: #173f8a; cursor: pointer; }
+  .bulk-details textarea { margin-top: 10px; min-height: 110px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.86rem; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); gap: 10px; margin: 12px 0 14px; }
+  .kpi-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 11px 12px; }
+  .kpi-label { font-size: 0.78rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.03em; }
+  .kpi-val { font-size: 1.2rem; font-weight: 800; color: #0f172a; margin-top: 4px; line-height: 1.25; overflow-wrap: anywhere; }
+  .kpi-sub { font-size: 0.83rem; color: #475569; margin-top: 3px; line-height: 1.4; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.02em; }
+  .badge-AT_OR_PAST_CUTOVER { background: #fee2e2; color: #991b1b; }
+  .badge-PREPARE { background: #fef3c7; color: #92400e; }
+  .badge-REVIEW { background: #e0e7ff; color: #3730a3; }
+  .badge-OUT { background: #dcfce7; color: #166534; }
+  .badge-INVALID { background: #fee2e2; color: #991b1b; }
+  .result { white-space: normal; }
+  .result h3 { margin: 0 0 6px; }
+  .result h4 { margin: 16px 0 8px; }
+  .warn-banner { margin: 10px 0; padding: 10px 12px; border-radius: 8px; background: #fffbeb; border: 1px solid #fcd34d; color: #78350f; font-size: 0.9rem; }
+  .finding { border-inline-start: 4px solid #64748b; background: #fff; border-radius: 8px; margin: 8px 0; padding: 12px; }
+  .finding h5 { margin: 0 0 6px; font-size: 0.98rem; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .finding p { margin: 4px 0; font-size: 0.92rem; }
+  .finding.AT_OR_PAST_CUTOVER { border-color: #dc2626; }
+  .finding.PREPARE { border-color: #d97706; }
+  .finding.REVIEW { border-color: #4f46e5; }
+  .finding.OUT { border-color: #16a34a; }
+  .error-list { margin: 6px 0 0; padding-inline-start: 1.25rem; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 36px auto; text-align: center; }
+  .ad-label { height: 28px; font: 12px/20px system-ui,sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins { width: 100%; height: 250px; }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>Data Studio MySQL 5.6/5.7 Dec 15 Migration Capacity Checker</h1>
+    <p>Audit native Looker Studio / Data Studio MySQL 5.6 and 5.7 data sources before <strong>December 15, 2026</strong> (moved up <strong>73 days</strong> from February 26, 2027), deduplicate shared datasets across reports, and measure team capacity shortfalls.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="checker-title">
+    <h2 id="checker-title">Check cutover risk and migration capacity</h2>
+    <ol class="lanes">
+      <li><strong>Cutover countdown (D).</strong> Counts UTC calendar days from your planning date (<code>&ge; 2026-11-23</code>) to <code>2026-12-15</code>.</li>
+      <li><strong>Connector &amp; version triage.</strong> Native MySQL <code>5.6</code>/<code>5.7</code> &rarr; <code>PREPARE</code> (<code>D &gt; 0</code>) or <code>AT_OR_PAST_CUTOVER</code> (<code>D &le; 0</code>); <code>8.0+</code> or non-native &rarr; <code>OUT</code>; unknown/fork/manual &rarr; <code>REVIEW</code>.</li>
+      <li><strong>Shared dataset deduplication.</strong> Multiple reports referencing the same dataset ID count migration work hours once while tracking downstream reports separately. Conflicting duplicate IDs flag <code>INVALID</code>.</li>
+      <li><strong>Capacity gap formula.</strong> Computes <code>gap = max(0, sum(legacy work hours) + U - H)</code> with explicit confirmation gates whenever <code>0</code> is entered.</li>
+    </ol>
+
+    <div class="privacy-box" role="note">
+      <strong>Local-only planning tool:</strong> Runs entirely in your browser with zero network uploads or automated database changes. Never enter passwords, usernames, hostnames, or DB connection strings—use anonymous dataset IDs only.
+    </div>
+
+    <noscript><p>Enable JavaScript to run the migration capacity checker in this browser.</p></noscript>
+
+    <form id="checker-form" aria-labelledby="checker-title" autocomplete="off" novalidate>
+      <p id="examples-label" class="preset-label"><strong>Load a scenario</strong></p>
+      <div class="actions" role="group" aria-labelledby="examples-label">
+        <button class="secondary" type="button" data-preset="tight56">Dec 14 · 5.6 Tight (D=1)</button>
+        <button class="secondary" type="button" data-preset="cutover57">Dec 15 · 5.7 Shortfall (D=0)</button>
+        <button class="secondary" type="button" data-preset="shared2">Shared 5.7 · 2 Reports</button>
+        <button class="secondary" type="button" data-preset="mixed">Mixed (5.7 / 8.0 / Fork)</button>
+      </div>
+
+      <fieldset>
+        <legend>Planning date &amp; team capacity</legend>
+        <div class="grid">
+          <div>
+            <label for="planning-date">Planning date (ISO UTC, &ge; 2026-11-23)</label>
+            <input id="planning-date" type="date" min="2026-11-23" value="2026-12-02" required>
+          </div>
+          <div>
+            <label for="available-hours">Team available hours before cutover (H)</label>
+            <input id="available-hours" type="text" inputmode="decimal" placeholder="e.g. 12" value="">
+          </div>
+          <div>
+            <label for="review-hours">Review &amp; verification hours (U)</label>
+            <input id="review-hours" type="text" inputmode="decimal" placeholder="e.g. 2" value="">
+          </div>
+          <div>
+            <label for="cutover-readonly">Accelerated cutover date (UTC)</label>
+            <input id="cutover-readonly" type="text" value="2026-12-15 (was 2027-02-26; -73 days)" readonly>
+          </div>
+        </div>
+        <div class="check-list" id="zero-confirm-box">
+          <label class="check-row" id="wrap-confirm-h">
+            <input id="confirm-zero-h" type="checkbox">
+            <span>Explicitly confirm <code>H = 0</code> (zero team hours available before cutover)</span>
+          </label>
+          <label class="check-row" id="wrap-confirm-u">
+            <input id="confirm-zero-u" type="checkbox">
+            <span>Explicitly confirm <code>U = 0</code> (zero review/verification hours budgeted)</span>
+          </label>
+          <label class="check-row" id="wrap-confirm-work">
+            <input id="confirm-zero-work" type="checkbox">
+            <span>Explicitly confirm <code>0</code> work hours on any legacy MySQL 5.6/5.7 dataset</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Datasets &amp; report references (1 to 500 unique dataset IDs)</legend>
+        <p class="note">Repeat the same <strong>Dataset ID</strong> on multiple rows when multiple Looker Studio reports share one MySQL data source. Keep connector path, version, and work hours identical across shared rows.</p>
+        <div id="dataset-rows"></div>
+        <div class="actions">
+          <button class="secondary" id="add-row-btn" type="button">+ Add dataset / report row</button>
+        </div>
+
+        <details class="bulk-details">
+          <summary>Bulk paste CSV / TSV (up to 500 unique datasets)</summary>
+          <p class="note">Format one row per line: <code>datasetId, connectorPath, mysqlVersion, workHours, reportId</code>. Connector paths: <code>native_mysql</code>, <code>other</code>, or <code>unknown</code>. No passwords or connection strings.</p>
+          <textarea id="bulk-input" spellcheck="false" placeholder="ds-orders-prod, native_mysql, 5.7, 4, rpt-exec-kpi&#10;ds-orders-prod, native_mysql, 5.7, 4, rpt-finance-daily&#10;ds-analytics-v8, native_mysql, 8.0.36, 0, rpt-marketing"></textarea>
+          <div class="actions" style="margin-top:10px;">
+            <button class="secondary" id="load-bulk-btn" type="button">Load pasted lines into rows</button>
+          </div>
+        </details>
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit">Calculate migration capacity</button>
+        <button class="secondary" id="clear-btn" type="button">Clear</button>
+      </div>
+    </form>
+
+    <p id="status-line" class="note" role="status"></p>
+    <div id="error-box" class="error" role="alert" hidden></div>
+
+    <section class="result" id="results" aria-labelledby="results-title" hidden>
+      <h3 id="results-title">Cutover readiness &amp; capacity summary</h3>
+      <div class="kpi-grid" id="kpi-grid"></div>
+      <div id="warnings-box"></div>
+      <h4>Unique dataset breakdown</h4>
+      <div id="dataset-findings"></div>
+    </section>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+    <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Related Cloud Migration Checkers</div>
+    <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue auditing upcoming cloud deprecations and cutover timelines:</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+      <a href="/util/bigquery-storage-api-v1beta1-deprecation-v1-migration-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">BigQuery Storage API v1beta1 Migration Checker &rarr;</a>
+      <a href="/util/google-cloud-dns-jan-2027-any-query-cname-chasing-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Google Cloud DNS Jan 2027 ANY/CNAME Checker &rarr;</a>
+      <a href="/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Azure Key Vault API Retirement Checker &rarr;</a>
+    </div>
+  </nav>
+
+  <section class="panel takeaways" aria-labelledby="scope-title">
+    <h2 id="scope-title">Scope, assumptions, and official Google Cloud references</h2>
+    <p>In the November 23, 2026 Looker Studio / Data Studio release notes, Google moved the end-of-support cutover for the native Google MySQL connector on MySQL <code>5.6</code> and <code>5.7</code> up by <strong>73 days</strong>—from <code>2027-02-26</code> to <code>2026-12-15</code>. After December 15, 2026, existing and newly created native MySQL 5.6/5.7 data sources risk connection and load failures.</p>
+    <p>This cutoff is specific to the native Data Studio / Looker Studio MySQL connector running MySQL 5.6 or 5.7. It does not automatically shut down underlying databases or apply to other connectors or engines. Datasets upgraded to MySQL <code>8.0+</code> are classified <code>OUT</code> for this EOS event, but SQL dialect compatibility, authentication plugins, TLS settings, and report loading still require independent testing.</p>
+    <p>A result of <code>gap = 0</code> indicates zero modeled hours shortfall; it may leave zero contingency buffer (<code>slack = 0</code>) and never replaces live verification, QA sign-off, or contractual/legal compliance review. Snapshot baseline as of <code>2026-12-02</code> KST.</p>
+    <p class="note"><a href="https://docs.cloud.google.com/data-studio/release-notes#november_23_2026" rel="noopener">Looker Studio / Data Studio Release Notes (November 23, 2026)</a> · <a href="https://docs.cloud.google.com/data-studio/connect-to-mysql" rel="noopener">Connect to MySQL (Google Cloud Docs)</a></p>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>What changes on December 15, 2026 for Data Studio MySQL data sources?</summary>
+      <p>Per Google Cloud's November 23, 2026 release note, support for MySQL 5.6 and 5.7 in the native Data Studio / Looker Studio MySQL connector moved up 73 days from February 26, 2027 to December 15, 2026. After that date, existing and new native MySQL 5.6 or 5.7 data sources face connection and data-load failure risk.</p>
+    </details>
+    <details>
+      <summary>Does the December 15, 2026 cutoff shut down all MySQL databases or other connectors?</summary>
+      <p>No. This change targets the Data Studio / Looker Studio native Google MySQL connector running against MySQL 5.6 or 5.7. It is not a blanket shutdown of all databases, and other connectors or database engines do not automatically fall under this cutoff.</p>
+    </details>
+    <details>
+      <summary>How are multiple reports sharing the same MySQL dataset counted?</summary>
+      <p>When multiple reports reference the same unique dataset ID with consistent metadata, migration work hours are counted once per unique dataset while downstream report references are tracked separately. If two rows share a dataset ID with conflicting connector paths, versions, or work hours, the checker marks the input INVALID.</p>
+    </details>
+    <details>
+      <summary>Does a capacity gap of 0 guarantee a safe migration?</summary>
+      <p>No. A modeled gap of 0 means estimated legacy dataset hours plus review hours do not exceed entered team hours, but it may still leave zero buffer for overruns and does not constitute migration verification, testing sign-off, or contract approval. MySQL 8.0+ replacements also require separate compatibility and report-loading verification.</p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="related-title">
+    <h2 id="related-title">Related tools</h2>
+    <div class="links">
+      <a href="/util/bigquery-storage-api-v1beta1-deprecation-v1-migration-checker/">BigQuery Storage API v1beta1 Migration Checker</a>
+      <a href="/util/google-cloud-dns-jan-2027-any-query-cname-chasing-checker/">Google Cloud DNS Jan 2027 ANY/CNAME Checker</a>
+      <a href="/util/date-difference/">Date Difference Calculator</a>
+      <a href="/util/">All EMFLS tools</a>
+    </div>
+  </section>
+</main>
+<footer>Data Studio MySQL 5.6/5.7 Migration Capacity Checker · emfls.github.io</footer>
+
+<script id="calc-model">
+'use strict';
+
+const CUTOVER_DATE = '2026-12-15';
+const PRIOR_CUTOVER_DATE = '2027-02-26';
+const ACCELERATED_DAYS = 73;
+const MIN_PLANNING_DATE = '2026-11-23';
+const MIN_UNIQUE_DATASETS = 1;
+const MAX_UNIQUE_DATASETS = 500;
+const MS_PER_DAY = 86400000;
+const VALID_CONNECTOR_PATHS = Object.freeze(['native_mysql', 'other', 'unknown']);
+
+const OFFICIAL_REFERENCES = Object.freeze([
+  {
+    label: 'Looker Studio / Data Studio Release Notes (November 23, 2026)',
+    url: 'https://docs.cloud.google.com/data-studio/release-notes#november_23_2026'
+  },
+  {
+    label: 'Connect to MySQL (Google Cloud Docs)',
+    url: 'https://docs.cloud.google.com/data-studio/connect-to-mysql'
+  }
+]);
+
+const CREDENTIAL_PATTERN = /\b(?:mysql2?|mariadb|jdbc|postgresql|postgres|sqlserver):\/\/|(?:\b(?:password|passwd|pwd|secret|dsn|connection_?string)\s*[:=])|(?:\bserver\s*=[^;\n]+;[^;\n]*\b(?:uid|user|pwd|password)\s*=)|(?:\/\/[^/\s:@]+:[^/\s@]+@)/i;
+const FORK_OR_MANUAL_PATTERN = /\b(?:mariadb|aurora|percona|tidb|vitess|dolt|planetscale|singlestore|fork|manual|unknown|unverified|custom|tbd|other)\b/i;
+
+function roundClean(value) {
+  const rounded = Math.round(value * 1e6) / 1e6;
+  return Object.is(rounded, -0) ? 0 : rounded;
+}
+
+function containsCredentialOrConnectionString(value) {
+  if (typeof value !== 'string') return false;
+  return CREDENTIAL_PATTERN.test(value);
+}
+
+function parseIsoUtcDate(value) {
+  if (typeof value !== 'string') {
+    return { valid: false, code: 'INVALID_DATE', error: 'Planning date must be an ISO UTC date string (YYYY-MM-DD).' };
+  }
+  const trimmed = value.trim();
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (!match) {
+    return { valid: false, code: 'INVALID_DATE', error: 'Planning date must use strict ISO format YYYY-MM-DD.' };
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const utcMs = Date.UTC(year, month - 1, day);
+  const check = new Date(utcMs);
+  if (
+    !Number.isFinite(utcMs) ||
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== month - 1 ||
+    check.getUTCDate() !== day
+  ) {
+    return { valid: false, code: 'INVALID_DATE', error: 'Planning date "' + trimmed + '" is not a valid calendar date.' };
+  }
+  return { valid: true, iso: trimmed, utcMs };
+}
+
+function calendarDaysBetween(fromIso, toIso) {
+  const from = parseIsoUtcDate(fromIso);
+  const to = parseIsoUtcDate(toIso);
+  if (!from.valid || !to.valid) return null;
+  return Math.round((to.utcMs - from.utcMs) / MS_PER_DAY);
+}
+
+function isBlankValue(raw) {
+  return raw === null || raw === undefined || (typeof raw === 'string' && raw.trim() === '');
+}
+
+function parseStrictNonNegativeNumber(raw, label) {
+  if (isBlankValue(raw)) {
+    return { valid: false, code: 'BLANK_VALUE', error: label + ' is required (blank is never coerced to 0).' };
+  }
+  if (typeof raw === 'boolean' || typeof raw === 'object') {
+    return { valid: false, code: 'INVALID_NUMBER', error: label + ' must be a finite non-negative number.' };
+  }
+  let num;
+  if (typeof raw === 'number') {
+    num = raw;
+  } else if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(trimmed)) {
+      return { valid: false, code: 'INVALID_NUMBER', error: label + ' must be a valid decimal number.' };
+    }
+    num = Number(trimmed);
+  } else {
+    return { valid: false, code: 'INVALID_NUMBER', error: label + ' must be a valid decimal number.' };
+  }
+  if (!Number.isFinite(num)) {
+    return { valid: false, code: 'INVALID_NUMBER', error: label + ' must be a finite number (NaN/Infinity not allowed).' };
+  }
+  if (num < 0) {
+    return { valid: false, code: 'NEGATIVE_NUMBER', error: label + ' must be 0 or greater.' };
+  }
+  return { valid: true, value: roundClean(num) };
+}
+
+function parseOptionalDownstreamReports(raw) {
+  if (isBlankValue(raw)) return { valid: true, value: 1 };
+  const parsed = parseStrictNonNegativeNumber(raw, 'Downstream report count');
+  if (!parsed.valid) return parsed;
+  if (!Number.isInteger(parsed.value)) {
+    return { valid: false, code: 'INVALID_REPORT_COUNT', error: 'Downstream report count must be a whole integer >= 0.' };
+  }
+  return { valid: true, value: parsed.value };
+}
+
+function classifyMysqlVersion(rawVersion) {
+  const trimmed = typeof rawVersion === 'string' ? rawVersion.trim() : '';
+  if (!trimmed) {
+    return {
+      category: 'UNKNOWN',
+      normalized: 'unknown',
+      rawNormalized: '',
+      major: null,
+      minor: null,
+      reason: 'Version is blank or unverified; confirm the server version before cutover.'
+    };
+  }
+  if (FORK_OR_MANUAL_PATTERN.test(trimmed)) {
+    return {
+      category: 'UNKNOWN',
+      normalized: 'unknown:' + trimmed.toLowerCase(),
+      rawNormalized: trimmed.toLowerCase(),
+      major: null,
+      minor: null,
+      reason: 'Fork, managed variant, or manual version entry ("' + trimmed + '") requires manual verification.'
+    };
+  }
+  const match = /^(?:mysql[\s/-]+)?(\d+)\.(\d+)(?:\.(\d+))?(?:[-+._][a-z0-9._-]*)?$/i.exec(trimmed);
+  if (!match) {
+    return {
+      category: 'UNKNOWN',
+      normalized: 'unknown:' + trimmed.toLowerCase(),
+      rawNormalized: trimmed.toLowerCase(),
+      major: null,
+      minor: null,
+      reason: 'Unrecognized MySQL version string ("' + trimmed + '") requires manual verification.'
+    };
+  }
+  const major = Number(match[1]);
+  const minor = Number(match[2]);
+  const prefix = major + '.' + minor;
+  if (major === 5 && (minor === 6 || minor === 7)) {
+    return {
+      category: 'LEGACY_56_57',
+      normalized: prefix,
+      rawNormalized: trimmed.toLowerCase(),
+      major,
+      minor,
+      reason: 'MySQL ' + prefix + ' via native Data Studio connector is subject to the December 15, 2026 cutover.'
+    };
+  }
+  if (major >= 8) {
+    return {
+      category: 'SUPPORTED_80_PLUS',
+      normalized: prefix,
+      rawNormalized: trimmed.toLowerCase(),
+      major,
+      minor,
+      reason: 'MySQL ' + prefix + ' (8.0+) is outside this 5.6/5.7 EOS cutover; verify compatibility and report loading separately.'
+    };
+  }
+  return {
+    category: 'UNKNOWN',
+    normalized: 'unknown:' + trimmed.toLowerCase(),
+    rawNormalized: trimmed.toLowerCase(),
+    major,
+    minor,
+    reason: 'Version "' + trimmed + '" is outside standard 5.6, 5.7, or 8.0+ prefixes; verify engine and connector manually.'
+  };
+}
+
+function parseBulkLines(text) {
+  if (typeof text !== 'string') return { valid: true, rows: [], errors: [] };
+  const lines = text.split(/\r?\n/);
+  const rows = [];
+  const errors = [];
+  for (let i = 0; i < lines.length; i++) {
+    const rawLine = lines[i].trim();
+    if (!rawLine || rawLine.startsWith('#')) continue;
+    if (containsCredentialOrConnectionString(rawLine)) {
+      errors.push({
+        code: 'CREDENTIAL_FORBIDDEN',
+        line: i + 1,
+        message: 'Line ' + (i + 1) + ' appears to contain a password or DB connection string. Remove credentials and use anonymous dataset IDs only.'
+      });
+      continue;
+    }
+    const delimiter = rawLine.includes('\t') ? '\t' : ',';
+    const cols = rawLine.split(delimiter).map(part => part.trim());
+    if (i === 0 && /^dataset[_ -]?id$/i.test(cols[0])) continue;
+    if (cols.length < 2) {
+      errors.push({
+        code: 'MALFORMED_BULK_LINE',
+        line: i + 1,
+        message: 'Line ' + (i + 1) + ' needs at least datasetId and connectorPath (comma or tab separated).'
+      });
+      continue;
+    }
+    rows.push({
+      datasetId: cols[0] || '',
+      connectorPath: (cols[1] || '').toLowerCase(),
+      mysqlVersion: cols[2] || '',
+      workHours: cols[3] !== undefined ? cols[3] : '',
+      reportId: cols[4] || ''
+    });
+  }
+  return { valid: errors.length === 0, rows, errors };
+}
+
+function evaluateMigrationCapacity(input) {
+  const errors = [];
+  const warnings = [];
+  const safeInput = input && typeof input === 'object' ? input : {};
+
+  // 1. Validate planning date (>= 2026-11-23)
+  const dateCheck = parseIsoUtcDate(safeInput.planningDate);
+  let daysToCutover = null;
+  if (!dateCheck.valid) {
+    errors.push({ code: dateCheck.code, field: 'planningDate', message: dateCheck.error });
+  } else if (dateCheck.iso < MIN_PLANNING_DATE) {
+    errors.push({
+      code: 'PLANNING_DATE_BEFORE_ANNOUNCEMENT',
+      field: 'planningDate',
+      message: 'Planning date (' + dateCheck.iso + ') must be on or after ' + MIN_PLANNING_DATE + ' (official release note date).'
+    });
+  } else {
+    daysToCutover = calendarDaysBetween(dateCheck.iso, CUTOVER_DATE);
+  }
+
+  // 2. Validate H (availableHours) and U (reviewHours) with explicit 0 confirmation gates
+  const hCheck = parseStrictNonNegativeNumber(safeInput.availableHours, 'Available hours (H)');
+  if (!hCheck.valid) {
+    errors.push({ code: hCheck.code, field: 'availableHours', message: hCheck.error });
+  } else if (hCheck.value === 0 && safeInput.confirmZeroAvailableHours !== true) {
+    errors.push({
+      code: 'ZERO_AVAILABLE_HOURS_UNCONFIRMED',
+      field: 'availableHours',
+      message: 'Available hours (H) is 0; explicitly confirm H = 0 before proceeding.'
+    });
+  }
+
+  const uCheck = parseStrictNonNegativeNumber(safeInput.reviewHours, 'Review hours (U)');
+  if (!uCheck.valid) {
+    errors.push({ code: uCheck.code, field: 'reviewHours', message: uCheck.error });
+  } else if (uCheck.value === 0 && safeInput.confirmZeroReviewHours !== true) {
+    errors.push({
+      code: 'ZERO_REVIEW_HOURS_UNCONFIRMED',
+      field: 'reviewHours',
+      message: 'Review hours (U) is 0; explicitly confirm U = 0 before proceeding.'
+    });
+  }
+
+  // 3. Validate rows and deduplicate unique dataset IDs
+  const rows = Array.isArray(safeInput.rows) ? safeInput.rows : [];
+  if (rows.length === 0) {
+    errors.push({
+      code: 'NO_DATASETS',
+      field: 'rows',
+      message: 'Enter between ' + MIN_UNIQUE_DATASETS + ' and ' + MAX_UNIQUE_DATASETS + ' unique dataset IDs.'
+    });
+  }
+
+  const uniqueMap = new Map();
+  let deduplicatedRowCount = 0;
+
+  for (let idx = 0; idx < rows.length; idx++) {
+    const row = rows[idx] && typeof rows[idx] === 'object' ? rows[idx] : {};
+    const rowLabel = 'Row ' + (idx + 1);
+    const datasetId = typeof row.datasetId === 'string' ? row.datasetId.trim() : '';
+    const reportId = typeof row.reportId === 'string' ? row.reportId.trim() : '';
+    const rawVersion = typeof row.mysqlVersion === 'string' ? row.mysqlVersion.trim() : '';
+    const connectorPath = typeof row.connectorPath === 'string' ? row.connectorPath.trim().toLowerCase() : '';
+
+    if (!datasetId) {
+      errors.push({ code: 'BLANK_DATASET_ID', row: idx + 1, message: rowLabel + ': Dataset ID is required.' });
+      continue;
+    }
+    if (
+      containsCredentialOrConnectionString(datasetId) ||
+      containsCredentialOrConnectionString(reportId) ||
+      containsCredentialOrConnectionString(rawVersion)
+    ) {
+      errors.push({
+        code: 'CREDENTIAL_FORBIDDEN',
+        row: idx + 1,
+        datasetId,
+        message: rowLabel + ': Passwords and DB connection strings are forbidden. Use anonymous dataset IDs only.'
+      });
+      continue;
+    }
+
+    if (!VALID_CONNECTOR_PATHS.includes(connectorPath)) {
+      errors.push({
+        code: 'INVALID_CONNECTOR_PATH',
+        row: idx + 1,
+        datasetId,
+        message: rowLabel + ' (' + datasetId + '): Connector path must be native_mysql, other, or unknown.'
+      });
+      continue;
+    }
+
+    const reportCountCheck = parseOptionalDownstreamReports(row.downstreamReports);
+    if (!reportCountCheck.valid) {
+      errors.push({
+        code: reportCountCheck.code,
+        row: idx + 1,
+        datasetId,
+        message: rowLabel + ' (' + datasetId + '): ' + reportCountCheck.error
+      });
+      continue;
+    }
+
+    // Determine classification
+    let status;
+    let versionInfo;
+    if (connectorPath === 'other') {
+      versionInfo = {
+        category: 'NON_NATIVE_CONNECTOR',
+        normalized: rawVersion.toLowerCase(),
+        rawNormalized: rawVersion.toLowerCase(),
+        reason: 'Non-native connector or other database engine is outside the Data Studio native MySQL 5.6/5.7 cutoff.'
+      };
+      status = 'OUT';
+    } else if (connectorPath === 'unknown') {
+      versionInfo = {
+        category: 'UNKNOWN_CONNECTOR',
+        normalized: rawVersion.toLowerCase(),
+        rawNormalized: rawVersion.toLowerCase(),
+        reason: 'Connector path is unverified; confirm whether this dataset uses the native Data Studio MySQL connector.'
+      };
+      status = 'REVIEW';
+    } else {
+      versionInfo = classifyMysqlVersion(rawVersion);
+      if (versionInfo.category === 'LEGACY_56_57') {
+        status = daysToCutover !== null && daysToCutover <= 0 ? 'AT_OR_PAST_CUTOVER' : 'PREPARE';
+      } else if (versionInfo.category === 'SUPPORTED_80_PLUS') {
+        status = 'OUT';
+      } else {
+        status = 'REVIEW';
+      }
+    }
+
+    const isLegacy = status === 'AT_OR_PAST_CUTOVER' || status === 'PREPARE';
+    let workHoursValue = null;
+    if (isLegacy) {
+      const wCheck = parseStrictNonNegativeNumber(row.workHours, rowLabel + ' (' + datasetId + ') legacy work hours');
+      if (!wCheck.valid) {
+        errors.push({ code: wCheck.code, row: idx + 1, datasetId, message: wCheck.error });
+        continue;
+      }
+      workHoursValue = wCheck.value;
+      if (
+        workHoursValue === 0 &&
+        row.confirmZeroWorkHours !== true &&
+        safeInput.confirmZeroLegacyWorkHours !== true
+      ) {
+        errors.push({
+          code: 'ZERO_LEGACY_WORK_HOURS_UNCONFIRMED',
+          row: idx + 1,
+          datasetId,
+          message: rowLabel + ' (' + datasetId + '): Legacy work hours is 0; explicitly confirm 0 work hours.'
+        });
+        continue;
+      }
+    } else if (!isBlankValue(row.workHours)) {
+      const wCheck = parseStrictNonNegativeNumber(row.workHours, rowLabel + ' (' + datasetId + ') work hours');
+      if (!wCheck.valid) {
+        errors.push({ code: wCheck.code, row: idx + 1, datasetId, message: wCheck.error });
+        continue;
+      }
+      workHoursValue = wCheck.value;
+    }
+
+    const existing = uniqueMap.get(datasetId);
+    if (existing) {
+      const versionMatches = existing.rawVersionNormalized === versionInfo.rawNormalized;
+      const connectorMatches = existing.connectorPath === connectorPath;
+      const hoursMatch = existing.workHours === workHoursValue;
+      if (!connectorMatches || !versionMatches || !hoursMatch) {
+        errors.push({
+          code: 'DUPLICATE_DATASET_CONFLICT',
+          row: idx + 1,
+          datasetId,
+          message: 'Duplicate dataset ID "' + datasetId + '" has conflicting connector path, MySQL version, or work hours.'
+        });
+        continue;
+      }
+      deduplicatedRowCount += 1;
+      existing.downstreamReports += reportCountCheck.value;
+      existing.rowCount += 1;
+      if (reportId) existing.reports.push(reportId);
+    } else {
+      uniqueMap.set(datasetId, {
+        datasetId,
+        connectorPath,
+        mysqlVersion: rawVersion,
+        rawVersionNormalized: versionInfo.rawNormalized,
+        versionCategory: versionInfo.category,
+        versionNormalized: versionInfo.normalized,
+        status,
+        reason: versionInfo.reason,
+        workHours: workHoursValue,
+        countedLegacyWorkHours: isLegacy ? workHoursValue : 0,
+        downstreamReports: reportCountCheck.value,
+        rowCount: 1,
+        reports: reportId ? [reportId] : []
+      });
+    }
+  }
+
+  if (uniqueMap.size > MAX_UNIQUE_DATASETS) {
+    errors.push({
+      code: 'MAX_DATASETS_EXCEEDED',
+      field: 'rows',
+      message: 'Unique dataset count (' + uniqueMap.size + ') exceeds the maximum of ' + MAX_UNIQUE_DATASETS + '.'
+    });
+  }
+
+  if (errors.length > 0) {
+    return {
+      status: 'INVALID',
+      overallStatus: 'INVALID',
+      valid: false,
+      planningDate: dateCheck.valid ? dateCheck.iso : null,
+      cutoverDate: CUTOVER_DATE,
+      priorCutoverDate: PRIOR_CUTOVER_DATE,
+      acceleratedDays: ACCELERATED_DAYS,
+      daysToCutover,
+      errors,
+      warnings: [],
+      datasets: [],
+      references: OFFICIAL_REFERENCES
+    };
+  }
+
+  const datasets = Array.from(uniqueMap.values());
+  const counts = {
+    AT_OR_PAST_CUTOVER: 0,
+    PREPARE: 0,
+    REVIEW: 0,
+    OUT: 0
+  };
+  let legacyWorkHoursSum = 0;
+  let totalReportReferences = 0;
+  let legacyReportReferences = 0;
+  let hasSupported80Plus = false;
+
+  for (const ds of datasets) {
+    counts[ds.status] += 1;
+    legacyWorkHoursSum = roundClean(legacyWorkHoursSum + ds.countedLegacyWorkHours);
+    totalReportReferences += ds.downstreamReports;
+    if (ds.status === 'AT_OR_PAST_CUTOVER' || ds.status === 'PREPARE') {
+      legacyReportReferences += ds.downstreamReports;
+    }
+    if (ds.versionCategory === 'SUPPORTED_80_PLUS') {
+      hasSupported80Plus = true;
+    }
+  }
+
+  const availableHours = hCheck.value;
+  const reviewHours = uCheck.value;
+  const totalRequiredHours = roundClean(legacyWorkHoursSum + reviewHours);
+  const gap = roundClean(Math.max(0, totalRequiredHours - availableHours));
+  const slackHours = roundClean(Math.max(0, availableHours - totalRequiredHours));
+
+  let overallStatus = 'OUT';
+  if (counts.AT_OR_PAST_CUTOVER > 0) overallStatus = 'AT_OR_PAST_CUTOVER';
+  else if (counts.PREPARE > 0) overallStatus = 'PREPARE';
+  else if (counts.REVIEW > 0) overallStatus = 'REVIEW';
+
+  let capacityStatus = 'WITH_BUFFER';
+  if (gap > 0) {
+    capacityStatus = 'SHORTFALL';
+  } else if (overallStatus === 'OUT' && totalRequiredHours === 0) {
+    capacityStatus = 'NO_LEGACY_WORK';
+  } else if (slackHours === 0) {
+    capacityStatus = 'NO_BUFFER';
+  }
+
+  if (overallStatus === 'AT_OR_PAST_CUTOVER') {
+    warnings.push('Planning date is on or after December 15, 2026 (D = ' + daysToCutover + '). Native MySQL 5.6/5.7 data sources face active connection and load failure risk.');
+  }
+  if (gap === 0 && slackHours === 0 && (counts.AT_OR_PAST_CUTOVER > 0 || counts.PREPARE > 0 || totalRequiredHours > 0)) {
+    warnings.push('gap = 0 leaves zero modeled buffer (slack = 0h) and does not guarantee migration verification, QA testing, or contractual sign-off.');
+  } else if (gap === 0) {
+    warnings.push('gap = 0 reflects modeled hours only; it does not guarantee migration verification, compatibility testing, or contract approval.');
+  }
+  if (hasSupported80Plus) {
+    warnings.push('MySQL 8.0+ data sources are outside this 5.6/5.7 EOS cutoff, but SQL compatibility, authentication plugins, and report loading must still be verified separately.');
+  }
+  if (counts.REVIEW > 0) {
+    warnings.push(counts.REVIEW + ' dataset(s) classified REVIEW due to unknown connector path or unverified/fork MySQL version; confirm before cutover.');
+  }
+
+  return {
+    status: 'OK',
+    overallStatus,
+    valid: true,
+    planningDate: dateCheck.iso,
+    cutoverDate: CUTOVER_DATE,
+    priorCutoverDate: PRIOR_CUTOVER_DATE,
+    acceleratedDays: ACCELERATED_DAYS,
+    daysToCutover,
+    availableHours,
+    reviewHours,
+    legacyWorkHoursSum,
+    totalRequiredHours,
+    gap,
+    slackHours,
+    capacityStatus,
+    uniqueDatasetCount: datasets.length,
+    totalReportReferences,
+    legacyReportReferences,
+    deduplicatedRowCount,
+    counts,
+    datasets,
+    warnings,
+    errors: [],
+    references: OFFICIAL_REFERENCES
+  };
+}
+
+globalThis.CUTOVER_DATE = CUTOVER_DATE;
+globalThis.PRIOR_CUTOVER_DATE = PRIOR_CUTOVER_DATE;
+globalThis.ACCELERATED_DAYS = ACCELERATED_DAYS;
+globalThis.MIN_PLANNING_DATE = MIN_PLANNING_DATE;
+globalThis.MIN_UNIQUE_DATASETS = MIN_UNIQUE_DATASETS;
+globalThis.MAX_UNIQUE_DATASETS = MAX_UNIQUE_DATASETS;
+globalThis.OFFICIAL_REFERENCES = OFFICIAL_REFERENCES;
+globalThis.parseIsoUtcDate = parseIsoUtcDate;
+globalThis.calendarDaysBetween = calendarDaysBetween;
+globalThis.classifyMysqlVersion = classifyMysqlVersion;
+globalThis.containsCredentialOrConnectionString = containsCredentialOrConnectionString;
+globalThis.parseBulkLines = parseBulkLines;
+globalThis.evaluateMigrationCapacity = evaluateMigrationCapacity;
+</script>
+
+<script id="ui-script">
+'use strict';
+
+(function initMigrationCheckerUI() {
+  const byId = id => document.getElementById(id);
+  const form = byId('checker-form');
+  const planningDateInput = byId('planning-date');
+  const availableHoursInput = byId('available-hours');
+  const reviewHoursInput = byId('review-hours');
+  const confirmZeroH = byId('confirm-zero-h');
+  const confirmZeroU = byId('confirm-zero-u');
+  const confirmZeroWork = byId('confirm-zero-work');
+  const wrapConfirmH = byId('wrap-confirm-h');
+  const wrapConfirmU = byId('wrap-confirm-u');
+  const wrapConfirmWork = byId('wrap-confirm-work');
+  const rowsContainer = byId('dataset-rows');
+  const addRowBtn = byId('add-row-btn');
+  const bulkInput = byId('bulk-input');
+  const loadBulkBtn = byId('load-bulk-btn');
+  const clearBtn = byId('clear-btn');
+  const statusLine = byId('status-line');
+  const errorBox = byId('error-box');
+  const resultsSection = byId('results');
+  const kpiGrid = byId('kpi-grid');
+  const warningsBox = byId('warnings-box');
+  const datasetFindings = byId('dataset-findings');
+
+  let rowSeq = 0;
+
+  const PRESETS = {
+    tight56: {
+      planningDate: '2026-12-14',
+      availableHours: '3',
+      reviewHours: '0',
+      confirmZeroH: false,
+      confirmZeroU: true,
+      confirmZeroWork: false,
+      rows: [
+        { datasetId: 'ds-sales-mysql56', reportId: 'rpt-daily-sales', connectorPath: 'native_mysql', mysqlVersion: '5.6', workHours: '3' }
+      ]
+    },
+    cutover57: {
+      planningDate: '2026-12-15',
+      availableHours: '2',
+      reviewHours: '0',
+      confirmZeroH: false,
+      confirmZeroU: true,
+      confirmZeroWork: false,
+      rows: [
+        { datasetId: 'ds-billing-mysql57', reportId: 'rpt-billing-ops', connectorPath: 'native_mysql', mysqlVersion: '5.7', workHours: '3' }
+      ]
+    },
+    shared2: {
+      planningDate: '2026-12-10',
+      availableHours: '3',
+      reviewHours: '0',
+      confirmZeroH: false,
+      confirmZeroU: true,
+      confirmZeroWork: false,
+      rows: [
+        { datasetId: 'ds-orders-core', reportId: 'rpt-exec-revenue', connectorPath: 'native_mysql', mysqlVersion: '5.7', workHours: '4' },
+        { datasetId: 'ds-orders-core', reportId: 'rpt-ops-fulfillment', connectorPath: 'native_mysql', mysqlVersion: '5.7', workHours: '4' }
+      ]
+    },
+    mixed: {
+      planningDate: '2026-12-08',
+      availableHours: '8',
+      reviewHours: '2',
+      confirmZeroH: false,
+      confirmZeroU: false,
+      confirmZeroWork: false,
+      rows: [
+        { datasetId: 'ds-orders-57', reportId: 'rpt-orders-overview', connectorPath: 'native_mysql', mysqlVersion: '5.7.44', workHours: '5' },
+        { datasetId: 'ds-warehouse-80', reportId: 'rpt-inventory', connectorPath: 'native_mysql', mysqlVersion: '8.0.36', workHours: '0' },
+        { datasetId: 'ds-partner-bq', reportId: 'rpt-growth', connectorPath: 'other', mysqlVersion: '', workHours: '' },
+        { datasetId: 'ds-legacy-fork', reportId: 'rpt-custom-crm', connectorPath: 'native_mysql', mysqlVersion: 'MariaDB 10.6 fork', workHours: '' }
+      ]
+    }
+  };
+
+  function el(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined && text !== null && text !== '') node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function formatHours(num) {
+    return Number.isInteger(num) ? num + 'h' : Number(num.toFixed(2)) + 'h';
+  }
+
+  function updateRowHeaders() {
+    const cards = rowsContainer.querySelectorAll('.dataset-card');
+    cards.forEach((card, idx) => {
+      const title = card.querySelector('.dataset-card-title');
+      if (title) title.textContent = 'Dataset / Report Row #' + (idx + 1);
+      const rm = card.querySelector('.btn-remove');
+      if (rm) rm.disabled = cards.length <= 1;
+    });
+  }
+
+  function refreshZeroHighlights() {
+    const hVal = availableHoursInput.value.trim();
+    const uVal = reviewHoursInput.value.trim();
+    const hIsZero = hVal !== '' && Number(hVal) === 0;
+    const uIsZero = uVal !== '' && Number(uVal) === 0;
+    let legacyZero = false;
+    for (const card of rowsContainer.querySelectorAll('.dataset-card')) {
+      const path = card.querySelector('[data-field="connectorPath"]').value;
+      const ver = card.querySelector('[data-field="mysqlVersion"]').value;
+      const wRaw = card.querySelector('[data-field="workHours"]').value.trim();
+      if (path === 'native_mysql' && classifyMysqlVersion(ver).category === 'LEGACY_56_57' && wRaw !== '' && Number(wRaw) === 0) {
+        legacyZero = true;
+      }
+    }
+    wrapConfirmH.classList.toggle('needs-attention', hIsZero && !confirmZeroH.checked);
+    wrapConfirmU.classList.toggle('needs-attention', uIsZero && !confirmZeroU.checked);
+    wrapConfirmWork.classList.toggle('needs-attention', legacyZero && !confirmZeroWork.checked);
+  }
+
+  function createRowCard(data) {
+    rowSeq += 1;
+    const idPrefix = 'row-' + rowSeq + '-';
+    const d = data || {};
+    const card = el('div', '', 'dataset-card');
+
+    const head = el('div', '', 'dataset-card-head');
+    head.append(el('span', 'Dataset / Report Row', 'dataset-card-title'));
+    const removeBtn = el('button', 'Remove', 'btn-remove');
+    removeBtn.type = 'button';
+    removeBtn.addEventListener('click', () => {
+      if (rowsContainer.children.length > 1) {
+        card.remove();
+        updateRowHeaders();
+        refreshZeroHighlights();
+      }
+    });
+    head.append(removeBtn);
+    card.append(head);
+
+    const grid = el('div', '', 'row-grid');
+
+    const fields = [
+      { key: 'datasetId', label: 'Dataset ID', type: 'text', placeholder: 'e.g. ds-orders-prod', value: d.datasetId || '' },
+      { key: 'reportId', label: 'Report ID (optional)', type: 'text', placeholder: 'e.g. rpt-exec-kpi', value: d.reportId || '' }
+    ];
+    for (const f of fields) {
+      const wrap = el('div');
+      const lbl = el('label', f.label);
+      lbl.htmlFor = idPrefix + f.key;
+      const inp = el('input');
+      inp.id = idPrefix + f.key;
+      inp.type = f.type;
+      inp.placeholder = f.placeholder;
+      inp.value = f.value;
+      inp.dataset.field = f.key;
+      inp.spellcheck = false;
+      wrap.append(lbl, inp);
+      grid.append(wrap);
+    }
+
+    const pathWrap = el('div');
+    const pathLbl = el('label', 'Connector path');
+    pathLbl.htmlFor = idPrefix + 'connectorPath';
+    const pathSel = el('select');
+    pathSel.id = idPrefix + 'connectorPath';
+    pathSel.dataset.field = 'connectorPath';
+    for (const [val, txt] of [
+      ['native_mysql', 'Data Studio Native MySQL'],
+      ['other', 'Other connector / engine'],
+      ['unknown', 'Unknown connector path']
+    ]) {
+      const opt = el('option', txt);
+      opt.value = val;
+      pathSel.append(opt);
+    }
+    pathSel.value = d.connectorPath || 'native_mysql';
+    pathWrap.append(pathLbl, pathSel);
+    grid.append(pathWrap);
+
+    const verWrap = el('div');
+    const verLbl = el('label', 'MySQL version');
+    verLbl.htmlFor = idPrefix + 'mysqlVersion';
+    const verInp = el('input');
+    verInp.id = idPrefix + 'mysqlVersion';
+    verInp.type = 'text';
+    verInp.placeholder = '5.6, 5.7, 8.0, fork';
+    verInp.value = d.mysqlVersion !== undefined ? d.mysqlVersion : '';
+    verInp.dataset.field = 'mysqlVersion';
+    verInp.spellcheck = false;
+    verWrap.append(verLbl, verInp);
+    grid.append(verWrap);
+
+    const hrsWrap = el('div');
+    const hrsLbl = el('label', 'Work hours (≥0)');
+    hrsLbl.htmlFor = idPrefix + 'workHours';
+    const hrsInp = el('input');
+    hrsInp.id = idPrefix + 'workHours';
+    hrsInp.type = 'text';
+    hrsInp.inputMode = 'decimal';
+    hrsInp.placeholder = 'e.g. 4';
+    hrsInp.value = d.workHours !== undefined ? String(d.workHours) : '';
+    hrsInp.dataset.field = 'workHours';
+    hrsWrap.append(hrsLbl, hrsInp);
+    grid.append(hrsWrap);
+
+    card.append(grid);
+    return card;
+  }
+
+  function setRows(rowList) {
+    rowsContainer.replaceChildren();
+    const list = rowList && rowList.length ? rowList : [{}];
+    for (const r of list) {
+      rowsContainer.append(createRowCard(r));
+    }
+    updateRowHeaders();
+    refreshZeroHighlights();
+  }
+
+  function collectRows() {
+    const out = [];
+    for (const card of rowsContainer.querySelectorAll('.dataset-card')) {
+      out.push({
+        datasetId: card.querySelector('[data-field="datasetId"]').value,
+        reportId: card.querySelector('[data-field="reportId"]').value,
+        connectorPath: card.querySelector('[data-field="connectorPath"]').value,
+        mysqlVersion: card.querySelector('[data-field="mysqlVersion"]').value,
+        workHours: card.querySelector('[data-field="workHours"]').value
+      });
+    }
+    return out;
+  }
+
+  function renderResult(res) {
+    errorBox.hidden = true;
+    errorBox.replaceChildren();
+    resultsSection.hidden = true;
+    kpiGrid.replaceChildren();
+    warningsBox.replaceChildren();
+    datasetFindings.replaceChildren();
+
+    if (!res.valid) {
+      errorBox.hidden = false;
+      const head = el('strong', 'Validation blocked (' + res.errors.length + ' issue' + (res.errors.length === 1 ? '' : 's') + '):');
+      const ul = el('ul', '', 'error-list');
+      for (const err of res.errors) {
+        ul.append(el('li', err.message));
+      }
+      errorBox.append(head, ul);
+      statusLine.textContent = 'INVALID — fix the listed input issue(s) and recalculate.';
+      return;
+    }
+
+    resultsSection.hidden = false;
+
+    const kpis = [
+      {
+        label: 'Overall Status',
+        val: res.overallStatus,
+        badge: true,
+        sub: res.counts.AT_OR_PAST_CUTOVER + ' at/past · ' + res.counts.PREPARE + ' prepare · ' + res.counts.REVIEW + ' review · ' + res.counts.OUT + ' out'
+      },
+      {
+        label: 'Days to Dec 15 (D)',
+        val: 'D = ' + res.daysToCutover + ' day' + (Math.abs(res.daysToCutover) === 1 ? '' : 's'),
+        sub: 'Planning ' + res.planningDate + ' vs ' + res.cutoverDate + ' (-73d accelerated)'
+      },
+      {
+        label: 'Capacity Gap',
+        val: formatHours(res.gap),
+        sub: 'Required ' + formatHours(res.totalRequiredHours) + ' (legacy ' + formatHours(res.legacyWorkHoursSum) + ' + U ' + formatHours(res.reviewHours) + ') vs H ' + formatHours(res.availableHours) + (res.gap === 0 ? ' · slack ' + formatHours(res.slackHours) : '')
+      },
+      {
+        label: 'Unique Datasets / Reports',
+        val: res.uniqueDatasetCount + ' dataset' + (res.uniqueDatasetCount === 1 ? '' : 's') + ' · ' + res.totalReportReferences + ' report' + (res.totalReportReferences === 1 ? '' : 's'),
+        sub: res.deduplicatedRowCount > 0
+          ? res.deduplicatedRowCount + ' shared dataset row(s) deduplicated (' + res.legacyReportReferences + ' legacy report refs)'
+          : res.legacyReportReferences + ' downstream report ref(s) on legacy 5.6/5.7'
+      }
+    ];
+
+    for (const k of kpis) {
+      const card = el('div', '', 'kpi-card');
+      card.append(el('div', k.label, 'kpi-label'));
+      const valDiv = el('div', '', 'kpi-val');
+      if (k.badge) {
+        valDiv.append(el('span', k.val, 'badge badge-' + res.overallStatus));
+      } else {
+        valDiv.textContent = k.val;
+      }
+      card.append(valDiv, el('div', k.sub, 'kpi-sub'));
+      kpiGrid.append(card);
+    }
+
+    for (const w of res.warnings) {
+      warningsBox.append(el('div', w, 'warn-banner'));
+    }
+
+    for (const ds of res.datasets) {
+      const card = el('article', '', 'finding ' + ds.status);
+      const h5 = el('h5');
+      h5.append(el('span', ds.datasetId), el('span', ds.status, 'badge badge-' + ds.status));
+      card.append(h5);
+      const pathText = ds.connectorPath === 'native_mysql'
+        ? 'Data Studio native MySQL'
+        : ds.connectorPath === 'other'
+          ? 'Other connector / engine'
+          : 'Unknown connector path';
+      const verText = ds.mysqlVersion ? ds.mysqlVersion : '(blank)';
+      const workText = ds.status === 'PREPARE' || ds.status === 'AT_OR_PAST_CUTOVER'
+        ? formatHours(ds.countedLegacyWorkHours) + ' counted once'
+        : '0h legacy migration work counted';
+      card.append(el('p', 'Path: ' + pathText + ' · Version: ' + verText + ' · Work: ' + workText));
+      const reportSummary = ds.reports.length
+        ? 'Downstream reports: ' + ds.downstreamReports + ' (' + ds.reports.join(', ') + ')'
+        : 'Downstream report references: ' + ds.downstreamReports;
+      card.append(el('p', reportSummary));
+      card.append(el('p', ds.reason));
+      datasetFindings.append(card);
+    }
+
+    statusLine.textContent =
+      res.overallStatus + ' · D=' + res.daysToCutover +
+      ' · gap=' + formatHours(res.gap) +
+      ' · ' + res.uniqueDatasetCount + ' unique dataset(s), ' +
+      res.totalReportReferences + ' downstream report ref(s)';
+  }
+
+  function runCalculation() {
+    refreshZeroHighlights();
+    const res = evaluateMigrationCapacity({
+      planningDate: planningDateInput.value,
+      availableHours: availableHoursInput.value,
+      reviewHours: reviewHoursInput.value,
+      confirmZeroAvailableHours: confirmZeroH.checked,
+      confirmZeroReviewHours: confirmZeroU.checked,
+      confirmZeroLegacyWorkHours: confirmZeroWork.checked,
+      rows: collectRows()
+    });
+    renderResult(res);
+  }
+
+  function loadPreset(key) {
+    const preset = PRESETS[key];
+    if (!preset) return;
+    planningDateInput.value = preset.planningDate;
+    availableHoursInput.value = preset.availableHours;
+    reviewHoursInput.value = preset.reviewHours;
+    confirmZeroH.checked = Boolean(preset.confirmZeroH);
+    confirmZeroU.checked = Boolean(preset.confirmZeroU);
+    confirmZeroWork.checked = Boolean(preset.confirmZeroWork);
+    setRows(preset.rows);
+    runCalculation();
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    runCalculation();
+  });
+
+  form.addEventListener('input', () => {
+    refreshZeroHighlights();
+  });
+  form.addEventListener('change', () => {
+    refreshZeroHighlights();
+  });
+
+  addRowBtn.addEventListener('click', () => {
+    rowsContainer.append(createRowCard({ connectorPath: 'native_mysql' }));
+    updateRowHeaders();
+    refreshZeroHighlights();
+  });
+
+  loadBulkBtn.addEventListener('click', () => {
+    const parsed = parseBulkLines(bulkInput.value);
+    if (!parsed.valid) {
+      renderResult({
+        valid: false,
+        status: 'INVALID',
+        overallStatus: 'INVALID',
+        errors: parsed.errors
+      });
+      return;
+    }
+    if (parsed.rows.length === 0) {
+      statusLine.textContent = 'No CSV/TSV rows found in the bulk paste box.';
+      return;
+    }
+    setRows(parsed.rows);
+    statusLine.textContent = 'Loaded ' + parsed.rows.length + ' row(s) from bulk paste. Review capacity hours and click Calculate.';
+  });
+
+  for (const btn of form.querySelectorAll('[data-preset]')) {
+    btn.addEventListener('click', () => loadPreset(btn.dataset.preset));
+  }
+
+  clearBtn.addEventListener('click', () => {
+    planningDateInput.value = '2026-12-02';
+    availableHoursInput.value = '';
+    reviewHoursInput.value = '';
+    confirmZeroH.checked = false;
+    confirmZeroU.checked = false;
+    confirmZeroWork.checked = false;
+    bulkInput.value = '';
+    setRows([{ connectorPath: 'native_mysql' }]);
+    errorBox.hidden = true;
+    resultsSection.hidden = true;
+    statusLine.textContent = '';
+  });
+
+  // Initial default row (clean, no auto-coerced 0s)
+  setRows([{ datasetId: 'ds-sales-mysql57', reportId: 'rpt-sales-overview', connectorPath: 'native_mysql', mysqlVersion: '5.7', workHours: '4' }]);
+})();
+</script>
+</body>
+</html>
