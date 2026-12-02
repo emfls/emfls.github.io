@@ -44,12 +44,13 @@ export function calcCtcAmount(householdType, income, childCount) {
     return 0;
   }
   const maxTotalCtc = childCount * CTC_MAX_PER_CHILD;
-  if (income <= 21000000) {
+  const fullThresh = householdType === 'dualEarner' ? 25000000 : 21000000;
+  if (income <= fullThresh) {
     return maxTotalCtc;
   }
-  // 2,100만 초과 시 점감 산식
-  const decRange = CTC_INCOME_LIMIT - 21000000;
-  const excess = income - 21000000;
+  // 기준(홑벌이 2,100만 / 맞벌이 2,500만) 초과 시 점감 산식
+  const decRange = CTC_INCOME_LIMIT - fullThresh;
+  const excess = income - fullThresh;
   const reductionPerChild = (excess / decRange) * (CTC_MAX_PER_CHILD - 500000); // 최소 50만원 보장선
   const amountPerChild = Math.max(500000, Math.round(CTC_MAX_PER_CHILD - reductionPerChild));
   return amountPerChild * childCount;

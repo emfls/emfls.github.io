@@ -45,8 +45,8 @@ export function calculateCorpVsSoleProprietor2026(inputs = {}) {
   const soleLocalTax = Math.floor(soleIncomeTax * 0.1);
   const soleTotalIncomeTax = soleIncomeTax + soleLocalTax;
 
-  // 지역가입자 건강보험료 (건보 7.09% + 장기요양 12.95% = 8.008%)
-  const soleHealthInsurance = Math.floor(netProfit * 0.08008);
+  // 지역가입자 건강보험료 (2026년 건보 7.19% + 장기요양 13.14% = 8.134766%)
+  const soleHealthInsurance = Math.floor(netProfit * 0.0719 * 1.1314);
   const soleTotalBurden = soleTotalIncomeTax + soleHealthInsurance;
   const soleEffectiveRate = netProfit > 0 ? Math.round((soleTotalBurden / netProfit) * 1000) / 10 : 0;
 
@@ -110,15 +110,22 @@ export function calculateCorpVsSoleProprietor2026(inputs = {}) {
   } else {
     earnedCredit = 715000 + (ceoCalcTax - 1300000) * 0.30;
   }
-  const maxCredit = ceoSalary <= 33000000 ? 740000 : (ceoSalary <= 70000000 ? 660000 : 500000);
+  let maxCredit = 740000;
+  if (ceoSalary > 120000000) {
+    maxCredit = Math.max(200000, 500000 - (ceoSalary - 120000000) * 0.5);
+  } else if (ceoSalary > 70000000) {
+    maxCredit = Math.max(500000, 660000 - (ceoSalary - 70000000) * 0.5);
+  } else if (ceoSalary > 33000000) {
+    maxCredit = Math.max(660000, 740000 - (ceoSalary - 33000000) * 0.008);
+  }
   earnedCredit = Math.min(earnedCredit, maxCredit);
 
   const ceoIncomeTax = Math.floor(Math.max(0, ceoCalcTax - earnedCredit));
   const ceoLocalTax = Math.floor(ceoIncomeTax * 0.10);
   const ceoTotalIncomeTax = ceoIncomeTax + ceoLocalTax;
 
-  // 대표이사 직장건보료 (근로자 4.004% + 회사 4.004% = 8.008%)
-  const ceoHealthInsurance = Math.floor(ceoSalary * 0.08008);
+  // 대표이사 직장건보료 (2026년 본인 4.0674% + 회사 4.0674% = 8.134766%)
+  const ceoHealthInsurance = Math.floor(ceoSalary * 0.0719 * 1.1314);
 
   const corpTotalBurden = corpTotalTax + ceoTotalIncomeTax + ceoHealthInsurance;
   const corpEffectiveRate = netProfit > 0 ? Math.round((corpTotalBurden / netProfit) * 1000) / 10 : 0;

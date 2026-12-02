@@ -54,19 +54,21 @@ export function calcEarnedIncomeTaxCredit(calculatedTax, salary) {
   } else if (salary <= 70000000) {
     limit = Math.max(660000, 740000 - (salary - 33000000) * 0.008);
   } else if (salary <= 120000000) {
-    limit = Math.max(500000, 660000 - (salary - 70000000) * 0.5 * 0.008);
+    // 제59조②3호: 66만 원 - (총급여 - 7천만 원) × 1/2, 최저 50만 원
+    limit = Math.max(500000, 660000 - (salary - 70000000) * 0.5);
   } else {
-    limit = Math.max(200000, 500000 - (salary - 120000000) * 0.5 * 0.008);
+    // 제59조②4호: 50만 원 - (총급여 - 1.2억 원) × 1/2, 최저 20만 원
+    limit = Math.max(200000, 500000 - (salary - 120000000) * 0.5);
   }
   return Math.min(credit, limit, calculatedTax);
 }
 
-// 자녀세액공제 (1명 15만, 2명 35만, 3명 65만 + 30만/명)
+// 자녀세액공제 (소득세법 제59조의2, 2025년 귀속~: 1명 25만, 2명 55만, 3명 이상 55만 + 2명 초과 1명당 40만)
 export function calcChildTaxCredit(childCount) {
   if (childCount <= 0) return 0;
-  if (childCount === 1) return 150000;
-  if (childCount === 2) return 350000;
-  return 650000 + (childCount - 3) * 300000;
+  if (childCount === 1) return 250000;
+  if (childCount === 2) return 550000;
+  return 550000 + (childCount - 2) * 400000;
 }
 
 // 의료비 세액공제 (총급여 3% 초과액의 15%, 한도 700만 원)
