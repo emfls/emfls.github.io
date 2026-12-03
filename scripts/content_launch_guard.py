@@ -975,6 +975,63 @@ APPROVED_OWNER_BURIED_SLOTS_20261203_TRANSITIONS = {
 for _path, _blob_pair in APPROVED_OWNER_BURIED_SLOTS_20261203_TRANSITIONS.items():
     APPROVED_PROTECTED_WINNER_TRANSITIONS.setdefault(_path, set()).add(_blob_pair)
 
+# Owner-approved (Telegram update_id=542580641, 2026-12-03) viewability & calculator funnel upgrade for top-50 revenue winners
+APPROVED_OWNER_OPTION1_TOP50_20261203_TRANSITIONS = {
+    "kor/column/wedding-director-parent-entrance-song-2026.html": ("8250f65e5a2b37be90a3d758f1ed0bc293a0620d", "a5c08e622888571578c47348b4493aa94b825568"),
+    "kor/report/camp/backpacking-best.html": ("a5ea68d5204b0e136c86991ef478335852be247f", "fce6950de4641124c89f6b09caf686f1f7483139"),
+    "kor/report/camp/free-camping-top20.html": ("806b7a722a7e4cc439ff61e1680d06d8e597af61", "9dfae5358bc63d0ecfefea40648ff1a40317c636"),
+    "kor/report/camp/gyeonggi-best.html": ("e5f2ae2a46e0339912f8b655dc6c06d66c700888", "deb9f95ffcde3cdec45fd0a225b82e20f4f8a952"),
+    "kor/report/camp/index.html": ("3e8931d15a258c03cd4036ac25c75d852d6bb517", "eab3943296ab29fdcb5cdd5bb6b8f9608d9198ef"),
+    "kor/report/camp/jeju-camping-best.html": ("3a0387a3e73edd75fdae585a9a34ac2b1195a4a5", "b10b70ecc66b9bca78763faafab113dc504987ca"),
+    "kor/report/camp/pyeongtaek.html": ("f34b9c041dd707e7867f1670c28ff114e1d6fc66", "44ff511ae3f96d4383ffd42e8ec34080371e755a"),
+    "kor/report/camp/siheung.html": ("8de892d8af982a3ea59a97bb161b862c830faf0d", "0ff253919e11e3ef7486547d1937fbf39f700972"),
+    "kor/report/car/2026-ev-apartment-no-home-charger-public-fast-charging-cost-winter.html": ("e3383d874f2c8677dc2103523821ce3fb3609384", "017a6657d82310ca70b64a91ac80dc97708ed53b"),
+    "kor/report/car/2026-ev-charging-connectors-ccs1-ac-5pin-chademo-nacs-compatibility.html": ("f8a5cc13ad1d3056b85491d56040cbf93e284762", "ccf41f2af4b7677f813de46e85d8273004862bbe"),
+    "kor/report/car/2026-ioniq5-ev6-charging-limit-80-90-100-ac-dc-target-setting.html": ("f622a3dbf476b0d5b1152338ee9be4ae6e5b4c76", "55fdf55047f6703ab9ea4afd9cc53fbe651fa7c0"),
+    "kor/report/car/car-full-paint-cost-guide.html": ("dc1eee36826793423a687bf84110723d5935ba64", "d9411df2067de2ad4cb3023069afb7f35c34d0bd"),
+    "kor/report/car/driver-license-renewal-2026-birthday-6-months-aptitude-test-fees.html": ("0c081466a519eac8649f08001701339c0ce12bef", "3f522625c85636234f90153e7cbc965f76b10928"),
+    "kor/report/car/electric-car-brake-disc-rust-squeal-bdc-2026.html": ("5df71b8ef872db7c818925c5b2e3b0a3417bb900", "b5c809798314d933cc374d957a487e6b9986d451"),
+    "kor/report/car/electric-car-charging-not-starting-fix-2026.html": ("5023cfc0fadf565af5c953b5a1fc67b55422dd69", "ec53e59af032ccb37a78afc55cff13a7d7a68bd5"),
+    "kor/report/car/electric-car-ev-tire-normal-tire-load-index-wear-cost-2026.html": ("0273e77fddb0f8761f85040db42298b2ab86b0e2", "bae9a9ec85f95c2d1948b6d04efc3f77eee0697d"),
+    "kor/report/car/ev-camping-utility-mode-ioniq5-ev6-ev4-hvac-battery-8hours-2026.html": ("d99223e86458e5177d1eb39e751e549c99ee17c3", "fceee28d72e4140fb20e76f016ca11de9aa39d52"),
+    "kor/report/car/ev-charging-payment-failed-preauthorization-duplicate-refund-2026.html": ("863d30369a14e0e65fc0cbbcb8cb71b37425511b", "73e063c4563f97e93a1b62c39ae63e0b77cb620f"),
+    "kor/report/car/ev-double-parking-neutral-n-mode-ioniq5-ev6-2026.html": ("27cffcd0d6a9c1fce41e9a40cd1241bcc8758b0e", "02176764f635d370c168eb273a26b19424814854"),
+    "kor/report/car/ev-navigation-screen-frozen-reset-2026.html": ("65f5767b59ee3ff5adad89ba098efb4a10c97d45", "ed060d4c31f65550c9d95df913f9679c19d58269"),
+    "kor/report/car/ev-pedestrian-warning-vess-reverse-sound-2026.html": ("703e317fb78f6ed3d73935d85251a60eb208f201", "11f4a65f1f67cb6ca3f03e9cc0ece42ca0311964"),
+    "kor/report/car/ev-remote-climate-not-working-bluelink-kia-app-2026.html": ("97b0805e29ed0e341fcb85972f73ec42ebefbe50", "8bd76c2c227cefeb97ebe6f6318286c2bdbe162c"),
+    "kor/report/car/ev-subsidy-resale-clawback-2026.html": ("5cb611660248a467854759530b6308a00e01b893", "621f18f076440c592b6ff858f2645f66f499f63a"),
+    "kor/report/car/ev-turtle-power-limit-warning-2026.html": ("6d459d62c2740001ab5073a58834dc0aa70930d6", "a44a48bebdefc99e27410a6a6ec5e944ca78d3dd"),
+    "kor/report/car/ioniq5-ev6-carplay-android-auto-not-connecting-2026.html": ("32d9119cef5736fc576af916d36819decca4f38c", "741bdb5c520a6dbf1bf79e18c10dc4f434b76ed0"),
+    "kor/report/car/ioniq5-ev6-smart-key-battery-cr2450-change-2026.html": ("cb8b0f34f6038da0498a22cbee6bd9f665cbce07", "9f8d66d1058bfab35cb4a6d80a14e37a30a7f8a9"),
+    "kor/report/car/korean-electric-cars-ev3-ev4-kona-ioniq5-2026.html": ("d4e4280af81a9f178025bc7c058c43929d6341e5", "448ae66fab721a01ddf927c0a71f2782038fc875"),
+    "kor/report/compare/pccc-2026-customs-portal-renewal-otp-reissue-theft-report.html": ("ffb3018f636dcf63ec6b8e2102e36b604b139e4d", "ef441e2f63f3a4026cc3735ae63f85c3266781c6"),
+    "kor/report/gov/local-tax-itemized-taxation-certificate-gov24-wetax-no-tax-nationwide-2026.html": ("56c72a80f1508baec549893e4a99619772d8cdc3", "1481c98b914843a32af9a76c9fc319636736a71e"),
+    "kor/report/gov/national-health-checkup-2026-even-birth-year-deadline-hospital.html": ("c002902b5974adca55571c644c1d29a0ab3d3875", "cdd28d9ff7a0122fb415bd8976bc5db798601517"),
+    "kor/report/it/galaxy-screen-auto-rotate-not-working-portrait-home-sensor-2026.html": ("f402ed4e2b3ddf1715f769835d0475fede96eeb2", "c5b93fc0214490f67de72dde80d119d43e3d25cf"),
+    "kor/report/it/google-calendar-sync-not-working-events-missing-galaxy-iphone-2026.html": ("db81e5a948b01c94790b0070a08acca7f1909d6b", "8971384e734710e5e66ce01bccf9590891258cd6"),
+    "kor/report/it/kakaotalk-expired-photo-video-recovery-talkcloud-trash-2026.html": ("65c758b979b95f4117ceea98905621aabfbe4688", "c0e82a290e6a8bf443aec6ce330a3835e8235952"),
+    "kor/report/it/kakaotalk-notification-not-working-android-iphone-2026.html": ("5253fd3bd30eda01a4c9473180db4147a4fe2b07", "05c28f20a9a3f737eb71d137d4316cf4c5d613ec"),
+    "kor/report/it/samsung-wallet-transit-card-not-working-tmoney-ezl-nfc-usim-2026.html": ("3bcf1da05070fc562358b6ebed58e761abf6012c", "03917027dab3173d74481609b3cdd5e4ed5eb09b"),
+    "kor/report/it/youtube-korean-subtitles-auto-translate-missing-cc-2026.html": ("8c21551e967115af783323296d28225f0f55d76a", "160911f1b40f95367db836a9f3a2abfa0a2760f0"),
+    "kor/report/parenting/flu-2026-school-daycare-return-fever-24h-medicine-48h.html": ("60376a72e6fc44bf4ad69a841a403f711c885236", "8798cbbf3f0825cd90a456cefd5d357a8f76560f"),
+    "kor/report/seasonal/down-puffer-jacket-washing-drying-clumps-care-2026.html": ("0f079002d3ca0396812ffbf79ef3142866a2fb9a", "674a7b2c475073ce2e974307a9bdfa4247b4a688"),
+    "kor/report/seasonal/kimchi-salted-cabbage-20kg-seasoning-ratio-2026.html": ("8bdc8f5321bb224182854170fddf4d4c638a97f3", "e0645bcb7065066c12f61842e2770a477bd7bf45"),
+    "kor/report/seasonal/kimjang-kimchi-storage-temperature-ripening-white-film-2026.html": ("2e1b2681b6bb027c557b53ea79065569e51e346a", "ebf992f451d82f3fd0e4ae6158061629f582e80b"),
+    "kor/report/seasonal/kimjang-pickled-cabbage-20kg-2026-emart-lottemart-homeplus.html": ("9f1fae4bc3dd297717604ed61e37b8586cfa2896", "5c5d44e7c5b43482873bc8e174b523ba9c5029f9"),
+    "kor/report/seasonal/kimjang-waste-disposal-cabbage-peels-special-collection-2026.html": ("efb75859af99ed5026a5ec51cff1f6bd695a01cc", "0652b0858b6e10e8bc4bbc49f37766232b316da3"),
+    "kor/report/seasonal/winter-boiler-no-hot-water-heating-error-troubleshoot-2026.html": ("b83a68a329d689a7558d68ef20eb8de176b93d36", "0e7b12c6b228b36b583f737927f26fdd068b108c"),
+    "kor/report/travel/china-jinan.html": ("d0e552d7d64d86d0b4a5e49df366500ea530be83", "22c4f5859de299cd1b574aff192421856dcce52d"),
+    "kor/report/travel/korean-souvenir-foreigners-2026.html": ("a3184faee2c7a9faf229d85cca5fd7b72b782c8a", "ba2d5793b28f8e0e539772739ae912c3454ae843"),
+    "kor/report/travel/north-korea-sinuiju.html": ("4c94d4c461a51766f333a8471b88fad07971cded", "57601adb5992c40902dc1b33f0a63c1e0501d310"),
+    "kor/report/travel/pyeongtaekho-car-camping-parking-rules-free-campsite-2026.html": ("dde6a726149e491776de3e803bf61088a53e6158", "77b94e2df01454fb8158aafa6afc57eaa4ae246e"),
+    "kor/report/travel/usa-austin.html": ("f4d6b82f3a73fa04e9e9201e4c61fff971ccfd39", "c8afb0fe670f9b2f03f541848971bb7efcdac408"),
+    "kor/report/travel/uzbekistan-namangan.html": ("4a79f04614a494bd4a4d64e8b64db12404cb9f29", "47203f7cf60769c3cd8f90fc0ecb235c1a2896e7"),
+    "kor/report/travel/weekend-travel-korea-2026.html": ("1b6fca9c050b72be3b5a09439ec82e2a33647f15", "a829dc946ea243d0b141adf2ebd10783945730ad"),
+}
+
+for _path, _blob_pair in APPROVED_OWNER_OPTION1_TOP50_20261203_TRANSITIONS.items():
+    APPROVED_PROTECTED_WINNER_TRANSITIONS.setdefault(_path, set()).add(_blob_pair)
+
 APPROVED_MONETIZATION_TRANSITIONS = {
     "scripts/collect_adsense_snapshot.py": {
         ("94f34228ed8b10213085b3de19bbab14e4fee0de", "83595861b3ea484b7fd9ad0c7fb11515f6516692"),
