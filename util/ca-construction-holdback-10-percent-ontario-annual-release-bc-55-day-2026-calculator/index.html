@@ -129,6 +129,13 @@
     .faq-item { margin-bottom: 18px; }
     .faq-q { font-weight: 700; color: #0f172a; font-size: 1.05rem; margin-bottom: 6px; }
     .disclaimer-box { margin-top: 28px; padding: 16px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; font-size: 0.85rem; color: #92400e; }
+    .status-banner { padding: 12px 14px; border-radius: 6px; margin-bottom: 16px; font-size: 0.88rem; line-height: 1.5; border: 1px solid var(--border); }
+    .status-banner.review { background: #fffbeb; border-color: #f59e0b; border-left: 4px solid #d97706; color: #78350f; }
+    .status-banner.ok { background: #f0fdf4; border-color: #86efac; border-left: 4px solid #15803d; color: #14532d; }
+    .status-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-right: 6px; }
+    .status-pill.review { background: #fef3c7; color: #92400e; }
+    .status-pill.ok { background: #dcfce7; color: #166534; }
+    .statutory-footnote { margin-top: 10px; font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; }
     footer.site-footer { max-width: 1080px; margin: 40px auto 0; padding: 20px 16px; border-top: 1px solid var(--border); text-align: center; font-size: 0.85rem; color: #64748b; }
   </style>
 <style id="emfls-cro-calc-first-b2-v1">
@@ -277,6 +284,37 @@
             <input type="date" id="startDate" value="2026-02-01">
           </div>
 
+          <div id="ontarioFields">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="form6PublicationDate">Actual Form 6 Publication Date (Required for ON Window)</label>
+                <input type="date" id="form6PublicationDate" value="">
+              </div>
+              <div class="form-group">
+                <label for="actualOwnerReceiptDate">Actual Owner Holdback Receipt Date (Sub-Pay +14d)</label>
+                <input type="date" id="actualOwnerReceiptDate" value="">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="transitionStatus">Ontario Transition Rule (s. 87.4 / O. Reg. 266/25)</label>
+                <select id="transitionStatus">
+                  <option value="auto" selected>Post-Jan 1, 2026 Contract (Standard s. 26)</option>
+                  <option value="pre2026_general">Pre-2026 General Transition Confirmed (s. 87.4(4))</option>
+                  <option value="unclear">Pre-2026 / Transitional Status Unclear or Exception (REVIEW)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="blockingLienOrSetoff">Preserved Lien / Notice / s. 26(7) Impediment</label>
+                <select id="blockingLienOrSetoff">
+                  <option value="no" selected>No preserved lien, notice, or s. 26(7) impediment</option>
+                  <option value="yes">Blocking lien, notice, or s. 26(7) impediment present (REVIEW)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
           <button type="submit" class="btn-calc">Model Holdback Cash Flow</button>
         </form>
       </div>
@@ -284,23 +322,27 @@
       <!-- Results -->
       <div class="card">
         <h2>Holdback & Interest Impact</h2>
+        <div id="statutoryStatusBox" class="status-banner review" role="status" aria-live="polite">
+          <span class="status-pill review">REVIEW</span> Statutory dates pending Form 6 publication date.
+        </div>
+
         <div class="summary-box">
           <div style="font-size:0.85rem; color:#9a3412; text-transform:uppercase; font-weight:600;">Total 10% Statutory Holdback Retained</div>
           <div id="resTotalHoldback" style="font-size:1.85rem; font-weight:800; color:#7c2d12; margin-top:2px;">$300,000 CAD</div>
-          <div id="resSavingsHeader" style="font-size:0.85rem; color:#475569; margin-top:2px;">Financing Interest Saved via Annual Release: $22,500 CAD</div>
+          <div id="resSavingsHeader" style="font-size:0.85rem; color:#475569; margin-top:2px;">Illustrative Carrying-Cost Model (Annual Release): $22,500 CAD</div>
         </div>
 
         <div class="stat-grid">
           <div class="stat-item">
-            <div class="stat-label">Annual Progress Holdback</div>
+            <div class="stat-label">Annual Holdback (Illustrative)</div>
             <div id="resAnnualHoldback" class="stat-val">$100,000 / yr</div>
           </div>
           <div class="stat-item">
-            <div class="stat-label">End-of-Project Carrying Cost</div>
+            <div class="stat-label">End-of-Project Cost (Illustrative)</div>
             <div id="resTraditionalCost" class="stat-val">$33,750 CAD</div>
           </div>
           <div class="stat-item">
-            <div class="stat-label">Ontario Interest Savings</div>
+            <div class="stat-label">Financing Savings (Illustrative)</div>
             <div id="resInterestSaved" class="stat-val" style="color:var(--success);">$22,500 CAD</div>
           </div>
           <div class="stat-item">
@@ -313,12 +355,13 @@
         <div class="table-responsive">
           <table class="data-table">
             <thead>
-              <tr>
+              <tr id="scheduleHeadRow">
                 <th>Year</th>
                 <th>Holdback</th>
+                <th>Eligible Anniversary</th>
                 <th>Form 6 Deadline</th>
-                <th>Release Date</th>
-                <th>Interest Saved</th>
+                <th>Statutory Payout Window</th>
+                <th>Illustrative Savings</th>
               </tr>
             </thead>
             <tbody id="scheduleBody">
@@ -326,6 +369,9 @@
             </tbody>
           </table>
         </div>
+        <p id="statutoryFootnote" class="statutory-footnote">
+          Ontario Construction Act ss. 26, 31, 87.4 &amp; O. Reg. 266/25: owner payment window runs days 60–74 inclusive from actual Form 6 publication; subcontractor +14-day clock starts on actual contractor receipt. Not a lien-expiry or claim-bar tool; holidays, contractual exceptions, and s. 26(7) impediment clearance require legal review.
+        </p>
       </div>
     </div>
 
@@ -452,6 +498,28 @@
       e.preventDefault();
       runCalc();
     });
+    ['province', 'totalContract', 'duration', 'locRate', 'startDate', 'form6PublicationDate', 'actualOwnerReceiptDate', 'transitionStatus', 'blockingLienOrSetoff'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', runCalc);
+    });
+
+    function appendCell(tr, text, className = '') {
+      const td = document.createElement('td');
+      td.textContent = text;
+      if (className) td.className = className;
+      tr.appendChild(td);
+      return td;
+    }
+
+    function setHeaders(cols) {
+      const headRow = document.getElementById('scheduleHeadRow');
+      headRow.textContent = '';
+      cols.forEach((label) => {
+        const th = document.createElement('th');
+        th.textContent = label;
+        headRow.appendChild(th);
+      });
+    }
 
     function runCalc() {
       const province = document.getElementById('province').value;
@@ -459,17 +527,28 @@
       const duration = parseInt(document.getElementById('duration').value, 10) || 1;
       const locRate = parseFloat(document.getElementById('locRate').value) || 0;
       const startDate = document.getElementById('startDate').value || '2026-02-01';
+      const form6PublicationDate = document.getElementById('form6PublicationDate').value || '';
+      const actualOwnerReceiptDate = document.getElementById('actualOwnerReceiptDate').value || '';
+      const transitionStatus = document.getElementById('transitionStatus').value || 'auto';
+      const blockingLienOrSetoff = document.getElementById('blockingLienOrSetoff').value === 'yes';
+
+      document.getElementById('ontarioFields').hidden = province !== 'ON';
 
       const res = calculateConstructionHoldback({
         province,
         totalContractValue: totalContract,
         projectDurationYears: duration,
         lineOfCreditInterestRate: locRate,
-        startDate
+        startDate,
+        form6PublicationDate,
+        actualOwnerReceiptDate,
+        transitionStatus,
+        blockingLienOrSetoff
       });
 
       document.getElementById('resTotalHoldback').textContent = '$' + res.totalHoldback.toLocaleString() + ' CAD';
-      document.getElementById('resSavingsHeader').textContent = `Financing Interest Saved via Annual Release: $${res.ontarioAnnualReform.totalInterestSaved.toLocaleString()} CAD`;
+      document.getElementById('resSavingsHeader').textContent =
+        `Illustrative Carrying-Cost Model (Annual Release): $${res.ontarioAnnualReform.totalInterestSaved.toLocaleString()} CAD`;
 
       document.getElementById('resAnnualHoldback').textContent = '$' + res.annualHoldbackAccrued.toLocaleString() + ' / yr';
       document.getElementById('resTraditionalCost').textContent = '$' + res.traditionalTotalInterestCost.toLocaleString() + ' CAD';
@@ -484,50 +563,107 @@
         bcAccEl.style.color = 'var(--text-muted)';
       }
 
+      const statusBox = document.getElementById('statutoryStatusBox');
+      statusBox.textContent = '';
+      const pill = document.createElement('span');
+
       const tbody = document.getElementById('scheduleBody');
-      tbody.innerHTML = '';
+      tbody.textContent = '';
+
       if (province === 'ON') {
+        const on = res.ontarioAnnualReform;
+        if (on.statutoryStatus === 'OK') {
+          statusBox.className = 'status-banner ok';
+          pill.className = 'status-pill ok';
+          pill.textContent = 'OK';
+          statusBox.appendChild(pill);
+          const strong = document.createElement('strong');
+          strong.textContent = `Statutory Payout Window: ${on.releaseWindowStart} to ${on.releaseWindowEnd} (Days 60–74 inclusive from Form 6 ${on.form6PublicationDate})`;
+          statusBox.appendChild(strong);
+          if (on.weekendReviewRequired) {
+            const wk = document.createElement('div');
+            wk.textContent = 'Weekend review: window boundary falls on Sat/Sun — check holiday and business-day adjustment.';
+            statusBox.appendChild(wk);
+          }
+          const subLine = document.createElement('div');
+          if (on.subcontractorStatus === 'OK' && on.subcontractorFlowDownDeadline) {
+            subLine.textContent = `Subcontractor +14d flow-down deadline: ${on.subcontractorFlowDownDeadline} (from actual receipt ${on.actualOwnerReceiptDate})${on.subcontractorWeekendReview ? ' [Weekend review]' : ''}.`;
+          } else {
+            subLine.textContent = 'Subcontractor +14d flow-down deadline: pending actual owner receipt date.';
+          }
+          statusBox.appendChild(subLine);
+        } else {
+          statusBox.className = 'status-banner review';
+          pill.className = 'status-pill review';
+          pill.textContent = 'REVIEW';
+          statusBox.appendChild(pill);
+          const lead = document.createElement('strong');
+          lead.textContent = 'Statutory release dates suppressed — review required: ';
+          statusBox.appendChild(lead);
+          const reasonSpan = document.createElement('span');
+          reasonSpan.textContent = on.reviewReasons.join(' ');
+          statusBox.appendChild(reasonSpan);
+          if (on.subcontractorStatus === 'OK' && on.subcontractorFlowDownDeadline) {
+            const subLine = document.createElement('div');
+            subLine.textContent = `Subcontractor +14d flow-down deadline: ${on.subcontractorFlowDownDeadline} (from actual receipt ${on.actualOwnerReceiptDate}).`;
+            statusBox.appendChild(subLine);
+          } else if (on.subcontractorStatus === 'REVIEW') {
+            const subLine = document.createElement('div');
+            subLine.textContent = 'Subcontractor +14d flow-down: REVIEW (s. 26(7) impediment present).';
+            statusBox.appendChild(subLine);
+          }
+        }
+
         document.getElementById('scheduleTitle').textContent = 'Ontario Annual Release Statutory Calendar (2026 Reform)';
-        res.ontarioAnnualReform.schedule.forEach(row => {
+        setHeaders(['Year', 'Holdback', 'Eligible Anniversary', 'Form 6 Deadline', 'Statutory Payout Window', 'Illustrative Savings']);
+
+        on.schedule.forEach((row) => {
           const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td>Year ${row.year}</td>
-            <td>$${row.holdbackRetained.toLocaleString()}</td>
-            <td>${row.form6NoticeDeadline}</td>
-            <td>${row.mandatoryReleaseDate}</td>
-            <td style="color:var(--success); font-weight:700;">$${row.interestSaved.toLocaleString()}</td>
-          `;
+          appendCell(tr, `Year ${row.year}`);
+          appendCell(tr, `$${row.holdbackRetained.toLocaleString()}`);
+          appendCell(tr, row.anniversaryDate || 'REVIEW');
+          appendCell(tr, row.form6NoticeDeadline || 'REVIEW');
+          const windowCellText =
+            row.releaseStatus === 'OK' && row.releaseWindowStart && row.releaseWindowEnd
+              ? `${row.releaseWindowStart} ~ ${row.releaseWindowEnd}${row.weekendReviewRequired ? ' (Weekend review)' : ''}`
+              : 'REVIEW (no date)';
+          const wTd = appendCell(tr, windowCellText);
+          wTd.style.fontWeight = '700';
+          wTd.style.color = row.releaseStatus === 'OK' ? 'var(--success)' : '#b45309';
+          const savTd = appendCell(tr, `$${row.interestSaved.toLocaleString()}`);
+          savTd.style.color = 'var(--text-muted)';
           tbody.appendChild(tr);
         });
       } else {
+        statusBox.className = 'status-banner ok';
+        pill.className = 'status-pill ok';
+        pill.textContent = 'BC 55-DAY';
+        statusBox.appendChild(pill);
+        const bcInfo = document.createElement('span');
+        bcInfo.textContent = `BC Builders Lien Act model: 45-day lien period ends ${res.bcBuildersLien.lienFiling45DayDeadline || 'N/A'}; 55-day release date ${res.bcBuildersLien.holdbackRelease55DayDate || 'N/A'}.`;
+        statusBox.appendChild(bcInfo);
+
         document.getElementById('scheduleTitle').textContent = 'British Columbia 55-Day Release Calendar (Builders Lien Act)';
-        const tr1 = document.createElement('tr');
-        tr1.innerHTML = `
-          <td>Completion</td>
-          <td>$${res.totalHoldback.toLocaleString()}</td>
-          <td>Certificate Issued</td>
-          <td>${res.bcBuildersLien.substantialCompletionDate}</td>
-          <td>Day 0</td>
-        `;
-        const tr2 = document.createElement('tr');
-        tr2.innerHTML = `
-          <td>Lien Window</td>
-          <td>45 Days</td>
-          <td>Lien Filing Deadline</td>
-          <td>${res.bcBuildersLien.lienFiling45DayDeadline}</td>
-          <td>Day 45</td>
-        `;
-        const tr3 = document.createElement('tr');
-        tr3.innerHTML = `
-          <td>Holdback Release</td>
-          <td>55 Days</td>
-          <td>Safe Release Date</td>
-          <td>${res.bcBuildersLien.holdbackRelease55DayDate}</td>
-          <td style="color:var(--success); font-weight:700;">Day 55</td>
-        `;
-        tbody.appendChild(tr1);
-        tbody.appendChild(tr2);
-        tbody.appendChild(tr3);
+        setHeaders(['Milestone', 'Holdback / Period', 'Statutory Event', 'Release Date', 'Timeline']);
+
+        const rows = [
+          ['Completion', `$${res.totalHoldback.toLocaleString()}`, 'Certificate Issued', res.bcBuildersLien.substantialCompletionDate || 'REVIEW', 'Day 0', false],
+          ['Lien Window', '45 Days', 'Lien Filing Deadline', res.bcBuildersLien.lienFiling45DayDeadline || 'REVIEW', 'Day 45', false],
+          ['Holdback Release', '55 Days', 'Safe Release Date', res.bcBuildersLien.holdbackRelease55DayDate || 'REVIEW', 'Day 55', true]
+        ];
+        rows.forEach(([a, b, c, d, e, hi]) => {
+          const tr = document.createElement('tr');
+          appendCell(tr, a);
+          appendCell(tr, b);
+          appendCell(tr, c);
+          appendCell(tr, d);
+          const td = appendCell(tr, e);
+          if (hi) {
+            td.style.color = 'var(--success)';
+            td.style.fontWeight = '700';
+          }
+          tbody.appendChild(tr);
+        });
       }
     }
 
