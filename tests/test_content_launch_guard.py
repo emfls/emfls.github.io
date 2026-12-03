@@ -1640,3 +1640,39 @@ def test_owner_approved_option1_rank51_300_20261203_preserve_other_versions_and_
     all_changes = [("M", p, *pair) for p, pair in pairs.items()]
     assert validate_launch(tmp_path, manifest([]), all_changes) == []
     assert "PROTECTED_WINNER_CHANGED" in validate_launch(tmp_path, manifest([]), all_changes + [other])
+
+
+def test_owner_approved_turnaround_20261203_preserve_other_versions_and_observations(tmp_path):
+    from scripts.content_launch_guard import APPROVED_OWNER_TURNAROUND_20261203_TRANSITIONS
+    setup_data(tmp_path)
+    pairs = APPROVED_OWNER_TURNAROUND_20261203_TRANSITIONS
+    assert len(pairs) == 1282
+    neighbor = "kor/report/camp/turnaround-neighbor-guard-check.html"
+    assert neighbor not in pairs
+    revenue_path = tmp_path / "data/revenue-opportunities.json"
+    revenue = json.loads(revenue_path.read_text(encoding="utf-8"))
+    revenue["protectedWinners"].extend({"url": f"/{p}"} for p in [*pairs, neighbor])
+    write_json(revenue_path, revenue)
+    items = list(pairs.items())
+    for path, (before, after) in items:
+        assert before != after and len(before) == len(after) == 40
+    for path, (before, after) in items[:6] + items[-6:]:
+        change = [("M", path, before, after)]
+        write_json(tmp_path / "data/experiments.json", {"experiments": []})
+        assert validate_launch(tmp_path, manifest([]), change) == []
+        for old, new in ((before, "f" * 40), ("b" * 40, after), (after, before)):
+            assert "PROTECTED_WINNER_CHANGED" in validate_launch(
+                tmp_path, manifest([]), [("M", path, old, new)])
+        for status in ("D", "R100"):
+            assert "DELETION_NOT_ALLOWED" in validate_launch(
+                tmp_path, manifest([]), [(status, path, before, after)])
+        write_json(tmp_path / "data/experiments.json", {
+            "experiments": [{"url": f"/{path}", "status": "OBSERVING"}]})
+        assert "PROTECTED_EXPERIMENT_CHANGED" in validate_launch(tmp_path, manifest([]), change)
+    write_json(tmp_path / "data/experiments.json", {"experiments": []})
+    before, after = next(iter(pairs.values()))
+    other = ("M", neighbor, before, after)
+    assert "PROTECTED_WINNER_CHANGED" in validate_launch(tmp_path, manifest([]), [other])
+    all_changes = [("M", p, *pair) for p, pair in pairs.items()]
+    assert validate_launch(tmp_path, manifest([]), all_changes) == []
+    assert "PROTECTED_WINNER_CHANGED" in validate_launch(tmp_path, manifest([]), all_changes + [other])
