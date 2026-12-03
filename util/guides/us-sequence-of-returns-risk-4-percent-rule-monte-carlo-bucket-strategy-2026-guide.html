@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sequence of Returns Risk &amp; 4% Rule Retirement Simulator 2026: Rules, Worked Examples &amp; Guide</title>
+<meta name="description" content="Reverse the same 7% compound-return path to see how early losses affect retirement. Compare fixed withdrawals, spending guardrails and a cash bucket.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0d1117">
+<link rel="canonical" href="https://emfls.github.io/util/guides/us-sequence-of-returns-risk-4-percent-rule-monte-carlo-bucket-strategy-2026-guide.html">
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Sequence of Returns Risk &amp; 4% Rule Retirement Simulator 2026: Rules, Worked Examples &amp; Guide">
+<meta property="og:description" content="Reverse the same 7% compound-return path to see how early losses affect retirement. Compare fixed withdrawals, spending guardrails and a cash bucket.">
+<meta property="og:url" content="https://emfls.github.io/util/guides/us-sequence-of-returns-risk-4-percent-rule-monte-carlo-bucket-strategy-2026-guide.html">
+<meta property="og:site_name" content="emfls">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Sequence of Returns Risk &amp; 4% Rule Retirement Simulator 2026: Rules, Worked Examples &amp; Guide">
+<meta name="twitter:description" content="Reverse the same 7% compound-return path to see how early losses affect retirement. Compare fixed withdrawals, spending guardrails and a cash bucket.">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Sequence of Returns Risk & 4% Rule Retirement Simulator 2026: Rules, Worked Examples & Guide","description":"Reverse the same 7% compound-return path to see how early losses affect retirement. Compare fixed withdrawals, spending guardrails and a cash bucket.","url":"https://emfls.github.io/util/guides/us-sequence-of-returns-risk-4-percent-rule-monte-carlo-bucket-strategy-2026-guide.html","mainEntityOfPage":"https://emfls.github.io/util/guides/us-sequence-of-returns-risk-4-percent-rule-monte-carlo-bucket-strategy-2026-guide.html","inLanguage":"en","author":{"@type":"Organization","name":"emfls","url":"https://emfls.github.io"},"publisher":{"@type":"Organization","name":"emfls","url":"https://emfls.github.io"},"datePublished":"2026-12-04","dateModified":"2026-12-04"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I withdraw 4% of my remaining balance every year?","acceptedAnswer":{"@type":"Answer","text":"In the fixed strategy, 4% sets the first withdrawal from the starting portfolio. Each later dollar withdrawal increases by the inflation input. Taking 4% of the remaining balance each year would produce a different spending schedule."}},{"@type":"Question","name":"Why does the simulator show 7% even when my portfolio runs out?","acceptedAnswer":{"@type":"Answer","text":"The 7% is the compound return of the stock path before withdrawals. Selling to fund spending after early losses leaves fewer dollars invested for the recovery. The simulator keeps the stock path at 7% in both orders, even if a strategy runs out of money."}},{"@type":"Question","name":"Can spending recover after a guardrail cut?","acceptedAnswer":{"@type":"Answer","text":"In this simulator, inflation adjustments continue from the reduced amount. A market rebound does not reverse earlier cuts. Track the resulting budget against your essential spending floor before relying on the strategy."}},{"@type":"Question","name":"Why can a three-year cash bucket run out?","acceptedAnswer":{"@type":"Answer","text":"The starting reserve is three times the first-year withdrawal and comes out of the starting portfolio. Later withdrawals can grow with inflation. The model refills the bucket only after positive stock years with time remaining and equity available, so a prolonged slump can exhaust it."}},{"@type":"Question","name":"Is the maximum initial withdrawal rate a Monte Carlo success rate?","acceptedAnswer":{"@type":"Answer","text":"It is the break-even fixed starting rate for the chosen bear-first path and horizon. At the exact rate you can make the last scheduled payment with zero reserve. A Monte Carlo success estimate comes from many modeled paths and depends on their assumptions and the definition of success."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://emfls.github.io/"},{"@type":"ListItem","position":2,"name":"Tools & Guides","item":"https://emfls.github.io/util/"},{"@type":"ListItem","position":3,"name":"2026–27 Guides","item":"https://emfls.github.io/util/"},{"@type":"ListItem","position":4,"name":"Sequence of Returns Risk & 4% Rule Retirement Simulator 2026: Rules, Worked Examples & Guide","item":"https://emfls.github.io/util/guides/us-sequence-of-returns-risk-4-percent-rule-monte-carlo-bucket-strategy-2026-guide.html"}]}]}</script>
+<script>if(!['127.0.0.1','localhost',''].includes(location.hostname)){var analytics=document.createElement('script');analytics.async=true;analytics.src='https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B';document.head.appendChild(analytics);}</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-QP5Q67GE5B');</script>
+<script>if(!['127.0.0.1','localhost',''].includes(location.hostname)){var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';document.head.appendChild(s);}</script>
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--surface:#161b22;--surface2:#1c2430;--border:#30363d;--text:#e6edf3;--muted:#abb6c3;--accent:#79c0ff;--soft:#c8b6ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;line-height:1.8;word-break:keep-all}
+a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+.skip{position:absolute;left:-9999px;top:4px;z-index:1000;padding:8px 16px;background:white;color:black}.skip:focus{left:4px}
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px max(18px,calc((100vw - 900px)/2));background:linear-gradient(90deg,#4e54c8,#8f94fb);border-bottom:1px solid #6867cc}
+.brand{color:white;text-decoration:none;font-size:1.14rem;font-weight:850;letter-spacing:.02em}
+.site-header nav{display:flex;gap:12px}.site-header nav a{color:#fff;text-decoration:none;font-size:.86rem;font-weight:600}
+.site-header nav a:hover{text-decoration:underline}
+.shell{max-width:900px;margin:auto;padding:20px 18px 70px}
+.breadcrumb{font-size:.81rem;color:var(--muted);margin:3px 0 18px}.breadcrumb a{color:#d4deff;text-decoration:none}
+.hero{position:relative;overflow:hidden;border:1px solid #47577b;border-radius:18px;padding:42px 32px;background:linear-gradient(135deg,#122140,#172c53 52%,#302754 100%);box-shadow:0 15px 40px #0003}
+.hero:after{content:"";position:absolute;right:-80px;top:-100px;width:310px;height:310px;border-radius:50%;background:radial-gradient(circle,#9b8bff27,transparent 70%);pointer-events:none}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #8092e05c;background:#ffffff12;border-radius:99px;padding:4px 13px;color:#e3dcff;font-size:.79rem;font-weight:700;margin-bottom:18px}
+.hero h1{font-weight:850;line-height:1.42;letter-spacing:-.037em;font-size:clamp(1.55rem,4vw,2.25rem);margin:0 0 16px;position:relative;z-index:1;overflow-wrap:anywhere}
+.hero .deck{font-size:.99rem;color:#e2e7f5;max-width:680px;margin:0 0 15px}
+.hero-meta{font-size:.82rem;color:#c8d2e5;display:flex;flex-wrap:wrap;gap:6px 18px}
+.highlight-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0 20px}
+.highlight{padding:17px 16px;border:1px solid var(--border);background:var(--surface);border-radius:13px}
+.highlight .value{display:block;color:#d6caff;font-size:1.12rem;font-weight:800;line-height:1.45}
+.highlight .label{display:block;color:var(--muted);font-size:.76rem;margin-top:5px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.contents,.section,.intro,.info-bottom{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:24px 27px;box-shadow:0 3px 15px #0002}
+.contents h2,.info-bottom h2{font-size:1.02rem;color:#d4c5ff;margin:0 0 12px}
+.contents ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 25px;margin:0;padding-left:19px}
+.contents li{font-size:.86rem;line-height:1.6;padding:3px 0}
+.contents a{color:#d3ddec;text-decoration:none}.contents a:hover{text-decoration:underline}
+.intro{border-left:4px solid #7e96e4;background:linear-gradient(125deg,#1a2335,var(--surface));}
+.section h2{font-size:1.32rem;line-height:1.5;margin:0 0 17px;color:#d4c5ff;letter-spacing:-.022em;border-bottom:1px solid #354052;padding-bottom:12px;scroll-margin-top:20px}
+.section h3{font-size:1.045rem;margin:23px 0 8px;color:#c3dcff;scroll-margin-top:20px}
+.section p,.intro p{font-size:.955rem;margin:0 0 14px;color:#d9e0e8;line-height:1.85}
+.section p:last-child,.intro p:last-child{margin-bottom:0}
+.section strong,.intro strong{color:#fff;font-weight:750}
+.section li,.intro li{font-size:.94rem;line-height:1.8;margin:5px 0;color:#d8e0e8}
+.section ul,.section ol,.intro ul,.intro ol{padding-left:22px;margin:12px 0 20px}
+.section blockquote{margin:16px 0;padding:13px 17px;border-left:3px solid #a18cff;background:#252440;border-radius:0 8px 8px 0}
+.section a{overflow-wrap:anywhere}
+.section hr{border:0;border-top:1px solid var(--border);margin:24px 0}
+.section ul,.section ol{background:#1c2430;border-radius:9px;padding:12px 20px 12px 37px;border:1px solid #28384b}
+.notion-code{max-width:100%;overflow-x:auto;white-space:pre;tab-size:2;margin:14px 0 9px;padding:14px 16px;border:1px solid #34465f;border-radius:9px;background:#141d2c;color:#e7efff;font-size:.88rem;line-height:1.65}
+.notion-code code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.section .notion-code-caption,.intro .notion-code-caption{margin:0 0 17px;color:#aebdd5;font-size:.82rem}
+.details-table{overflow-x:auto}
+.section table{border-collapse:collapse;width:100%;min-width:500px;margin:14px 0}
+.section th,.section td{padding:12px;text-align:left;border-bottom:1px solid var(--border);font-size:.89rem}
+.section th{background:#202a3c;color:#d3caff}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:11px 17px;border-radius:10px;background:#254975;color:white;text-decoration:none;font-size:.9rem;font-weight:700;border:1px solid #4e75a9}
+.cta:hover{background:#305989}
+.notice{border-left:4px solid #57b59b;padding:13px 16px;background:#122e2b;border-radius:4px 9px 9px 4px;color:#cfe6dd;font-size:.88rem;margin:16px 0}
+.info-bottom p{font-size:.87rem;color:var(--muted);margin:0 0 10px}
+.pills{display:flex;gap:9px;flex-wrap:wrap}.pills a{display:inline-block;border:1px solid #45516c;border-radius:99px;padding:6px 13px;text-decoration:none;color:#d5e3ff;font-size:.84rem}
+.site-footer{font-size:.8rem;color:#9ba9b8;text-align:center;margin-top:24px;padding-top:24px;border-top:1px solid var(--border)}
+.adsbygoogle,div[id^="aswift_"]{max-width:100%!important;overflow:hidden}
+@media(max-width:650px){.shell{padding:14px 12px 45px}.site-header{padding:14px}.hero{padding:29px 20px}.hero h1{font-size:1.58rem}.highlight-row{gap:7px}.highlight{padding:13px 9px}.highlight .value{font-size:.92rem}.highlight .label{font-size:.7rem}.contents,.section,.intro,.info-bottom{padding:19px 17px}.contents ol{grid-template-columns:1fr}.section h2{font-size:1.18rem}.site-header nav{gap:9px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.quick-diagnosis{min-width:0;max-width:100%;overflow-wrap:anywhere;border-left:4px solid var(--accent);background:#152235;margin:18px 0}
+.quick-diagnosis ul{margin-bottom:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header"><a class="brand" href="/">emfls</a><nav aria-label="Site navigation"><a href="/util/">Tools &amp; Guides</a></nav></header>
+<main class="shell" id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/util/">Tools &amp; Guides</a> › <a href="/util/">2026–27 Guides</a></nav>
+<article>
+<header class="hero">
+<h1>Sequence of Returns Risk &amp; 4% Rule Retirement Simulator 2026: Rules, Worked Examples &amp; Guide</h1>
+<p class="deck">See how the timing of a market crash changes retirement withdrawals, then test spending guardrails and a cash reserve.</p>
+<div class="hero-meta"><span>Updated <time datetime="2026-12-04">December 4, 2026</time></span><span>By emfls</span></div>
+</header>
+<section class="section quick-diagnosis" aria-labelledby="quick">
+<h2 id="quick">Key takeaways</h2>
+<ul>
+<li><strong>Early losses can exhaust a portfolio despite a 7% compound stock return.</strong> At the default settings, bear-first fixed withdrawals fall short in year 17. The exact same returns in reverse order fund all 30 years and leave about $3.20 million in nominal dollars.</li>
+<li><strong>4% sets the first withdrawal.</strong> On a $665,000 portfolio, it starts at $26,600. With 2.5% inflation the second withdrawal is $27,265, even after a year of losses. Calculate that starting amount from what your portfolio must actually fund.</li>
+<li><strong>Guardrails trade spending for a longer runway.</strong> In the example, three successive cuts reduce planned spending by 27.1% relative to the original inflation-adjusted schedule. Compare the reduced dollars with the bills you have to pay.</li>
+<li><strong>A cash bucket can postpone sales during a decline.</strong> The three-year reserve starts at $79,800 inside the same portfolio. It pays the opening three withdrawals in full in this example, then the strategy falls short in year 18.</li>
+<li><strong>Use the stress test to find your first spending shortfall.</strong> Compare the year of the first missed dollars, the budget after any cuts and the amount left at the horizon. Each result describes a modeled path.</li>
+</ul>
+</section>
+<!-- EMFLS_REPORT_SLOT_1_START -->
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_SLOT_1_END -->
+<!-- EMFLS_REPORT_CALC_BRIDGE_START -->
+<nav class="emfls-report-calc-bridge" aria-label="Companion retirement calculator" style="box-sizing:border-box;width:100%;max-width:100%;margin:22px auto 26px;padding:15px 16px;border:1px solid #30363d;border-inline-start:4px solid #2563eb;border-radius:12px;background:#161b22;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#e6edf3;margin:0 0 3px;line-height:1.4;">Run your retirement stress test</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#9ba9b8;line-height:1.45;">Enter your portfolio and annual withdrawal, then inspect the year-by-year balances, withdrawals and remaining cash.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/us-sequence-of-returns-risk-4-percent-rule-monte-carlo-bucket-strategy-2026-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Sequence of Returns Risk &amp; 4% Rule Retirement Simulator 2026 &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_REPORT_CALC_BRIDGE_END -->
+<nav class="contents" aria-label="Guide contents">
+<h2>In this guide</h2>
+<ol>
+<li><a href="#assumptions">Retirement assumptions</a></li>
+<li><a href="#comparison">How long does your money last?</a></li>
+<li><a href="#guardrails">How spending guardrails work</a></li>
+<li><a href="#cash-bucket">How the cash bucket works</a></li>
+<li><a href="#stress-tests">Stress tests and the break-even rate</a></li>
+<li><a href="#monte-carlo">How to read Monte Carlo results</a></li>
+<li><a href="#loss-aversion">Loss aversion can make a bad year worse</a></li>
+<li><a href="#official-rules">Taxes and required distributions</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+</ol>
+</nav>
+<div class="layout">
+<section class="section" aria-labelledby="assumptions">
+<h2 id="assumptions">Retirement assumptions</h2>
+<h3>Start with the amount your portfolio must cover</h3>
+<p>List your expected costs for the first full year, including housing, food, healthcare, insurance and recurring bills. Identify spending you can defer in a downturn. Then subtract income you expect to receive that year, using a consistent tax basis. If spendable household costs are $57,000 and spendable pension and benefit income is $32,000, the gap is $25,000. If a separate tax estimate says $1,600 of additional gross withdrawals covers the tax on those withdrawals, enter $26,600. That is 4% of $665,000 before any investment returns. The tax figure is a worked assumption, and the actual gross amount depends on which accounts you draw from.</p>
+<p>Build a separate row for every year before a pension or Social Security starts. An extra $12,000 gap in year one raises the same example to $38,600, about 5.80% of $665,000. Enter the larger amount for a conservative sensitivity check, then calculate the bridge years separately. The simulator grows a single starting withdrawal with inflation and cannot automatically step it down when benefits begin. You can compare earnings-based estimates at different claiming dates using the official estimator. <a href="https://www.ssa.gov/prepare/get-benefits-estimate">Social Security Administration benefits estimates</a>.</p>
+<h3>Match the calculator inputs to the baseline</h3>
+<ul>
+<li><strong>Starting portfolio and withdrawal.</strong> To reproduce the worked example, enter $665,000 and 4% or switch <em>Withdrawal unit</em> to <em>Dollars</em> and use $26,600. The starting balance includes the amount allocated to the bucket.</li>
+<li><strong>Inflation and horizon.</strong> Set annual inflation to 2.5% and the horizon to 30 years. The simulator accepts whole horizons from 4 to 60 years. A household that plans for two lifetimes can also check whether the remaining assets and income support the survivor.</li>
+<li><strong>Stress scenario.</strong> Choose <em>Custom bear-first illustration</em>, leave the opening stock returns at −25%, −15% and −10%, and use a 10% guardrail spending cut and three spending years of cash. The named historical presets use three annual S&amp;P 500 total returns followed by synthetic returns. <a href="https://www.berkshirehathaway.com/2024ar/2024ar.pdf#page=18">Berkshire Hathaway annual report, printed pages 14–15</a>.</li>
+</ul>
+<p>The chart reports nominal U.S. dollars. At 2.5% inflation, year-three fixed spending of $27,946.63 buys about what $26,600 buys at the start of the schedule. Even when the same annual inflation rate is used across the four lines, your housing and medical costs can change at different rates. Use the household budget to test those costs separately, especially one-off expenses the model has no field for.</p>
+</section>
+
+<section class="section" aria-labelledby="comparison">
+<h2 id="comparison">How long does your money last?</h2>
+<h3>What happens when you reverse the same 7% path?</h3>
+<p>The 30-year custom path starts with the three losses, then has 13 years of 5% stock returns and 14 years at about 14.9539%. The last rate is calibrated so that the product of all 30 annual growth factors equals 1.07 raised to the 30th power. The bull-first path reverses the entire list. Multiplication gives identical final balances without withdrawals. With withdrawals, each year's sale removes dollars that would otherwise participate in the returns that follow it.</p>
+<p>Returns are credited before the scheduled year-end withdrawal. On the bear-first fixed line, year one takes $665,000 down to $498,750 after the 25% loss, then subtracts $26,600, leaving <strong>$472,150</strong>. On the reversed line, year one grows at about 14.9539%, then subtracts the same $26,600, leaving <strong>$737,843</strong>. The two households spend the same dollars that year, yet one begins year two with about $265,693 more invested.</p>
+<div class="details-table" role="region" aria-labelledby="outcomes-caption" tabindex="0">
+<table>
+<caption id="outcomes-caption">Default 30-year results in nominal U.S. dollars, rounded to the nearest dollar</caption>
+<thead><tr><th scope="col">Strategy</th><th scope="col">End of year 1</th><th scope="col">First shortfall</th><th scope="col">End of year 30</th></tr></thead>
+<tbody>
+<tr><th scope="row">Bear-first fixed</th><td>$472,150</td><td>Year 17</td><td>$0</td></tr>
+<tr><th scope="row">Bull-first fixed</th><td>$737,843</td><td>None in horizon</td><td>$3,198,029</td></tr>
+<tr><th scope="row">Bear-first guardrails</th><td>$474,810</td><td>None at reduced spending</td><td>$4,848</td></tr>
+<tr><th scope="row">Bear-first cash bucket</th><td>$495,292</td><td>Year 18</td><td>$0</td></tr>
+</tbody>
+</table>
+</div>
+<p>At year 17, the bear-first fixed strategy can pay about $1,188 of its $39,488 scheduled withdrawal, leaving about $38,300 unpaid. A zero ending balance alone does not tell you what was paid. The chart's year selector shows <em>withdrawn</em> and flags a spending shortfall when the balance fails to cover the schedule. A final withdrawal can also be fully paid and use the last dollar in the same year. Record both the depletion year and the first shortfall year.</p>
+<h3>What “fixed” means in the 4% rule</h3>
+<p>Year one uses a percentage of the original portfolio. Each later year uses the prior dollar withdrawal multiplied by one plus inflation. Under the default inputs, $27,265 in year two is already about 5.77% of the $472,150 that enters year two on the bear-first path, before its second loss. As the balance shrinks, the same spending schedule demands a larger share of available assets. William Bengen's historical research used U.S. stock and bond data with inflation-adjusted withdrawals. Here the fixed and guardrail strategies follow the modeled stock path, so their results illustrate the mechanism with a different asset mix and return series. <a href="https://www.financialplanningassociation.org/sites/default/files/2021-04/MAR04%20Determining%20Withdrawal%20Rates%20Using%20Historical%20Data.pdf">Bengen's original withdrawal-rate study, reprinted by the Journal of Financial Planning</a>.</p>
+</section>
+
+<section class="section" aria-labelledby="guardrails">
+<h2 id="guardrails">How spending guardrails work</h2>
+<p>In a negative stock year, the simulator checks the balance after the return and before spending. It cuts a positive scheduled withdrawal when the portfolio still has money and the balance is strictly below 85% of the inflation-adjusted starting portfolio. Year one compares with the original balance. Year two first raises that reference balance by a year of inflation. The comparison is with the starting portfolio in current dollars for that year, so a fall from a recent high alone does not trigger a cut. The simulator uses a simplified Guyton–Klinger-inspired rule with a configurable cut.</p>
+<h3>Three 10% cuts compound</h3>
+<p>The year-one reference is $665,000 and 85% of that is $565,250. After the initial loss, $498,750 is below the threshold, so the withdrawal is cut to $23,940. In year two, inflation raises that amount to $24,538.50 and the second cut reduces it to $22,084.65. Year three cuts the next inflation-adjusted amount to about $20,373.09, against about $27,946.63 in the fixed plan. By then spending is 72.9% of the fixed schedule because 0.9 × 0.9 × 0.9 equals 0.729. The model continues inflation adjustments from the lower base through the subsequent gains.</p>
+<p class="notice"><strong>Check the reduced budget against essential bills.</strong> If your portfolio needs to supply $22,000 for essential costs in year-one dollars after other income, three cuts leave $19,391.40 in year-one purchasing power. That plan leaves about $2,609 of essential costs uncovered in real terms before any portfolio depletion. An ending balance of $4,848 under the reduced schedule cannot resolve the year-three budget gap.</p>
+<h3>Decide in advance what can actually be cut</h3>
+<p>List the dollar amounts you could pause for one year and the costs you would have to keep paying through a longer slump. Set the cut to 0% once to check the fixed bear-first baseline, then test cuts you can pay bills under. Inspect every year that the tool marks as a cut. A year with no spending shortfall on the guardrail line simply means that year's revised amount was funded. If you plan to restore discretionary spending when finances recover, model that restoration separately in your cash-flow worksheet.</p>
+</section>
+
+<section class="section" aria-labelledby="cash-bucket">
+<h2 id="cash-bucket">How the cash bucket works</h2>
+<p>The model starts the bucket at the smaller of your starting portfolio and your first-year withdrawal times the number of cash years. Three years at $26,600 earmarks <strong>$79,800</strong>, leaving $585,200 in stocks. The reserve earns a constant modeled 4% annually. In a negative stock year it pays the withdrawal from cash first and sells stock for any remainder. In a zero or positive stock year it spends equity first, using cash for any remainder. For a strictly positive stock year with another year to go, it then moves available equity into cash toward the chosen multiple of next year's inflation-adjusted spending.</p>
+<h3>Follow the first refill</h3>
+<p>The first year earns $3,192 on cash and pays $26,600 from it, leaving $56,392 in cash. Stocks fall to $438,900 and no equity is sold for that withdrawal. Together the two balances are $495,292. After three scheduled payments the cash balance is about $4,691. Year four is positive, so equity pays that year's spending. After cash earns 4%, about $4,879 remains. The model targets three times the year-five withdrawal, about $88,084, and transfers about $83,205 from equity to cash. That transfer changes the mix while leaving the total portfolio balance unchanged at the moment of the transfer.</p>
+<h3>Compare the same portfolio at different reserve sizes</h3>
+<p>Try zero, one and three cash years while holding the starting portfolio and withdrawal constant. At zero cash years, the cash-bucket line matches the fixed bear-first line. With a reserve, compare the first year you would have to sell stock to meet spending after a loss. Then check what happens if a recovery arrives early and the portfolio participates in it with less equity. For example, with the 1973 preset and 2.5% inflation, the default three-year bucket funds all scheduled spending and ends at about $639,033. Fixed withdrawals on the same bear-first path also fund spending and end at about $901,643. A reserve is part of the asset allocation, and the simulated 4% cash return is a modeling assumption. <a href="https://www.investor.gov/additional-resources/general-resources/publications-research/info-sheets/beginners-guide-asset">SEC Investor.gov guide to asset allocation and rebalancing</a>.</p>
+</section>
+
+<section class="section" aria-labelledby="stress-tests">
+<h2 id="stress-tests">Stress tests and the break-even rate</h2>
+<h3>Change one setting and record the result</h3>
+<ol>
+<li><strong>Run the default first.</strong> Record the first year of unpaid spending and the year-30 ending balance for each strategy. In the year selector, check year three for the effect of consecutive cuts or dwindling cash.</li>
+<li><strong>Test a longer retirement.</strong> Increase the default horizon to 40 years. The tool rebuilds the return path and still calibrates it to 7%, so this changes the recovery pattern as well as the horizon. In this run the guardrail strategy first falls short in year 24 and the fixed bear-first break-even rate drops from about 2.96% to 2.49%.</li>
+<li><strong>Isolate inflation.</strong> With the 30-year default return path and the same $26,600 withdrawal, change annual inflation from 2.5% to 4%. The bear-first fixed shortfall moves from year 17 to year 15 and the break-even rate declines to about 2.52%.</li>
+<li><strong>Pair a historical start with a higher cost scenario.</strong> Select 1973 stagflation and keep the other default settings. At 2.5% inflation, the fixed bear-first line finishes with about $901,643. At 5% inflation, it first falls short in year 27. Both rates are constant test inputs. The preset keeps the 1973–75 stock returns and uses a synthetic continuation, so this comparison isolates the inflation input instead of replaying historical inflation.</li>
+</ol>
+<h3>Read the maximum initial rate as a budget limit for one path</h3>
+<p>The calculation discounts each scheduled annual withdrawal using the cumulative stock growth factor through its payment year. It adds those present values and finds the first-year withdrawal that makes their total equal the starting portfolio. In the default bear-first case, the unrounded result is about 2.961269% or <strong>$19,692</strong> on $665,000. An exact break-even withdrawal spends the final assets at the horizon. A displayed percentage rounded to two decimals, such as 2.96%, can leave a small residual because it differs from the unrounded rate.</p>
+<p>For a decision, compare the implied dollars with the actual spending gap and reserve needed for later bills. The default gap of $26,600 is about $6,908 more than the path-specific break-even. As a separate illustration, if the gap must stay at $26,600, dividing it by the unrounded break-even rate gives about $898,263 of starting assets for that model path, still with no end reserve. Assess a lower starting draw, income changes and a positive reserve target as separate cases in your planning worksheet.</p>
+</section>
+
+<section class="section" aria-labelledby="monte-carlo">
+<h2 id="monte-carlo">How to read Monte Carlo results</h2>
+<p>The companion simulator runs four strategies on two orders of a defined return path. Resetting and repeating the same inputs gives the same result. A Monte Carlo analysis samples many possible paths using a defined model for returns and, where applicable, inflation and other risks. Its reported success rate is the share of those runs meeting a specified goal under those assumptions. The two orders in the companion calculator are deliberate stress cases, so there is no probability to infer from one case funding spending and the other failing.</p>
+<h3>Define what a successful path pays for</h3>
+<p>Ask whether success means making every scheduled withdrawal, covering essential expenses after cuts or also preserving a minimum reserve. A plan can meet its target if success is defined as a positive ending balance and still fail an essential spending test along the way. When comparing spending strategies, request the first shortfall year, the size and duration of cuts and the distribution of ending balances in today's dollars. Median results can hide years of reduced income in the lower end of the distribution.</p>
+<h3>Keep the assumptions comparable across strategies</h3>
+<p>For a separate Monte Carlo exercise, use the same simulated paths for the fixed, guardrail and cash-bucket strategies. Specify how stocks, bonds, cash and inflation behave together, what fees apply, how long payments continue and whether the model accounts for taxes. Independent annual draws can understate the effect of prolonged weak markets if the model omits persistent downturns. Rerun with weaker expected returns, clustered losses and high inflation early in retirement. Compare the outcomes alongside named stress paths so you can see both the frequency of modeled failures and which conditions drive them.</p>
+</section>
+
+<section class="section" aria-labelledby="loss-aversion">
+<h2 id="loss-aversion">Loss aversion can make a bad year worse</h2>
+<p>After a large decline, the urge to sell can make it harder to stick to an allocation. Selling enough to meet this year's bills and moving the remaining portfolio to cash are separate decisions. The first answers an immediate cash need. The second changes the assets that can participate in a recovery. The simulator charges the planned withdrawal at year-end. It cannot show every effect of selling early in a falling market, including the timing of monthly withdrawals and the cost of staying in cash after the market rises.</p>
+<h3>Write the withdrawal instruction before a downturn</h3>
+<ol>
+<li>At the annual review, write down the spending floor, the amount of flexible spending and the date you will review them again. For a couple, use a shared plan and note what changes if one income ends.</li>
+<li>List which account supplies the next payment, how much of the next year is already funded in cash and how you will fund the payment if cash runs low. Use a written refill or rebalancing rule so you can distinguish a planned transfer from a decision to abandon the allocation.</li>
+<li>Review a low return, high inflation and spending surprise together. If your budget still requires money you cannot take without missing essentials later, test a smaller draw and more reliable income before relying on a deeper cut or a larger cash reserve.</li>
+</ol>
+<p>If your real bills are monthly, build a separate first-year monthly cash schedule with benefit dates, tax withholding and account settlement times. That schedule can show a near-term cash gap even when the annual simulation reports a funded year.</p>
+</section>
+
+<section class="section" aria-labelledby="official-rules">
+<h2 id="official-rules">Taxes and required distributions</h2>
+<h3>Separate account withdrawals from household spending</h3>
+<p>The companion model excludes taxes, fees, Social Security, pensions and required minimum distributions. Keep a tax-year ledger by account with gross distributions, estimated tax, spendable cash and any amounts that stay invested. A required distribution may move money out of a retirement account even if you need only part of it for living expenses. If you retain some of the after-tax proceeds in another account, they can still count toward household assets. If required distributions overlap with your planned withdrawals, check their treatment before adding both amounts to your spending gap.</p>
+<ul>
+<li><strong>United States.</strong> Confirm which accounts are subject to required minimum distributions and which rules apply to owners and beneficiaries. For IRA withdrawals, check the current guidance for taxable distributions and any additional tax. <a href="https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-required-minimum-distributions-rmds">IRS required minimum distributions</a> and <a href="https://www.irs.gov/publications/p590b">IRS Publication 590-B</a>.</li>
+<li><strong>United Kingdom.</strong> Check how taxable pension withdrawals interact with State Pension and other taxable income before budgeting the net cash from a drawdown. <a href="https://www.gov.uk/tax-on-pension">GOV.UK and HMRC guidance on tax when you get a pension</a>.</li>
+<li><strong>Australia.</strong> Confirm access conditions and the minimum annual payment for your account-based pension, if applicable. Enter household spending in your own currency when adapting the worksheet. <a href="https://www.ato.gov.au/other-languages/information-in-other-languages/super/your-superannuation-basics">ATO superannuation basics</a> and <a href="https://www.ato.gov.au/api/public/content/0-b0467a58-5789-44fc-b063-b7793636f6cb#page=7">ATO account-based income stream guidance</a>.</li>
+<li><strong>Canada.</strong> Check the RRIF minimum with your carrier and distinguish routine withdrawals from any extra draw needed for living costs. <a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/completing-slips-summaries/t4rsp-t4rif-information-returns/payments/minimum-amount-a-rrif.html">CRA minimum amount from a RRIF</a>.</li>
+</ul>
+<p class="notice">Use this guide for education. Investment decisions and tax liabilities depend on your holdings, account types, cash needs and jurisdiction. Confirm account rules with the applicable authority or provider and seek qualified advice for personal investment or tax decisions.</p>
+</section>
+<!-- EMFLS_REPORT_SLOT_2_START -->
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_SLOT_2_END -->
+<section class="section" aria-labelledby="faq">
+<h2 id="faq">Frequently asked questions</h2>
+<h3>Do I withdraw 4% of my remaining balance every year?</h3>
+<p>In the fixed strategy, 4% sets the first withdrawal from the starting portfolio. Each later dollar withdrawal increases by the inflation input. Taking 4% of the remaining balance each year would produce a different spending schedule.</p>
+<h3>Why does the simulator show 7% even when my portfolio runs out?</h3>
+<p>The 7% is the compound return of the stock path before withdrawals. Selling to fund spending after early losses leaves fewer dollars invested for the recovery. The simulator keeps the stock path at 7% in both orders, even if a strategy runs out of money.</p>
+<h3>Can spending recover after a guardrail cut?</h3>
+<p>In this simulator, inflation adjustments continue from the reduced amount. A market rebound does not reverse earlier cuts. Track the resulting budget against your essential spending floor before relying on the strategy.</p>
+<h3>Why can a three-year cash bucket run out?</h3>
+<p>The starting reserve is three times the first-year withdrawal and comes out of the starting portfolio. Later withdrawals can grow with inflation. The model refills the bucket only after positive stock years with time remaining and equity available, so a prolonged slump can exhaust it.</p>
+<h3>Is the maximum initial withdrawal rate a Monte Carlo success rate?</h3>
+<p>It is the break-even fixed starting rate for the chosen bear-first path and horizon. At the exact rate you can make the last scheduled payment with zero reserve. A Monte Carlo success estimate comes from many modeled paths and depends on their assumptions and the definition of success.</p>
+</section>
+<section class="info-bottom" aria-labelledby="review">
+<h2 id="review">What to save from each run</h2>
+<p>Record the date, starting balance, starting withdrawal, scenario, inflation, horizon, guardrail cut and cash years. Save the first unpaid withdrawal, the lowest spending after cuts and the ending balance. Identify which essential bills or one-off costs still need a separate budget so the next review begins with a specific decision.</p>
+</section>
+</div>
+<!-- EMFLS_REPORT_MULTIPLEX_START -->
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205" data-ad-format="autorelaxed"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_MULTIPLEX_END -->
+</article>
+<footer class="site-footer"><a href="/kor/privacy-policy.html">Privacy Policy</a></footer>
+</main>
+</body>
+</html>
