@@ -2,12 +2,14 @@
  * Tool 478: 2026년 내집마련 디딤돌대출 예상 한도·자격 점검 & 예시 월 상환액 계산기
  * Pure deterministic ESM module.
  * - 신혼가구 10/19 소득 예외 경로 (부부합산 8,500만 초과 시 매수인·신혼요건 충족 & 신청인 본인 6,000만 이하)
- * - 생애최초 지역별 LTV 분기 (수도권/규제 70%, 비수도권·비규제 80%, 미확인 시 70/80 시나리오 REVIEW)
+ * - 신청 가구 유형(일반·생애최초·신혼·2자녀 이상)과 생애최초 여부(isFirstHome) 독립 입력 및 지역별 LTV 분기
+ *   (수도권/규제 70%, 비수도권·비규제 80%, 지역 또는 생애최초 여부 미확인 시 70/80 시나리오 REVIEW)
  * - 2자녀 이상 일반 기준(7,000만) 분리 및 예시 가정 금리 명시
  */
 
 export const MAX_NET_ASSET_LIMIT = 511000000; // 2026년 디딤돌 순자산 기준: 5억 1,100만 원 이하
 export const NEWLYWED_EXCEPTION_SELF_INCOME_CAP = 60000000; // 10/19 예외 신청인 본인 연소득 6,000만 원 이하
+export const FIRST_HOME_NON_METRO_UNREGULATED_LTV = 0.80; // 생애최초 비수도권·비규제지역 LTV 80% 상한
 
 export const CRITERIA = {
   general: {
@@ -58,6 +60,12 @@ function normalizeRegionType(val) {
   return 'unknown';
 }
 
+function normalizeFirstHome(categoryKey, val) {
+  if (categoryKey === 'first_home') return true;
+  if (val === undefined || val === null || val === '') return false; // legacy caller backward-compat
+  return normalizeTriBool(val);
+}
+
 function calcMonthlyEqualPayment(principal, annualRatePct, termMonths) {
   const r = (annualRatePct / 100) / 12;
   if (principal <= 0 || termMonths <= 0) {
@@ -91,6 +99,8 @@ export function calcDidimdolLoan(params = {}) {
   const applicantIncome = hasApplicantIncome ? Math.max(0, Number(rawAppIncome)) : null;
   const isBuyerOnContract = normalizeTriBool(params.isBuyerOnContract);
   const isNewlywedVerified = normalizeTriBool(params.isNewlywedVerified);
+  const effectiveFirstHome = normalizeFirstHome(categoryKey, params.isFirstHome);
+  const isCompositeFirstHome = categoryKey !== 'first_home' && effectiveFirstHome !== false;
   const regionType = normalizeRegionType(params.regionType);
 
   const appliedRatePercent = Number.isFinite(Number(params.assumedRatePercent)) && Number(params.assumedRatePercent) > 0
@@ -150,26 +160,41 @@ export function calcDidimdolLoan(params = {}) {
     incomeNote = '일반 2자녀 이상 부부합산 7,000만 원 초과 (신혼 요건 중첩 시 신혼가구에서 8,500만·예외 별도 확인)';
   }
 
-  // 3. 생애최초 지역별 LTV 분기
+  // 3. 생애최초 여부(독립 조건) 및 지역별 LTV 분기
   let ltvRatio = cfg.defaultLtv;
   let ltvReviewRequired = false;
   let ltvScenarios = null;
+  let ltvNote = '일반 기본 LTV 최대 70% 기준 적용';
 
-  if (categoryKey === 'first_home') {
+  const buildLtvScenarios = () => ({
+    metroOrRegulated70: Math.round(Math.min(desiredLoanAmount, cfg.maxLoanLimit, housePrice * cfg.defaultLtv)),
+    nonMetroUnregulated80: Math.round(Math.min(desiredLoanAmount, cfg.maxLoanLimit, housePrice * FIRST_HOME_NON_METRO_UNREGULATED_LTV))
+  });
+
+  if (effectiveFirstHome === true) {
     if (regionType === 'non_metro_unregulated') {
-      ltvRatio = cfg.nonMetroUnregulatedLtv;
+      ltvRatio = FIRST_HOME_NON_METRO_UNREGULATED_LTV;
+      ltvNote = isCompositeFirstHome
+        ? `${cfg.name} + 생애최초(비수도권·비규제) LTV 80% 기준 산출 (상품 한도·지역 LTV 동시 적용 여부 및 DTI·방공제·보증은 기금/공사 심사 필요)`
+        : '생애최초 비수도권·비규제지역 LTV 최대 80% 기준 적용';
     } else if (regionType === 'metro_or_regulated') {
       ltvRatio = cfg.defaultLtv;
+      ltvNote = isCompositeFirstHome
+        ? `${cfg.name} + 생애최초(수도권·규제지역) LTV 70% 기준 적용`
+        : '생애최초 수도권·규제지역 LTV 최대 70% 기준 적용';
     } else {
       ltvRatio = null;
       ltvReviewRequired = true;
-      const cap70 = Math.round(Math.min(desiredLoanAmount, cfg.maxLoanLimit, housePrice * 0.70));
-      const cap80 = Math.round(Math.min(desiredLoanAmount, cfg.maxLoanLimit, housePrice * 0.80));
-      ltvScenarios = {
-        metroOrRegulated70: cap70,
-        nonMetroUnregulated80: cap80
-      };
+      ltvScenarios = buildLtvScenarios();
+      ltvNote = isCompositeFirstHome
+        ? `${cfg.name} + 생애최초 소재 지역 미확인(REVIEW · 수도권·규제 70% vs 비수도권·비규제 80% 시나리오 병기, 동시 적용·DTI·방공제·보증 심사 필요)`
+        : '생애최초 소재 지역 미확인(REVIEW · 수도권·규제 70% vs 비수도권·비규제 80% 시나리오 병기)';
     }
+  } else if (effectiveFirstHome === 'unknown') {
+    ltvRatio = null;
+    ltvReviewRequired = true;
+    ltvScenarios = buildLtvScenarios();
+    ltvNote = `${cfg.name} · 생애최초 주택구입 여부 미확인(REVIEW · 일반/수도권·규제 70% vs 비수도권·비규제 생애최초 80% 시나리오 병기, 기금/공사 심사 필요)`;
   }
 
   // 4. 종합 판정 및 LTV 기준 예상 상한 (실제 승인 결과 아님)
@@ -184,7 +209,9 @@ export function calcDidimdolLoan(params = {}) {
   } else if (incomePath === 'newlywed_1019_exception') {
     eligibilityStatus = 'EXCEPTION_REVIEW';
     isAllEligible = true;
-    estimatedMaxLoanAmount = Math.min(desiredLoanAmount, cfg.maxLoanLimit, housePrice * (ltvRatio ?? 0.70));
+    estimatedMaxLoanAmount = ltvReviewRequired
+      ? ltvScenarios.metroOrRegulated70
+      : Math.min(desiredLoanAmount, cfg.maxLoanLimit, housePrice * ltvRatio);
   } else if (needsExceptionReview) {
     eligibilityStatus = 'REVIEW_NEEDED';
     isAllEligible = false;
@@ -195,7 +222,7 @@ export function calcDidimdolLoan(params = {}) {
     estimatedMaxLoanAmount = 0;
   } else if (ltvReviewRequired) {
     eligibilityStatus = 'REVIEW_NEEDED';
-    isAllEligible = true; // 소득·가격·자산 충족, 지역 확인에 따른 70/80% 분기
+    isAllEligible = true; // 소득·가격·자산 충족, 생애최초/지역 확인에 따른 70/80% 분기
     estimatedMaxLoanAmount = ltvScenarios.metroOrRegulated70;
   } else {
     eligibilityStatus = 'ELIGIBLE';
@@ -212,6 +239,8 @@ export function calcDidimdolLoan(params = {}) {
   return {
     categoryKey,
     categoryName: cfg.name,
+    isFirstHome: effectiveFirstHome,
+    isCompositeFirstHome,
     isIncomeEligible,
     isHousePriceEligible,
     isNetAssetEligible,
@@ -225,6 +254,7 @@ export function calcDidimdolLoan(params = {}) {
     ltvRatio,
     ltvReviewRequired,
     ltvScenarios,
+    ltvNote,
     cfgMaxLimit: cfg.maxLoanLimit,
     estimatedMaxLoanAmount: roundedLoan,
     approvedLoanAmount: roundedLoan, // backward-compat alias; UI labels as LTV 기준 예상 상한
@@ -232,7 +262,7 @@ export function calcDidimdolLoan(params = {}) {
     commercialRatePercent,
     isIllustrativeRateAssumption: true,
     rateDisclaimer: '표시 금리는 상환액 비교용 예시 가정값이며 실제 공시·적용 금리(가산·우대 포함)는 주택도시기금·수탁은행에서 확인하세요.',
-    limitDisclaimer: 'LTV 기준 단순 예상 상한이며 실제 대출은 DTI 60% 이내·담보평가·선순위·소액임차보증금·상품별 한도 심사에 따라 달라집니다.',
+    limitDisclaimer: 'LTV 기준 예상 상한(실제 승인 확정 아님)이며 가구별 상품 한도와 생애최초 지역 LTV 동시 적용 여부, DTI 60% 이내·담보평가·선순위·방공제(소액임차보증금)·공사 보증 심사에 따라 달라집니다.',
     termYears,
     monthlyDidimdolPayment: Math.round(didimPay.monthly),
     totalDidimdolInterest: Math.round(didimPay.totalInterest),

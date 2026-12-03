@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="preconnect" href="https://googleads.g.doubleclick.net" crossorigin>
   <title>2026년 내집마련 디딤돌대출 예상 한도(2억·2.4억·3.2억)·자격 경로 &amp; 상환액 시뮬레이터 | EMFLS 금융계산기</title>
-  <meta name="description" content="주택도시기금 내집마련 디딤돌대출 유형별 예상 상한(일반 2억, 생애최초 2.4억·비수도권 비규제 LTV 80%, 신혼·2자녀 3.2억), 10/19 신혼 소득 예외(부부합산 8,500만 초과 시 매수인·본인 6,000만 이하), 순자산 5.11억 요건과 예시 금리 월 상환액 비교(실제 심사·승인 아님).">
+  <meta name="description" content="주택도시기금 내집마련 디딤돌대출 신청 가구 유형(일반 2억·생애최초 단독 2.4억·신혼/2자녀 3.2억)과 생애최초 여부·소재 지역 LTV(수도권·규제 70%, 비수도권·비규제 80%, 미확인 REVIEW) 독립 입력, 10/19 신혼 소득 예외, 순자산 5.11억 요건 및 예시 금리 상환액 시뮬레이터(실제 심사·승인 아님).">
   <link rel="canonical" href="https://emfls.github.io/kor/util/didimdol-mortgage-loan-limit-rate-2026/">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
   <script>
@@ -68,10 +68,10 @@
       },
       {
         "@type": "Question",
-        "name": "생애최초 주택구입자의 LTV 상한은 70%인가요 80%인가요?",
+        "name": "생애최초 주택구입자의 LTV 상한은 70%인가요 80%인가요? 신혼·2자녀 가구도 생애최초 LTV 80%를 함께 적용할 수 있나요?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "수도권 또는 규제지역은 최대 LTV 70%, 비수도권이면서 비규제지역이면 최대 LTV 80%를 기준으로 계산합니다. 실제 한도는 DTI 60% 이내, 담보평가액, 선순위 채권 및 임대보증금 차감, 상품별 한도에 따라 달라집니다."
+          "text": "가구별 상품 한도(신혼·2자녀 최대 3억 2,000만 원 등)와 생애최초 지역별 LTV(수도권·규제지역 70%, 비수도권·비규제지역 80%)는 독립 조건입니다. 본 계산기에서 신청 가구 유형과 생애최초 여부를 따로 선택하면 복합 기준 LTV 예상 상한을 계산하며, 지역이나 생애최초 여부가 미확인일 때는 70%/80% 시나리오를 병기해 REVIEW로 안내합니다. 실제 동시 적용 여부와 DTI 60% 이내·담보평가·방공제(소액임차보증금)·공사 보증 한도는 주택도시기금과 수탁은행 심사에 따라 달라집니다."
         }
       }
     ]
@@ -98,6 +98,10 @@
     .badge-review { background: #fef3c7; color: #92400e; }
     .badge-warn { background: #fee2e2; color: #b91c1c; }
     .sub-box { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; padding: 1rem; border: 1px dashed #93c5fd; border-radius: 8px; background: #f8fafc; }
+    .scenario-review-box { display: none; margin-top: 1rem; padding: 1rem 1.15rem; border-radius: 8px; border: 1px solid #f59e0b; background: #fffbeb; color: #78350f; font-size: 0.88rem; line-height: 1.55; }
+    .scenario-review-box.info-mode { border-color: #38bdf8; background: #f0f9ff; color: #0c4a6e; }
+    .scenario-review-box strong { display: block; margin-bottom: 0.35rem; font-size: 0.92rem; }
+    .scenario-review-box ul { margin: 0.35rem 0 0.4rem 1.2rem; }
     .disclaimer-box { margin-top: 1rem; padding: 0.9rem 1rem; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 0.85rem; color: #334155; line-height: 1.5; }
     .ad-slot { min-height: 250px; margin: 2rem 0; background: rgba(0,0,0,0.02); display: flex; align-items: center; justify-content: center; }
     .prose { background: var(--card); padding: 2rem; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 2rem; }
@@ -130,23 +134,32 @@
   <section class="calc-box">
     <div class="form-grid">
       <div>
-        <label for="category">신청자 유형</label>
+        <label for="category">신청 가구 유형</label>
         <select id="category">
           <option value="general">일반 무주택가구 (상한 2.0억 / 소득 6천만)</option>
-          <option value="first_home">생애최초 주택구입자 (상한 2.4억 / 소득 7천만 · 지역별 LTV 70/80%)</option>
+          <option value="first_home">생애최초 주택구입자 단독 (상한 2.4억 / 소득 7천만)</option>
           <option value="newlywed" selected>신혼가구 (상한 3.2억 / 합산 8.5천만 · 10/19 예외 본인 6천만)</option>
           <option value="multi_child">2자녀 이상 가구 (상한 3.2억 / 일반 합산 7천만)</option>
         </select>
         <small style="color: var(--muted);">신혼·2자녀 중첩 시 신혼가구 경로도 별도 확인</small>
       </div>
       <div>
-        <label for="regionType">대상 주택 소재지 (생애최초 LTV 분기)</label>
+        <label for="isFirstHome">생애최초 주택구입 여부</label>
+        <select id="isFirstHome">
+          <option value="no" selected>아니오</option>
+          <option value="yes">예 (생애최초)</option>
+          <option value="unknown">미확인 (70% / 80% 시나리오 병기)</option>
+        </select>
+        <small id="firstHomeHint" style="color: var(--muted);">신혼·2자녀·일반 가구도 생애최초 시 지역별 LTV 분기</small>
+      </div>
+      <div id="region-type-field" style="display: none;">
+        <label for="regionType">대상 주택 소재지 (생애최초 지역 LTV 분기)</label>
         <select id="regionType">
-          <option value="unknown" selected>지역 미확인 (생애최초 70%/80% 시나리오 병기)</option>
+          <option value="unknown" selected>지역 미확인 (70% / 80% 시나리오 병기)</option>
           <option value="metro_or_regulated">수도권 또는 규제지역 (최대 LTV 70%)</option>
           <option value="non_metro_unregulated">비수도권 · 비규제지역 (생애최초 LTV 80%)</option>
         </select>
-        <small style="color: var(--muted);">비수도권·비규제 생애최초만 LTV 80% 적용</small>
+        <small style="color: var(--muted);">생애최초 비수도권·비규제만 LTV 80% 적용 (기금/공사 심사 대상)</small>
       </div>
       <div>
         <label for="income">부부합산 연소득 (원)</label>
@@ -232,8 +245,10 @@
       </div>
     </div>
 
+    <div id="ltv-scenario-review-box" class="scenario-review-box" role="status" aria-live="polite"></div>
+
     <div id="stat-disclaimer-box" class="disclaimer-box">
-      LTV 기준 단순 예상 상한이며 실제 대출은 DTI 60% 이내·담보평가·선순위·임대보증금 차감·상품별 한도 심사에 따라 달라집니다.
+      LTV 기준 예상 상한(실제 승인 확정 아님)이며 가구별 상품 한도와 생애최초 지역 LTV 동시 적용 여부, DTI 60% 이내·담보평가·선순위·방공제(소액임차보증금)·공사 보증 심사에 따라 달라집니다.
     </div>
 
     <div class="svg-box">
@@ -294,10 +309,10 @@
           </tr>
           <tr>
             <td><strong>적용 LTV 상한</strong></td>
-            <td>최대 70%</td>
+            <td>기본 70%<br><small>(생애최초·비수도권 비규제 시 80% 분기)</small></td>
             <td>수도권·규제지역 <strong>70%</strong><br>비수도권·비규제 <strong>80%</strong></td>
-            <td>최대 70%</td>
-            <td>최대 70%</td>
+            <td>기본 70%<br><small>(생애최초·비수도권 비규제 시 <strong>80%</strong> 분기 · 심사 필요)</small></td>
+            <td>기본 70%<br><small>(생애최초·비수도권 비규제 시 <strong>80%</strong> 분기 · 심사 필요)</small></td>
           </tr>
           <tr>
             <td><strong>대상 주택가격</strong></td>
@@ -314,8 +329,9 @@
       </table>
     </div>
 
-    <h2>2. 예시 가정 금리 비교 및 실제 심사 시 유의점</h2>
-    <p>이 도구의 유형별 금리(일반 3.15%, 생애최초 2.85%, 신혼·다자녀 2.45%)와 비교 금리(4.50%)는 월 상환액 차이를 가늠하기 위한 <strong>예시 가정값</strong>이며 공시 금리가 아닙니다. 특히 신혼 10/19 소득 예외 경로는 부부합산 8,500만 원을 초과하더라도 신청인이 매매계약 매수인이고 본인 소득이 6,000만 원 이하일 때 예외 심사가 가능하나, 1인 DTI 심사·가산금리·순자산 5.11억 합산 요건이 함께 적용되므로 반드시 주택도시기금(<a href="https://nhuf.molit.go.kr/FP/FP08/FP0804/FP080402.jsp?articleId=1316&amp;mode=S" rel="noopener">공지 안내</a>)과 수탁은행에서 확인하세요.</p>
+    <h2>2. 복합 경로(신혼·2자녀 + 생애최초) 및 실제 심사 시 유의점</h2>
+    <p>가구별 상품 상한(신혼·2자녀 최대 3억 2,000만 원 등)과 <strong>생애최초 지역별 LTV(비수도권·비규제 80% / 수도권·규제 70%)</strong>는 별도 조건입니다. 예를 들어 부부합산 연소득 8,000만 원·순자산 1억 원인 신혼+생애최초 가구가 4억 원 주택(희망 3억 2,000만 원)을 매수할 때 LTV 기준 예상 상한은 비수도권·비규제지역 <strong>3억 2,000만 원(80%)</strong>, 수도권·규제지역 <strong>2억 8,000만 원(70%)</strong>으로 4,000만 원 차이가 납니다. 지역이나 생애최초 여부가 미확인일 때는 70%·80% 두 시나리오를 함께 표시합니다.</p>
+    <p>이 도구의 유형별 금리(일반 3.15%, 생애최초 2.85%, 신혼·다자녀 2.45%)와 비교 금리(4.50%)는 월 상환액 차이를 가늠하기 위한 <strong>예시 가정값</strong>이며 공시 금리가 아닙니다. 또한 신혼 10/19 소득 예외 경로(합산 8,500만 초과 시 매수인·본인 6,000만 이하)와 생애최초 지역 LTV 동시 적용 여부, DTI 60%·방공제(소액임차보증금)·주택금융공사(HF)/HUG 보증 심사, 가산금리는 반드시 주택도시기금(<a href="https://nhuf.molit.go.kr/FP/FP08/FP0804/FP080402.jsp?articleId=1316&amp;mode=S" rel="noopener">공지 안내</a>)과 수탁은행에서 확인하세요.</p>
 
     <h2>3. 추가 우대금리 확인 항목 (예시·실제 적용 별도 심사)</h2>
     <ul>
@@ -330,6 +346,9 @@
   import { calcDidimdolLoan } from './model.mjs';
 
   const catSelect = document.getElementById('category');
+  const firstHomeSelect = document.getElementById('isFirstHome');
+  const firstHomeHint = document.getElementById('firstHomeHint');
+  const regionField = document.getElementById('region-type-field');
   const regSelect = document.getElementById('regionType');
   const incInput = document.getElementById('income');
   const prcInput = document.getElementById('price');
@@ -349,6 +368,7 @@
   const statMonthly = document.getElementById('stat-monthly-pay');
   const statTotalSav = document.getElementById('stat-total-savings');
   const statMonthlySav = document.getElementById('stat-monthly-savings');
+  const scenarioBox = document.getElementById('ltv-scenario-review-box');
   const statDisclaimer = document.getElementById('stat-disclaimer-box');
 
   function fmtKorMoney(won) {
@@ -360,11 +380,24 @@
   }
 
   function update() {
+    const isFirstHomeCategory = catSelect.value === 'first_home';
+    if (isFirstHomeCategory) {
+      firstHomeSelect.value = 'yes';
+      firstHomeSelect.disabled = true;
+      firstHomeHint.textContent = '생애최초 단독 경로 선택 시 생애최초 자동 적용';
+    } else {
+      firstHomeSelect.disabled = false;
+      firstHomeHint.textContent = '신혼·2자녀·일반 가구도 생애최초 시 지역별 LTV 분기';
+    }
+
+    const showRegionField = isFirstHomeCategory || firstHomeSelect.value !== 'no';
+    regionField.style.display = showRegionField ? 'block' : 'none';
     nwBox.style.display = catSelect.value === 'newlywed' ? 'grid' : 'none';
 
     const rawApp = appIncInput.value.trim();
     const res = calcDidimdolLoan({
       category: catSelect.value,
+      isFirstHome: isFirstHomeCategory ? true : firstHomeSelect.value,
       regionType: regSelect.value,
       annualIncome: parseFloat(incInput.value) || 0,
       housePrice: parseFloat(prcInput.value) || 0,
@@ -377,19 +410,21 @@
     });
 
     if (res.eligibilityStatus === 'ELIGIBLE') {
-      statBadge.textContent = '기본 요건 충족';
+      statBadge.textContent = res.isCompositeFirstHome ? '기본 요건 충족 (복합 경로)' : '기본 요건 충족';
       statBadge.className = 'badge badge-pass';
-      statDesc.textContent = res.categoryName + ' (' + res.incomeNote + ')';
+      statDesc.textContent = res.isCompositeFirstHome
+        ? res.ltvNote
+        : (res.categoryName + ' (' + res.incomeNote + ')');
     } else if (res.eligibilityStatus === 'EXCEPTION_REVIEW') {
       statBadge.textContent = '예외 소득 경로 (심사·확인 필요)';
       statBadge.className = 'badge badge-review';
-      statDesc.textContent = res.incomeNote;
+      statDesc.textContent = res.ltvReviewRequired
+        ? (res.incomeNote + ' · ' + res.ltvNote)
+        : (res.isCompositeFirstHome ? (res.incomeNote + ' · ' + res.ltvNote) : res.incomeNote);
     } else if (res.eligibilityStatus === 'REVIEW_NEEDED') {
       statBadge.textContent = '추가 확인 필요 (REVIEW)';
       statBadge.className = 'badge badge-review';
-      statDesc.textContent = res.ltvReviewRequired
-        ? '생애최초 소재 지역 미확인 (70%/80% 시나리오 병기)'
-        : res.incomeNote;
+      statDesc.textContent = res.ltvReviewRequired ? res.ltvNote : res.incomeNote;
     } else {
       statBadge.textContent = '요건 미충족 (부적격)';
       statBadge.className = 'badge badge-warn';
@@ -400,12 +435,43 @@
       statDesc.textContent = reasons.join(' · ');
     }
 
-    if (res.ltvReviewRequired && res.ltvScenarios && res.isHousePriceEligible && res.isNetAssetEligible && res.isIncomeEligible) {
+    const canShowScenarios = res.ltvReviewRequired && res.ltvScenarios && res.isHousePriceEligible && res.isNetAssetEligible && res.isIncomeEligible;
+    if (canShowScenarios) {
       statApproved.textContent =
         '70% ' + fmtKorMoney(res.ltvScenarios.metroOrRegulated70) +
         ' / 80% ' + fmtKorMoney(res.ltvScenarios.nonMetroUnregulated80);
+      scenarioBox.className = 'scenario-review-box';
+      scenarioBox.style.display = 'block';
+      scenarioBox.textContent = '';
+      const titleEl = document.createElement('strong');
+      titleEl.textContent = 'LTV 70% / 80% 시나리오 확인 필요 (REVIEW · 실제 승인 확정 아님)';
+      const ulEl = document.createElement('ul');
+      const li70 = document.createElement('li');
+      li70.textContent = '수도권·규제지역 또는 일반 LTV 70% 기준 예상 상한: ' + fmtKorMoney(res.ltvScenarios.metroOrRegulated70);
+      const li80 = document.createElement('li');
+      li80.textContent = '비수도권·비규제 생애최초 LTV 80% 기준 예상 상한: ' + fmtKorMoney(res.ltvScenarios.nonMetroUnregulated80);
+      ulEl.appendChild(li70);
+      ulEl.appendChild(li80);
+      const noteEl = document.createElement('div');
+      noteEl.textContent = res.ltvNote + ' 실제 실행 가능액은 주택도시기금·공사 보증·DTI 60%·방공제(소액임차보증금) 심사에 따라 달라집니다.';
+      scenarioBox.appendChild(titleEl);
+      scenarioBox.appendChild(ulEl);
+      scenarioBox.appendChild(noteEl);
+    } else if (res.isCompositeFirstHome && res.ltvRatio === 0.80 && res.isAllEligible) {
+      statApproved.textContent = fmtKorMoney(res.estimatedMaxLoanAmount);
+      scenarioBox.className = 'scenario-review-box info-mode';
+      scenarioBox.style.display = 'block';
+      scenarioBox.textContent = '';
+      const titleEl = document.createElement('strong');
+      titleEl.textContent = '복합 경로 안내 (가구 유형 상품 상한 + 생애최초 비수도권·비규제 LTV 80%)';
+      const noteEl = document.createElement('div');
+      noteEl.textContent = res.ltvNote + ' 실제 동시 적용 여부, DTI 60% 이내·담보평가·방공제(소액임차보증금)·공사 보증 심사를 수탁은행에서 반드시 확인하세요.';
+      scenarioBox.appendChild(titleEl);
+      scenarioBox.appendChild(noteEl);
     } else {
       statApproved.textContent = fmtKorMoney(res.estimatedMaxLoanAmount);
+      scenarioBox.style.display = 'none';
+      scenarioBox.textContent = '';
     }
 
     const ltvTxt = res.ltvRatio !== null ? ('LTV ' + Math.round(res.ltvRatio * 100) + '% · ') : 'LTV 70/80% · ';
@@ -417,7 +483,7 @@
     statDisclaimer.textContent = res.limitDisclaimer + ' ' + res.rateDisclaimer;
   }
 
-  [catSelect, regSelect, trmSelect, buyerSelect, nwVerifySelect].forEach(el => el.addEventListener('change', update));
+  [catSelect, firstHomeSelect, regSelect, trmSelect, buyerSelect, nwVerifySelect].forEach(el => el.addEventListener('change', update));
   [incInput, prcInput, astInput, reqInput, appIncInput].forEach(el => el.addEventListener('input', update));
   update();
 </script>
