@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AWS Credit Sharing vs. Savings Plans &amp; RI: 2026–27 Rules, Worked Examples &amp; Guide</title>
+<meta name="description" content="Estimate monthly AWS bills across three accounts. Compare credit group overrides, RI and Savings Plans sharing, cross-BU subsidies, and unused commitments.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0d1117">
+<link rel="canonical" href="https://emfls.github.io/util/guides/aws-organizations-credit-group-vs-ri-savings-plans-sharing-guide.html">
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AWS Credit Sharing vs. Savings Plans &amp; RI: 2026–27 Rules, Worked Examples &amp; Guide">
+<meta property="og:description" content="Estimate monthly AWS bills across three accounts. Compare credit group overrides, RI and Savings Plans sharing, cross-BU subsidies, and unused commitments.">
+<meta property="og:url" content="https://emfls.github.io/util/guides/aws-organizations-credit-group-vs-ri-savings-plans-sharing-guide.html">
+<meta property="og:site_name" content="emfls">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="AWS Credit Sharing vs. Savings Plans &amp; RI: 2026–27 Rules, Worked Examples &amp; Guide">
+<meta name="twitter:description" content="Estimate monthly AWS bills across three accounts. Compare credit group overrides, RI and Savings Plans sharing, cross-BU subsidies, and unused commitments.">
+<script>
+if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function gtag() { window.dataLayer.push(arguments); };
+  window.gtag('js', new Date());
+  window.gtag('config', 'G-QP5Q67GE5B');
+  const ga = document.createElement('script');
+  ga.async = true;
+  ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B';
+  document.head.appendChild(ga);
+}
+</script>
+<script>if(!['127.0.0.1','localhost',''].includes(location.hostname)){var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';document.head.appendChild(s);}</script>
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--surface:#161b22;--surface2:#1c2430;--border:#30363d;--text:#e6edf3;--muted:#abb6c3;--accent:#79c0ff;--soft:#c8b6ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;line-height:1.8;word-break:keep-all}
+a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+.skip{position:absolute;left:-9999px;top:4px;z-index:1000;padding:8px 16px;background:white;color:black}.skip:focus{left:4px}
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px max(18px,calc((100vw - 900px)/2));background:linear-gradient(90deg,#4e54c8,#8f94fb);border-bottom:1px solid #6867cc}
+.brand{color:white;text-decoration:none;font-size:1.14rem;font-weight:850;letter-spacing:.02em}
+.site-header nav{display:flex;gap:12px}.site-header nav a{color:#fff;text-decoration:none;font-size:.86rem;font-weight:600}
+.site-header nav a:hover{text-decoration:underline}
+.shell{max-width:900px;margin:auto;padding:20px 18px 70px}
+.breadcrumb{font-size:.81rem;color:var(--muted);margin:3px 0 18px}.breadcrumb a{color:#d4deff;text-decoration:none}
+.hero{position:relative;overflow:hidden;border:1px solid #47577b;border-radius:18px;padding:42px 32px;background:linear-gradient(135deg,#122140,#172c53 52%,#302754 100%);box-shadow:0 15px 40px #0003}
+.hero:after{content:"";position:absolute;right:-80px;top:-100px;width:310px;height:310px;border-radius:50%;background:radial-gradient(circle,#9b8bff27,transparent 70%);pointer-events:none}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #8092e05c;background:#ffffff12;border-radius:99px;padding:4px 13px;color:#e3dcff;font-size:.79rem;font-weight:700;margin-bottom:18px}
+.hero h1{font-weight:850;line-height:1.42;letter-spacing:-.037em;font-size:clamp(1.55rem,4vw,2.25rem);margin:0 0 16px;position:relative;z-index:1;overflow-wrap:anywhere}
+.hero .deck{font-size:.99rem;color:#e2e7f5;max-width:680px;margin:0 0 15px}
+.hero-meta{font-size:.82rem;color:#c8d2e5;display:flex;flex-wrap:wrap;gap:6px 18px}
+.highlight-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0 20px}
+.highlight{padding:17px 16px;border:1px solid var(--border);background:var(--surface);border-radius:13px}
+.highlight .value{display:block;color:#d6caff;font-size:1.12rem;font-weight:800;line-height:1.45}
+.highlight .label{display:block;color:var(--muted);font-size:.76rem;margin-top:5px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.contents,.section,.intro,.info-bottom{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:24px 27px;box-shadow:0 3px 15px #0002}
+.contents h2,.info-bottom h2{font-size:1.02rem;color:#d4c5ff;margin:0 0 12px}
+.contents ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 25px;margin:0;padding-left:19px}
+.contents li{font-size:.86rem;line-height:1.6;padding:3px 0}
+.contents a{color:#d3ddec;text-decoration:none}.contents a:hover{text-decoration:underline}
+.intro{border-left:4px solid #7e96e4;background:linear-gradient(125deg,#1a2335,var(--surface));}
+.section h2{font-size:1.32rem;line-height:1.5;margin:0 0 17px;color:#d4c5ff;letter-spacing:-.022em;border-bottom:1px solid #354052;padding-bottom:12px;scroll-margin-top:20px}
+.section h3{font-size:1.045rem;margin:23px 0 8px;color:#c3dcff;scroll-margin-top:20px}
+.section p,.intro p{font-size:.955rem;margin:0 0 14px;color:#d9e0e8;line-height:1.85}
+.section p:last-child,.intro p:last-child{margin-bottom:0}
+.section strong,.intro strong{color:#fff;font-weight:750}
+.section li,.intro li{font-size:.94rem;line-height:1.8;margin:5px 0;color:#d8e0e8}
+.section ul,.section ol,.intro ul,.intro ol{padding-left:22px;margin:12px 0 20px}
+.section blockquote{margin:16px 0;padding:13px 17px;border-left:3px solid #a18cff;background:#252440;border-radius:0 8px 8px 0}
+.section a{overflow-wrap:anywhere}
+.section hr{border:0;border-top:1px solid var(--border);margin:24px 0}
+.section ul,.section ol{background:#1c2430;border-radius:9px;padding:12px 20px 12px 37px;border:1px solid #28384b}
+.notion-code{max-width:100%;overflow-x:auto;white-space:pre;tab-size:2;margin:14px 0 9px;padding:14px 16px;border:1px solid #34465f;border-radius:9px;background:#141d2c;color:#e7efff;font-size:.88rem;line-height:1.65}
+.notion-code code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.section .notion-code-caption,.intro .notion-code-caption{margin:0 0 17px;color:#aebdd5;font-size:.82rem}
+.details-table{overflow-x:auto}
+.section table{border-collapse:collapse;width:100%;min-width:500px;margin:14px 0}
+.section th,.section td{padding:12px;text-align:left;border-bottom:1px solid var(--border);font-size:.89rem}
+.section th{background:#202a3c;color:#d3caff}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:11px 17px;border-radius:10px;background:#254975;color:white;text-decoration:none;font-size:.9rem;font-weight:700;border:1px solid #4e75a9}
+.cta:hover{background:#305989}
+.notice{border-left:4px solid #57b59b;padding:13px 16px;background:#122e2b;border-radius:4px 9px 9px 4px;color:#cfe6dd;font-size:.88rem;margin:16px 0}
+.info-bottom p{font-size:.87rem;color:var(--muted);margin:0 0 10px}
+.pills{display:flex;gap:9px;flex-wrap:wrap}.pills a{display:inline-block;border:1px solid #45516c;border-radius:99px;padding:6px 13px;text-decoration:none;color:#d5e3ff;font-size:.84rem}
+.site-footer{font-size:.8rem;color:#9ba9b8;text-align:center;margin-top:24px;padding-top:24px;border-top:1px solid var(--border)}
+.adsbygoogle,div[id^="aswift_"]{max-width:100%!important;overflow:hidden}
+@media(max-width:650px){.shell{padding:14px 12px 45px}.site-header{padding:14px}.hero{padding:29px 20px}.hero h1{font-size:1.58rem}.highlight-row{gap:7px}.highlight{padding:13px 9px}.highlight .value{font-size:.92rem}.highlight .label{font-size:.7rem}.contents,.section,.intro,.info-bottom{padding:19px 17px}.contents ol{grid-template-columns:1fr}.section h2{font-size:1.18rem}.site-header nav{gap:9px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.quick-diagnosis{min-width:0;max-width:100%;overflow-wrap:anywhere;border-left:4px solid var(--accent);background:#152235;margin:18px 0}
+.quick-diagnosis ul{margin-bottom:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="/">emfls</a><nav aria-label="Site navigation"><a href="/util/">Tools &amp; Guides</a></nav></header>
+<main class="shell" id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/util/">Tools &amp; Guides</a> › <a href="/util/">2026–27 Guides</a></nav>
+<article style="overflow-wrap:anywhere">
+<header class="hero">
+<h1>AWS Credit Sharing vs. Savings Plans &amp; RI: 2026–27 Rules, Worked Examples &amp; Guide</h1>
+<p class="deck">Estimate monthly bills for three AWS accounts across two business units. See how sharing changes chargeback, cross-BU subsidies, and the cost of unused commitments.</p>
+<div class="hero-meta"><span>Updated <time datetime="2026-12-04">December 4, 2026</time></span><span>By emfls</span></div>
+</header>
+<section class="section quick-diagnosis" aria-labelledby="quick">
+<h2 id="quick">Which setting should you check first?</h2>
+<ul>
+<li><strong>A grant credit reached the wrong team.</strong> Open the individual credit and check its allowed accounts, then verify the credit’s service terms and the owner’s and recipients’ credit sharing status.</li>
+<li><strong>One team has unused commitment while another pays On-Demand.</strong> Check matching usage by hour and the RI or Savings Plan’s effective sharing rule. Under Restricted sharing, eligible usage outside the rule can remain uncovered.</li>
+<li><strong>The monthly estimate changed after a late edit.</strong> AWS can recalculate the month to date. Confirm the final commitment setting at <strong>23:59:59 UTC</strong> on the last day and check the last-day credit settings too.</li>
+</ul>
+</section>
+<!-- EMFLS_REPORT_SLOT_1_START -->
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_SLOT_1_END -->
+<!-- EMFLS_REPORT_CALC_BRIDGE_START -->
+<nav class="emfls-report-calc-bridge" aria-label="Companion calculator" style="box-sizing:border-box;width:100%;max-width:100%;margin:22px auto 26px;padding:15px 16px;border:1px solid #30363d;border-inline-start:4px solid #2563eb;border-radius:12px;background:#161b22;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#e6edf3;margin:0 0 3px;line-height:1.4;">Compare sharing policies with your own account data</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#9ba9b8;line-height:1.45;">Start with the default case below, then change one setting at a time to see the cost to each business unit.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/aws-organizations-credit-group-vs-ri-savings-plans-sharing-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">AWS Credit Sharing vs. Savings Plans &amp; RI Calculator</a>
+  </div>
+</nav>
+<!-- EMFLS_REPORT_CALC_BRIDGE_END -->
+<nav class="contents" aria-label="Table of contents">
+<h2>On this page</h2>
+<ol>
+<li><a href="#rules">AWS sharing rules for 2026–27</a></li>
+<li><a href="#estimate">Estimate your monthly AWS bill</a></li>
+<li><a href="#method">How the estimate works</a></li>
+<li><a href="#examples">Worked examples with default inputs</a></li>
+<li><a href="#governance">Month-end governance at 23:59:59 UTC</a></li>
+<li><a href="#reconcile">Reconcile the final bill and chargeback</a></li>
+<li><a href="#tax">Promotional credit terms and tax records</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+</ol>
+</nav>
+<div class="layout">
+<section class="section" aria-labelledby="rules">
+<h2 id="rules">AWS sharing rules for 2026–27</h2>
+<p>AWS expanded benefit sharing controls on November 17, 2026. New credits can inherit a group default, and the management account can assign a rule to a specific credit, Reserved Instance (RI), or Savings Plan. A credit reduces eligible charges. An RI or Savings Plan changes the rate and coverage for matching usage under a paid commitment. A company can give both benefits to the same accounts, or draw different boundaries for each. <a href="https://aws.amazon.com/about-aws/whats-new/2026/11/aws-benefits-sharing-capabilities/">AWS announcement on benefit sharing</a></p>
+<div class="details-table" role="region" aria-labelledby="rules-table" tabindex="0">
+<table>
+<caption id="rules-table">Credit group sharing compared with RI and Savings Plans sharing</caption>
+<thead><tr><th scope="col">Control</th><th scope="col">AWS credits</th><th scope="col">Reserved Instances and Savings Plans</th></tr></thead>
+<tbody>
+<tr><th scope="row">Value allocated</th><td>A balance that offsets eligible charges.</td><td>A discount on matching usage under an existing commitment.</td></tr>
+<tr><th scope="row">First use</th><td>Eligible charges in the credit owner’s account.</td><td>Eligible usage in the commitment owner’s account.</td></tr>
+<tr><th scope="row">Account activation</th><td>Credit sharing must be active for the owner and each shared recipient.</td><td>RI/SP sharing must be active for the owner and each shared recipient.</td></tr>
+<tr><th scope="row">Open</th><td>Remaining credit can reach activated accounts with eligible charges across the organization.</td><td>Remaining coverage can reach activated accounts with matching usage across the organization.</td></tr>
+<tr><th scope="row">Prioritized group</th><td>Try other eligible accounts in the owner’s group first. The balance can then reach eligible accounts elsewhere in the organization.</td><td>Cover matching usage in the group first. Spare coverage can then reach matching usage in other activated accounts.</td></tr>
+<tr><th scope="row">Restricted group</th><td>Keep the remaining balance within the group. Check the expiry if the group has little eligible spend.</td><td>Keep coverage within the group. The owner still pays for any unused commitment.</td></tr>
+<tr><th scope="row">Individual override</th><td>A rule for the credit sets the allowed linked accounts. AWS offers Prioritized and Restricted at group level for credits.</td><td>A rule for the RI or Savings Plan overrides the group default for that commitment. Choose Prioritized or Restricted on its inventory detail page.</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Check the owner, the account flags, and the effective rule</h3>
+<p>Start by recording the account that owns the benefit and the account that generated the charge. For sharing between the two, confirm both account flags for that benefit. Then find the rule on the individual credit or commitment. If it has no override, use the organization’s relevant group or open setting. Last, confirm that the charge or usage qualifies under the benefit’s terms. An account can be in the right group and still have no charge the benefit can cover. <a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/useconsolidatedbilling-credits.html">AWS credit application and sharing rules</a></p>
+<h3>Map business units to Cost Category rules</h3>
+<p>Use account-based rules in Billing and Cost Management. For group sharing, choose a Cost Category with the <strong>Benefit group sharing</strong> association and give each account a single group. AWS documents one group-sharing Cost Category per organization and excludes the management account from sharing groups. Keep the uncategorized default value distinct from every sharing group name so an unmapped account is easy to spot. A Cost Category built from project tags may work for reporting, but sharing rules use the Accounts dimension. <a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-pref.html">AWS Billing preferences</a></p>
+<p>Use a <strong>Benefit level sharing</strong> association for an individual benefit rule. Include the commitment owner in the rule for a specific RI or Savings Plan, including a payer-owned commitment if applicable. Review the account IDs under the selected rule before saving. Account IDs are more reliable than display names during an account rename or reorganization. If a single Cost Category serves several benefit types, review every association before editing its membership. <a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/ri-turn-off.html">AWS Cost Category requirements for sharing</a></p>
+<p class="notice"><strong>Separate AWS billing from your internal allocation policy.</strong> Sharing controls affect which AWS usage receives a benefit. Your finance policy determines who absorbs the commitment fee and whether a beneficiary reimburses the purchaser. When Billing Conductor or billing transfer is in use, identify the chargeable or pro forma view before comparing numbers, and keep each organization’s sharing settings in its own scope. <a href="https://docs.aws.amazon.com/billingconductor/latest/userguide/view-ri-sp.html">AWS Billing Conductor inventory and billing groups</a></p>
+</section>
+
+<section class="section" aria-labelledby="estimate">
+<h2 id="estimate">Estimate your monthly AWS bill</h2>
+<p>The companion calculator models three linked accounts in one AWS organization. Account 1 owns one commitment and one credit, and Account 2 shares its business unit, BU-A. Account 3 belongs to BU-B. Use this setup to test an owner, a sibling account, and an outside business unit before changing live settings. If your organization has several overlapping commitments, use this model to isolate the decision for one benefit and use detailed billing data for the combined impact.</p>
+<h3>Prepare a consistent set of inputs</h3>
+<ol>
+<li><strong>Pick one billing period and currency.</strong> Start with one closed UTC month as a comparison period, then substitute the month you intend to forecast. Use a single currency throughout. Mixing a converted invoice amount and a USD plan rate makes the apparent savings depend on exchange rates.</li>
+<li><strong>Find comparable On-Demand usage.</strong> For each account, identify usage that would match the selected commitment and value that usage at its On-Demand rate for the same units. Enter that value in <em>Matching usage at On-Demand</em>. Keep unrelated services and charges in the other-charge buckets. If your export starts from billed cost, use the original usage and equivalent On-Demand rates to rebuild the matching amount.</li>
+<li><strong>Enter the rate as a percentage of On-Demand.</strong> A covered rate of $0.60 for usage that costs $1.00 On-Demand is a <strong>60%</strong> rate in the input field, representing 40% savings on covered usage. Use existing prices for the workload. If an account has several rates, run a sensitivity check with a representative low and high ratio or confirm the allocation at the usage-line level.</li>
+<li><strong>Enter the fee on the same basis.</strong> Use a monthly commitment cost or multiply the hourly rate by covered hours. At $2 per hour, a plan active for all 720 hours of a 30-day month costs $1,440 for that period. For a mid-month purchase, count the applicable hours. When comparing an RI with an upfront payment, use its effective cost of matching capacity on the same monthly basis, and retain the actual payment timing in the cash reconciliation.</li>
+<li><strong>Split other charges by eligibility.</strong> Put each charge in one input bucket. Enter the remaining balance of the active credit that expires in the modeled month. Turn on <em>Credit covers uncovered matching usage</em> only where the credit terms cover that usage. For a billing month without an expiring credit under review, use zero or explicitly treat the result as an expiring-credit stress test.</li>
+<li><strong>Record the baseline before changing settings.</strong> Copy the two sets of account flags and the effective sharing preferences from the payer view. Keep a record of the input period, rate basis, fee, and remaining balance. Change one setting for each comparison so you can attribute the net difference to a specific rule.</li>
+</ol>
+<h3>Check the result that answers your decision</h3>
+<p>Use the <strong>organization net bill</strong> to estimate the effect on combined spend. Use the <strong>net bill by account</strong> to see whose budget changes. Check <strong>unused commitment cost</strong> when moving a benefit from Open or Prioritized to Restricted, and <strong>unused expiring credit</strong> when narrowing a credit’s allowed accounts. The <strong>cross-BU subsidy</strong> is the gross benefit BU-B receives from BU-A’s commitment coverage and credit, before any internal reimbursement.</p>
+<p class="notice"><strong>Save the original inputs with each scenario.</strong> A lower BU-B invoice allocation can come from more covered usage, more applied credit, or both. Comparing only the net amount hides the mechanism and can mislead the next person who tries to reproduce the decision.</p>
+</section>
+
+<section class="section" aria-labelledby="method">
+<h2 id="method">How the estimate works</h2>
+<h3>Spend the commitment at the covered rate</h3>
+<p>First, the calculator spends the commitment on Account 1’s matching usage. In Open mode, it sorts the remaining sharing-active accounts by their potential percentage savings, with account order breaking ties in this model. Prioritized mode tries the BU-A sibling before BU-B. Restricted mode stops at the BU-A sibling. When a plan is ineligible for a workload, leave that workload out of the matching total even if both accounts have sharing activated.</p>
+<p>If $350 of commitment is available for an account with a 50% rate, it can cover up to $700 of On-Demand-equivalent charges. The commitment balance goes down by $350. The covered On-Demand amount goes in the account’s coverage column, and the calculator keeps the full commitment fee with Account 1. Use the payer’s inventory and AWS matching rules to decide which usage belongs in the commitment input.</p>
+<p>AWS applies EC2 RI benefits before Savings Plans and EC2 Instance Savings Plans before Compute Savings Plans. AWS can also distinguish usage with the same savings percentage by its Savings Plans rate. Review AWS’s ordering if two commitments compete for the same usage or a monthly representative rate masks an important difference. <a href="https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html">AWS Savings Plans application order and examples</a></p>
+<h3>Apply the credit to charges that are still eligible</h3>
+<p>The model takes the account’s other eligible charges and adds the uncovered part of matching usage only when the eligibility checkbox is selected. It applies the credit to Account 1 first. It then ranks eligible recipients by remaining eligible balance within the allowed scope. <em>Inherit</em> follows the selected group default. <em>Selected credit group</em> permits BU-A, and <em>Whole organization</em> permits sharing-active recipients in either unit. These calculator options represent account sets. In AWS, select the Cost Category rule with the accounts approved for that credit.</p>
+<p>The model leaves the commitment fee and other ineligible charges outside the credit pool. If $1,000 of credit has only $250 of eligible charges within its allowed scope, $750 remains unused in this scenario. Expiry makes that balance consequential even when the combined organization still owes plenty for other services. Review the credit’s eligible services and expiry, especially when it is one of several active credits. AWS can apply credits at the level of service charges and other billing line details. <a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/useconsolidatedbilling-credits.html">AWS credit priority and eligible charges</a></p>
+<h3>Rebuild the totals before sharing the estimate</h3>
+<p>For each account, take usage before benefits, subtract the On-Demand charges covered by the commitment, add the commitment fee if the account owns it, and subtract the credit applied. Sum the three results for the organization estimate. Add Account 3’s covered On-Demand charges and credit applied for its gross cross-BU benefit. Unused commitment cost is already part of Account 1’s fee. Counting it again would overstate the total.</p>
+<p>Compare the estimate with the same pre-benefit baseline in every scenario. You can check that the total credit used plus the unused credit equals the starting balance. Likewise, check that commitment consumed at the entered rates plus unused commitment equals the original commitment pool, allowing for rounding to cents in the displayed results. If those checks fail, trace the inputs and units before interpreting any scenario delta.</p>
+</section>
+
+<section class="section" aria-labelledby="examples">
+<h2 id="examples">Worked examples with the calculator’s default inputs</h2>
+<p>The numbers below reproduce the companion calculator’s starting inputs and logic. They are illustrative monthly USD amounts before tax. The $1,500 commitment and $1,000 credit both belong to Account 1. All three accounts start with both sharing flags activated, and the credit covers uncovered matching usage. The baseline uses <strong>Prioritized RI/SP</strong> and an inherited <strong>Restricted credit group</strong>.</p>
+<div class="details-table" role="region" aria-labelledby="inputs-caption" tabindex="0">
+<table>
+<caption id="inputs-caption">Account inputs and cost before benefits</caption>
+<thead><tr><th scope="col">Account</th><th scope="col">Matching On-Demand usage</th><th scope="col">RI/SP rate</th><th scope="col">Other eligible charges</th><th scope="col">Other ineligible charges</th><th scope="col">Usage before benefits</th></tr></thead>
+<tbody>
+<tr><th scope="row">1 · BU-A</th><td>$1,000</td><td>60%</td><td>$100</td><td>$50</td><td>$1,150</td></tr>
+<tr><th scope="row">2 · BU-A</th><td>$700</td><td>50%</td><td>$150</td><td>$50</td><td>$900</td></tr>
+<tr><th scope="row">3 · BU-B</th><td>$2,400</td><td>40%</td><td>$200</td><td>$100</td><td>$2,700</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Baseline with Prioritized commitment and Restricted credit</h3>
+<ol>
+<li>Account 1 uses $600 of commitment to cover $1,000 of On-Demand usage. Account 2 uses $350 to cover $700. The remaining $550 goes to Account 3 and covers $1,375 at its 40% rate. The entire $1,500 commitment is used.</li>
+<li>The credit offsets $100 in Account 1 and $150 in Account 2. Under the credit group’s Restricted setting, the remaining $750 stays out of BU-B. Account 3 has $1,225 of eligible charges, made up of $1,025 uncovered matching usage and $200 of other eligible charges.</li>
+<li>Account 1 owes $1,550 ($1,150 − $1,000 + $1,500 − $100). Account 2 owes $50 ($900 − $700 − $150). Account 3 owes $1,325 ($2,700 − $1,375). The organization pays <strong>$2,925</strong>. BU-B’s gross benefit is <strong>$1,375</strong>, entirely from commitment coverage.</li>
+</ol>
+<div class="details-table" role="region" aria-labelledby="base-caption" tabindex="0">
+<table>
+<caption id="base-caption">Default monthly result by account</caption>
+<thead><tr><th scope="col">Account</th><th scope="col">Usage before benefits</th><th scope="col">On-Demand covered</th><th scope="col">Commitment fee</th><th scope="col">Credit applied</th><th scope="col">Net bill</th></tr></thead>
+<tbody>
+<tr><th scope="row">1 · BU-A</th><td>$1,150</td><td>$1,000</td><td>$1,500</td><td>$100</td><td>$1,550</td></tr>
+<tr><th scope="row">2 · BU-A</th><td>$900</td><td>$700</td><td>$0</td><td>$150</td><td>$50</td></tr>
+<tr><th scope="row">3 · BU-B</th><td>$2,700</td><td>$1,375</td><td>$0</td><td>$0</td><td>$1,325</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">Organization</th><td>$4,750</td><td>$3,075</td><td>$1,500</td><td>$250</td><td>$2,925</td></tr></tfoot>
+</table>
+</div>
+<h3>Example 1. Change only the RI/SP sharing mode</h3>
+<p><strong>Open.</strong> After Account 1, the remaining $900 goes to Account 3 because its 40% rate is the lowest ratio of covered to On-Demand cost. It covers $2,250 there. Account 2 loses $700 of commitment coverage, which leaves $850 of credit-eligible charges there. The Restricted credit still applies to $100 in Account 1 first, then covers the full $850 in Account 2. Account 2 stays at $50, and unused credit falls to $50. Account 3’s net drops from $1,325 to $450. The combined bill falls by $875 to <strong>$2,050</strong>.</p>
+<p>If Account 2’s credit excludes its uncovered matching usage, turn off that account’s eligibility checkbox in the Open scenario. Only its $150 of other eligible charges get credit, so its net rises to $750 and the combined bill becomes <strong>$2,750</strong>. The difference between the two Open results is $700 of eligibility in Account 2. Check this eligibility before approving a scenario that depends on credit covering newly uncovered usage.</p>
+<p><strong>Restricted.</strong> Account 1 and Account 2 still use $950 at covered rates. Account 3 loses all $1,375 of coverage and pays $2,700. The organization net rises to <strong>$4,300</strong>. Account 1 already carries the full $1,500 fee, including the <strong>$550</strong> that went unused. The $1,375 increase in the combined bill measures the lost On-Demand coverage under these inputs. The $550 measures unused commitment spend at the covered rate.</p>
+<p>To test a single-plan change, treat the Restricted run as an override on the selected plan while the organization keeps its current default. In the plan inventory, choose a Restricted level rule that includes Accounts 1 and 2. Other plans still follow their own effective preferences. The calculator models one commitment, so the $4,300 result applies to the example where this is the only commitment and all other inputs stay fixed.</p>
+<h3>Example 2. Keep Prioritized RI/SP and change where credit goes</h3>
+<p><strong>Prioritized credit default with Inherit.</strong> Account 1 still uses $100 and Account 2 still uses $150. The remaining $750 applies to Account 3. The combined bill drops by $750 to <strong>$2,175</strong>, and Account 3’s net becomes $575. This setting lets a new inherited credit reach BU-B after approved BU-A charges. Check whether every newly issued credit is eligible for that default.</p>
+<p><strong>Whole organization override for this credit only.</strong> Keep the group default Restricted and choose <em>Whole organization</em> for the credit in the calculator. Account 1 uses $100 first. Among the remaining accounts, Account 3 has the larger eligible balance ($1,225 versus $150), so it consumes the full $900 left. Account 2 now pays $200 and Account 3 pays $425. The organization still pays <strong>$2,175</strong>. These policies tie on the total, but the override shifts another $150 of benefit from BU-A to BU-B. Approve the recipient list and the budget impact even when the consolidated total is unchanged.</p>
+<p><strong>Owner-only override.</strong> If the credit’s terms limit its use to Account 1, the model applies only $100 and leaves $900 unused. Compared with the baseline, Account 2 loses $150 of credit and the total rises to <strong>$3,075</strong>. Account 3 still receives $1,375 of commitment coverage because its RI/SP policy remains Prioritized.</p>
+<div class="details-table" role="region" aria-labelledby="cases-caption" tabindex="0">
+<table>
+<caption id="cases-caption">Same accounts and rates under six sharing scenarios</caption>
+<thead><tr><th scope="col">Scenario</th><th scope="col">Organization net</th><th scope="col">BU-A net</th><th scope="col">BU-B net</th><th scope="col">BU-B gross benefit</th><th scope="col">Unused commitment</th><th scope="col">Unused credit</th></tr></thead>
+<tbody>
+<tr><th scope="row">Baseline</th><td>$2,925</td><td>$1,600</td><td>$1,325</td><td>$1,375</td><td>$0</td><td>$750</td></tr>
+<tr><th scope="row">Open RI/SP</th><td>$2,050</td><td>$1,600</td><td>$450</td><td>$2,250</td><td>$0</td><td>$50</td></tr>
+<tr><th scope="row">Restricted RI/SP</th><td>$4,300</td><td>$1,600</td><td>$2,700</td><td>$0</td><td>$550</td><td>$750</td></tr>
+<tr><th scope="row">Prioritized credit default</th><td>$2,175</td><td>$1,600</td><td>$575</td><td>$2,125</td><td>$0</td><td>$0</td></tr>
+<tr><th scope="row">Whole-organization credit override</th><td>$2,175</td><td>$1,750</td><td>$425</td><td>$2,275</td><td>$0</td><td>$0</td></tr>
+<tr><th scope="row">Owner-only credit override</th><td>$3,075</td><td>$1,750</td><td>$1,325</td><td>$1,375</td><td>$0</td><td>$900</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Example 3. Test account activation and service eligibility separately</h3>
+<p>Start with Prioritized RI/SP and the whole-organization credit override. Turn off <em>Credit sharing active</em> for Account 3 only. Its commitment coverage stays at $1,375, but Account 3 now pays $1,325. After Account 1 uses $100, Account 2 can use $150 and the remaining $750 is unused. The organization net returns to $2,925. This reproduces what a scope that excludes Account 3 can look like in the monthly estimate, so check the activation flag as well as the rule before diagnosing the cause.</p>
+<p>Restore Account 3’s credit sharing and instead clear <em>Credit covers uncovered matching usage</em> for that account. Its $200 of other eligible charges still qualify. The credit covers $100 in Account 1, $200 in Account 3, and $150 in Account 2. The combined bill is <strong>$2,725</strong>, Account 3 pays $1,125, and $550 of credit remains. This run isolates what can happen when the account is allowed to receive credit but the main service behind its residual spend is ineligible.</p>
+<h3>Example 4. Stress-test the monthly pool with two hours of usage</h3>
+<p>Suppose a Savings Plan costs $1 per covered hour and its covered rate is 50% of On-Demand. Over just two hours, one hour has $4 of matching On-Demand usage and the other has none. Treating the $2 fee as a single pool covers all $4 and produces a $2 net cost before any credit. In hourly billing, the first hour’s $1 commitment covers $2 of usage, leaving $2 at On-Demand. The second hour’s $1 goes unused. Total cost is <strong>$4</strong> including the $2 paid commitment. Use hourly coverage and utilization data for spiky workloads, even if the monthly calculator shows no unused commitment. <a href="https://docs.aws.amazon.com/savingsplans/latest/userguide/ce-sp-usingPR.html">AWS Savings Plans utilization report</a></p>
+</section>
+
+<section class="section" aria-labelledby="governance">
+<h2 id="governance">Month-end governance at 23:59:59 UTC</h2>
+<p>AWS uses RI and Savings Plans settings in force at <strong>23:59:59 UTC on the last day of the month</strong> for the final monthly bill. AWS also uses the credit sharing preference in effect on the last day. A change before close can move credits or discounts across usage already incurred that month. A change on December 31 can therefore change December’s estimated account allocations. For example, <time datetime="2026-12-31T23:59:59Z">December 31, 2026 at 23:59:59 UTC</time> is January 1, 2027 at 08:59:59 in Seoul. Use the UTC date in the change ticket. <a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/ri-turn-off.html">AWS commitment sharing timing</a> · <a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/useconsolidatedbilling-credits.html">AWS credit sharing timing</a></p>
+<h3>Approve and verify the change before the last day</h3>
+<ol>
+<li><strong>Save a baseline.</strong> In the management account, capture credit and RI/SP sharing modes separately. Export the available account preference history. Record the Cost Category and rules, account IDs, individual benefit IDs, owners, affected month, and the UTC time of the snapshot. Capture account joins or departures as separate events because they can affect which organization receives the owner’s benefits.</li>
+<li><strong>Review what will change.</strong> Confirm who may receive a benefit under the proposed rule. Compare combined spend, each BU’s cost, possible unused commitment, and any expiring credit. For a funding-constrained credit, confirm with the credit owner or finance that the allowed services and accounts match the funding terms. Include the approved recipient set in the change record.</li>
+<li><strong>Apply the intended control.</strong> For a default or account flag, use <em>Billing preferences</em> in Billing and Cost Management. For a particular credit, open its detail page under <em>Credits</em> and edit the sharing rule. For a particular Savings Plan or reservation, open that item’s <em>Inventory</em> detail page and manage its sharing preference. Check the selected rule and the actual account IDs after reopening the page.</li>
+<li><strong>Capture the state before UTC close.</strong> Leave time for the billing team to check membership, account flags, and per-benefit overrides. Save the latest estimate with a timestamp and mark it provisional. If an approved change was missed, preserve the before and after settings and compare the issued bill before booking any correction.</li>
+<li><strong>Assign the next check.</strong> Give one person ownership of verifying the final allocation and an expected handoff date. Record when it is acceptable to post a true-up, which BU approves it, and which source determines the billed amount. A team reviewing a month-end dispute should be able to reproduce the decision with the saved inputs and rule IDs.</li>
+</ol>
+<h3>Use the smallest scope that matches the decision</h3>
+<p>If only one funded credit has a special restriction, apply the individual credit rule so future credits can inherit the approved default. If one commitment was purchased for a particular team, select the individual RI or Savings Plan and review its level rule. If you intend to move an account for several benefits, preview the effects of the group membership change and confirm both sharing modes. When an override looks obsolete, use the calculator to compare the current result with the inherited default before removing it in AWS.</p>
+<p class="notice"><strong>Use the UTC cutoff to determine which settings apply.</strong> Use the AWS Bills page and the corresponding export after billing closes. A provisional balance can move, and AWS can update report data after finalization for credits or refunds. Retain the actual invoice and the export version you used for the chargeback. <a href="https://docs.aws.amazon.com/cur/latest/userguide/Lineitem-columns.html">AWS Cost and Usage Report line item details</a></p>
+</section>
+
+<section class="section" aria-labelledby="reconcile">
+<h2 id="reconcile">Reconcile the final bill and internal chargeback</h2>
+<h3>Match the billing period, entity, and view</h3>
+<p>Start with the issued AWS invoice or invoices for the payer and month. Align the chargeable export to the same period, currency, and invoicing entity. Export the linked account, service, charge type, and available reservation or Savings Plan identifiers. Group by account and service after matching the relevant fees and offsets. If you use a pro forma monthly bill for showback, save that report as the basis for the internal view and use the actual invoice and chargeable export for the payable total.</p>
+<p>In the Cost and Usage Report, inspect <code>Credit</code>, <code>DiscountedUsage</code>, <code>RIFee</code>, and the Savings Plans covered usage, negation, recurring fee, and upfront fee line types. A Savings Plans covered usage line can carry the On-Demand cost that a corresponding negation offsets. A raw sum of covered usage plus effective cost would overstate total spend if you ignore that offset. Confirm the cost measure your export uses before summing, and keep taxes and refunds visible in the tie-out. <a href="https://docs.aws.amazon.com/cur/latest/userguide/Lineitem-columns.html">AWS documentation for billed line items</a></p>
+<h3>Allocate a shared fee without changing the organization total</h3>
+<p>Suppose finance reviews the baseline and approves a $300 reimbursement from BU-B to BU-A for used commitment. BU-A’s internal chargeback moves from $1,600 to $1,300 and BU-B’s moves from $1,325 to $1,625. The two still add up to $2,925. BU-B’s gross benefit before reimbursement was $1,375, leaving $1,075 of benefit after the internal transfer. Record equal and opposite amounts in the allocation ledger and keep the invoice numbers available to both teams.</p>
+<p>Choose a fee basis before the month begins, such as keeping the fee with the buyer or allocating an agreed share by consumed commitment cost. The gross On-Demand value in this guide measures avoided usage charges in the estimate. If you allocate fee by consumed commitment, use the covered rate and hours for the actual matched usage. Two accounts can receive the same On-Demand value and consume different amounts of commitment. Decide explicitly who bears unused commitment and how to treat a new account’s first partial month.</p>
+<div class="details-table" role="region" aria-labelledby="diff-caption" tabindex="0">
+<table>
+<caption id="diff-caption">Where to investigate common reconciliation differences</caption>
+<thead><tr><th scope="col">Difference</th><th scope="col">Check first</th><th scope="col">Evidence to retain</th></tr></thead>
+<tbody>
+<tr><th scope="row">Account had covered usage in the model but pays On-Demand on the bill</th><td>Hour, service and plan eligibility, purchase date, account activation, and effective RI/SP rule.</td><td>Inventory detail, coverage or utilization export, relevant usage lines, and saved rule.</td></tr>
+<tr><th scope="row">Credit stayed unused while a recipient had spend</th><td>Remaining eligible charges after coverage, credit service terms, account activation, and override scope.</td><td>Credit detail, expiry, allowed accounts, and matching charge or credit line.</td></tr>
+<tr><th scope="row">BU totals changed while the organization total stayed flat</th><td>Allocation moved between accounts or a chargeback adjustment moved cost between BUs.</td><td>Per-account delta with coverage and credits, plus the signed internal transfer if one was booked.</td></tr>
+<tr><th scope="row">Chargeable total differs from the cash invoice</th><td>Tax, seller of record, currency, billing view, credits or refunds posted later, and timing of upfront fees.</td><td>Invoice IDs, export version and view, and a bridge from estimate to billed amount.</td></tr>
+</tbody>
+</table>
+</div>
+<p>When several changes happen in one month, start with the billed result and tie out the largest account-level change to its contribution from covered usage, commitment fees, and credits. Then test matching or eligibility for the remaining difference. If the estimate and actual figures use different periods or units, normalize those before discussing whether the sharing rule worked.</p>
+</section>
+
+<section class="section" aria-labelledby="tax">
+<h2 id="tax">Promotional credit terms and tax records</h2>
+<p class="notice">Use the examples for AWS billing planning. Confirm the chargeable total against the issued invoice, and use your own finance or tax guidance for accounting treatment, reclaimable tax, and intercompany recharges.</p>
+<h3>Verify the credit’s program terms</h3>
+<p>AWS promotional credits offset designated eligible charges. Standard terms exclude transaction-based taxes and generally exclude upfront RI and Savings Plans fees unless AWS authorizes otherwise. A grant or project-specific credit can carry conditions about the purpose it funds. Check those conditions before expanding an account list, and verify expiry and scope on the actual credit record. Any remaining promotional credit has value as a potential offset to eligible usage within its terms. <a href="https://aws.amazon.com/awscredits/">AWS Promotional Credit Terms &amp; Conditions</a></p>
+<h3>Keep the supplier invoice and internal allocation trail</h3>
+<p>Store the issued invoice or credit note, the relevant billing export, and the approval for any allocation between cost centers. Record the legal entity named on the supplier invoice and any different entity that receives an internal recharge. AWS promotional credits are billing benefits. Tax authorities use terms such as input tax credit for specific statutory claims, which require their own documentation and eligibility review.</p>
+<ul>
+<li><strong>United States.</strong> Keep records that support amounts entered in the books, including relevant invoices and payment records. <a href="https://www.irs.gov/businesses/small-businesses-self-employed/what-kind-of-records-should-i-keep">IRS business recordkeeping guidance</a></li>
+<li><strong>United Kingdom.</strong> Match purchase invoices and credit notes to your VAT records and confirm the evidence required before reclaiming VAT. <a href="https://www.gov.uk/charge-reclaim-record-vat/keeping-vat-records">HMRC guidance on keeping VAT records</a></li>
+<li><strong>Australia.</strong> Verify GST credit eligibility, business use, and any tax invoice requirement for the purchase. <a href="https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/claiming-gst-credits/when-you-can-claim-a-gst-credit?anchor=WhenYouNeedATaxInvoice">ATO guidance on claiming GST credits</a></li>
+<li><strong>Canada.</strong> Check the GST/HST input tax credit documentation rules for a registrant and retain supplier documents with the required fields. <a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/calculate-prepare-report/input-tax-credit.html">CRA guidance on GST/HST input tax credits</a></li>
+</ul>
+</section>
+<!-- EMFLS_REPORT_SLOT_2_START -->
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_SLOT_2_END -->
+<section class="section" aria-labelledby="faq">
+<h2 id="faq">Frequently asked questions</h2>
+<h3>Will a credit group change also change where my Savings Plan is shared?</h3>
+<p>Credit sharing and RI or Savings Plans sharing have separate settings. A per-credit rule applies to that credit, while an RI or Savings Plan level rule applies to that commitment. Verify account-level activation in both settings when an account should give or receive both benefits.</p>
+<h3>Can a prioritized override keep a specific Savings Plan inside one business unit?</h3>
+<p>Prioritized level sharing gives the named accounts first access to the remaining discount and allows spillover to other sharing-activated accounts. Choose Restricted for that commitment and verify that its Cost Category rule contains only the allowed accounts, including the owner.</p>
+<h3>Why did my April estimate change after I edited sharing on April 29?</h3>
+<p>AWS can reapply the new sharing preferences to April usage to date. The final RI and Savings Plans calculation uses the settings at 23:59:59 UTC on April 30. Credit sharing uses the last-day preference too. Compare the updated estimate with the final bill before posting chargeback.</p>
+<h3>Why does the calculator show unused credit when BU-B still owes money?</h3>
+<p>BU-B may be outside the credit’s allowed scope, have credit sharing deactivated, or owe only charges that the credit cannot cover. Check its credit-eligible charges after commitment coverage, then verify the credit’s rule, terms, and expiration.</p>
+<h3>Why does AWS show unused commitment when the monthly calculator shows zero?</h3>
+<p>The calculator pools commitment for the month. A Savings Plan has hourly limits, and unused capacity in one hour cannot cover another hour’s spike. Compare actual usage by UTC hour and review the AWS utilization report and the commitment’s eligible usage.</p>
+</section>
+<section class="info-bottom" aria-labelledby="use-result">
+<h2 id="use-result">Use the estimate in your month-end review</h2>
+<p>Save the original scenario and the proposed scenario with your change record. Flag any added cost to a business unit, unused fee, or expiring credit that needs a decision. Use the final AWS bill as the basis for the payable total and document approved internal transfers next to the allocation.</p>
+<div class="pills"><a href="#examples">Review the worked examples</a><a href="#governance">Review the UTC close checklist</a></div>
+</section>
+</div>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"AWS Credit Sharing vs. Savings Plans & RI: 2026–27 Rules, Worked Examples & Guide","description":"Estimate monthly AWS bills across three accounts. Compare credit group overrides, RI and Savings Plans sharing, cross-BU subsidies, and unused commitments.","url":"https://emfls.github.io/util/guides/aws-organizations-credit-group-vs-ri-savings-plans-sharing-guide.html","mainEntityOfPage":"https://emfls.github.io/util/guides/aws-organizations-credit-group-vs-ri-savings-plans-sharing-guide.html","inLanguage":"en","author":{"@type":"Organization","name":"emfls","url":"https://emfls.github.io/"},"publisher":{"@type":"Organization","name":"emfls","url":"https://emfls.github.io/"},"datePublished":"2026-12-04","dateModified":"2026-12-04"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Will a credit group change also change where my Savings Plan is shared?","acceptedAnswer":{"@type":"Answer","text":"Credit sharing and RI or Savings Plans sharing have separate settings. A per-credit rule applies to that credit, while an RI or Savings Plan level rule applies to that commitment. Verify account-level activation in both settings when an account should give or receive both benefits."}},{"@type":"Question","name":"Can a prioritized override keep a specific Savings Plan inside one business unit?","acceptedAnswer":{"@type":"Answer","text":"Prioritized level sharing gives the named accounts first access to the remaining discount and allows spillover to other sharing-activated accounts. Choose Restricted for that commitment and verify that its Cost Category rule contains only the allowed accounts, including the owner."}},{"@type":"Question","name":"Why did my April estimate change after I edited sharing on April 29?","acceptedAnswer":{"@type":"Answer","text":"AWS can reapply the new sharing preferences to April usage to date. The final RI and Savings Plans calculation uses the settings at 23:59:59 UTC on April 30. Credit sharing uses the last-day preference too. Compare the updated estimate with the final bill before posting chargeback."}},{"@type":"Question","name":"Why does the calculator show unused credit when BU-B still owes money?","acceptedAnswer":{"@type":"Answer","text":"BU-B may be outside the credit’s allowed scope, have credit sharing deactivated, or owe only charges that the credit cannot cover. Check its credit-eligible charges after commitment coverage, then verify the credit’s rule, terms, and expiration."}},{"@type":"Question","name":"Why does AWS show unused commitment when the monthly calculator shows zero?","acceptedAnswer":{"@type":"Answer","text":"The calculator pools commitment for the month. A Savings Plan has hourly limits, and unused capacity in one hour cannot cover another hour’s spike. Compare actual usage by UTC hour and review the AWS utilization report and the commitment’s eligible usage."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://emfls.github.io/"},{"@type":"ListItem","position":2,"name":"Tools & Guides","item":"https://emfls.github.io/util/"},{"@type":"ListItem","position":3,"name":"2026–27 Guides","item":"https://emfls.github.io/util/"}]}]}</script>
+<!-- EMFLS_REPORT_MULTIPLEX_START -->
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205" data-ad-format="autorelaxed"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+</article>
+<footer class="site-footer"><a href="/kor/privacy-policy.html">Privacy Policy</a></footer>
+</main>
+</body>
+</html>

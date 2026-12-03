@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amazon EKS 1.34 Standard Support End (Dec 2, 2026): Extended Cost ($0.60/hr) & Aut: Rules, Worked Examples & Guide</title>
+<meta name="description" content="Check Amazon EKS 1.34 support deadlines in UTC, compare $0.10 and $0.60 per cluster-hour, and see when STANDARD or EXTENDED triggers control-plane upgrade ">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0d1117">
+<link rel="canonical" href="https://emfls.github.io/util/guides/aws-eks-1-34-extended-support-cost-auto-upgrade-guide.html">
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Amazon EKS 1.34 Standard Support End (Dec 2, 2026): Extended Cost ($0.60/hr) &amp; Aut: Rules, Worked Examples &amp; Guide">
+<meta property="og:description" content="Check Amazon EKS 1.34 support deadlines in UTC, compare $0.10 and $0.60 per cluster-hour, and see when STANDARD or EXTENDED triggers control-plane upgrade eligibility.">
+<meta property="og:url" content="https://emfls.github.io/util/guides/aws-eks-1-34-extended-support-cost-auto-upgrade-guide.html">
+<meta property="og:site_name" content="emfls">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Amazon EKS 1.34 Standard Support End (Dec 2, 2026): Extended Cost ($0.60/hr) &amp; Aut: Rules, Worked Examples &amp; Guide">
+<meta name="twitter:description" content="Check Amazon EKS 1.34 support deadlines in UTC, compare $0.10 and $0.60 per cluster-hour, and see when STANDARD or EXTENDED triggers control-plane upgrade eligibility.">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Amazon EKS 1.34 Standard Support End (Dec 2, 2026): Extended Cost ($0.60/hr) & Aut: Rules, Worked Examples & Guide","description":"Check Amazon EKS 1.34 support deadlines in UTC, compare $0.10 and $0.60 per cluster-hour, and see when STANDARD or EXTENDED triggers control-plane upgrade eligibility.","url":"https://emfls.github.io/util/guides/aws-eks-1-34-extended-support-cost-auto-upgrade-guide.html","mainEntityOfPage":"https://emfls.github.io/util/guides/aws-eks-1-34-extended-support-cost-auto-upgrade-guide.html","inLanguage":"en","author":{"@type":"Organization","name":"emfls","url":"https://emfls.github.io/"},"publisher":{"@type":"Organization","name":"emfls","url":"https://emfls.github.io/"},"datePublished":"2026-12-04","dateModified":"2026-12-04"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When did the higher rate start for EKS 1.34?","acceptedAnswer":{"@type":"Answer","text":"Extended-support billing for eligible 1.34 clusters started at 00:00 UTC on December 2, 2026. That was 4:00 p.m. PST on December 1 and 9:00 a.m. KST on December 2. The upgrade policy determines whether a cluster enters extended support."}},{"@type":"Question","name":"Does setting EXTENDED immediately increase the cluster fee to $0.60 per hour?","acceptedAnswer":{"@type":"Answer","text":"A cluster still in standard support costs $0.10 per cluster-hour with either policy. The $0.60 total rate applies when the cluster actually enters extended support. That total includes the $0.10 base rate and the $0.50 premium."}},{"@type":"Question","name":"Can I switch to STANDARD to stop paying for extended support today?","acceptedAnswer":{"@type":"Answer","text":"AWS only allows you to disable extended support while the cluster runs a version in standard support. If your cluster is already paying the extended rate for 1.34, upgrade it to a version currently in standard support, then verify the cluster version, support period, and billing usage."}},{"@type":"Question","name":"Does STANDARD give me a scheduled upgrade window?","acceptedAnswer":{"@type":"Answer","text":"STANDARD makes your cluster eligible for an automatic control-plane upgrade at the end of standard support. Use the cutoff as an eligibility boundary and check AWS Health and the cluster update history for account-specific evidence. Schedule a proactive upgrade if you need control over the maintenance window."}},{"@type":"Question","name":"What still needs attention after AWS upgrades my control plane?","acceptedAnswer":{"@type":"Answer","text":"Verify your live control-plane version and check add-ons, node versions, and application health. EKS Auto Mode can roll its managed nodes, while managed node groups and self-managed nodes need their own upgrade plan. Check Fargate workloads and replace older pods where needed. Test DNS, traffic, storage, and identity before closing the change."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://emfls.github.io/"},{"@type":"ListItem","position":2,"name":"Tools & Guides","item":"https://emfls.github.io/util/"},{"@type":"ListItem","position":3,"name":"2026–27 Guides","item":"https://emfls.github.io/util/"},{"@type":"ListItem","position":4,"name":"Amazon EKS 1.34 Standard Support End (Dec 2, 2026): Extended Cost ($0.60/hr) & Aut: Rules, Worked Examples & Guide","item":"https://emfls.github.io/util/guides/aws-eks-1-34-extended-support-cost-auto-upgrade-guide.html"}]}]}</script>
+<script>if(!['127.0.0.1','localhost',''].includes(location.hostname)){var ga=document.createElement('script');ga.async=true;ga.src='https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B';document.head.appendChild(ga);}</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-QP5Q67GE5B');</script>
+<script>if(!['127.0.0.1','localhost',''].includes(location.hostname)){var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';document.head.appendChild(s);}</script>
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--surface:#161b22;--surface2:#1c2430;--border:#30363d;--text:#e6edf3;--muted:#abb6c3;--accent:#79c0ff;--soft:#c8b6ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;line-height:1.8;word-break:keep-all}
+a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+.skip{position:absolute;left:-9999px;top:4px;z-index:1000;padding:8px 16px;background:white;color:black}.skip:focus{left:4px}
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px max(18px,calc((100vw - 900px)/2));background:linear-gradient(90deg,#4e54c8,#8f94fb);border-bottom:1px solid #6867cc}
+.brand{color:white;text-decoration:none;font-size:1.14rem;font-weight:850;letter-spacing:.02em}
+.site-header nav{display:flex;gap:12px}.site-header nav a{color:#fff;text-decoration:none;font-size:.86rem;font-weight:600}
+.site-header nav a:hover{text-decoration:underline}
+.shell{max-width:900px;margin:auto;padding:20px 18px 70px}
+.breadcrumb{font-size:.81rem;color:var(--muted);margin:3px 0 18px}.breadcrumb a{color:#d4deff;text-decoration:none}
+.hero{position:relative;overflow:hidden;border:1px solid #47577b;border-radius:18px;padding:42px 32px;background:linear-gradient(135deg,#122140,#172c53 52%,#302754 100%);box-shadow:0 15px 40px #0003}
+.hero:after{content:"";position:absolute;right:-80px;top:-100px;width:310px;height:310px;border-radius:50%;background:radial-gradient(circle,#9b8bff27,transparent 70%);pointer-events:none}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #8092e05c;background:#ffffff12;border-radius:99px;padding:4px 13px;color:#e3dcff;font-size:.79rem;font-weight:700;margin-bottom:18px}
+.hero h1{font-weight:850;line-height:1.42;letter-spacing:-.037em;font-size:clamp(1.55rem,4vw,2.25rem);margin:0 0 16px;position:relative;z-index:1;overflow-wrap:anywhere}
+.hero .deck{font-size:.99rem;color:#e2e7f5;max-width:680px;margin:0 0 15px}
+.hero-meta{font-size:.82rem;color:#c8d2e5;display:flex;flex-wrap:wrap;gap:6px 18px}
+.highlight-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0 20px}
+.highlight{padding:17px 16px;border:1px solid var(--border);background:var(--surface);border-radius:13px}
+.highlight .value{display:block;color:#d6caff;font-size:1.12rem;font-weight:800;line-height:1.45}
+.highlight .label{display:block;color:var(--muted);font-size:.76rem;margin-top:5px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.contents,.section,.intro,.info-bottom{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:24px 27px;box-shadow:0 3px 15px #0002}
+.contents h2,.info-bottom h2{font-size:1.02rem;color:#d4c5ff;margin:0 0 12px}
+.contents ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 25px;margin:0;padding-left:19px}
+.contents li{font-size:.86rem;line-height:1.6;padding:3px 0}
+.contents a{color:#d3ddec;text-decoration:none}.contents a:hover{text-decoration:underline}
+.intro{border-left:4px solid #7e96e4;background:linear-gradient(125deg,#1a2335,var(--surface));}
+.section h2{font-size:1.32rem;line-height:1.5;margin:0 0 17px;color:#d4c5ff;letter-spacing:-.022em;border-bottom:1px solid #354052;padding-bottom:12px;scroll-margin-top:20px}
+.section h3{font-size:1.045rem;margin:23px 0 8px;color:#c3dcff;scroll-margin-top:20px}
+.section p,.intro p{font-size:.955rem;margin:0 0 14px;color:#d9e0e8;line-height:1.85}
+.section p:last-child,.intro p:last-child{margin-bottom:0}
+.section strong,.intro strong{color:#fff;font-weight:750}
+.section li,.intro li{font-size:.94rem;line-height:1.8;margin:5px 0;color:#d8e0e8}
+.section ul,.section ol,.intro ul,.intro ol{padding-left:22px;margin:12px 0 20px}
+.section blockquote{margin:16px 0;padding:13px 17px;border-left:3px solid #a18cff;background:#252440;border-radius:0 8px 8px 0}
+.section a{overflow-wrap:anywhere}
+.section hr{border:0;border-top:1px solid var(--border);margin:24px 0}
+.section ul,.section ol{background:#1c2430;border-radius:9px;padding:12px 20px 12px 37px;border:1px solid #28384b}
+.notion-code{max-width:100%;overflow-x:auto;white-space:pre;tab-size:2;margin:14px 0 9px;padding:14px 16px;border:1px solid #34465f;border-radius:9px;background:#141d2c;color:#e7efff;font-size:.88rem;line-height:1.65}
+.notion-code code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.section .notion-code-caption,.intro .notion-code-caption{margin:0 0 17px;color:#aebdd5;font-size:.82rem}
+.details-table{overflow-x:auto}
+.section table{border-collapse:collapse;width:100%;min-width:500px;margin:14px 0}
+.section th,.section td{padding:12px;text-align:left;border-bottom:1px solid var(--border);font-size:.89rem}
+.section th{background:#202a3c;color:#d3caff}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:11px 17px;border-radius:10px;background:#254975;color:white;text-decoration:none;font-size:.9rem;font-weight:700;border:1px solid #4e75a9}
+.cta:hover{background:#305989}
+.notice{border-left:4px solid #57b59b;padding:13px 16px;background:#122e2b;border-radius:4px 9px 9px 4px;color:#cfe6dd;font-size:.88rem;margin:16px 0}
+.info-bottom p{font-size:.87rem;color:var(--muted);margin:0 0 10px}
+.pills{display:flex;gap:9px;flex-wrap:wrap}.pills a{display:inline-block;border:1px solid #45516c;border-radius:99px;padding:6px 13px;text-decoration:none;color:#d5e3ff;font-size:.84rem}
+.site-footer{font-size:.8rem;color:#9ba9b8;text-align:center;margin-top:24px;padding-top:24px;border-top:1px solid var(--border)}
+.adsbygoogle,div[id^="aswift_"]{max-width:100%!important;overflow:hidden}
+@media(max-width:650px){.shell{padding:14px 12px 45px}.site-header{padding:14px}.hero{padding:29px 20px}.hero h1{font-size:1.58rem}.highlight-row{gap:7px}.highlight{padding:13px 9px}.highlight .value{font-size:.92rem}.highlight .label{font-size:.7rem}.contents,.section,.intro,.info-bottom{padding:19px 17px}.contents ol{grid-template-columns:1fr}.section h2{font-size:1.18rem}.site-header nav{gap:9px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.quick-diagnosis{min-width:0;max-width:100%;overflow-wrap:anywhere;border-left:4px solid var(--accent);background:#152235;margin:18px 0}
+.quick-diagnosis ul{margin-bottom:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header"><a class="brand" href="/">emfls</a><nav aria-label="Site navigation"><a href="/util/">Tools &amp; Guides</a></nav></header>
+<main class="shell" id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/util/">Tools &amp; Guides</a> › <a href="/util/">2026–27 Guides</a></nav>
+<article style="overflow-wrap:anywhere;">
+<header class="hero">
+<h1>Amazon EKS 1.34 Standard Support End (Dec 2, 2026): Extended Cost ($0.60/hr) & Aut: Rules, Worked Examples & Guide</h1>
+<p class="deck">Amazon EKS Kubernetes 1.34 reached the end of standard support at midnight UTC on December 2, 2026. If your cluster stayed on 1.34 under extended support, the cluster fee rose from $0.10 to $0.60 per hour. Your upgrade policy determines when AWS can automatically upgrade the control plane.</p>
+<div class="hero-meta"><span>Updated <time datetime="2026-12-04">December 4, 2026</time></span><span>By emfls</span></div>
+</header>
+<section class="section quick-diagnosis" aria-labelledby="quick">
+<h2 id="quick">Check your cluster in 30 seconds</h2>
+<ul>
+<li><strong>Still on 1.34 with EXTENDED?</strong> Budget $0.60 per cluster-hour for time in extended support, including a $0.50 premium. At 24 hours a day, that adds $12 per cluster per day. Confirm the Support Period in the EKS console and plan when to finish the move to a standard-supported minor version.</li>
+<li><strong>Still on 1.34 with STANDARD?</strong> The cluster became eligible for an automatic control-plane upgrade at the standard cutoff. AWS documents that this policy avoids the extended support fee. Check the cluster and its update history before relying on a new version.</li>
+<li><strong>Already upgraded?</strong> Check that the control plane reached a version still in standard support and record when the change finished. Verify node versions, add-ons, and workloads separately before closing your change ticket.</li>
+</ul>
+</section>
+<!-- EMFLS_REPORT_SLOT_1_START -->
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_SLOT_1_END -->
+<!-- EMFLS_REPORT_CALC_BRIDGE_START -->
+<nav class="emfls-report-calc-bridge" aria-label="Companion calculator" style="box-sizing:border-box;width:100%;max-width:100%;margin:22px auto 26px;padding:15px 16px;border:1px solid #30363d;border-inline-start:4px solid #2563eb;border-radius:12px;background:#161b22;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#e6edf3;margin:0 0 3px;line-height:1.4;">Estimate your EKS cluster fee</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#9ba9b8;line-height:1.45;">Compare fleet costs at both rates and check the automatic upgrade eligibility date for your policy.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/aws-eks-1-34-extended-support-cost-auto-upgrade-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Amazon EKS 1.34 Standard Support End (Dec 2, 2026): Extend</a>
+  </div>
+</nav>
+<!-- EMFLS_REPORT_CALC_BRIDGE_END -->
+<nav class="contents" aria-label="On this page">
+<h2>On this page</h2>
+<ol>
+<li><a href="#fleet">Check your fleet’s cost and upgrade policy</a></li>
+<li><a href="#calendar">Amazon EKS Kubernetes support calendar (UTC)</a></li>
+<li><a href="#policy">Policy, billing and rollout</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+</ol>
+</nav>
+
+<div class="layout" style="margin-top:18px;">
+<section class="section" aria-labelledby="fleet">
+<h2 id="fleet">Check your fleet’s cost and upgrade policy</h2>
+<h3>Count cluster-hours by support tier</h3>
+<p>Start with the AWS account, Region, cluster name, and current Kubernetes minor version for each cluster. Record the upgrade policy and the observed support period, along with the UTC start and end of the billing window. Include shared services, staging, disaster recovery, and test environments. Use the cluster ARN to distinguish clusters with the same name in different accounts or Regions. If a cluster was replaced under the same name, record both lifetimes so the replacement and overlap are reflected in the estimate.</p>
+<p>A cluster-hour is one hour of billable life for one EKS cluster. Two clusters running for eight hours contribute 16 cluster-hours even if one has no workloads. Scaling a node group to zero can change compute charges, while the cluster support fee continues for the existing control plane. A cluster's release calendar follows the minor version's EKS release date. Creating a fresh cluster on an older minor gives you the time remaining on that version's existing calendar. <a href="https://aws.amazon.com/eks/pricing/">Amazon EKS pricing</a> · <a href="https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html">EKS version lifecycle</a>.</p>
+<p>For estimates, count standard cluster-hours and extended cluster-hours separately. Multiply the standard hours by <strong>$0.10</strong> and the extended hours by <strong>$0.60</strong>, then add those totals. To isolate the extra cost of staying in extended support, multiply just the extended cluster-hours by <strong>$0.50</strong>. Use elapsed hours for each segment with the same support tier and sum the segments across the fleet. Examples assume whole-hour boundaries and USD list pricing.</p>
+<div class="details-table" tabindex="0" role="region" aria-label="Cluster fee comparison. Scroll horizontally if needed.">
+<table>
+<caption>Version support fees for one continuously running cluster</caption>
+<thead><tr><th scope="col">Period</th><th scope="col">Standard</th><th scope="col">Extended</th><th scope="col">Extended premium</th></tr></thead>
+<tbody>
+<tr><th scope="row">1 hour</th><td>$0.10</td><td>$0.60</td><td>$0.50</td></tr>
+<tr><th scope="row">24 hours</th><td>$2.40</td><td>$14.40</td><td>$12.00</td></tr>
+<tr><th scope="row">7 days (168 hours)</th><td>$16.80</td><td>$100.80</td><td>$84.00</td></tr>
+<tr><th scope="row">30 days (720 hours)</th><td>$72.00</td><td>$432.00</td><td>$360.00</td></tr>
+<tr><th scope="row">31 days (744 hours)</th><td>$74.40</td><td>$446.40</td><td>$372.00</td></tr>
+</tbody>
+</table>
+</div>
+<p>The examples cover the base EKS Kubernetes version support fee. Estimate EC2, Fargate, storage, data transfer, load balancing, logs, and any separately priced EKS capabilities using their own meters. AWS lists separate charges for Provisioned Control Plane tiers and applicable Auto Mode usage. EKS local clusters on AWS Outposts have separate lifecycle considerations and lack extended version support. <a href="https://aws.amazon.com/eks/pricing/">AWS pricing and deployment exceptions</a>.</p>
+
+<h3>Example 1 · The December bill across the cutoff</h3>
+<p>Suppose one cluster exists for all of December 2026, remains on 1.34, and uses <code>EXTENDED</code>. From December 1 at 00:00 UTC through the December 2 cutoff there are 24 standard hours. The interval from December 2 at 00:00 UTC to January 1, 2027 at 00:00 UTC contains 720 extended hours. The fee is <strong>$434.40</strong> ($2.40 + $432.00). A standard-supported version throughout that same 744-hour month would cost $74.40. The difference is <strong>$360</strong>.</p>
+<p>The distinction matters if a monthly comparison assumes December contains 744 extended hours. That assumption overstates this cluster's December fee by $12 because it assigns the premium to December 1 UTC. For a usable forecast, represent periods with a start included and an end excluded. December 2 at 00:00 UTC belongs to the extended interval in this example. UTC accounting also keeps the sheet consistent when infrastructure teams use local time zones.</p>
+
+<h3>Example 2 · Upgrade partway through the month</h3>
+<p>Suppose the same cluster completes an upgrade to 1.35 at 00:00 UTC on December 10, and 1.35 is in standard support for the rest of the month. The example assigns 192 hours to extended support (December 2 to December 10) and 552 hours to standard support (the first 24 hours and the final 528 hours). That gives <strong>$170.40</strong> (192 × $0.60 + 552 × $0.10). The premium is $96, and the estimated savings against staying on 1.34 all month are <strong>$264</strong>.</p>
+<p>Use the effective transition from billing and update records for reconciliation. If the change window opens at 23:00 and the version moves into standard support after midnight, using the window start as the end of extended support will understate the estimate. For a budget proposal, calculate the planned completion scenario and an additional delay scenario so finance can see the cost of a reschedule.</p>
+
+<h3>Example 3 · A mixed fleet and a delayed wave</h3>
+<p>Take a ten-day window after the cutoff. Four clusters run 1.34 in extended support for seven days (168 hours). Two then upgrade to a standard-supported version, while two remain in extended support for the final three days (72 hours). The fleet totals 816 extended hours (4 × 168 + 2 × 72) and 144 standard hours (2 × 72). The combined fee is <strong>$504</strong>. The extra cost compared with an all-standard fleet is <strong>$408</strong>, on top of a $96 standard-fee baseline.</p>
+<p>If that second pair could have upgraded at the start of the last three days, those 144 hours would have shifted to the lower rate and saved $72. This is useful when allocating a limited change window across accounts. Prioritize production readiness first, then use the avoidable premium of ready clusters to order the remaining upgrades. Putting every cluster into one maintenance wave can make it harder to tell whether a failure is specific to a workload, a Region, or the version itself.</p>
+
+<h3>Build an estimate you can hand to finance</h3>
+<ol>
+<li><strong>Copy the current policy from each cluster.</strong> Keep the value you observed with its observation time. Where an account or Region cannot be read, mark the hours pending review and assign an owner to confirm them.</li>
+<li><strong>Group only equivalent clusters.</strong> Use the companion calculator for groups that share the same version, policy, and expected runtime. Separate groups that upgrade, retire, or enter service at different times. For a two-week estimate with a midweek upgrade, calculate hours on each side of that change before combining them.</li>
+<li><strong>Carry both totals forward.</strong> Record the estimated support fee and the avoidable premium under the same runtime assumptions. For example, 10 clusters over 7 days can generate an $840 premium even though the total extended fee is $1,008.</li>
+<li><strong>Include any overlap when replacing a cluster.</strong> For example, an extended 1.34 cluster and its standard-supported replacement running side by side for 48 hours incur $33.60 in combined cluster fees (48 × $0.60 + 48 × $0.10), before either environment's workload costs.</li>
+</ol>
+</section>
+
+<section class="section" aria-labelledby="calendar">
+<h2 id="calendar">Amazon EKS Kubernetes support calendar (UTC)</h2>
+<p>Amazon EKS released Kubernetes <strong>1.34 on October 2, 2025</strong>. Standard support ended at <strong><time datetime="2026-12-02T00:00:00Z">00:00 UTC on December 2, 2026</time></strong>, the same boundary AWS uses to start billing for eligible extended support. Extended support ends on <strong><time datetime="2027-12-02">December 2, 2027</time></strong>. AWS normally provides about 14 months of standard support and another 12 months of extended support per minor version. Use the published EKS dates for planning. <a href="https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html">AWS EKS release calendar and lifecycle FAQ</a>.</p>
+<div class="details-table" tabindex="0" role="region" aria-label="Version support deadlines. Scroll horizontally if needed.">
+<table>
+<caption>Selected Amazon EKS minor versions and their support dates (UTC)</caption>
+<thead><tr><th scope="col">Version</th><th scope="col">EKS release</th><th scope="col">Standard support ends</th><th scope="col">Extended support ends</th></tr></thead>
+<tbody>
+<tr><th scope="row">1.33</th><td>May 29, 2025</td><td>July 29, 2026</td><td>July 29, 2027</td></tr>
+<tr><th scope="row">1.34</th><td>October 2, 2025</td><td>December 2, 2026</td><td>December 2, 2027</td></tr>
+<tr><th scope="row">1.35</th><td>January 27, 2026</td><td>March 27, 2027</td><td>March 27, 2028</td></tr>
+<tr><th scope="row">1.36</th><td>June 2, 2026</td><td>August 2, 2027</td><td>August 2, 2028</td></tr>
+</tbody>
+</table>
+</div>
+<p class="notice"><strong>Set reminders in UTC.</strong> For 1.34 the standard cutoff was 4:00 p.m. PST on Tuesday, December 1, in Los Angeles and 9:00 a.m. KST on Wednesday, December 2, in Seoul. Put <time datetime="2026-12-02T00:00:00Z">2026-12-02T00:00:00Z</time> in the billing model and show operations both UTC and local time.</p>
+
+<h3>Check the target version before setting a rollout date</h3>
+<p>For an in-place move from 1.34, 1.35 is the next minor. If you want to reach 1.36, plan two separate control-plane upgrades and verify the intermediate version before continuing. The 1.35 dates are especially important for teams upgrading late in the 1.34 extended window. After 1.35 leaves standard support, moving only one minor can leave you paying the higher rate. Verify each target's current support status and compatibility in the Region where the cluster runs. <a href="https://docs.aws.amazon.com/eks/latest/userguide/update-cluster.html">AWS in-place upgrade instructions</a>.</p>
+<pre class="notion-code" tabindex="0" aria-label="Read-only CLI command for the EKS version calendar"><code>aws eks describe-cluster-versions \
+  --region "$eks_region" \
+  --cluster-versions 1.34 1.35 1.36 \
+  --query 'clusterVersions[].{Version:clusterVersion,Status:versionStatus,StandardEnds:endOfStandardSupportDate,ExtendedEnds:endOfExtendedSupportDate}'</code></pre>
+<p class="notion-code-caption">Run this with your authorized AWS CLI identity and <code>eks_region</code> set to the cluster's Region. AWS returns the support status of the version and its published boundaries. Use the EKS console to verify the support period of an individual cluster. <a href="https://docs.aws.amazon.com/eks/latest/APIReference/API_DescribeClusterVersions.html">EKS DescribeClusterVersions API</a>.</p>
+
+<h3>Track the end of extended support as its own deadline</h3>
+<p>For an <code>EXTENDED</code> cluster that remains on 1.34, December 2, 2027 triggers eligibility for the end-of-extended-support upgrade process. AWS describes a gradual rollout to the earliest supported version and provides no specific execution time. Check the calendar for that target's support tier and review your billing forecast after the live version changes. It may land on a version whose standard period has already ended. Keep a proactive rollout plan and allow time for a second minor if the first supported destination still carries the premium. <a href="https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html">AWS extended support FAQ</a>.</p>
+</section>
+
+<section class="section" aria-labelledby="policy">
+<h2 id="policy">Policy, billing and rollout</h2>
+<h3>Separate the configured policy from the observed support period</h3>
+<div class="details-table" tabindex="0" role="region" aria-label="Cluster upgrade policy comparison. Scroll horizontally if needed.">
+<table>
+<caption>What the policy changes for a cluster on EKS 1.34</caption>
+<thead><tr><th scope="col">Policy</th><th scope="col">Before Dec 2, 2026 UTC</th><th scope="col">At the standard cutoff</th><th scope="col">If still on 1.34 at extended support end</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>STANDARD</code></th><td>$0.10 per cluster-hour.</td><td>Eligible for an automatic control-plane upgrade to the next standard-supported version. AWS documents no extended support charges with this policy.</td><td>Expect the standard-cutoff upgrade path already to apply. Investigate if the cluster still reports 1.34.</td></tr>
+<tr><th scope="row"><code>EXTENDED</code></th><td>$0.10 per cluster-hour.</td><td>Enters extended support at $0.60 per cluster-hour while still on 1.34.</td><td>Eligible for a service-managed control-plane upgrade from Dec 2, 2027 UTC.</td></tr>
+</tbody>
+</table>
+</div>
+<p>In the EKS console, view <strong>Upgrade Policy</strong> and <strong>Support Period</strong> on the Clusters page in the correct Region. A cluster can have an <code>EXTENDED</code> policy and still show standard support while its minor version remains within the standard window. Creation tools and templates can set different policy values, so confirm the deployed configuration. AWS exposes the policy in <code>DescribeCluster</code>. The console shows the cluster's support period. <a href="https://docs.aws.amazon.com/eks/latest/userguide/view-upgrade-policy.html">View the cluster policy</a> · <a href="https://docs.aws.amazon.com/eks/latest/userguide/view-support-status.html">View the cluster support period</a>.</p>
+<pre class="notion-code" tabindex="0" aria-label="Read-only CLI commands to identify and inspect the cluster"><code>aws sts get-caller-identity --query Account --output text
+aws eks describe-cluster \
+  --name "$eks_cluster" --region "$eks_region" \
+  --query 'cluster.{Arn:arn,Version:version,Policy:upgradePolicy.supportType,Status:status,Platform:platformVersion}'</code></pre>
+<p class="notion-code-caption">Set <code>eks_cluster</code> and <code>eks_region</code> to the intended cluster and Region. Check the account before recording the result. Keep the platform version for the change record and use the Kubernetes minor version field for the support calendar.</p>
+<p>If a 1.34 cluster has already entered extended support, move it to a version currently in standard support to stop incurring the extended fee. Reconsider the policy there, once the cluster is eligible to disable extended support. If a cluster was configured as <code>STANDARD</code> at the cutoff and you are considering enabling extended support after the cutoff, AWS says the change may fail to take effect once the automatic upgrade has started. Inspect update activity and confirm the resulting state after any approved change. <a href="https://docs.aws.amazon.com/eks/latest/userguide/disable-extended-support.html">AWS rules for disabling extended support</a> · <a href="https://docs.aws.amazon.com/eks/latest/userguide/enable-extended-support.html">AWS rules for enabling extended support</a>.</p>
+<p>Teams with a change freeze can use a fixed extended-support budget to cover a compatibility blocker while preparations finish. For eight clusters that each need ten more days at the extended rate, reserve <strong>$960 in premium</strong> ($0.50 × 8 × 240 hours). Record the planned completion date and the dependency that could extend the spend. Check the target minor's remaining standard support at that date to avoid budgeting around a rate change the first upgrade cannot deliver.</p>
+
+<h3>Prepare the control-plane and data-plane changes</h3>
+<ol>
+<li><strong>Test a cluster that represents production.</strong> Match admission webhooks, operators, network plugins, storage drivers, node operating systems, and security policies. Review EKS upgrade insights for the next minor. Check when the results were refreshed, which deprecated APIs were called, and which controllers or scheduled jobs used them. Exercise low-frequency jobs and deployment paths in staging to test behavior beyond the observed production traffic.</li>
+<li><strong>Prove new nodes can join.</strong> Confirm approved AMIs, launch templates, runtime settings, platform architecture, and the target minor's support for your configurations. For 1.35, inspect cgroup mode on custom and manually configured Linux nodes because the kubelet can refuse to start on cgroup v1 by default. Use a representative node to test pod scheduling, IAM-backed calls, and network connectivity. <a href="https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions-standard.html">AWS Kubernetes release notes</a>.</li>
+<li><strong>Verify infrastructure capacity before submission.</strong> Check all configured cluster subnets and the security groups used by the EKS control plane. AWS can require up to five available IP addresses for the update. Check kubelet versions against the current and target control plane and align managed node groups and Fargate nodes as AWS directs. Review spare capacity for node drains, any restrictive disruption budgets, and the availability of your busiest workloads.</li>
+<li><strong>Pick an explicit go/no-go point.</strong> Record the cluster name and Region, target minor, application baselines, on-call owner, and the signal that will stop the next wave. A control-plane update cannot be paused once started. A rollback, where supported, is a separate operation. Confirm whether the cluster will qualify and rehearse application recovery and traffic failover before the production change. <a href="https://docs.aws.amazon.com/eks/latest/userguide/update-cluster.html">AWS update prerequisites</a> · <a href="https://docs.aws.amazon.com/eks/latest/userguide/rollback-cluster.html">AWS rollback requirements</a>.</li>
+</ol>
+<p class="notice"><strong>Set a rollback decision point before the next minor upgrade.</strong> AWS documents a seven-day window for eligible one-minor control-plane rollbacks and additional conditions, including exclusions after an end-of-extended-support auto-upgrade. Rolling back into extended support can restart the higher fee. Verify compatible nodes and add-ons, and keep a separate path for restoring application changes or routing traffic if the cluster rollback is unavailable. <a href="https://docs.aws.amazon.com/eks/latest/userguide/rollback-cluster.html">EKS rollback eligibility and billing</a>.</p>
+
+<h3>Monitor completion and test workloads before the next wave</h3>
+<p>Capture the update ID when one is available and follow it through the EKS update history. After it succeeds, confirm that the live cluster reports the intended minor version. Record completion in UTC for the billing handoff. If AWS has already started an automatic update, monitor that update and confirm the current version before submitting another. Use AWS Health for account-level lifecycle notices and the cluster's update history for evidence about that specific cluster. <a href="https://docs.aws.amazon.com/eks/latest/userguide/update-cluster.html">AWS EKS upgrade procedure</a>.</p>
+<p>Check what moved on the data plane. Plan managed node group and self-managed node updates as separate operations. EKS Auto Mode progressively updates the nodes it manages, and you should still verify that replacements join and pods reschedule. Check Fargate pods for older node versions and redeploy them where required. Verify compatibility and update cluster add-ons such as CoreDNS, VPC CNI, and kube-proxy using the appropriate AWS or upstream path for your installation. Include autoscalers, ingress controllers, admission policies, and storage controllers in that inventory. <a href="https://docs.aws.amazon.com/eks/latest/userguide/update-cluster.html">AWS data-plane upgrade guidance</a> · <a href="https://docs.aws.amazon.com/eks/latest/userguide/updating-an-add-on.html">AWS EKS add-on updates</a>.</p>
+<p>Verify that a new pod can schedule, resolve DNS, reach an expected dependency, obtain its intended identity, and mount a volume if applicable. Exercise a deployment and an ingress request from the same network clients use. Compare request errors, latency, pending pods, and controller errors with your recorded baseline. A successful EKS update record confirms the service operation. Your application checks determine whether to advance the next production wave. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html">AWS cluster upgrade best practices</a>.</p>
+
+<h3>Reconcile estimated fees against AWS billing records</h3>
+<p>In AWS Billing, select the period covering the cutoff and filter or group by service, linked account, Region, and usage type as available. Start with the usage interval and quantity associated with EKS version support. Compare the billed standard and extended amounts with your split of cluster-hours. For short cutoff windows, use appropriately granular usage data if available. If the data only shows aggregates, reconcile by account and Region and use the inventory and update records to allocate the remaining differences. Billing data can arrive after the change, so keep a follow-up open until the relevant usage is available. <a href="https://docs.aws.amazon.com/cost-management/latest/userguide/ce-services-hourly.html">AWS Cost Explorer hourly data</a> · <a href="https://docs.aws.amazon.com/cur/latest/userguide/what-is-cur.html">AWS Cost and Usage Reports</a>.</p>
+<p>Check three causes first if the amount is higher than the estimate. A cluster may have used <code>EXTENDED</code> in an account the inventory missed. An upgrade may have finished later than the change calendar said. The new version may itself have been in extended support. Match each difference to a UTC interval and the relevant account or cluster wherever the evidence permits. Escalate a mismatch with the invoice period, usage type, cluster ARN, support-period observation, and update completion evidence.</p>
+<p class="notice"><strong>Use the AWS invoice for actual charges.</strong> These USD estimates cover the cluster support fee before account-specific adjustments, taxes, and currency conversion. Retain the supplier invoice and usage evidence and consult your finance team or local authority for applicable records and tax treatment.</p>
+</section>
+
+<!-- EMFLS_REPORT_SLOT_2_START -->
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_SLOT_2_END -->
+<section class="section" id="faq" aria-labelledby="faq-heading">
+<h2 id="faq-heading">Frequently asked questions</h2>
+<h3>When did the higher rate start for EKS 1.34?</h3>
+<p>Extended-support billing for eligible 1.34 clusters started at 00:00 UTC on December 2, 2026. That was 4:00 p.m. PST on December 1 and 9:00 a.m. KST on December 2. The upgrade policy determines whether a cluster enters extended support.</p>
+<h3>Does setting EXTENDED immediately increase the cluster fee to $0.60 per hour?</h3>
+<p>A cluster still in standard support costs $0.10 per cluster-hour with either policy. The $0.60 total rate applies when the cluster actually enters extended support. That total includes the $0.10 base rate and the $0.50 premium.</p>
+<h3>Can I switch to STANDARD to stop paying for extended support today?</h3>
+<p>AWS only allows you to disable extended support while the cluster runs a version in standard support. If your cluster is already paying the extended rate for 1.34, upgrade it to a version currently in standard support, then verify the cluster version, support period, and billing usage.</p>
+<h3>Does STANDARD give me a scheduled upgrade window?</h3>
+<p>STANDARD makes your cluster eligible for an automatic control-plane upgrade at the end of standard support. Use the cutoff as an eligibility boundary and check AWS Health and the cluster update history for account-specific evidence. Schedule a proactive upgrade if you need control over the maintenance window.</p>
+<h3>What still needs attention after AWS upgrades my control plane?</h3>
+<p>Verify your live control-plane version and check add-ons, node versions, and application health. EKS Auto Mode can roll its managed nodes, while managed node groups and self-managed nodes need their own upgrade plan. Check Fargate workloads and replace older pods where needed. Test DNS, traffic, storage, and identity before closing the change.</p>
+</section>
+
+<section class="info-bottom" aria-labelledby="sources" style="overflow-wrap:anywhere;">
+<h2 id="sources">Official references</h2>
+<p>For support milestones, fees, and changes to an existing cluster, consult <a href="https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html">the EKS version lifecycle</a>, <a href="https://aws.amazon.com/eks/pricing/">Amazon EKS pricing</a>, and <a href="https://docs.aws.amazon.com/eks/latest/userguide/view-upgrade-policy.html">the cluster upgrade policy documentation</a>. Record target-version status and the UTC date of your check in the change ticket.</p>
+<p>For accounting records and tax invoice requirements in your jurisdiction, consult <a href="https://www.irs.gov/businesses/small-businesses-self-employed/recordkeeping">IRS recordkeeping guidance (United States)</a>, <a href="https://www.gov.uk/charge-reclaim-record-vat/keeping-vat-records">HMRC VAT records (United Kingdom)</a>, <a href="https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/record-keeping-for-business/overview-of-record-keeping-rules-for-business">ATO business recordkeeping (Australia)</a>, or <a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/calculate-prepare-report/gst-hst-records-keep.html">CRA GST/HST records (Canada)</a>.</p>
+</section>
+</div>
+<!-- EMFLS_REPORT_MULTIPLEX_START -->
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205" data-ad-format="autorelaxed"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_MULTIPLEX_END -->
+</article>
+<footer class="site-footer"><a href="/kor/privacy-policy.html">Privacy Policy</a></footer>
+</main>
+</body>
+</html>

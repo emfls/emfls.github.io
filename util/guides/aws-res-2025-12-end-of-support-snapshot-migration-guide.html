@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AWS Research and Engineering Studio (RES) 2025.12 End of Support (Dec 31, 2026) &amp;: Rules, Worked Examples &amp; Guide</title>
+<meta name="description" content="Look up exact AWS RES end-of-support dates and plan a major upgrade. Check what a configuration snapshot carries and what VDI sessions, EFS and FSx need se">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0d1117">
+<link rel="canonical" href="https://emfls.github.io/util/guides/aws-res-2025-12-end-of-support-snapshot-migration-guide.html">
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AWS Research and Engineering Studio (RES) 2025.12 End of Support (Dec 31, 2026) &amp;: Rules, Worked Examples &amp; Guide">
+<meta property="og:description" content="Look up exact AWS RES end-of-support dates and plan a major upgrade. Check what a configuration snapshot carries and what VDI sessions, EFS and FSx need se">
+<meta property="og:url" content="https://emfls.github.io/util/guides/aws-res-2025-12-end-of-support-snapshot-migration-guide.html">
+<meta property="og:site_name" content="emfls">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="AWS Research and Engineering Studio (RES) 2025.12 End of Support (Dec 31, 2026) &amp;: Rules, Worked Examples &amp; Guide">
+<meta name="twitter:description" content="Look up exact AWS RES end-of-support dates and plan a major upgrade. Check what a configuration snapshot carries and what VDI sessions, EFS and FSx need se">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"AWS Research and Engineering Studio (RES) 2025.12 End of Support (Dec 31, 2026) &: Rules, Worked Examples & Guide","description":"Look up exact AWS RES end-of-support dates and plan a major upgrade. Check what a configuration snapshot carries and what VDI sessions, EFS and FSx need se","url":"https://emfls.github.io/util/guides/aws-res-2025-12-end-of-support-snapshot-migration-guide.html","mainEntityOfPage":"https://emfls.github.io/util/guides/aws-res-2025-12-end-of-support-snapshot-migration-guide.html","inLanguage":"en","datePublished":"2026-12-04","dateModified":"2026-12-04","author":{"@type":"Organization","name":"emfls","url":"https://emfls.github.io"},"publisher":{"@type":"Organization","name":"emfls","url":"https://emfls.github.io"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When does AWS support end for RES 2025.12.x?","acceptedAnswer":{"@type":"Answer","text":"AWS lists December 31, 2026 as the end of support life for the entire 2025.12.x family. Changing the patch number does not change that date. AWS says existing deployments continue running in customer accounts after support ends."}},{"@type":"Question","name":"Can I update 2025.12.x to 2026.09 in place?","acceptedAnswer":{"@type":"Answer","text":"Moving from 2025.12 to 2026.09 crosses release families. Deploy a new RES environment, apply a completed configuration snapshot, and validate the target before moving users. Check AWS update instructions for your exact source and target versions, including any patch exceptions."}},{"@type":"Question","name":"Will the snapshot bring back running, stopped, or disconnected desktops?","acceptedAnswer":{"@type":"Answer","text":"RES does not replicate user sessions. Recreate the desktops users still need, have users save work to verified persistent storage, and make a separate plan for needed files on session disks, unsaved work, and running jobs."}},{"@type":"Question","name":"Why is a project visible while its file system is missing?","acceptedAnswer":{"@type":"Answer","text":"RES can import a project without a dependency that the target cannot use. Compare the apply results and cluster-manager logs with the source inventory. Check the target file system ID, network reachability, project association, and permissions, then mount and test it from a new VDI."}},{"@type":"Question","name":"How much supported time does the final release buy?","acceptedAnswer":{"@type":"Answer","text":"AWS lists September 30, 2027 for 2026.09.x, 273 calendar days after the 2025.12.x deadline. That is the gap between the two deadlines. The remaining runway from your own cutover date is shorter if you cut over after December 31, 2026."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://emfls.github.io/"},{"@type":"ListItem","position":2,"name":"Tools & Guides","item":"https://emfls.github.io/util/"},{"@type":"ListItem","position":3,"name":"2026–27 Guides","item":"https://emfls.github.io/util/"},{"@type":"ListItem","position":4,"name":"AWS Research and Engineering Studio (RES) 2025.12 End of Support (Dec 31, 2026) &: Rules, Worked Examples & Guide","item":"https://emfls.github.io/util/guides/aws-res-2025-12-end-of-support-snapshot-migration-guide.html"}]}]}</script>
+<script>if(!['127.0.0.1','localhost',''].includes(location.hostname)){let ga=document.createElement('script');ga.async=true;ga.src='https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B';document.head.appendChild(ga);window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-QP5Q67GE5B');}</script>
+<script>if(!['127.0.0.1','localhost',''].includes(location.hostname)){var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';document.head.appendChild(s);}</script>
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--surface:#161b22;--surface2:#1c2430;--border:#30363d;--text:#e6edf3;--muted:#abb6c3;--accent:#79c0ff;--soft:#c8b6ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;line-height:1.8;word-break:keep-all}
+a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+.skip{position:absolute;left:-9999px;top:4px;z-index:1000;padding:8px 16px;background:white;color:black}.skip:focus{left:4px}
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px max(18px,calc((100vw - 900px)/2));background:linear-gradient(90deg,#4e54c8,#8f94fb);border-bottom:1px solid #6867cc}
+.brand{color:white;text-decoration:none;font-size:1.14rem;font-weight:850;letter-spacing:.02em}
+.site-header nav{display:flex;gap:12px}.site-header nav a{color:#fff;text-decoration:none;font-size:.86rem;font-weight:600}
+.site-header nav a:hover{text-decoration:underline}
+.shell{max-width:900px;margin:auto;padding:20px 18px 70px}
+.breadcrumb{font-size:.81rem;color:var(--muted);margin:3px 0 18px}.breadcrumb a{color:#d4deff;text-decoration:none}
+.hero{position:relative;overflow:hidden;border:1px solid #47577b;border-radius:18px;padding:42px 32px;background:linear-gradient(135deg,#122140,#172c53 52%,#302754 100%);box-shadow:0 15px 40px #0003}
+.hero:after{content:"";position:absolute;right:-80px;top:-100px;width:310px;height:310px;border-radius:50%;background:radial-gradient(circle,#9b8bff27,transparent 70%);pointer-events:none}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #8092e05c;background:#ffffff12;border-radius:99px;padding:4px 13px;color:#e3dcff;font-size:.79rem;font-weight:700;margin-bottom:18px}
+.hero h1{font-weight:850;line-height:1.42;letter-spacing:-.037em;font-size:clamp(1.55rem,4vw,2.25rem);margin:0 0 16px;position:relative;z-index:1;overflow-wrap:anywhere}
+.hero .deck{font-size:.99rem;color:#e2e7f5;max-width:680px;margin:0 0 15px}
+.hero-meta{font-size:.82rem;color:#c8d2e5;display:flex;flex-wrap:wrap;gap:6px 18px}
+.highlight-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0 20px}
+.highlight{padding:17px 16px;border:1px solid var(--border);background:var(--surface);border-radius:13px}
+.highlight .value{display:block;color:#d6caff;font-size:1.12rem;font-weight:800;line-height:1.45}
+.highlight .label{display:block;color:var(--muted);font-size:.76rem;margin-top:5px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.contents,.section,.intro,.info-bottom{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:24px 27px;box-shadow:0 3px 15px #0002}
+.contents h2,.info-bottom h2{font-size:1.02rem;color:#d4c5ff;margin:0 0 12px}
+.contents ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 25px;margin:0;padding-left:19px}
+.contents li{font-size:.86rem;line-height:1.6;padding:3px 0}
+.contents a{color:#d3ddec;text-decoration:none}.contents a:hover{text-decoration:underline}
+.intro{border-left:4px solid #7e96e4;background:linear-gradient(125deg,#1a2335,var(--surface));}
+.section h2{font-size:1.32rem;line-height:1.5;margin:0 0 17px;color:#d4c5ff;letter-spacing:-.022em;border-bottom:1px solid #354052;padding-bottom:12px;scroll-margin-top:20px}
+.section h3{font-size:1.045rem;margin:23px 0 8px;color:#c3dcff;scroll-margin-top:20px}
+.section p,.intro p{font-size:.955rem;margin:0 0 14px;color:#d9e0e8;line-height:1.85}
+.section p:last-child,.intro p:last-child{margin-bottom:0}
+.section strong,.intro strong{color:#fff;font-weight:750}
+.section li,.intro li{font-size:.94rem;line-height:1.8;margin:5px 0;color:#d8e0e8}
+.section ul,.section ol,.intro ul,.intro ol{padding-left:22px;margin:12px 0 20px}
+.section blockquote{margin:16px 0;padding:13px 17px;border-left:3px solid #a18cff;background:#252440;border-radius:0 8px 8px 0}
+.section a{overflow-wrap:anywhere}
+.section hr{border:0;border-top:1px solid var(--border);margin:24px 0}
+.section ul,.section ol{background:#1c2430;border-radius:9px;padding:12px 20px 12px 37px;border:1px solid #28384b}
+.notion-code{max-width:100%;overflow-x:auto;white-space:pre;tab-size:2;margin:14px 0 9px;padding:14px 16px;border:1px solid #34465f;border-radius:9px;background:#141d2c;color:#e7efff;font-size:.88rem;line-height:1.65}
+.notion-code code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.section .notion-code-caption,.intro .notion-code-caption{margin:0 0 17px;color:#aebdd5;font-size:.82rem}
+.details-table{overflow-x:auto}
+.section table{border-collapse:collapse;width:100%;min-width:500px;margin:14px 0}
+.section th,.section td{padding:12px;text-align:left;border-bottom:1px solid var(--border);font-size:.89rem}
+.section th{background:#202a3c;color:#d3caff}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:11px 17px;border-radius:10px;background:#254975;color:white;text-decoration:none;font-size:.9rem;font-weight:700;border:1px solid #4e75a9}
+.cta:hover{background:#305989}
+.notice{border-left:4px solid #57b59b;padding:13px 16px;background:#122e2b;border-radius:4px 9px 9px 4px;color:#cfe6dd;font-size:.88rem;margin:16px 0}
+.info-bottom p{font-size:.87rem;color:var(--muted);margin:0 0 10px}
+.pills{display:flex;gap:9px;flex-wrap:wrap}.pills a{display:inline-block;border:1px solid #45516c;border-radius:99px;padding:6px 13px;text-decoration:none;color:#d5e3ff;font-size:.84rem}
+.site-footer{font-size:.8rem;color:#9ba9b8;text-align:center;margin-top:24px;padding-top:24px;border-top:1px solid var(--border)}
+.adsbygoogle,div[id^="aswift_"]{max-width:100%!important;overflow:hidden}
+@media(max-width:650px){.shell{padding:14px 12px 45px}.site-header{padding:14px}.hero{padding:29px 20px}.hero h1{font-size:1.58rem}.highlight-row{gap:7px}.highlight{padding:13px 9px}.highlight .value{font-size:.92rem}.highlight .label{font-size:.7rem}.contents,.section,.intro,.info-bottom{padding:19px 17px}.contents ol{grid-template-columns:1fr}.section h2{font-size:1.18rem}.site-header nav{gap:9px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.quick-diagnosis{min-width:0;max-width:100%;overflow-wrap:anywhere;border-left:4px solid var(--accent);background:#152235;margin:18px 0}
+.quick-diagnosis ul{margin-bottom:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="/">emfls</a><nav aria-label="Main navigation"><a href="/util/">Tools &amp; Guides</a></nav></header>
+<main class="shell" id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/util/">Tools &amp; Guides</a> › <a href="/util/">2026–27 Guides</a></nav>
+<article>
+<header class="hero">
+<h1>AWS Research and Engineering Studio (RES) 2025.12 End of Support (Dec 31, 2026) &amp;: Rules, Worked Examples &amp; Guide</h1>
+<p class="deck">AWS support for 2025.12.x ends December 31, 2026. For a major upgrade, use a configuration snapshot to bring RES settings into a new environment. Plan separately for virtual desktops, users’ files, and the storage services those desktops mount.</p>
+<div class="hero-meta"><span>Updated <time datetime="2026-12-04">December 4, 2026</time></span><span>By emfls</span></div>
+</header>
+<section class="section quick-diagnosis" aria-labelledby="quick">
+<h2 id="quick">Check your release and migration plan</h2>
+<ul>
+<li><strong>Confirm the installed release.</strong> Record the version from the primary RES CloudFormation stack template and keep the patch number for the migration runbook. The support deadline is set by the year and month of the release. A 2025.12 patch shares the <strong>December 31, 2026</strong> deadline.</li>
+<li><strong>Check the upgrade path.</strong> If the target is 2026.09, build a new environment and rehearse the snapshot import before moving users. A same-family patch may use an in-place update when AWS documents that path for the exact versions.</li>
+<li><strong>Count sessions and identify storage.</strong> List desktops to recreate, local files to save, and each EFS or FSx file system to reuse or restore. Assign an owner to test login, mounts, and representative workloads on the new environment.</li>
+</ul>
+<h3>Put three dates in the change request</h3>
+<p>Record the source release’s support deadline, the last viable production cutover date, and the target release’s support deadline. Choose the last viable cutover by working backward from the source deadline and your own change freeze. Leave time for a second window if the first one is lost. For example, if your only available windows are December 18 and December 28, the first leaves the second as a fallback. Waiting until December 28 leaves three calendar days before December 31 and may leave you with no staffed window in that interval.</p>
+<h3>Check for work that could block either window</h3>
+<p>Ask each project owner for the date their current jobs can finish or checkpoint and the location where their latest results are stored. Ask the storage owner whether the target can use the same file system, when a recent recovery point can be tested, and who can grant access to it. A research run that cannot stop before the last staffed window is a scheduling decision for the workload owner. A file system with no verified restore or mounting path is a dependency to resolve before users move.</p>
+<p class="notice">Use the checker’s deadline to schedule the change. Use a rehearsal with your own identity, desktops, and storage to confirm that the window is long enough.</p>
+</section>
+<!-- EMFLS_REPORT_SLOT_1_START -->
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_SLOT_1_END -->
+<!-- EMFLS_REPORT_CALC_BRIDGE_START -->
+<nav class="emfls-report-calc-bridge" aria-label="Companion calculator" style="box-sizing:border-box;width:100%;max-width:100%;margin:22px auto 26px;padding:15px 16px;border:1px solid #30363d;border-inline-start:4px solid #2563eb;border-radius:12px;background:#161b22;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#e6edf3;margin:0 0 3px;line-height:1.4;">Check your RES release</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#9ba9b8;line-height:1.45;">Look up the support deadline and identify which migration tasks your environment needs.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/aws-res-2025-12-end-of-support-snapshot-migration-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">AWS Research and Engineering Studio (RES) 2025.12 End of Support (Dec 31, 2026) &amp; Snapshot Migration Checker &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_REPORT_CALC_BRIDGE_END -->
+<nav class="contents" aria-label="Contents">
+<h2>Contents</h2>
+<ol>
+<li><a href="#quick">Check your release and migration plan</a></li>
+<li><a href="#dates">AWS RES end-of-support dates</a></li>
+<li><a href="#migration">What moves in a major RES upgrade</a></li>
+<li><a href="#runbook">Snapshot, storage, and cutover runbook</a></li>
+<li><a href="#scenarios">Worked scenarios</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+</ol>
+</nav>
+<div class="layout">
+<section class="section" aria-labelledby="dates">
+<h2 id="dates">AWS RES end-of-support dates</h2>
+<p>In AWS release names, <code>YYYY.MM</code> identifies the family and any additional component identifies a patch. Start with the family and read its <strong>published</strong> End of Support Life (EOSL) date. The general rule points to the end of the release month one year later, but the AWS table explicitly lists March 30 for the two March families below. Use those listed dates for planning. <a href="https://docs.aws.amazon.com/res/latest/ug/support-policy.html">AWS RES support policy</a></p>
+<div class="details-table" role="region" aria-label="AWS RES release deadline table" tabindex="0">
+<table>
+<caption>Published end-of-support dates by AWS RES release family</caption>
+<thead><tr><th scope="col">Release family</th><th scope="col">End of support life</th><th scope="col">Position on December 4, 2026</th></tr></thead>
+<tbody>
+<tr><th scope="row">2023.11.x</th><td>November 30, 2024</td><td>Past deadline</td></tr>
+<tr><th scope="row">2024.01.x</th><td>January 31, 2025</td><td>Past deadline</td></tr>
+<tr><th scope="row">2024.04.x</th><td>April 30, 2025</td><td>Past deadline</td></tr>
+<tr><th scope="row">2024.06.x</th><td>June 30, 2025</td><td>Past deadline</td></tr>
+<tr><th scope="row">2024.08.x</th><td>August 31, 2025</td><td>Past deadline</td></tr>
+<tr><th scope="row">2024.10.x</th><td>October 31, 2025</td><td>Past deadline</td></tr>
+<tr><th scope="row">2024.12.x</th><td>December 31, 2025</td><td>Past deadline</td></tr>
+<tr><th scope="row">2025.03.x</th><td>March 30, 2026</td><td>Past deadline</td></tr>
+<tr><th scope="row">2025.06.x</th><td>June 30, 2026</td><td>Past deadline</td></tr>
+<tr><th scope="row">2025.09.x</th><td>September 30, 2026</td><td>Past deadline</td></tr>
+<tr><th scope="row">2025.12.x</th><td><strong>December 31, 2026</strong></td><td>27 calendar days until deadline</td></tr>
+<tr><th scope="row">2026.03.x</th><td>March 30, 2027</td><td>Supported through listed date</td></tr>
+<tr><th scope="row">2026.06.x</th><td>June 30, 2027</td><td>Supported through listed date</td></tr>
+<tr><th scope="row">2026.09.x</th><td>September 30, 2027</td><td>Final release family</td></tr>
+</tbody>
+</table>
+</div>
+<h3>What changes when support ends</h3>
+<p>AWS says existing RES deployments run in the customer’s account and continue running after EOSL. AWS stops providing RES support and maintenance for the expired release. Standard charges for the underlying resources can continue, and you remain responsible for patching your infrastructure and VDI hosts. EC2, EFS, FSx, AWS Directory Service, and Amazon DCV have their own service lifecycles. <a href="https://docs.aws.amazon.com/res/latest/ug/res-end-of-support.html">AWS RES end-of-support announcement</a></p>
+<h3>What a move to 2026.09 buys</h3>
+<p>AWS identifies 2026.09 as the final RES release and September 30, 2027 as its support deadline. Use that date to schedule a longer-term decision. Existing users can plan for self-managed or partner-supported RES, or evaluate a replacement against their login, GPU desktop, project isolation, workload, and storage needs. A RES configuration snapshot is for applying settings to another RES environment. Plan configuration and data mapping separately if you choose a different product. <a href="https://docs.aws.amazon.com/res/latest/ug/res-end-of-support.html">AWS transition options</a></p>
+</section>
+
+<section class="section" aria-labelledby="migration">
+<h2 id="migration">What moves in a major RES upgrade</h2>
+<p>For a new release family, export a configuration snapshot, deploy the new RES environment, apply the snapshot, and verify the result. For a patch within the same family, AWS may allow a CloudFormation stack update. Check the documentation for the exact pair before choosing a maintenance window. For example, AWS explicitly uses the major-update procedure for the move from <code>2025.06</code> to <code>2025.06.01</code>. <a href="https://docs.aws.amazon.com/res/latest/ug/update-the-product.html">AWS RES update instructions</a></p>
+<div class="details-table" role="region" aria-label="Snapshot and migration comparison table" tabindex="0">
+<table>
+<caption>What to import and how to verify the result</caption>
+<thead><tr><th scope="col">Item</th><th scope="col">Configuration snapshot</th><th scope="col">What to check on the target</th></tr></thead>
+<tbody>
+<tr><th scope="row">Projects and user permissions</th><td>Imports supported project and permission records.</td><td>Compare membership and project access. Test an authorized user and a user outside the group. Verify the directory and identity provider separately.</td></tr>
+<tr><th scope="row">Software stacks and permission profiles</th><td>Imports definitions where the required resources are available.</td><td>Confirm image access and compatibility, attached permissions, launch options, licensing, and any startup scripts or automation.</td></tr>
+<tr><th scope="row">File system registrations and project associations</th><td>Can import RES configuration for available resources and their associations.</td><td>Confirm the resource ID, mount path, project mapping, and user access from a new desktop. A replacement file system can require a new association.</td></tr>
+<tr><th scope="row">VDI sessions and instance-local state</th><td>Sessions are excluded.</td><td>Launch fresh sessions. Save local files and checkpoint running jobs before the window. Test the saved artifacts and app startup on the target.</td></tr>
+<tr><th scope="row">EFS and FSx file contents</th><td>Files require their own protection and migration plan.</td><td>Reattach compatible storage, restore a recovery point, or copy to approved storage. Check sample content, access, and a write followed by a reconnect.</td></tr>
+<tr><th scope="row">Deployment dependencies</th><td>Imported records can reference dependencies in the target.</td><td>Check VPC and subnet placement, identity and DNS, S3 and KMS access, quotas, and the stack outputs you use for sign-in or automation.</td></tr>
+</tbody>
+</table>
+</div>
+<h3>How the import handles duplicates and unavailable dependencies</h3>
+<p>A matching record can be skipped. A similar record with a conflicting definition can be created under a new name that includes the source version and apply ID. When a referenced resource is unavailable to the target, RES can skip that record or create the parent without the missing association. For each critical project, compare the imported record and its dependencies against your inventory before interpreting the import status. Check the target’s cluster-manager CloudWatch logs for the <code>[apply snapshot]</code> tag. <a href="https://docs.aws.amazon.com/res/latest/ug/apply-snapshot.html">AWS snapshot import behavior and logs</a></p>
+<p class="notice"><strong>Test effective access.</strong> A project, software stack, or mapping shown in the target console is a configuration result. A standard user launching a new session, opening the correct mounted data, and running a representative workload is the acceptance test.</p>
+</section>
+
+<section class="section" aria-labelledby="runbook">
+<h2 id="runbook">Snapshot, storage, and cutover runbook</h2>
+<h3>1. Inventory the source and select a pilot</h3>
+<p>Record the source and target family, account, Region, VPC, subnets, directory, identity provider, and RES stack names. For each project, capture group mappings, stack or image references, mount paths, file system IDs, and whether any data lives only on VDI disks. Ask workload owners which jobs can stop, which can checkpoint, and which must finish first. Include at least one pilot for each important operating system, software stack, and storage protocol. Keep operational credentials out of the shared runbook.</p>
+<p>Read the target release notes against your automation. For example, AWS documents a transition to serverless session management and the removal of legacy controller APIs in 2026.09. Test any internal scripts or integrations your team uses to create, delete, or track sessions. Confirm quotas and availability for the instance families your researchers expect to launch. <a href="https://docs.aws.amazon.com/res/latest/ug/revisions.html">AWS RES release notes</a></p>
+<h3>2. Export and rehearse the configuration snapshot</h3>
+<ol>
+<li>Prepare a private S3 bucket with versioning and server access logging as AWS describes. Follow the release instructions for the write permissions of the source RES role and the read permissions of the target RES role. For customer-managed encryption, confirm that the appropriate roles can use the key. Record the retention owner and check the bucket’s lifecycle before scheduling the rehearsal.</li>
+<li>In the source Snapshot management screen, create a snapshot under a distinguishable S3 path and wait for <code>COMPLETED</code>. Record the source version, capture time, bucket path, and reported status. Keep a separate copy of your inventory so you can see what is missing after import.</li>
+<li>Deploy the target release using the documented installation inputs. Test administrator access before importing. In the target, choose <strong>Apply snapshot</strong>, enter the bucket and path, and record the apply result. Inspect the logs and reconcile skipped, renamed, and partially imported records before retrying.</li>
+<li>Decide how to handle source changes between rehearsal and cutover. Freeze configuration edits for the final export or record and replay approved changes. If applying a final snapshot over a pilot import, rehearse how duplicate and conflicting records will be resolved. Use a fresh target if required by your tested procedure.</li>
+</ol>
+<p><a href="https://docs.aws.amazon.com/res/latest/ug/create-snapshot.html">AWS instructions to create a snapshot</a> · <a href="https://docs.aws.amazon.com/res/latest/ug/apply-snapshot.html">AWS instructions to apply a snapshot</a></p>
+<h3>3. Choose a storage path for each EFS or FSx resource</h3>
+<p><strong>Reuse the existing file system</strong> when the target meets the AWS onboarding requirements and the resource will remain available after the old stack is removed. AWS’s RES onboarding instructions require the file system to share the VPC and at least one RES subnet. Check the security groups and test from the target VDI network. If both environments can reach the same data during the pilot, control who can write so a test cannot overwrite production files. <a href="https://docs.aws.amazon.com/res/latest/ug/onboard-file-system.html">AWS RES file system onboarding requirements</a></p>
+<p><strong>Restore or copy to a new file system</strong> when isolation, topology, or ownership requires a new resource. Record the destination ID, expected paths, encryption and network settings, and how changes made after the initial transfer will be reconciled. AWS Backup puts a full EFS restore under a recovery subdirectory. Verify the path your VDI users will see and stage the recovered files before opening access. FSx restore options depend on the FSx variant and deployment type. For instance, confirm whether the specific Lustre deployment is eligible for the planned backup operation, or whether ONTAP volume restore fits your destination. <a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/restoring-efs.html">AWS Backup EFS restore</a> · <a href="https://docs.aws.amazon.com/aws-backup/latest/devguide/restoring-fsx.html">AWS Backup FSx restore</a></p>
+<p>If the mount is for RES project home directories, verify the intended home file system during project creation or migration and test with an ordinary user. AWS documents onboarding a project home file system at <code>/home</code> and says the home file system choice made when creating a project cannot be edited afterwards. For NFS, verify ownership and permissions using expected user and group IDs. For an SMB-based workflow, test directory identity and share access with both an allowed user and a user who should be denied. <a href="https://docs.aws.amazon.com/res/latest/ug/onboard-file-system.html">AWS guidance for project home directories</a> · <a href="https://docs.aws.amazon.com/res/latest/ug/res-troubleshooting-issue-runbooks.html">AWS RES troubleshooting runbooks</a></p>
+<h3>4. Confirm that desktop users can resume work</h3>
+<p>Ask users to close applications cleanly, checkpoint long jobs, and verify saved files on persistent storage before old sessions are stopped or retired. Inventory disconnected and stopped sessions too, since users may still expect to retrieve files. When local volume recovery is necessary, confirm its owner, retention behavior, and approved capture method before deleting the session. Test recovered outputs with the application that created them. During the pilot, have ordinary users launch a fresh VDI, reconnect after signing out, and verify both their own data and the project files they should be allowed to use.</p>
+<h3>5. Set a cutover deadline and a rollback trigger</h3>
+<p>Write down the maximum acceptable outage and the maximum acceptable loss of recent changes. Record how long the rehearsal took for the final storage delta, configuration reconciliation, user testing, and rollback. Define the latest time you can decide to roll back and still meet the outage objective. For distinct old and new copies of a file system, decide who freezes new writes, who reconciles them, and which copy is authoritative during a reversal. Redirecting users to the old portal can restore access while leaving newer writes behind, so verify the data handback as part of the rollback exercise. <a href="https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final">NIST contingency planning guidance</a></p>
+<ul>
+<li><strong>Go:</strong> The target passes the required user and admin logins, critical projects and mounts are reconciled, software runs, and the data owner signs off on files and permissions.</li>
+<li><strong>Hold:</strong> A critical dependency is missing, a user sees another project’s data, a home mount resolves to the wrong file system, or the last verified recovery point falls outside the agreed tolerance.</li>
+<li><strong>Roll back:</strong> When the decision cutoff arrives with acceptance tests still failing, follow the rehearsed access and storage handback. Keep the failing import and launch records for troubleshooting.</li>
+</ul>
+<h3>6. Retire the old environment after storage ownership is verified</h3>
+<p>After written acceptance, compare the stack resources against your retained file systems, backups, and shared dependencies. Confirm who owns each retained resource and what happens to it during source deletion. Keep recovery points for the approved period. Then follow the version-specific uninstall instructions and verify whether any retained volumes, snapshots, or other resources still incur charges. Protect critical backups and exercise restoration as part of the recovery plan. <a href="https://docs.aws.amazon.com/res/latest/ug/uninstall-the-product.html">AWS RES uninstall instructions</a> · <a href="https://www.cisa.gov/sites/default/files/2025-03/StopRansomware-Guide%20508.pdf">CISA backup and restoration guidance</a></p>
+</section>
+
+<section class="section" aria-labelledby="scenarios">
+<h2 id="scenarios">Worked scenarios</h2>
+<p>Use the checker to identify each release deadline and which migration tasks apply. The counts and timings below are illustrative inputs for a change plan. Use your own inventory and rehearsal measurements for the live window.</p>
+<h3>2025.12.x with 18 desktops, EFS homes, and one FSx project volume</h3>
+<p>Suppose the release is 2025.12.x and the team checks it on December 4, 2026. The deadline is December 31, so <strong>31 − 4 = 27 calendar days</strong>. A December 18 cutover leaves <strong>13 calendar days</strong> to the source release deadline. The upgrade to 2026.09 is a new installation with a configuration import. If 14 of the 18 desktops belong to active users and the owners confirm the other 4 can be retired once their files are saved, plan to launch <strong>14 new desktops</strong> and transfer zero sessions through the snapshot.</p>
+<p>The two storage checks are independent. If the same EFS home resource and the same FSx volume will stay in service, verify both IDs on target and test access from a pilot before opening the new portal. If either is restored as a new resource, record its new ID and explicitly reconcile the affected project. Fourteen successful desktop launches still leave a failed project mount unresolved.</p>
+<h3>A same-family patch and an already expired release</h3>
+<p>A patch on 2025.12.x can address issues covered by that patch, subject to AWS’s documented procedure. It buys <strong>0 additional calendar days</strong> of family support. In a second environment on 2025.09.x, the AWS deadline was September 30, 2026. On December 4 it is <strong>65 calendar days past EOSL</strong> (31 in October, 30 in November, and 4 in December). Check whether the environment is still serving users, protect their files, and prioritize the supported-target migration. The same advice applies even when the expired portal still opens and desktops still launch.</p>
+<h3>Choosing a target runway between 2026.03 and 2026.09</h3>
+<p>From December 4, 2026, the listed March 30, 2027 deadline is <strong>116 calendar days away</strong>, while September 30, 2027 is <strong>300 calendar days away</strong>. The difference is <strong>184 days</strong>. Planning on March 31 from the general month-end wording would give the first target a day too many. Recheck both dates in the AWS table, then select the target based on supported runway and proven compatibility. These counts subtract the starting calendar date and make no assumption about a time of day or a support cutoff time zone.</p>
+<h3>FSx restore with a file change after the recovery point</h3>
+<p>Assume the last verified FSx recovery point represents <strong>08:00</strong> and writers stop at <strong>11:30</strong>. If you restore only that point, the unprotected interval at cutover is <strong>3 hours 30 minutes</strong>. Against a 1-hour recovery point objective, that is <strong>2 hours 30 minutes</strong> outside tolerance. Before opening the target, establish a later verified recovery point or use a tested final copy that includes the required changes. A successful RES settings import says nothing about whether the 11:00 edits exist on the restored volume. Verify those files and their permissions on the new desktop.</p>
+<h3>Use rehearsal timings to set the rollback decision</h3>
+<p>Suppose a rehearsal takes <strong>35 minutes</strong> to finish the storage delta, <strong>20 minutes</strong> to reconcile the final configuration, and <strong>25 minutes</strong> for acceptance tests. If the steps run in sequence, they take <strong>80 minutes</strong>. A two-hour window leaves <strong>40 minutes</strong>. If tested rollback takes 30 minutes, the latest decision is at minute <strong>90</strong>, leaving only <strong>10 minutes</strong> of slack after the expected test finish. If the first steps run late or storage integrity is still uncertain at that cutoff, use the agreed rollback path while there is time to complete it.</p>
+</section>
+<!-- EMFLS_REPORT_SLOT_2_START -->
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_SLOT_2_END -->
+<section class="section" aria-labelledby="faq">
+<h2 id="faq">Frequently asked questions</h2>
+<h3>When does AWS support end for RES 2025.12.x?</h3>
+<p>AWS lists December 31, 2026 as the end of support life for the entire 2025.12.x family. Changing the patch number does not change that date. AWS says existing deployments continue running in customer accounts after support ends.</p>
+<h3>Can I update 2025.12.x to 2026.09 in place?</h3>
+<p>Moving from 2025.12 to 2026.09 crosses release families. Deploy a new RES environment, apply a completed configuration snapshot, and validate the target before moving users. Check AWS update instructions for your exact source and target versions, including any patch exceptions.</p>
+<h3>Will the snapshot bring back running, stopped, or disconnected desktops?</h3>
+<p>RES does not replicate user sessions. Recreate the desktops users still need, have users save work to verified persistent storage, and make a separate plan for needed files on session disks, unsaved work, and running jobs.</p>
+<h3>Why is a project visible while its file system is missing?</h3>
+<p>RES can import a project without a dependency that the target cannot use. Compare the apply results and cluster-manager logs with the source inventory. Check the target file system ID, network reachability, project association, and permissions, then mount and test it from a new VDI.</p>
+<h3>How much supported time does the final release buy?</h3>
+<p>AWS lists September 30, 2027 for 2026.09.x, 273 calendar days after the 2025.12.x deadline. That is the gap between the two deadlines. The remaining runway from your own cutover date is shorter if you cut over after December 31, 2026.</p>
+</section>
+<section class="info-bottom" aria-labelledby="sources">
+<h2 id="sources">Official references and cutover cautions</h2>
+<p>Use the AWS support policy for dates and your target release documentation for exact console and stack steps. Before any change or retirement, have the deployment owner, storage owner, and workload owner approve the tested sequence and retained recovery points. Ask AWS Support about release-specific upgrade or dependency questions while your release is supported.</p>
+<div class="pills">
+<a href="https://docs.aws.amazon.com/res/latest/ug/support-policy.html">AWS support dates</a>
+<a href="https://docs.aws.amazon.com/res/latest/ug/res-end-of-support.html">AWS service milestones</a>
+<a href="https://docs.aws.amazon.com/res/latest/ug/update-the-product.html">AWS version update procedures</a>
+<a href="https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final">NIST recovery planning</a>
+</div>
+</section>
+</div>
+<!-- EMFLS_REPORT_MULTIPLEX_START -->
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205" data-ad-format="autorelaxed"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_MULTIPLEX_END -->
+</article>
+<footer class="site-footer"><a href="/kor/privacy-policy.html">Privacy Policy</a></footer>
+</main>
+</body>
+</html>

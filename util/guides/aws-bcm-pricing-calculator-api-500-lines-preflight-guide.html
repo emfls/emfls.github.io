@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AWS Pricing Calculator API GetUsageLinesEstimatedCost (500-Line &amp; RateType) Preflight: 2026–27 Rules, Worked Examples &amp; Guide</title>
+<meta name="description" content="Validate AWS Pricing Calculator JSON locally. Check the 500-line limit, rateType, required billing fields, and GovCloud or China region exclusions.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0d1117">
+<link rel="canonical" href="https://emfls.github.io/util/guides/aws-bcm-pricing-calculator-api-500-lines-preflight-guide.html">
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AWS Pricing Calculator API GetUsageLinesEstimatedCost (500-Line &amp; RateType) Preflight: 2026–27 Rules, Worked Examples &amp; Guide">
+<meta property="og:description" content="Validate AWS Pricing Calculator JSON locally. Check the 500-line limit, rateType, required billing fields, and GovCloud or China region exclusions.">
+<meta property="og:url" content="https://emfls.github.io/util/guides/aws-bcm-pricing-calculator-api-500-lines-preflight-guide.html">
+<meta property="og:site_name" content="emfls">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="AWS Pricing Calculator API GetUsageLinesEstimatedCost (500-Line &amp; RateType) Preflight: 2026–27 Rules, Worked Examples &amp; Guide">
+<meta name="twitter:description" content="Validate AWS Pricing Calculator JSON locally. Check the 500-line limit, rateType, required billing fields, and GovCloud or China region exclusions.">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"AWS Pricing Calculator API GetUsageLinesEstimatedCost (500-Line & RateType) Preflight: 2026–27 Rules, Worked Examples & Guide","description":"Validate AWS Pricing Calculator JSON locally. Check the 500-line limit, rateType, required billing fields, and GovCloud or China region exclusions.","url":"https://emfls.github.io/util/guides/aws-bcm-pricing-calculator-api-500-lines-preflight-guide.html","mainEntityOfPage":"https://emfls.github.io/util/guides/aws-bcm-pricing-calculator-api-500-lines-preflight-guide.html","inLanguage":"en","author":{"@type":"Organization","name":"emfls","url":"https://emfls.github.io"},"publisher":{"@type":"Organization","name":"emfls","url":"https://emfls.github.io"},"datePublished":"2026-12-04","dateModified":"2026-12-04"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I send 500 lines in one request?","acceptedAnswer":{"@type":"Answer","text":"Yes. Count the objects in usage. AWS accepts 1 through 500 objects per request. For 501 objects, prepare two requests with 500 and 1, preserve line keys, and reconcile both responses before reporting a combined amount."}},{"@type":"Question","name":"Can I omit operation if the source billing row has a blank value?","acceptedAnswer":{"@type":"Answer","text":"Include the operation field. AWS documents a zero-length string as syntactically valid, so preserve an empty string when it is the actual billing value. An omitted field or null is different from an empty string, and AWS still has to match the billing tuple."}},{"@type":"Question","name":"Why did AWS reject a rateType that the checker accepted?","acceptedAnswer":{"@type":"Answer","text":"A spelling check only confirms that the value is in the API enum. The calling account's Pricing Calculator preferences still govern which values it can use. Check GetPreferences for the relevant account category. Bill source accounts using billing transfer can use only BEFORE_DISCOUNTS."}},{"@type":"Question","name":"Does HTTP 200 mean all lines were priced?","acceptedAnswer":{"@type":"Answer","text":"Check errors and match the returned keys against the submitted keys. A successful response can contain both priced and unpriced lines. The totalCost covers priced lines only. Keep the estimate marked partial until you resolve or explicitly account for the missing costs."}},{"@type":"Question","name":"Can I use the USD estimate as the amount payable?","acceptedAnswer":{"@type":"Answer","text":"Use the USD total for the usage scope and rate type you submitted. For payment or tax records, use the actual AWS invoice and confirm the seller, billing currency, tax treatment and any other charges with your billing team."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://emfls.github.io/"},{"@type":"ListItem","position":2,"name":"Tools & Guides","item":"https://emfls.github.io/util/"},{"@type":"ListItem","position":3,"name":"2026–27 Guides","item":"https://emfls.github.io/util/"},{"@type":"ListItem","position":4,"name":"AWS Pricing Calculator API GetUsageLinesEstimatedCost (500-Line & RateType) Preflight: 2026–27 Rules, Worked Examples & Guide","item":"https://emfls.github.io/util/guides/aws-bcm-pricing-calculator-api-500-lines-preflight-guide.html"}]}]}</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-QP5Q67GE5B');</script>
+<script>if(!['127.0.0.1','localhost',''].includes(location.hostname)){var gaScript=document.createElement('script');gaScript.async=true;gaScript.src='https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B';document.head.appendChild(gaScript);}</script>
+<script>if(!['127.0.0.1','localhost',''].includes(location.hostname)){var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';document.head.appendChild(s);}</script>
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--surface:#161b22;--surface2:#1c2430;--border:#30363d;--text:#e6edf3;--muted:#abb6c3;--accent:#79c0ff;--soft:#c8b6ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;line-height:1.8;word-break:keep-all}
+a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+.skip{position:absolute;left:-9999px;top:4px;z-index:1000;padding:8px 16px;background:white;color:black}.skip:focus{left:4px}
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px max(18px,calc((100vw - 900px)/2));background:linear-gradient(90deg,#4e54c8,#8f94fb);border-bottom:1px solid #6867cc}
+.brand{color:white;text-decoration:none;font-size:1.14rem;font-weight:850;letter-spacing:.02em}
+.site-header nav{display:flex;gap:12px}.site-header nav a{color:#fff;text-decoration:none;font-size:.86rem;font-weight:600}
+.site-header nav a:hover{text-decoration:underline}
+.shell{max-width:900px;margin:auto;padding:20px 18px 70px}
+.breadcrumb{font-size:.81rem;color:var(--muted);margin:3px 0 18px}.breadcrumb a{color:#d4deff;text-decoration:none}
+.hero{position:relative;overflow:hidden;border:1px solid #47577b;border-radius:18px;padding:42px 32px;background:linear-gradient(135deg,#122140,#172c53 52%,#302754 100%);box-shadow:0 15px 40px #0003}
+.hero:after{content:"";position:absolute;right:-80px;top:-100px;width:310px;height:310px;border-radius:50%;background:radial-gradient(circle,#9b8bff27,transparent 70%);pointer-events:none}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #8092e05c;background:#ffffff12;border-radius:99px;padding:4px 13px;color:#e3dcff;font-size:.79rem;font-weight:700;margin-bottom:18px}
+.hero h1{font-weight:850;line-height:1.42;letter-spacing:-.037em;font-size:clamp(1.55rem,4vw,2.25rem);margin:0 0 16px;position:relative;z-index:1;overflow-wrap:anywhere}
+.hero .deck{font-size:.99rem;color:#e2e7f5;max-width:680px;margin:0 0 15px}
+.hero-meta{font-size:.82rem;color:#c8d2e5;display:flex;flex-wrap:wrap;gap:6px 18px}
+.highlight-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0 20px}
+.highlight{padding:17px 16px;border:1px solid var(--border);background:var(--surface);border-radius:13px}
+.highlight .value{display:block;color:#d6caff;font-size:1.12rem;font-weight:800;line-height:1.45}
+.highlight .label{display:block;color:var(--muted);font-size:.76rem;margin-top:5px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.contents,.section,.intro,.info-bottom{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:24px 27px;box-shadow:0 3px 15px #0002}
+.contents h2,.info-bottom h2{font-size:1.02rem;color:#d4c5ff;margin:0 0 12px}
+.contents ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 25px;margin:0;padding-left:19px}
+.contents li{font-size:.86rem;line-height:1.6;padding:3px 0}
+.contents a{color:#d3ddec;text-decoration:none}.contents a:hover{text-decoration:underline}
+.intro{border-left:4px solid #7e96e4;background:linear-gradient(125deg,#1a2335,var(--surface));}
+.section h2{font-size:1.32rem;line-height:1.5;margin:0 0 17px;color:#d4c5ff;letter-spacing:-.022em;border-bottom:1px solid #354052;padding-bottom:12px;scroll-margin-top:20px}
+.section h3{font-size:1.045rem;margin:23px 0 8px;color:#c3dcff;scroll-margin-top:20px}
+.section p,.intro p{font-size:.955rem;margin:0 0 14px;color:#d9e0e8;line-height:1.85}
+.section p:last-child,.intro p:last-child{margin-bottom:0}
+.section strong,.intro strong{color:#fff;font-weight:750}
+.section li,.intro li{font-size:.94rem;line-height:1.8;margin:5px 0;color:#d8e0e8}
+.section ul,.section ol,.intro ul,.intro ol{padding-left:22px;margin:12px 0 20px}
+.section blockquote{margin:16px 0;padding:13px 17px;border-left:3px solid #a18cff;background:#252440;border-radius:0 8px 8px 0}
+.section a{overflow-wrap:anywhere}
+.section hr{border:0;border-top:1px solid var(--border);margin:24px 0}
+.section ul,.section ol{background:#1c2430;border-radius:9px;padding:12px 20px 12px 37px;border:1px solid #28384b}
+.notion-code{max-width:100%;overflow-x:auto;white-space:pre;tab-size:2;margin:14px 0 9px;padding:14px 16px;border:1px solid #34465f;border-radius:9px;background:#141d2c;color:#e7efff;font-size:.88rem;line-height:1.65}
+.notion-code code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.section .notion-code-caption,.intro .notion-code-caption{margin:0 0 17px;color:#aebdd5;font-size:.82rem}
+.details-table{overflow-x:auto}
+.section table{border-collapse:collapse;width:100%;min-width:500px;margin:14px 0}
+.section th,.section td{padding:12px;text-align:left;border-bottom:1px solid var(--border);font-size:.89rem}
+.section th{background:#202a3c;color:#d3caff}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:11px 17px;border-radius:10px;background:#254975;color:white;text-decoration:none;font-size:.9rem;font-weight:700;border:1px solid #4e75a9}
+.cta:hover{background:#305989}
+.notice{border-left:4px solid #57b59b;padding:13px 16px;background:#122e2b;border-radius:4px 9px 9px 4px;color:#cfe6dd;font-size:.88rem;margin:16px 0}
+.info-bottom p{font-size:.87rem;color:var(--muted);margin:0 0 10px}
+.pills{display:flex;gap:9px;flex-wrap:wrap}.pills a{display:inline-block;border:1px solid #45516c;border-radius:99px;padding:6px 13px;text-decoration:none;color:#d5e3ff;font-size:.84rem}
+.site-footer{font-size:.8rem;color:#9ba9b8;text-align:center;margin-top:24px;padding-top:24px;border-top:1px solid var(--border)}
+.adsbygoogle,div[id^="aswift_"]{max-width:100%!important;overflow:hidden}
+@media(max-width:650px){.shell{padding:14px 12px 45px}.site-header{padding:14px}.hero{padding:29px 20px}.hero h1{font-size:1.58rem}.highlight-row{gap:7px}.highlight{padding:13px 9px}.highlight .value{font-size:.92rem}.highlight .label{font-size:.7rem}.contents,.section,.intro,.info-bottom{padding:19px 17px}.contents ol{grid-template-columns:1fr}.section h2{font-size:1.18rem}.site-header nav{gap:9px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.quick-diagnosis{min-width:0;max-width:100%;overflow-wrap:anywhere;border-left:4px solid var(--accent);background:#152235;margin:18px 0}
+.quick-diagnosis ul{margin-bottom:0}
+</style>
+<style>
+.section,.info-bottom{min-width:0;overflow-wrap:anywhere}
+.section caption{text-align:left;color:var(--muted);padding-bottom:8px}
+.details-table:focus-visible,.notion-code:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header"><a class="brand" href="/">emfls</a><nav aria-label="Top navigation"><a href="/util/">Tools &amp; Guides</a></nav></header>
+<main class="shell" id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/util/">Tools &amp; Guides</a> › <a href="/util/">2026–27 Guides</a></nav>
+<article>
+<header class="hero">
+<h1>AWS Pricing Calculator API GetUsageLinesEstimatedCost (500-Line &amp; RateType) Preflight: 2026–27 Rules, Worked Examples &amp; Guide</h1>
+<p class="deck">Validate AWS Pricing Calculator JSON locally. Check the 500-line limit, rateType, required billing fields, and GovCloud or China region exclusions.</p>
+<div class="hero-meta"><span>Updated <time datetime="2026-12-04">December 4, 2026</time></span><span>emfls</span></div>
+</header>
+<section class="section quick-diagnosis" aria-labelledby="quick">
+<h2 id="quick">What to check before calling AWS</h2>
+<p>Check a planned AWS workload request before you send it. AWS made this on-demand estimate operation generally available on November 20, 2026. It returns a cost for the submitted usage without saving an estimate. <a href="https://aws.amazon.com/about-aws/whats-new/2026/11/aws-pricing-calculator-api/">AWS launch announcement</a></p>
+<ul>
+<li><strong>1–500 usage lines per request.</strong> Count objects inside <code>usage</code>. Split 501 entries into batches of 500 and 1, and track results for both.</li>
+<li><strong>Pick an allowed rate.</strong> Use an exact <code>rateType</code> value and confirm the account permits it. A bill source account using billing transfer is limited to <code>BEFORE_DISCOUNTS</code>.</li>
+<li><strong>Check the billing fields and Region.</strong> Every line needs <code>key</code>, <code>serviceCode</code>, <code>usageType</code>, <code>operation</code> and <code>amount</code>. AWS excludes GovCloud (US) and China Regions from this operation.</li>
+<li><strong>Review errors before using the total.</strong> A successful response can include unpriced lines. Its USD total covers the lines that AWS priced and excludes taxes.</li>
+</ul>
+</section>
+<!-- EMFLS_REPORT_SLOT_1_START -->
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_SLOT_1_END -->
+
+<!-- EMFLS_REPORT_CALC_BRIDGE_START -->
+<nav class="emfls-report-calc-bridge" aria-label="AWS preflight checker" style="box-sizing:border-box;width:100%;max-width:100%;margin:22px auto 26px;padding:15px 16px;border:1px solid #30363d;border-inline-start:4px solid #2563eb;border-radius:12px;background:#161b22;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#e6edf3;margin:0 0 3px;line-height:1.4;">Check your request JSON locally</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#9ba9b8;line-height:1.45;">Check the usage count, rate type, required billing fields and Region exclusions before calling AWS.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/aws-bcm-pricing-calculator-api-500-lines-preflight-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">AWS Pricing Calculator API GetUsageLinesEstimatedCost (500-Line &amp; RateType) Preflight Checker &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_REPORT_CALC_BRIDGE_END -->
+
+<nav class="contents" aria-label="Contents">
+<h2>Contents</h2>
+<ol>
+<li><a href="#validate">Validate a request</a></li>
+<li><a href="#examples">Worked examples</a></li>
+<li><a href="#scope">Scope and billing</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+</ol>
+</nav>
+<div class="layout">
+<section class="section" id="validate" aria-labelledby="validate-heading">
+<h2 id="validate-heading">Validate a request</h2>
+<h3>Build the request around billing lines</h3>
+<p>Start with a JSON object containing <code>rateType</code> and a <code>usage</code> array. Each array entry describes one billable quantity for one combination of service code, usage type and operation. A single EC2 instance can generate separate meters for compute time, EBS storage and data transfer. Conversely, one compute line can represent multiple identical instances over the same planning period if they share the same billing dimensions and the quantity is expressed in the correct unit. <a href="https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_AWSBCMPricingCalculator_GetUsageLinesEstimatedCost.html">AWS operation reference</a></p>
+<div class="details-table" role="region" aria-labelledby="input-caption" tabindex="0">
+<table>
+<caption id="input-caption">Required values in every usage line</caption>
+<thead><tr><th scope="col">Field</th><th scope="col">Documented constraint</th><th scope="col">Preflight action</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>key</code></th><td>Unique string in the request. Up to 10 ASCII letters or digits. The schema permits length zero.</td><td>Assign a short, nonempty identifier such as <code>L0001</code>. Keep longer inventory IDs in a separate mapping.</td></tr>
+<tr><th scope="row"><code>serviceCode</code></th><td>Required billing string, up to 32 characters.</td><td>Use a billing code such as <code>AmazonEC2</code>. Take it from a matching billing record or service pricing data.</td></tr>
+<tr><th scope="row"><code>usageType</code></th><td>Required billing string, up to 128 characters.</td><td>Preserve the exact meter identifier, including its regional prefix when present. Check the unit of that meter.</td></tr>
+<tr><th scope="row"><code>operation</code></th><td>Required billing string, up to 32 characters.</td><td>Use the matching billing operation. Preserve <code>""</code> when the source provides an actual empty string.</td></tr>
+<tr><th scope="row"><code>amount</code></th><td>Required number, with a minimum of zero.</td><td>Enter a finite JSON number in the billing unit. Use <code>336</code> for 336 hours, with no quotation marks.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The billing strings share the character pattern <code>[-a-zA-Z0-9\.\-_:, \/()]*</code>. A string can satisfy that pattern and still fail the AWS pricing lookup. Required means the field must be present and have the documented type. A missing field, <code>null</code> and an empty string are distinct inputs. When you own the payload generator, use nonempty keys so results are easier to trace through a batch. <a href="https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_AWSBCMPricingCalculator_GetUsageLinesEstimatedCostInput.html">AWS usage-line input constraints</a></p>
+<h3>Copy the billing tuple from a matching source</h3>
+<ol>
+<li><strong>Find representative usage.</strong> In a Cost and Usage Report or CUR 2.0 export, find a usage row for the same service, Region, configuration and billing meter. For a change from Linux to Windows or between instance families, find a matching row for the new configuration.</li>
+<li><strong>Map the fields.</strong> In CUR 2.0, start with <code>line_item_product_code</code>, <code>line_item_usage_type</code> and <code>line_item_operation</code>. Copy them to <code>serviceCode</code>, <code>usageType</code> and <code>operation</code>. Keep the export row reference outside the request so you can resolve a mismatch later.</li>
+<li><strong>Replace historical usage with planned usage.</strong> Confirm the pricing unit first. Calculate hours from the planned schedule. Express storage in the unit for that meter, such as GB-month when applicable. Keep requests, gigabytes and hours on their own lines.</li>
+<li><strong>For a new service, verify the tuple with a small request.</strong> Locate the meter in AWS pricing data for the intended configuration. Submit a representative line and inspect the result's unit before expanding the request to the full workload.</li>
+</ol>
+<p>Look up AWS's definitions before mapping columns from a different export format. When a data source contains tax, credits or commitment fees, use matching usage entries to identify the billing fields. <a href="https://docs.aws.amazon.com/cur/latest/userguide/table-dictionary-cur2-line-item.html">CUR 2.0 line-item columns</a> · <a href="https://docs.aws.amazon.com/cur/latest/userguide/table-dictionary-cur2-product.html">CUR 2.0 pricing unit and product columns</a></p>
+<h3>Choose the rate basis explicitly</h3>
+<div class="details-table" role="region" aria-labelledby="rates-caption" tabindex="0">
+<table>
+<caption id="rates-caption">Rate types and the questions they answer</caption>
+<thead><tr><th scope="col">Exact <code>rateType</code></th><th scope="col">Pricing basis</th><th scope="col">When to use it</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>BEFORE_DISCOUNTS</code></th><td>Public On-Demand rates</td><td>Build a public-rate baseline or estimate from a bill source account using billing transfer.</td></tr>
+<tr><th scope="row"><code>AFTER_DISCOUNTS</code></th><td>Applicable rates after discounts</td><td>Compare the same projected usage using the account's discounts, if this rate is available.</td></tr>
+<tr><th scope="row"><code>AFTER_DISCOUNTS_AND_COMMITMENTS</code></th><td>Discounts and the effect of existing Savings Plans and Reserved Instances</td><td>See how existing commitments may affect the estimate, if the account allows this rate type.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Use <code>GetPreferences</code> to confirm the applicable management, member or standalone account settings. Check preferences from the same account context used for the estimate. Enum validation can pass locally while the account disallows the selection. If you switch to a public-rate baseline, record the changed rate basis so reviewers can compare like with like. <a href="https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_AWSBCMPricingCalculator_GetPreferences.html">AWS GetPreferences response</a> · <a href="https://docs.aws.amazon.com/cost-management/latest/userguide/pc-rates-discounts.html">AWS rate and commitment guidance</a></p>
+<h3>Confirm the account and request Region before sending</h3>
+<p>Keep deployment geography and CLI endpoint settings in your job configuration. The shown request schema has no separate <code>region</code> field. A regional billing tuple belongs to the workload it describes, even when the service endpoint is configured separately. If the scenario uses GovCloud or China Regions, flag it for separate pricing review before combining it with a commercial Region estimate. AWS publishes a separate public calculator for China Regions. <a href="https://aws.amazon.com/about-aws/whats-new/2026/11/aws-pricing-calculator-api/">AWS availability statement</a> · <a href="https://docs.aws.amazon.com/pricing-calculator/latest/userguide/getting-started.html">AWS public calculator access</a></p>
+<p class="notice"><strong>Before sending.</strong> Use a CLI or SDK version that exposes this operation and an authorized AWS identity. AWS lists the read actions <code>bcm-pricing-calculator:GetUsageLinesEstimatedCost</code> and <code>bcm-pricing-calculator:GetPreferences</code>. Keep AWS credentials and unrelated billing metadata out of the JSON. <a href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_bcm-pricing-calculator.html">AWS IAM action reference</a></p>
+</section>
+
+<section class="section" id="examples" aria-labelledby="examples-heading">
+<h2 id="examples-heading">Worked examples</h2>
+<h3>Two instances, fourteen days, one compute line</h3>
+<p>Suppose two identical test instances run 12 hours a day for 14 days. The planned quantity is <strong>2 × 12 × 14 = 336 instance-hours</strong>. This example uses the EC2 identifiers shown in the AWS input reference. Check the combined tuple against your own Region, operating system and instance setup before using it for live pricing.</p>
+<pre class="notion-code" tabindex="0" aria-label="One-line usage request JSON"><code>{
+  "rateType": "BEFORE_DISCOUNTS",
+  "usage": [
+    {
+      "key": "TestEC2",
+      "serviceCode": "AmazonEC2",
+      "usageType": "BoxUsage:t3.micro",
+      "operation": "RunInstances",
+      "amount": 336
+    }
+  ]
+}</code></pre>
+<p class="notion-code-caption">The request contains one usage line. Its quantity is 336. Price any applicable storage or transfer with its own billing line.</p>
+<p>Save your reviewed request as <code>request.json</code> in your working environment. With the correct AWS credentials selected, the following sends it through the Pricing Calculator CLI. The example uses <code>us-east-1</code> as the request endpoint Region. <a href="https://docs.aws.amazon.com/cli/latest/reference/bcm-pricing-calculator/get-usage-lines-estimated-cost.html">AWS CLI command reference</a></p>
+<pre class="notion-code" tabindex="0" aria-label="AWS CLI command for the reviewed request"><code>aws bcm-pricing-calculator get-usage-lines-estimated-cost \
+  --region us-east-1 \
+  --cli-input-json file://request.json \
+  --output json</code></pre>
+<p>For a hand check only, assume a flat rate of $0.02 per instance-hour. The arithmetic would be <strong>336 × $0.02 = $6.72</strong>. This input rate is illustrative. Use the actual response's <code>estimatedCost.cost</code>, <code>usageAmount</code> and <code>usageUnit</code> to confirm the amount priced and the unit AWS used. If the result looks implausible, verify the billing identifiers and units before changing the planned quantity.</p>
+
+<h3>Empty, at the limit, and over the limit</h3>
+<div class="details-table" role="region" aria-labelledby="limits-caption" tabindex="0">
+<table>
+<caption id="limits-caption">Expected outcomes when every other request field is valid</caption>
+<thead><tr><th scope="col">Objects in <code>usage</code></th><th scope="col">Count check</th><th scope="col">What to send</th></tr></thead>
+<tbody>
+<tr><th scope="row">0</th><td>Below minimum</td><td>Stop and fix the exporter or record that the scenario has no usage.</td></tr>
+<tr><th scope="row">1</th><td>Within range</td><td>One request. Useful for checking a new meter and its pricing unit.</td></tr>
+<tr><th scope="row">500</th><td>At maximum</td><td>One request with all 500 unique keys.</td></tr>
+<tr><th scope="row">501</th><td>Above maximum</td><td>Two requests sized 500 and 1.</td></tr>
+<tr><th scope="row">1,240</th><td>Above maximum</td><td>Three requests sized 500, 500 and 240.</td></tr>
+</tbody>
+</table>
+</div>
+<p>If your 1,240 records already represent distinct usage entries, assign keys from <code>L0001</code> through <code>L1240</code> and keep the mapping stable. A useful manifest records which keys belong to each batch, the rate type, the account context and the forecast period. Validate each finished request independently. A 500-line request with a duplicate key or a missing field still needs repair.</p>
+<p>Report a sum across requests only after verifying that the keys cover the intended workload once and the totals share the same currency and pricing basis. Independent requests can model usage in different contexts. If volume tiers or shared commitment coverage affect your decision, check the combined scenario in an appropriate AWS estimate before treating the batch sum as an account-wide cost. Reconcile the batches even when all calls succeed. <a href="https://docs.aws.amazon.com/cost-management/latest/userguide/pc-rates-discounts.html">AWS discount and commitment modeling</a></p>
+
+<h3>Reconcile a response with unpriced usage</h3>
+<p>Suppose a three-line test sends keys <code>L0001</code>, <code>L0002</code> and <code>L0003</code>. In this arithmetic example, AWS prices the first two at $6.72 and $3.60. The third appears in <code>errors</code>. The response's <code>totalCost</code> is <strong>$10.32 for two priced lines, with one line still unpriced</strong>. A failed price lookup gives you no evidence that the line costs zero.</p>
+<ol>
+<li>Match the union of the priced and errored keys against the submitted batch. Investigate any missing, duplicate or unexpected key. Check that returned currency and rate type match the run you intended.</li>
+<li>Read the line's <code>errorCode</code> and <code>errorMessage</code>. Verify its source tuple, Region and planned quantity. If the meter is wrong, correct the original row and keep the line key.</li>
+<li>Re-run the affected estimate. Replace the earlier result for that key after reviewing the corrected price. If the repaired line hypothetically prices at $1.40 on the same basis, the new reviewed sum is <strong>$11.72</strong>.</li>
+</ol>
+<p>Keep any unresolved line visible in the estimate summary. For a decision that depends on complete coverage, rerun the scenario as a whole if repair or later pricing might change the basis of earlier line costs. <a href="https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_AWSBCMPricingCalculator_GetUsageLinesEstimatedCost.html">AWS response fields and partial totals</a></p>
+
+<h3>Handle a failed request by its error type</h3>
+<p>For <code>ValidationException</code>, check the reported invalid fields and rebuild the request before sending it again. For <code>AccessDeniedException</code>, check the selected identity, action permissions and account rate preferences. If access is intentional, ask the billing owner to run the estimate in the appropriate account.</p>
+<p>For throttling or a transient server error, use bounded SDK retries with backoff and check any service-provided retry delay. A <code>DataUnavailableException</code> calls for checking availability and deferring the estimate if pricing data remains unavailable. Keep those batches pending in your report until they produce usable results. <a href="https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_AWSBCMPricingCalculator_GetUsageLinesEstimatedCost.html#API_AWSBCMPricingCalculator_GetUsageLinesEstimatedCost_Errors">AWS operation errors</a> · <a href="https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html">AWS SDK retry behavior</a></p>
+</section>
+
+<section class="section" id="scope" aria-labelledby="scope-heading">
+<h2 id="scope-heading">Scope and billing</h2>
+<h3>Keep the estimate tied to its inputs</h3>
+<p>The call offers an on-demand estimate for the usage you submit. AWS announced it at no additional charge. When comparing architectures, keep the forecast period and rate basis fixed. Include applicable storage, backup, logging, network and request meters in both scenarios. For a bill-level view that incorporates existing usage and modeled changes, review the separate AWS bill estimate workflow and its published fees before generating one. <a href="https://aws.amazon.com/about-aws/whats-new/2026/11/aws-pricing-calculator-api/">AWS operation announcement</a> · <a href="https://docs.aws.amazon.com/cost-management/latest/userguide/pricing-calculator.html">AWS estimate types and fees</a></p>
+<p>For example, a 30-day scenario with one resource running continuously contains <strong>720 hours</strong>. A 31-day scenario contains <strong>744 hours</strong>. At the same illustrative $0.02 per hour, those quantities would produce $14.40 and $14.88. The $0.48 difference comes from the calendar assumption alone. Use the same period when comparing a design or rate change. Add notes for assumptions such as business-hour shutdowns, replication traffic or a change in the share of existing commitments available to the workload.</p>
+<h3>Move from a USD estimate to a finance review</h3>
+<p>The API reports USD and excludes taxes. Use the AWS bill and tax invoice for actual charges. For a cash forecast, keep the estimate, applicable taxes and any currency conversion visible as separate amounts. Verify the seller and billed account's tax settings, currency and registration details before applying an assumption. Review items outside the proposed workload separately, such as support charges, credits and other account-level adjustments. <a href="https://aws.amazon.com/tax-help/">AWS Tax Help by jurisdiction</a></p>
+<ul>
+<li><strong>United States.</strong> Sales and use tax depends on the applicable state or local rules and the service. The IRS directory points to state agencies for their own rules. <a href="https://www.irs.gov/businesses/small-businesses-self-employed/state-government-websites">IRS state government directory</a></li>
+<li><strong>United Kingdom.</strong> Use HMRC's VAT guidance to check charging, reclaiming and keeping records. <a href="https://www.gov.uk/charge-reclaim-record-vat">HMRC VAT guidance on GOV.UK</a></li>
+<li><strong>Australia.</strong> Review the ATO's conditions and invoice requirements for GST credits. <a href="https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/claiming-gst-credits/when-you-can-claim-a-gst-credit">ATO GST credit guidance</a></li>
+<li><strong>Canada.</strong> Check the CRA's GST/HST guidance and any separately applicable provincial rules for the billed transaction. <a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses.html">CRA GST/HST for businesses</a></li>
+</ul>
+<p class="notice"><strong>Before approving a budget.</strong> Record the forecast period, chosen rate type, workload Regions, currency, number of priced and unpriced lines, and the date of the AWS response. Ask your billing team to confirm invoice and tax treatment for the account.</p>
+</section>
+
+<!-- EMFLS_REPORT_SLOT_2_START -->
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_SLOT_2_END -->
+<section class="section" id="faq" aria-labelledby="faq-heading">
+<h2 id="faq-heading">Frequently asked questions</h2>
+<h3>Can I send 500 lines in one request?</h3>
+<p>Yes. Count the objects in usage. AWS accepts 1 through 500 objects per request. For 501 objects, prepare two requests with 500 and 1, preserve line keys, and reconcile both responses before reporting a combined amount.</p>
+<h3>Can I omit operation if the source billing row has a blank value?</h3>
+<p>Include the operation field. AWS documents a zero-length string as syntactically valid, so preserve an empty string when it is the actual billing value. An omitted field or null is different from an empty string, and AWS still has to match the billing tuple.</p>
+<h3>Why did AWS reject a rateType that the checker accepted?</h3>
+<p>A spelling check only confirms that the value is in the API enum. The calling account&#x27;s Pricing Calculator preferences still govern which values it can use. Check GetPreferences for the relevant account category. Bill source accounts using billing transfer can use only BEFORE_DISCOUNTS.</p>
+<h3>Does HTTP 200 mean all lines were priced?</h3>
+<p>Check errors and match the returned keys against the submitted keys. A successful response can contain both priced and unpriced lines. The totalCost covers priced lines only. Keep the estimate marked partial until you resolve or explicitly account for the missing costs.</p>
+<h3>Can I use the USD estimate as the amount payable?</h3>
+<p>Use the USD total for the usage scope and rate type you submitted. For payment or tax records, use the actual AWS invoice and confirm the seller, billing currency, tax treatment and any other charges with your billing team.</p>
+</section>
+<section class="info-bottom" aria-labelledby="sources">
+<h2 id="sources">AWS references</h2>
+<div class="pills">
+<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/aws-pricing-calculator-api/">Launch and Region availability</a>
+<a href="https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_AWSBCMPricingCalculator_GetUsageLinesEstimatedCost.html">Request, response and errors</a>
+<a href="https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_AWSBCMPricingCalculator_GetUsageLinesEstimatedCostInput.html">Usage-line fields</a>
+<a href="https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_AWSBCMPricingCalculator_GetPreferences.html">Account rate preferences</a>
+</div>
+</section>
+</div>
+
+<!-- EMFLS_REPORT_MULTIPLEX_START -->
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205" data-ad-format="autorelaxed"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_MULTIPLEX_END -->
+</article>
+<footer class="site-footer"><a href="/kor/privacy-policy.html">Privacy Policy</a></footer>
+</main>
+</body>
+</html>
