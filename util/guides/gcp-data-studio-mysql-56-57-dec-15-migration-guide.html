@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Studio MySQL 5.6/5.7 Dec 15 Migration Capacity Checker | Looker Studio Cutover: 2026–27 Rules, Worked Examples &amp; Guide</title>
+<meta name="description" content="Check Looker Studio / Data Studio native MySQL 5.6 and 5.7 data sources against the accelerated December 15, 2026 cutover, deduplicate shared datasets acro">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0d1117">
+<link rel="canonical" href="https://emfls.github.io/util/guides/gcp-data-studio-mysql-56-57-dec-15-migration-guide.html">
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Data Studio MySQL 5.6/5.7 Dec 15 Migration Capacity Checker | Looker Studio Cutover: 2026–27 Rules, Worked Examples &amp; Guide">
+<meta property="og:description" content="Audit native MySQL 5.6 and 5.7 connections in Data Studio, calculate the migration capacity gap, and test your reports before the December 15, 2026 cutover.">
+<meta property="og:url" content="https://emfls.github.io/util/guides/gcp-data-studio-mysql-56-57-dec-15-migration-guide.html">
+<meta property="og:site_name" content="emfls">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Data Studio MySQL 5.6/5.7 Dec 15 Migration Capacity Checker | Looker Studio Cutover: 2026–27 Rules, Worked Examples &amp; Guide">
+<meta name="twitter:description" content="Audit native MySQL 5.6 and 5.7 connections in Data Studio, calculate the migration capacity gap, and test your reports before the December 15, 2026 cutover.">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Data Studio MySQL 5.6/5.7 Dec 15 Migration Capacity Checker | Looker Studio Cutover: 2026–27 Rules, Worked Examples & Guide","description":"Audit native MySQL 5.6 and 5.7 connections in Data Studio, calculate the migration capacity gap, and test your reports before the December 15, 2026 cutover.","datePublished":"2026-12-04","dateModified":"2026-12-04","url":"https://emfls.github.io/util/guides/gcp-data-studio-mysql-56-57-dec-15-migration-guide.html","mainEntityOfPage":"https://emfls.github.io/util/guides/gcp-data-studio-mysql-56-57-dec-15-migration-guide.html","inLanguage":"en","author":{"@type":"Organization","name":"emfls","url":"https://emfls.github.io"},"publisher":{"@type":"Organization","name":"emfls","url":"https://emfls.github.io"},"citation":["https://docs.cloud.google.com/data-studio/release-notes#november_23_2026","https://docs.cloud.google.com/data-studio/connect-to-mysql"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Will existing reports keep working after December 15, 2026?","acceptedAnswer":{"@type":"Answer","text":"Google says both new and existing native MySQL 5.6 and 5.7 data sources may fail to connect or load data correctly after that date. If a report still renders, trigger a fresh query and check the latest source data date against the database before relying on it."}},{"@type":"Question","name":"Do I count one reusable dataset twice if two reports use it?","acceptedAnswer":{"@type":"Answer","text":"Count its migration hours once and keep two downstream report references. Use the same dataset ID and matching connector, version and work hours in both rows. Test the two reports individually because each may have different filters, calculated fields or blends."}},{"@type":"Question","name":"Is Cloud SQL for MySQL covered by the same connector cutoff?","acceptedAnswer":{"@type":"Answer","text":"The notice names the Data Studio MySQL connector. A report that uses that connector to reach a Cloud SQL endpoint belongs in scope if the server is MySQL 5.6 or 5.7. If the report uses the separately documented Cloud SQL for MySQL connector, verify its rules and the Cloud SQL instance lifecycle separately."}},{"@type":"Question","name":"Can I upgrade straight from MySQL 5.6 to MySQL 8.0?","acceptedAnswer":{"@type":"Answer","text":"Oracle and Cloud SQL document sequential in-place upgrades through 5.7. Google Database Migration Service also limits MySQL-to-Cloud SQL migrations to the same version or one major version higher. If a staged upgrade misses the reporting deadline, evaluate a supported reporting destination with its own validation plan."}},{"@type":"Question","name":"What does a zero capacity gap tell me?","acceptedAnswer":{"@type":"Answer","text":"It means available hours cover the modeled work. With zero slack, the model leaves no spare hours. Review any unverified sources, verify the cutover with a fresh query and viewer tests, and obtain sign-off even when the estimate shows spare capacity."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://emfls.github.io/"},{"@type":"ListItem","position":2,"name":"Tools & Guides","item":"https://emfls.github.io/util/"},{"@type":"ListItem","position":3,"name":"2026–27 Guides","item":"https://emfls.github.io/util/"},{"@type":"ListItem","position":4,"name":"Data Studio MySQL 5.6/5.7 Dec 15 Migration Capacity Checker | Looker Studio Cutover: 2026–27 Rules, Worked Examples & Guide","item":"https://emfls.github.io/util/guides/gcp-data-studio-mysql-56-57-dec-15-migration-guide.html"}]}]}</script>
+<script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { var ga=document.createElement('script');ga.async=true;ga.src='https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B';document.head.appendChild(ga); }</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-QP5Q67GE5B');</script>
+<script>if(!['127.0.0.1','localhost',''].includes(location.hostname)){var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';document.head.appendChild(s);}</script>
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--surface:#161b22;--surface2:#1c2430;--border:#30363d;--text:#e6edf3;--muted:#abb6c3;--accent:#79c0ff;--soft:#c8b6ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;line-height:1.8;word-break:keep-all}
+a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+.skip{position:absolute;left:-9999px;top:4px;z-index:1000;padding:8px 16px;background:white;color:black}.skip:focus{left:4px}
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px max(18px,calc((100vw - 900px)/2));background:linear-gradient(90deg,#4e54c8,#8f94fb);border-bottom:1px solid #6867cc}
+.brand{color:white;text-decoration:none;font-size:1.14rem;font-weight:850;letter-spacing:.02em}
+.site-header nav{display:flex;gap:12px}.site-header nav a{color:#fff;text-decoration:none;font-size:.86rem;font-weight:600}
+.site-header nav a:hover{text-decoration:underline}
+.shell{max-width:900px;margin:auto;padding:20px 18px 70px}
+.breadcrumb{font-size:.81rem;color:var(--muted);margin:3px 0 18px}.breadcrumb a{color:#d4deff;text-decoration:none}
+.hero{position:relative;overflow:hidden;border:1px solid #47577b;border-radius:18px;padding:42px 32px;background:linear-gradient(135deg,#122140,#172c53 52%,#302754 100%);box-shadow:0 15px 40px #0003}
+.hero:after{content:"";position:absolute;right:-80px;top:-100px;width:310px;height:310px;border-radius:50%;background:radial-gradient(circle,#9b8bff27,transparent 70%);pointer-events:none}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #8092e05c;background:#ffffff12;border-radius:99px;padding:4px 13px;color:#e3dcff;font-size:.79rem;font-weight:700;margin-bottom:18px}
+.hero h1{font-weight:850;line-height:1.42;letter-spacing:-.037em;font-size:clamp(1.55rem,4vw,2.25rem);margin:0 0 16px;position:relative;z-index:1;overflow-wrap:anywhere}
+.hero .deck{font-size:.99rem;color:#e2e7f5;max-width:680px;margin:0 0 15px}
+.hero-meta{font-size:.82rem;color:#c8d2e5;display:flex;flex-wrap:wrap;gap:6px 18px}
+.highlight-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0 20px}
+.highlight{padding:17px 16px;border:1px solid var(--border);background:var(--surface);border-radius:13px}
+.highlight .value{display:block;color:#d6caff;font-size:1.12rem;font-weight:800;line-height:1.45}
+.highlight .label{display:block;color:var(--muted);font-size:.76rem;margin-top:5px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.contents,.section,.intro,.info-bottom{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:24px 27px;box-shadow:0 3px 15px #0002}
+.contents h2,.info-bottom h2{font-size:1.02rem;color:#d4c5ff;margin:0 0 12px}
+.contents ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 25px;margin:0;padding-left:19px}
+.contents li{font-size:.86rem;line-height:1.6;padding:3px 0}
+.contents a{color:#d3ddec;text-decoration:none}.contents a:hover{text-decoration:underline}
+.intro{border-left:4px solid #7e96e4;background:linear-gradient(125deg,#1a2335,var(--surface));}
+.section h2{font-size:1.32rem;line-height:1.5;margin:0 0 17px;color:#d4c5ff;letter-spacing:-.022em;border-bottom:1px solid #354052;padding-bottom:12px;scroll-margin-top:20px}
+.section h3{font-size:1.045rem;margin:23px 0 8px;color:#c3dcff;scroll-margin-top:20px}
+.section p,.intro p{font-size:.955rem;margin:0 0 14px;color:#d9e0e8;line-height:1.85}
+.section p:last-child,.intro p:last-child{margin-bottom:0}
+.section strong,.intro strong{color:#fff;font-weight:750}
+.section li,.intro li{font-size:.94rem;line-height:1.8;margin:5px 0;color:#d8e0e8}
+.section ul,.section ol,.intro ul,.intro ol{padding-left:22px;margin:12px 0 20px}
+.section blockquote{margin:16px 0;padding:13px 17px;border-left:3px solid #a18cff;background:#252440;border-radius:0 8px 8px 0}
+.section a{overflow-wrap:anywhere}
+.section hr{border:0;border-top:1px solid var(--border);margin:24px 0}
+.section ul,.section ol{background:#1c2430;border-radius:9px;padding:12px 20px 12px 37px;border:1px solid #28384b}
+.notion-code{max-width:100%;overflow-x:auto;white-space:pre;tab-size:2;margin:14px 0 9px;padding:14px 16px;border:1px solid #34465f;border-radius:9px;background:#141d2c;color:#e7efff;font-size:.88rem;line-height:1.65}
+.notion-code code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.section .notion-code-caption,.intro .notion-code-caption{margin:0 0 17px;color:#aebdd5;font-size:.82rem}
+.details-table{overflow-x:auto}
+.section table{border-collapse:collapse;width:100%;min-width:500px;margin:14px 0}
+.section th,.section td{padding:12px;text-align:left;border-bottom:1px solid var(--border);font-size:.89rem}
+.section th{background:#202a3c;color:#d3caff}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:11px 17px;border-radius:10px;background:#254975;color:white;text-decoration:none;font-size:.9rem;font-weight:700;border:1px solid #4e75a9}
+.cta:hover{background:#305989}
+.notice{border-left:4px solid #57b59b;padding:13px 16px;background:#122e2b;border-radius:4px 9px 9px 4px;color:#cfe6dd;font-size:.88rem;margin:16px 0}
+.info-bottom p{font-size:.87rem;color:var(--muted);margin:0 0 10px}
+.pills{display:flex;gap:9px;flex-wrap:wrap}.pills a{display:inline-block;border:1px solid #45516c;border-radius:99px;padding:6px 13px;text-decoration:none;color:#d5e3ff;font-size:.84rem}
+.site-footer{font-size:.8rem;color:#9ba9b8;text-align:center;margin-top:24px;padding-top:24px;border-top:1px solid var(--border)}
+.adsbygoogle,div[id^="aswift_"]{max-width:100%!important;overflow:hidden}
+@media(max-width:650px){.shell{padding:14px 12px 45px}.site-header{padding:14px}.hero{padding:29px 20px}.hero h1{font-size:1.58rem}.highlight-row{gap:7px}.highlight{padding:13px 9px}.highlight .value{font-size:.92rem}.highlight .label{font-size:.7rem}.contents,.section,.intro,.info-bottom{padding:19px 17px}.contents ol{grid-template-columns:1fr}.section h2{font-size:1.18rem}.site-header nav{gap:9px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.quick-diagnosis{min-width:0;max-width:100%;overflow-wrap:anywhere;border-left:4px solid var(--accent);background:#152235;margin:18px 0}
+.quick-diagnosis ul{margin-bottom:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="/">emfls</a><nav aria-label="Main navigation"><a href="/util/">Tools &amp; Guides</a></nav></header>
+<main class="shell" id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/util/">Tools &amp; Guides</a> › <a href="/util/">2026–27 Guides</a></nav>
+<article style="min-width:0;overflow-wrap:anywhere;">
+<header class="hero">
+<h1>Data Studio MySQL 5.6/5.7 Dec 15 Migration Capacity Checker | Looker Studio Cutover: 2026–27 Rules, Worked Examples &amp; Guide</h1>
+<p class="deck">Audit native Looker Studio / Data Studio MySQL 5.6 and 5.7 data sources before <strong>December 15, 2026</strong>. Count shared migration work once, reserve time to test each dependent report, and decide what you can finish before the cutoff.</p>
+<div class="hero-meta"><span>Updated <time datetime="2026-12-04">December 4, 2026</time></span><span>By emfls</span></div>
+</header>
+<section class="section quick-diagnosis" aria-labelledby="quick">
+<h2 id="quick">Find your immediate cutover risk</h2>
+<ul>
+<li><strong>Native MySQL connector and verified MySQL 5.6 or 5.7.</strong> Assign a migration owner and a report validation window. Google moved end of support up by 73 days from February 26, 2027. New and existing sources may fail to connect or load data correctly after the December date. <a href="https://docs.cloud.google.com/data-studio/release-notes#november_23_2026">November 23 Google Cloud release note</a></li>
+<li><strong>Connector or version unknown.</strong> Ask the report editor to identify the selected connector and the database owner to confirm the engine and version on the endpoint the report actually queries. Record it as <code>REVIEW</code> until you have evidence.</li>
+<li><strong>Many dashboards reuse one source.</strong> Record one migration estimate for that source and preserve each report dependency. A shared source serving two departments still needs a viewer test in both departments.</li>
+<li><strong>The hours fit your team's calendar exactly.</strong> Find the next approval, access or maintenance dependency. A zero-hour gap with zero slack means one missed appointment can move the whole batch beyond the window.</li>
+<li><strong>It's December 15 or later and the reports still open.</strong> Treat the dependency as exposed. Ask an editor to refresh the data and compare its latest complete business period to an approved upstream result. Confirm any critical scheduled delivery with its intended recipient.</li>
+</ul>
+</section>
+<!-- EMFLS_REPORT_SLOT_1_START -->
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_SLOT_1_END -->
+<!-- EMFLS_REPORT_CALC_BRIDGE_START -->
+<nav class="emfls-report-calc-bridge" aria-label="Migration capacity calculator" style="box-sizing:border-box;width:100%;max-width:100%;margin:22px auto 26px;padding:15px 16px;border:1px solid #30363d;border-inline-start:4px solid #2563eb;border-radius:12px;background:#161b22;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#e6edf3;margin:0 0 3px;line-height:1.4;">Check your migration capacity</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#9ba9b8;line-height:1.45;">Enter anonymized dataset and report IDs, confirmed connector paths, work estimates and available team hours.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/gcp-data-studio-mysql-56-57-dec-15-migration-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Data Studio MySQL 5.6/5.7 Dec 15 Migration Capacity Checker &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_REPORT_CALC_BRIDGE_END -->
+<nav class="contents" aria-label="Contents">
+<h2>Contents</h2>
+<ol>
+<li><a href="#scope">Which connections are affected?</a></li>
+<li><a href="#inventory">Build the source and report inventory</a></li>
+<li><a href="#capacity">Calculate capacity and gap</a></li>
+<li><a href="#examples">Four worked examples</a></li>
+<li><a href="#choose">Choose a migration path</a></li>
+<li><a href="#cutover">Test, switch and monitor reports</a></li>
+<li><a href="#triage">Triage connection and data issues</a></li>
+<li><a href="#sources">Official references</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#related">Related tools</a></li>
+</ol>
+</nav>
+<div class="layout">
+<section class="section" aria-labelledby="scope">
+<h2 id="scope">Which connections are affected?</h2>
+<p>The November 23, 2026 Data Studio update brought the native MySQL connector end-of-support date for MySQL 5.6 and 5.7 forward to December 15, 2026. An older September entry explains where February 26, 2027 came from. Update change tickets and maintenance calendars that still use that date. Google recommends moving to MySQL 8.0 or later. Confirm support for the exact engine release, connector and deployment you intend to use. <a href="https://docs.cloud.google.com/data-studio/release-notes#november_23_2026">Data Studio release notes</a> · <a href="https://docs.cloud.google.com/data-studio/connect-to-mysql">Connect to MySQL</a></p>
+<div class="details-table" role="region" aria-label="Connector and version scope comparison" tabindex="0">
+<table>
+<thead><tr><th scope="col">What the report uses</th><th scope="col">Checker status</th><th scope="col">Action</th></tr></thead>
+<tbody>
+<tr><th scope="row">Native MySQL, verified 5.6 or 5.7</th><td><code>PREPARE</code> before Dec 15. <code>AT_OR_PAST_CUTOVER</code> on or after Dec 15.</td><td>Estimate the remaining migration work and identify a supported reporting source.</td></tr>
+<tr><th scope="row">Native MySQL, recognized 8.0 or later version string</th><td><code>OUT</code> for this cutoff</td><td>Check the specific version in the current connector docs and test authentication, queries and report loading.</td></tr>
+<tr><th scope="row">BigQuery, separately named Google connector or confirmed partner connector</th><td><code>OUT</code> for this cutoff when entered as <code>other</code></td><td>Check that connector's support policy and trace any upstream dependency on the older database.</td></tr>
+<tr><th scope="row">Unknown connector, blank or unrecognized native MySQL version, or a fork</th><td><code>REVIEW</code></td><td>Assign verification to the report or database owner. Confirm the actual engine and connector before estimating the migration.</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Hosting, the connector and the server version are three separate facts</h3>
+<p>The host can be Cloud SQL, a self-managed server or another managed service. What matters for this notice is which connector the report author selected and the version behind that connection. In particular, Google documents both <strong>MySQL</strong> and <strong>Cloud SQL for MySQL</strong> as connectors. Record the exact name from the source configuration. For a separately named connector, consult its own docs and confirm current compatibility for your configuration. The database provider's support window and any extended-support fees follow a separate policy. <a href="https://docs.cloud.google.com/data-studio/connect-to-google-cloud-sql-for-mysql">Cloud SQL for MySQL connector</a> · <a href="https://docs.cloud.google.com/sql/docs/mysql/db-versions">Cloud SQL database version policies</a></p>
+<p class="notice">Use a change window that finishes validation before December 15 in your operating time zone. The calculator uses UTC calendar dates for consistent day counts. Google's notice gives a date, and the day count alone gives no service shutdown time, grace period or guaranteed warning banner.</p>
+</section>
+<section class="section" aria-labelledby="inventory">
+<h2 id="inventory">Build the source and report inventory</h2>
+<h3>Start with reports people need to make decisions</h3>
+<p>List executive dashboards, finance close packs, operational scorecards, embedded views and recurring deliveries. Ask each owner which page or metric must be available, who receives it, when it is due, and how old its data can be. For each editable report, open <strong>Resource → Manage added data sources</strong>. Inspect source connections, then check the data source assigned to critical charts, controls and blends. Request evidence from the owner for any report you cannot inspect. Track uninspected reports as a separate backlog until you have confirmed their dependencies. <a href="https://docs.cloud.google.com/data-studio/data-source-embedded-vs-reusable">Embedded and reusable data sources</a></p>
+<h3>Use one ID for each unit of migration work</h3>
+<p>Assign a stable alias to each reusable Data Studio source and repeat that ID for every dependent report. Give separate IDs to independently configured sources that share a database table but have different SQL, credential owners or data access rules. If an embedded source was copied into three reports, check whether each copy needs its own reconnect and test. Treat the three as separate sources if that is how the work must be performed. Track shared database preparation separately so you budget it once.</p>
+<p>Keep a private inventory with source alias, report alias, connector, actual engine version and how it was verified, reporting table or query reference, source and report owners, viewer groups, freshness target, test result, and planned switch window. Ask the DBA to verify the version using the managed instance record or an approved read-only session against the actual reporting endpoint. If a proxy, failover route or reporting replica can send traffic to a different backend, confirm which version the report will reach in each approved path.</p>
+<h3>Copy the minimum fields into the checker</h3>
+<p>Enter one row per source–report dependency or bulk-paste comma- or tab-delimited data. The field order is dataset ID, connector path, MySQL version, work hours, and optional report ID. Use simple aliases everywhere and keep the version text consistent for duplicate rows. Use <code>native_mysql</code> for the affected Google MySQL connector, <code>other</code> for a confirmed different connector or engine and <code>unknown</code> while tracing an uncertain path. Keep passwords, database URLs, hostnames, private SQL and customer data in your approved systems.</p>
+<pre class="notion-code"><code>ds-orders-core,native_mysql,5.7,4,rpt-exec-revenue
+ds-orders-core,native_mysql,5.7,4,rpt-ops-fulfillment</code></pre>
+<p class="notion-code-caption">Paste these two example rows to see one dataset and two downstream report references.</p>
+<p>The checker takes 1–500 unique dataset IDs. A repeat counts once toward the legacy hours when connector path, version and work hours agree. Match the actual version text across repeats. For example, entering <code>5.7</code> on one row and <code>5.7.44</code> on another for the same ID causes a conflict even though both indicate the same major series. Reconcile the evidence, correct the repeated rows and recalculate. If you copy the same dependency twice, remove the extra row first. The report-reference tally adds references across rows and datasets and can count the same report more than once.</p>
+</section>
+<section class="section" aria-labelledby="capacity">
+<h2 id="capacity">Calculate capacity and gap</h2>
+<h3>Set the planning date and use remaining staff hours</h3>
+<p><strong>D</strong> is December 15, 2026 minus the entered UTC planning date in calendar days. The checker accepts dates from November 23, 2026, the announcement date. On December 4, <code>D = 11</code>. On December 15, <code>D = 0</code>. On December 16, <code>D = −1</code>. Count time people can commit in the actual change window separately. A weekend, release freeze or security approval can consume calendar time with zero engineering hours.</p>
+<p><strong>H</strong> is remaining team capacity before the cutoff. Use hours committed by named staff and deduct other obligations. <strong>W</strong> is the sum of remaining work hours for each unique, confirmed native MySQL 5.6 or 5.7 dataset. Include dataset-level work such as preparing the connection, reconciling schema differences and running a source query. <strong>U</strong> is the shared review allocation you choose. Include inventory follow-up, coordination, report-specific validation and sign-off there when those hours are outside the dataset estimates. Record what went into U so nobody budgets the same work twice.</p>
+<pre class="notion-code"><code>Required hours = W + U
+Capacity gap = max(0, W + U − H)
+Slack hours = max(0, H − (W + U))</code></pre>
+<p>Enter explicit confirmations for zero available team hours, zero shared review hours or zero estimated work for a legacy source. A blank required amount invalidates the run. For decimal inputs, enter nonnegative hours in plain decimal notation. An estimate of 90 minutes is 1.5 hours. If you update one estimate for a source used in several reports, update every corresponding row at the same time.</p>
+<h3>Read exposure, capacity and evidence together</h3>
+<p>The overall exposure status prioritizes <code>AT_OR_PAST_CUTOVER</code>, then <code>PREPARE</code>, then <code>REVIEW</code>, then <code>OUT</code>. Look at the dataset-level results too. A report with a known legacy source can make the whole inventory read <code>PREPARE</code> while another source still needs manual review. Review hours you enter are added to the total, but unresolved sources contribute no automatic legacy workload. Update W and the report inventory if verification brings one into scope.</p>
+<p>A positive gap produces <code>SHORTFALL</code>. For modeled work with hours that exactly match capacity, the checker reports <code>NO_BUFFER</code>. A positive remainder generally yields <code>WITH_BUFFER</code>. With an overall <code>OUT</code> result and zero required hours the checker reports <code>NO_LEGACY_WORK</code>. Keep each label tied to the submitted inventory and assumptions. Approvals, tooling prerequisites, elapsed replication time and qualification of the target belong in the cutover schedule as well.</p>
+<p class="notice">A team may have enough hours in total while the only credential owner is unavailable during the switchover. Confirm the named person and backup for each role, and schedule the handoffs before treating the plan as feasible.</p>
+</section>
+<section class="section" aria-labelledby="examples">
+<h2 id="examples">Four worked examples from the checker</h2>
+<p>These examples use the companion calculator's built-in presets. The hours are illustrative inputs for reproducing the results. Replace them with the work and available time from your own inventory.</p>
+<div class="details-table" role="region" aria-label="Worked examples with migration hours, gap and slack" tabindex="0">
+<table>
+<thead><tr><th scope="col">Preset</th><th scope="col">UTC date and D</th><th scope="col">W + U vs. H</th><th scope="col">Gap / slack</th><th scope="col">Results</th></tr></thead>
+<tbody>
+<tr><th scope="row">5.6 tight</th><td>Dec 14, D = 1</td><td>3 + 0 vs. 3 h</td><td>0 / 0 h</td><td><code>PREPARE</code>, <code>NO_BUFFER</code></td></tr>
+<tr><th scope="row">5.7 shortfall</th><td>Dec 15, D = 0</td><td>3 + 0 vs. 2 h</td><td>1 / 0 h</td><td><code>AT_OR_PAST_CUTOVER</code>, <code>SHORTFALL</code></td></tr>
+<tr><th scope="row">Shared 5.7 across two reports</th><td>Dec 10, D = 5</td><td>4 + 0 vs. 3 h</td><td>1 / 0 h</td><td><code>PREPARE</code>, <code>SHORTFALL</code></td></tr>
+<tr><th scope="row">Mixed 5.7 / 8.0 / fork</th><td>Dec 8, D = 7</td><td>5 + 2 vs. 8 h</td><td>0 / 1 h</td><td><code>PREPARE</code>, <code>WITH_BUFFER</code>, one <code>REVIEW</code> dataset</td></tr>
+</tbody>
+</table>
+</div>
+<h3>December 14 with one 5.6 sales source</h3>
+<p>The preset explicitly confirms U = 0 and gives the only legacy source 3 hours of work. The team has exactly 3 hours. The resulting margin is zero. If the report owner estimates 30 minutes for a separate viewer check and finance approval, set U to 0.5. The requirement becomes 3.5 hours and the 0.5-hour gap tells you how much capacity you need to find before the deadline.</p>
+<h3>December 15 with one 5.7 billing source</h3>
+<p>One migration has 3 hours remaining while the scenario includes only 2 hours of capacity. The 1-hour shortfall and D = 0 call for escalation with the billing owner. Ask when the next report is due and which approved previous result can cover that decision if the replacement needs more time. If no pre-cutoff hours remain, enter and explicitly confirm H = 0. The same 3 hours of work now give a gap of 3 hours. Track recovery staffing separately from the expired pre-cutoff budget.</p>
+<h3>Two reports with one shared 5.7 orders source</h3>
+<p>The two sample rows above give one unique dataset, one deduplicated row and two legacy report references. The 4-hour migration estimate appears on both rows and is counted once. With H = 3 and confirmed U = 0, the gap is 1 hour. Adding 0.5 hours per report for distinct viewer checks to U shifts required work to 5 hours and the gap to 2. If the rows disagree on the work estimate, the run returns <code>INVALID</code> until you reconcile the estimate.</p>
+<h3>Mixed native, other and unverified paths</h3>
+<p>The preset includes one 5.7 source at 5 hours, a native MySQL 8.0.36 source and a BigQuery source that are both <code>OUT</code>, plus a MariaDB entry marked <code>REVIEW</code>. Across four unique datasets, W = 5 and U = 2, so H = 8 leaves 1 hour slack. In a similar inventory, an <em>unknown</em> endpoint might later turn out to be native MySQL 5.7 with 2.5 hours of work. If U and H stay fixed, W rises to 7.5, total required work rises to 9.5 and the gap becomes 1.5 hours. That change depends on new evidence about the unknown endpoint.</p>
+</section>
+<section class="section" aria-labelledby="choose">
+<h2 id="choose">Choose a migration path that fits the reporting deadline</h2>
+<div class="details-table" role="region" aria-label="Migration path comparison" tabindex="0">
+<table>
+<thead><tr><th scope="col">Path</th><th scope="col">When it fits</th><th scope="col">What to prove</th></tr></thead>
+<tbody>
+<tr><th scope="row">Upgrade the MySQL instance</th><td>The DBA can stage supported hops and co-ordinate the application and reporting windows.</td><td>Upgrade readiness, application compatibility, backup restoration, connector compatibility and reporting parity.</td></tr>
+<tr><th scope="row">Switch reports to a supported MySQL reporting instance</th><td>A compatible target already exists or can be populated with the required reporting data before the deadline.</td><td>Freshness and reconciliation, required views, privileges, tested connection and a monitored sync owner.</td></tr>
+<tr><th scope="row">Move the reporting dataset to BigQuery</th><td>Your team can operate the ingestion path, meet freshness needs and govern the dataset and billing project.</td><td>Backfill and incremental updates, SQL and field parity, viewer access and query cost under normal dashboard usage.</td></tr>
+<tr><th scope="row">Publish an approved, timestamped fallback to the intended audience</th><td>A critical report is due before a validated replacement is ready and the business owner can use a dated view.</td><td>Owner approval, authorized recipients, clear snapshot time, known exclusions and a retirement date.</td></tr>
+</tbody>
+</table>
+</div>
+<h3>For in-place upgrades, plan the supported version hops</h3>
+<p>MySQL's documented in-place path to 8.0 starts from 5.7. For a Cloud SQL 5.6 instance, account for the 5.7 hop as its own upgrade stage. Google's Database Migration Service for MySQL to Cloud SQL also limits cross-version moves to one major version higher. If a DBA proposes a logical export/import to a later version or a reporting-only transfer, validate the particular method and every required schema conversion and object against the destination documentation. <a href="https://dev.mysql.com/doc/refman/8.0/en/upgrade-paths.html">MySQL upgrade paths</a> · <a href="https://docs.cloud.google.com/sql/docs/mysql/upgrade-major-db-version-inplace">Cloud SQL in-place upgrades</a> · <a href="https://docs.cloud.google.com/database-migration/docs/mysql/migration-src-and-dest">Database Migration Service source and destination matrix</a></p>
+<p>Rehearse on a representative clone or isolated target with approved data. Verify that backup restoration works and measure how long the rehearsal takes. Check application clients, database views, routine definers, time zones, SQL modes, reserved words, character sets and authentication. Ask the DBA to document when writes switch and how writes made on the target would be reconciled if recovery becomes necessary. For a database serving multiple applications, run this as a shared change with their owners.</p>
+<h3>For a reporting target, preserve the report's data contract</h3>
+<p>Write down the expected field names and types, grouping grain, currency units, time zone and the accepted maximum delay from source to report. If the old dashboard reads one row per order with net revenue in decimal dollars, confirm the target preserves that grain and unit before reconnecting. If a transformed model intentionally changes those decisions, update the report logic and confirm the resulting metrics with the owner. With BigQuery, choose a billing project and confirm IAM, any row-level access rules and refresh costs. Budget ingestion, retention and monitoring time in addition to the report switch. <a href="https://docs.cloud.google.com/data-studio/connect-to-google-bigquery">Data Studio BigQuery connector</a></p>
+</section>
+<section class="section" aria-labelledby="cutover">
+<h2 id="cutover">Test, switch and monitor reports</h2>
+<h3>Capture a baseline with an explicit data boundary</h3>
+<p>Take approved baseline results for a closed date range and for the most recent fully loaded period. Record the exact date filters and time zone, the last included update time, row counts by key partition, totals for decisions and a small set of authorized control records with expected values. Choose cases such as a reversed transaction, an optional ID, a midnight transaction and a category present on only one side of a blend. During the pilot, compare current source and target data through the same completed boundary.</p>
+<h3>Pilot before reconnecting a reusable source</h3>
+<p>Use a test report and an isolated copy of the source, or point selected components to a newly created test source. Confirm the test report is bound to that copy before editing any connection. Reconnecting a production reusable source can affect every report that uses it. Google shows changes to fields when you reconnect, and changing the fields or underlying dataset can affect who owns the credentials. When replacing sources, review calculated fields and filters explicitly because Google says their old field references aren't automatically mapped. Changing a page or report default applies to newly added components, so verify existing charts individually. <a href="https://docs.cloud.google.com/data-studio/copy-a-data-source">Copy a data source</a> · <a href="https://docs.cloud.google.com/data-studio/edit-the-data-source-connection">Edit a data source connection</a> · <a href="https://docs.cloud.google.com/data-studio/replace-the-data-source-for-a-component-page-or-report">Replace a source in a report</a></p>
+<h3>Test the views people actually use</h3>
+<ol>
+<li><strong>Connection and refresh.</strong> Under the approved credential arrangement, issue a fresh report query and confirm the latest complete record or partition against the source. If the team uses a manual refresh, record both the refresh time and the data time. <a href="https://docs.cloud.google.com/data-studio/manage-data-freshness">Google's data freshness and manual refresh docs</a></li>
+<li><strong>Metrics and filters.</strong> Compare key totals with the baseline for a short period and a representative wider period. Confirm totals by segment, filter controls, date boundaries, blend joins and calculated ratios. Have the report owner agree in advance on any tolerance for rounding and on how to handle differences.</li>
+<li><strong>Authorized access.</strong> Test with an ordinary authorized viewer as well as an editor. Where a report applies row-level restrictions, confirm each test viewer receives only their permitted rows. Validate embed access and scheduled delivery where they are in use, including the recipient's view of the delivered results. <a href="https://docs.cloud.google.com/data-studio/data-credentials">Data credential modes</a></li>
+<li><strong>Production change and evidence.</strong> Switch the source or report binding in the approved window. Record the target, time, person, viewer and metrics checked, delivery status, and next monitoring time. Ask the business owner to sign off on critical reports after this check.</li>
+</ol>
+<h3>Write the fallback decision before the switch</h3>
+<p>Agree on who can call off the change if the target is stale, a metric falls outside tolerance or viewer access changes unexpectedly. For a report-only switch, choose a known-working supported source or an approved dated snapshot that the report owner can use while the team investigates. After December 15, a switch back to the old native MySQL 5.6 or 5.7 connection can still leave you exposed. Database rollback is a different operation and requires a DBA-approved restore and data reconciliation plan.</p>
+<p>In the first reporting cycle after the switch, confirm the refresh and delivery used the new source. Check again at the next business milestone, such as finance close or the next scheduled export, when the workload and date filters might differ from the pilot. Retire the old dependency only when its remaining consumers, retention needs and recovery window have been reviewed.</p>
+</section>
+<section class="section" aria-labelledby="triage">
+<h2 id="triage">Triage connection failures and incorrect results</h2>
+<h3>A report shows a connector or credential error</h3>
+<p>Record the affected chart, report and source aliases, error text, first observed time and any source change. Ask the DBA to verify target availability, the allowlisted connector path, TLS and permissions with the approved database account. Check whether editing or reconnecting transferred credential ownership unexpectedly. Compare a small approved read-only query on the target with an equivalent fresh query through the connector. If the database check succeeds and the connector check fails, investigate that connection and the effective credentials before changing the report's SQL. <a href="https://docs.cloud.google.com/data-studio/connect-to-mysql">MySQL connector authentication, access and query notes</a></p>
+<h3>The report loads but the numbers disagree</h3>
+<p>Compare its latest completed load marker with the target's marker to identify delayed ingestion or a remembered query result. If the data boundary matches, check the chart's grouping, aggregation method and data types. Then test a narrow date range and widen it. A difference that appears only in the wider range can point to performance or result limits, joins that multiply rows or queries that encounter an untested category. Check the current connector's row and timeout limits and verify totals with a source-side aggregate for the same range. <a href="https://docs.cloud.google.com/data-studio/connect-to-mysql">MySQL connector limits</a></p>
+<h3>Hours are short and several reports are live</h3>
+<p>Rank work by the next decision or delivery at risk. Migrate a shared source first if it restores multiple critical reports and the dependencies are ready. Where an external approval blocks one source, use the time to test another ready source or prepare a fallback the report owner can distribute. Record who owns each deferred report and its next review time so the remaining backlog survives the handoff.</p>
+</section>
+<section class="info-bottom" aria-labelledby="sources">
+<h2 id="sources">Official references and planning assumptions</h2>
+<p>The date and connector scope come from Google Cloud. The examples reproduce the EMFLS companion checker's model using hypothetical hours. Follow your database provider's procedure, your organization's change and data access rules, and the confirmed downtime and recovery plan for your environment.</p>
+<ul>
+<li><a href="https://docs.cloud.google.com/data-studio/release-notes#november_23_2026">Google Cloud Data Studio release notes for November 23, 2026</a></li>
+<li><a href="https://docs.cloud.google.com/data-studio/connect-to-mysql">Google Cloud Data Studio native MySQL connector</a> and <a href="https://docs.cloud.google.com/data-studio/connect-to-google-cloud-sql-for-mysql">Cloud SQL for MySQL connector</a></li>
+<li><a href="https://docs.cloud.google.com/sql/docs/mysql/upgrade-major-db-version-migrate">Google Cloud SQL major-version upgrade by migrating data</a> and <a href="https://docs.cloud.google.com/database-migration/docs/mysql/migration-src-and-dest">Database Migration Service support matrix</a></li>
+<li><a href="https://dev.mysql.com/doc/refman/8.0/en/upgrade-paths.html">Oracle MySQL 8.0 Reference Manual upgrade paths</a></li>
+<li><a href="https://csrc.nist.gov/pubs/sp/800/40/r4/final">NIST SP 800-40 Rev. 4 enterprise patch management planning</a> provides risk-prioritization and verification guidance for the broader upgrade program.</li>
+</ul>
+</section>
+<!-- EMFLS_REPORT_SLOT_2_START -->
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_SLOT_2_END -->
+<section class="section" aria-labelledby="faq">
+<h2 id="faq">Frequently asked questions</h2>
+<h3>Will existing reports keep working after December 15, 2026?</h3>
+<p>Google says both new and existing native MySQL 5.6 and 5.7 data sources may fail to connect or load data correctly after that date. If a report still renders, trigger a fresh query and check the latest source data date against the database before relying on it.</p>
+<h3>Do I count one reusable dataset twice if two reports use it?</h3>
+<p>Count its migration hours once and keep two downstream report references. Use the same dataset ID and matching connector, version and work hours in both rows. Test the two reports individually because each may have different filters, calculated fields or blends.</p>
+<h3>Is Cloud SQL for MySQL covered by the same connector cutoff?</h3>
+<p>The notice names the Data Studio MySQL connector. A report that uses that connector to reach a Cloud SQL endpoint belongs in scope if the server is MySQL 5.6 or 5.7. If the report uses the separately documented Cloud SQL for MySQL connector, verify its rules and the Cloud SQL instance lifecycle separately.</p>
+<h3>Can I upgrade straight from MySQL 5.6 to MySQL 8.0?</h3>
+<p>Oracle and Cloud SQL document sequential in-place upgrades through 5.7. Google Database Migration Service also limits MySQL-to-Cloud SQL migrations to the same version or one major version higher. If a staged upgrade misses the reporting deadline, evaluate a supported reporting destination with its own validation plan.</p>
+<h3>What does a zero capacity gap tell me?</h3>
+<p>It means available hours cover the modeled work. With zero slack, the model leaves no spare hours. Review any unverified sources, verify the cutover with a fresh query and viewer tests, and obtain sign-off even when the estimate shows spare capacity.</p>
+</section>
+<section class="info-bottom" aria-labelledby="related">
+<h2 id="related">Related tools</h2>
+<p>Use the migration checker to recalculate after an owner verifies a version, changes the migration estimate or commits more hours.</p>
+<div class="pills">
+<a href="/util/gcp-data-studio-mysql-56-57-dec-15-migration-checker/">Data Studio MySQL migration checker</a>
+<a href="/util/date-difference/">Date Difference Calculator</a>
+<a href="/util/bigquery-storage-api-v1beta1-deprecation-v1-migration-checker/">BigQuery Storage API migration checker</a>
+<a href="/util/">All tools and guides</a>
+</div>
+</section>
+</div>
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;min-width:0;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205" data-ad-format="autorelaxed"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+</article>
+<footer class="site-footer"><a href="/kor/privacy-policy.html">Privacy Policy</a></footer>
+</main>
+</body>
+</html>
