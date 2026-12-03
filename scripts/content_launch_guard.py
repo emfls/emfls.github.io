@@ -963,6 +963,18 @@ APPROVED_WAVE9_TOP_TRAFFIC_20261119_TRANSITIONS = {
 for _path, _blob_pair in APPROVED_WAVE9_TOP_TRAFFIC_20261119_TRANSITIONS.items():
     APPROVED_PROTECTED_WINNER_TRANSITIONS.setdefault(_path, set()).add(_blob_pair)
 
+# Owner-approved (Telegram update_id=542580637, 2026-12-03) buried-slot viewability & high-CPC circulation upgrade
+APPROVED_OWNER_BURIED_SLOTS_20261203_TRANSITIONS = {
+    "index.html": ("45a0b23d034569601c59258119683e5a7337fce3", "6ab29f6322e484a77507bd8513d71b912c4f0d90"),
+    "kor/column/maple-planet-bishop-4th-skill-quest-guide-2026.html": ("7cb911b242154c5c7dfd461c58fad361c39e40c1", "445c9cfd777bf90ddbf6d6c85e8847dd189f3bb5"),
+    "kor/column/mapleland-bishop-free-leveling-guide-2026.html": ("3a537043cd04dfb48bf01d70614b9394f97381b2", "412beed8a4f870e9479aa3653853da24600e861b"),
+    "kor/report/window/windows11-folder-icon-customization.html": ("918103d03836a95f0862a17ab052e937e1c9ba96", "e304a198ef603183f75681b351f6be4f0a44aeaf"),
+    "util/qrcode/index.html": ("8a938a0ca6df908ef98aa7524a3d8577d1c8c720", "e57c258386f07691ba03f6d3b9b562bd0602464f"),
+}
+
+for _path, _blob_pair in APPROVED_OWNER_BURIED_SLOTS_20261203_TRANSITIONS.items():
+    APPROVED_PROTECTED_WINNER_TRANSITIONS.setdefault(_path, set()).add(_blob_pair)
+
 APPROVED_MONETIZATION_TRANSITIONS = {
     "scripts/collect_adsense_snapshot.py": {
         ("94f34228ed8b10213085b3de19bbab14e4fee0de", "83595861b3ea484b7fd9ad0c7fb11515f6516692"),
