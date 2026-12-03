@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 인터넷 속도 테스트 핑(Ping)·패킷로스·업로드 속도 정상 기준과 랜선 Cat5e/6 확인</title>
+<meta name="description" content="다운로드 수치 외 화상회의·게임 끊김의 진짜 원인인 핑·지터 수치와 벽면 단자 100Mbps 제한(4가닥 배선) 점검법입니다.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0d1117">
+<link rel="canonical" href="https://emfls.github.io/kor/report/it/internet-speed-latency-ping-jitter-gaming-work-check-2026.html">
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<meta property="og:type" content="article">
+<meta property="og:title" content="2026 인터넷 속도 테스트 핑(Ping)·패킷로스·업로드 속도 정상 기준과 랜선 Cat5e/6 확인">
+<meta property="og:description" content="다운로드 수치 외 화상회의·게임 끊김의 진짜 원인인 핑·지터 수치와 벽면 단자 100Mbps 제한(4가닥 배선) 점검법입니다.">
+<meta property="og:url" content="https://emfls.github.io/kor/report/it/internet-speed-latency-ping-jitter-gaming-work-check-2026.html">
+<meta property="og:site_name" content="emfls">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="2026 인터넷 속도 테스트 핑(Ping)·패킷로스·업로드 속도 정상 기준과 랜선 Cat5e/6 확인">
+<meta name="twitter:description" content="다운로드 수치 외 화상회의·게임 끊김의 진짜 원인인 핑·지터 수치와 벽면 단자 100Mbps 제한(4가닥 배선) 점검법입니다.">
+<script>
+if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag('js', new Date());
+  window.gtag('config', 'G-QP5Q67GE5B');
+  const analytics = document.createElement('script');
+  analytics.async = true;
+  analytics.src = 'https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B';
+  document.head.appendChild(analytics);
+}
+</script>
+<script>if(!['127.0.0.1','localhost',''].includes(location.hostname)){var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';document.head.appendChild(s);}</script>
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--surface:#161b22;--surface2:#1c2430;--border:#30363d;--text:#e6edf3;--muted:#abb6c3;--accent:#79c0ff;--soft:#c8b6ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;line-height:1.8;word-break:keep-all}
+a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+.skip{position:absolute;left:-9999px;top:4px;z-index:1000;padding:8px 16px;background:white;color:black}.skip:focus{left:4px}
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px max(18px,calc((100vw - 900px)/2));background:linear-gradient(90deg,#4e54c8,#8f94fb);border-bottom:1px solid #6867cc}
+.brand{color:white;text-decoration:none;font-size:1.14rem;font-weight:850;letter-spacing:.02em}
+.site-header nav{display:flex;gap:12px}.site-header nav a{color:#fff;text-decoration:none;font-size:.86rem;font-weight:600}
+.site-header nav a:hover{text-decoration:underline}
+.shell{max-width:900px;margin:auto;padding:20px 18px 70px}
+.breadcrumb{font-size:.81rem;color:var(--muted);margin:3px 0 18px}.breadcrumb a{color:#d4deff;text-decoration:none}
+.hero{position:relative;overflow:hidden;border:1px solid #47577b;border-radius:18px;padding:42px 32px;background:linear-gradient(135deg,#122140,#172c53 52%,#302754 100%);box-shadow:0 15px 40px #0003}
+.hero:after{content:"";position:absolute;right:-80px;top:-100px;width:310px;height:310px;border-radius:50%;background:radial-gradient(circle,#9b8bff27,transparent 70%);pointer-events:none}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #8092e05c;background:#ffffff12;border-radius:99px;padding:4px 13px;color:#e3dcff;font-size:.79rem;font-weight:700;margin-bottom:18px}
+.hero h1{font-weight:850;line-height:1.42;letter-spacing:-.037em;font-size:clamp(1.55rem,4vw,2.25rem);margin:0 0 16px;position:relative;z-index:1;overflow-wrap:anywhere}
+.hero .deck{font-size:.99rem;color:#e2e7f5;max-width:680px;margin:0 0 15px}
+.hero-meta{font-size:.82rem;color:#c8d2e5;display:flex;flex-wrap:wrap;gap:6px 18px}
+.highlight-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0 20px}
+.highlight{padding:17px 16px;border:1px solid var(--border);background:var(--surface);border-radius:13px}
+.highlight .value{display:block;color:#d6caff;font-size:1.12rem;font-weight:800;line-height:1.45}
+.highlight .label{display:block;color:var(--muted);font-size:.76rem;margin-top:5px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.contents,.section,.intro,.info-bottom{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:24px 27px;box-shadow:0 3px 15px #0002}
+.contents h2,.info-bottom h2{font-size:1.02rem;color:#d4c5ff;margin:0 0 12px}
+.contents ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 25px;margin:0;padding-left:19px}
+.contents li{font-size:.86rem;line-height:1.6;padding:3px 0}
+.contents a{color:#d3ddec;text-decoration:none}.contents a:hover{text-decoration:underline}
+.intro{border-left:4px solid #7e96e4;background:linear-gradient(125deg,#1a2335,var(--surface));}
+.section h2{font-size:1.32rem;line-height:1.5;margin:0 0 17px;color:#d4c5ff;letter-spacing:-.022em;border-bottom:1px solid #354052;padding-bottom:12px;scroll-margin-top:20px}
+.section h3{font-size:1.045rem;margin:23px 0 8px;color:#c3dcff;scroll-margin-top:20px}
+.section p,.intro p{font-size:.955rem;margin:0 0 14px;color:#d9e0e8;line-height:1.85}
+.section p:last-child,.intro p:last-child{margin-bottom:0}
+.section strong,.intro strong{color:#fff;font-weight:750}
+.section li,.intro li{font-size:.94rem;line-height:1.8;margin:5px 0;color:#d8e0e8}
+.section ul,.section ol,.intro ul,.intro ol{padding-left:22px;margin:12px 0 20px}
+.section blockquote{margin:16px 0;padding:13px 17px;border-left:3px solid #a18cff;background:#252440;border-radius:0 8px 8px 0}
+.section a{overflow-wrap:anywhere}
+.section hr{border:0;border-top:1px solid var(--border);margin:24px 0}
+.section ul,.section ol{background:#1c2430;border-radius:9px;padding:12px 20px 12px 37px;border:1px solid #28384b}
+.notion-code{max-width:100%;overflow-x:auto;white-space:pre;tab-size:2;margin:14px 0 9px;padding:14px 16px;border:1px solid #34465f;border-radius:9px;background:#141d2c;color:#e7efff;font-size:.88rem;line-height:1.65}
+.notion-code code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.section .notion-code-caption,.intro .notion-code-caption{margin:0 0 17px;color:#aebdd5;font-size:.82rem}
+.details-table{overflow-x:auto}
+.section table{border-collapse:collapse;width:100%;min-width:500px;margin:14px 0}
+.section th,.section td{padding:12px;text-align:left;border-bottom:1px solid var(--border);font-size:.89rem}
+.section th{background:#202a3c;color:#d3caff}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:11px 17px;border-radius:10px;background:#254975;color:white;text-decoration:none;font-size:.9rem;font-weight:700;border:1px solid #4e75a9}
+.cta:hover{background:#305989}
+.notice{border-left:4px solid #57b59b;padding:13px 16px;background:#122e2b;border-radius:4px 9px 9px 4px;color:#cfe6dd;font-size:.88rem;margin:16px 0}
+.info-bottom p{font-size:.87rem;color:var(--muted);margin:0 0 10px}
+.pills{display:flex;gap:9px;flex-wrap:wrap}.pills a{display:inline-block;border:1px solid #45516c;border-radius:99px;padding:6px 13px;text-decoration:none;color:#d5e3ff;font-size:.84rem}
+.site-footer{font-size:.8rem;color:#9ba9b8;text-align:center;margin-top:24px;padding-top:24px;border-top:1px solid var(--border)}
+.adsbygoogle,div[id^="aswift_"]{max-width:100%!important;overflow:hidden}
+@media(max-width:650px){.shell{padding:14px 12px 45px}.site-header{padding:14px}.hero{padding:29px 20px}.hero h1{font-size:1.58rem}.highlight-row{gap:7px}.highlight{padding:13px 9px}.highlight .value{font-size:.92rem}.highlight .label{font-size:.7rem}.contents,.section,.intro,.info-bottom{padding:19px 17px}.contents ol{grid-template-columns:1fr}.section h2{font-size:1.18rem}.site-header nav{gap:9px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.quick-diagnosis{min-width:0;max-width:100%;overflow-wrap:anywhere;border-left:4px solid var(--accent);background:#152235;margin:18px 0}
+.quick-diagnosis ul{margin-bottom:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-header"><a class="brand" href="/">emfls</a><nav aria-label="상단 메뉴"><a href="/kor/report/">생활정보</a><a href="/kor/report/it/">it</a></nav></header>
+<main class="shell" id="main">
+<nav class="breadcrumb" aria-label="현재 위치"><a href="/">홈</a> › <a href="/kor/report/">생활정보</a> › <a href="/kor/report/it/">it</a></nav>
+<article>
+<header class="hero">
+<h1>2026 인터넷 속도 테스트 핑(Ping)·패킷로스·업로드 속도 정상 기준과 랜선 Cat5e/6 확인</h1>
+<p class="deck">다운로드는 빠른데 화상회의에서 내 목소리가 끊기거나 게임 캐릭터가 순간이동하나요? 공유기 가까이에서 유선으로 기준값을 잡고, 평소 쓰는 자리에서 같은 테스트를 해 보세요. 업로드 중에만 끊기는 경우와 벽면 단자에서만 100Mbps로 잡히는 경우는 점검할 곳이 다릅니다.</p>
+<div class="hero-meta"><span>내용 확인 <time datetime="2026-12-03">2026-12-03</time></span><span>작성 emfls</span></div>
+</header>
+<section class="section quick-diagnosis" aria-labelledby="quick">
+<h2 id="quick">증상별 30초 진단</h2>
+<ul>
+<li><strong>500Mbps나 1Gbps 상품인데 100Mbps 근처에서 멈춰요.</strong> 측정 사이트를 바꾸기 전에 PC의 이더넷 링크 속도를 보세요. 공유기 직결은 1.0Gbps, 방 단자를 거치면 100Mbps라면 방까지 이어지는 배선과 포트를 점검할 차례입니다.</li>
+<li><strong>회의에서 내 화면이나 목소리만 자꾸 멈춰요.</strong> 사진 백업과 파일 전송을 잠깐 멈춘 뒤 회의 앱의 송신 상태와 업로드 중 지연을 비교하세요.</li>
+<li><strong>게임에서 평균 핑은 낮은데 한 번씩 튀어요.</strong> 끊긴 시각의 핑·지터·패킷로스를 게임 안에서 확인하고, 같은 서버 지역에서 유선과 와이파이를 비교하세요.</li>
+</ul>
+</section>
+<!-- EMFLS_REPORT_SLOT_1_START -->
+<aside class="emfls-ad-slot" aria-label="광고" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">광고</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_SLOT_1_END -->
+<!-- EMFLS_REPORT_CALC_BRIDGE_START -->
+<nav class="emfls-report-calc-bridge" aria-label="EMFLS 관련 계산기 바로가기" style="box-sizing:border-box;width:100%;max-width:100%;margin:22px auto 26px;padding:15px 16px;border:1px solid #30363d;border-inline-start:4px solid #2563eb;border-radius:12px;background:#161b22;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#e6edf3;margin:0 0 3px;line-height:1.4;">인터넷 약정 종료일까지 얼마나 남았나요?</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#9ba9b8;line-height:1.45;">계약서나 통신사 앱에 표시된 만료일을 기준으로 남은 날짜를 계산하세요. 할인반환금은 통신사에서 확인할 수 있습니다.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/kor/util/date-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">통신 약정 기한 계산기 &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_REPORT_CALC_BRIDGE_END -->
+<nav class="contents" aria-label="글 목차">
+<h2>이 글의 목차</h2>
+<ol>
+<li><a href="#metrics">다운로드·업로드·핑·지터·패킷로스 기준</a></li>
+<li><a href="#test">유선 기준값을 잡는 측정 순서</a></li>
+<li><a href="#link">100Mbps 벽면 단자와 Cat5e·Cat6 확인</a></li>
+<li><a href="#load">업로드 중에만 끊길 때</a></li>
+<li><a href="#game">게임에서 핑이 튀고 순간이동할 때</a></li>
+<li><a href="#meeting">화상회의·재택근무 품질 점검</a></li>
+<li><a href="#wifi">와이파이와 메시 공유기 점검</a></li>
+<li><a href="#examples">측정 결과별 다음 점검</a></li>
+<li><a href="#provider">통신사 접수와 최저보장속도</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+</ol>
+</nav>
+<div class="layout">
+<section class="section" aria-labelledby="metrics">
+<h2 id="metrics">인터넷 속도 테스트에서 무엇이 정상인가요?</h2>
+<p>한 번에 보내거나 받을 수 있는 데이터량은 <strong>업로드·다운로드 속도</strong>로, 서버에 얼마나 빠르고 일정하게 도착하는지는 <strong>핑·지터·패킷로스</strong>로 봅니다. 인터넷 속도 테스트 화면에 지터나 손실률이 없으면 해당 항목은 미측정으로 기록하세요. 회의와 게임에서의 수치는 해당 앱의 통계 화면에서 따로 확인할 수 있습니다.</p>
+<div class="details-table" tabindex="0" role="region" aria-label="인터넷 속도 및 연결 품질 지표 비교">
+<table>
+<caption>측정값 다섯 가지와 재확인할 조건</caption>
+<thead><tr><th scope="col">지표</th><th scope="col">무엇을 재나요?</th><th scope="col">어떤 값에서 다시 확인하나요?</th></tr></thead>
+<tbody>
+<tr><th scope="row">다운로드<br>(Mbps)</th><td>큰 파일이나 영상 데이터를 받는 속도</td><td>가입 상품과 유선 기준값을 비교합니다. 여러 번 재도 100Mbps 근처에 머물면 이더넷 링크 속도부터 확인합니다.</td></tr>
+<tr><th scope="row">업로드<br>(Mbps)</th><td>내 카메라·음성·파일을 보내는 속도</td><td>회의 앱의 송신 요구량과 동시에 돌아가는 백업·동기화를 함께 봅니다. 백업을 잠깐 멈췄을 때 회의 품질이 돌아오는지도 확인합니다.</td></tr>
+<tr><th scope="row">핑·RTT<br>(ms)</th><td>테스트 대상에 신호를 보내고 응답이 돌아오는 왕복 시간</td><td>같은 대상에서 평소보다 치솟는지 봅니다. Teams 통화 상태의 일반 참고값은 200ms 미만입니다. 게임은 같은 지역·모드의 평소 값과 비교합니다.</td></tr>
+<tr><th scope="row">지터<br>(ms)</th><td>패킷마다 도착 지연이 얼마나 달라지는지 보여 주는 값</td><td>Teams 통화 상태의 오디오 수신 지터는 30ms 미만을 일반적인 값으로 안내합니다. 평균 핑이 낮아도 화면이나 음성이 멈출 때 지터가 뛰는지 확인합니다.</td></tr>
+<tr><th scope="row">패킷로스<br>(%)</th><td>측정하는 동안 받지 못한 패킷의 비율</td><td>반복되는 손실이나 짧게 몰려서 생기는 손실에 주목합니다. Teams 통화 상태의 오디오 수신 손실률 참고값은 2% 미만이며 이 범위에서도 짧은 끊김이 생길 수 있습니다.</td></tr>
+</tbody>
+</table>
+</div>
+<p>표의 Teams 수치는 Microsoft가 앱 안에서 보는 <strong>통화 상태</strong>의 일반적인 값입니다. 현장 점검에는 앱에 표시된 측정 구간과 송수신 방향을 함께 기록하세요. 게임 서버나 국내 통신 약관에 같은 숫자를 적용하면 실제 원인을 놓칠 수 있습니다. <a href="https://support.microsoft.com/en-us/teams/meetings/monitor-call-and-meeting-quality-in-microsoft-teams">Microsoft Teams 통화 및 회의 품질 안내</a></p>
+<h3>업로드 몇 Mbps면 회의를 할 수 있나요?</h3>
+<p>Microsoft는 Teams 모임의 비디오 권장 대역폭을 기기 한 대당 <strong>업로드 2.5Mbps, 다운로드 4Mbps</strong>로 안내합니다. 실제 사용량은 해상도, 프레임, 회의 화면 배치에 따라 달라집니다. 참가자나 집 안 기기가 같은 회선을 함께 쓰는 경우에는 각 기기가 동시에 사용할 몫과 여유분을 고려하세요. 예를 들어 PC 두 대가 해당 권장량으로 모임에 참여한다면 두 회의의 송신 몫만 약 5Mbps입니다. 파일 전송량은 여기에 더해집니다. <a href="https://learn.microsoft.com/en-gb/microsoftteams/prepare-network#bandwidth-requirements">Microsoft Learn Teams 대역폭 요구사항</a></p>
+<h3>Mbps와 MB/s, 링크 속도와 실측 속도 읽기</h3>
+<p>속도 테스트의 Mbps는 초당 메가비트이고, 파일 전송 창의 MB/s는 초당 메가바이트입니다. 십진 단위로 <strong>100Mbps ÷ 8 = 12.5MB/s</strong>가 단위 환산상 상한이며, 파일의 실제 전송량은 프로토콜 오버헤드와 서버 상태 등에 따라 달라집니다. 윈도우에서 표시하는 1.0Gbps 링크는 PC와 맞은편 장비 사이의 연결 속도입니다. 그 뒤에 있는 공유기 WAN 포트, 통신사 회선, 측정 서버의 상황에 따라 인터넷 실측값이 달라집니다.</p>
+<h3>평균과 함께 끊기는 순간의 값 보기</h3>
+<p>예를 들어 응답 시간이 15ms 안팎에서 대부분 유지되다가 180ms로 솟는 일이 반복되면, 평균 하나에는 그 짧은 튐이 묻힙니다. 손실률도 마찬가지입니다. 100개 중 1개를 놓치면 해당 구간에서 1%이지만, 실제 회의에서는 질문을 한 순간에 손실이 몰릴 때 짧은 구간이 통째로 잘린 것처럼 들릴 수 있습니다. 끊긴 시각과 가장 높았던 값, 손실이 몰린 시점을 같이 적어 두세요. 위 수치는 읽는 법을 설명하기 위한 예시입니다.</p>
+</section>
+
+<section class="section" aria-labelledby="test">
+<h2 id="test">같은 조건으로 인터넷 속도 테스트를 하는 순서</h2>
+<p>처음에는 <strong>한 대의 PC, 짧은 랜선, 공유기 LAN 포트, 같은 측정 서버</strong>로 기준을 잡습니다. 다음 측정에서 바꿀 것은 하나씩 고르세요. 기기와 접속 방식, 서버를 동시에 바꾸면 좋아진 이유를 찾기 어렵습니다.</p>
+<ol>
+<li><strong>가입 상품명과 실제 자리의 연결 방식을 적습니다.</strong> 100M·500M·1G 중 무엇을 쓰는지 통신사 앱이나 청구서에서 확인합니다. PC가 벽면 단자, 허브, USB 랜 어댑터, 메시 노드 중 어디를 거치는지 간단히 그려 두세요.</li>
+<li><strong>기준값을 잴 때는 공유기 LAN에 연결합니다.</strong> 사용할 PC에서 와이파이를 끄고 이더넷이 연결되었는지 확인합니다. 클라우드 백업, 게임 업데이트, 스트리밍을 일시 중지하고 다른 가족의 대용량 작업 시간도 피합니다. 회사 VPN이 필수라면 유지한 채 기록하고 비교 측정은 사내 정책을 따릅니다.</li>
+<li><strong>이더넷 링크 속도를 먼저 확인합니다.</strong> 500M·1G 상품인데 링크가 100Mbps라면 속도 테스트보다 포트와 배선 점검이 우선입니다. 공유기 관리 화면을 볼 수 있으면 PC가 꽂힌 LAN과 인터넷 회선이 연결된 WAN의 링크를 따로 읽으세요.</li>
+<li><strong>같은 조건으로 세 번 정도 측정합니다.</strong> 한국지능정보사회진흥원(NIA) 품질측정 또는 통신사 측정에서 선택할 수 있다면 동일한 서버를 고릅니다. 다운로드·업로드·핑과 화면에 표시되는 손실률을 적습니다. 각 회차가 끝난 다음 시작하고, 가운데 값과 가장 낮은 값도 남기세요. <a href="https://speed.nia.or.kr/index.asp">NIA 인터넷 품질측정</a></li>
+<li><strong>평소 쓰는 방에서 방식을 하나씩 바꿉니다.</strong> 같은 PC로 방 벽면 단자에 꽂아 다시 재고, 이어서 실제 업무 위치의 와이파이로 측정합니다. 각 결과에 링크 속도 또는 와이파이 대역을 기재하면 배선과 무선을 구분하기 쉽습니다.</li>
+<li><strong>문제 시간대에 같은 조건으로 한 번 더 남깁니다.</strong> 퇴근 뒤나 회의 중에만 증상이 생기면 그 시간의 유선 값과 평소 값을 비교합니다. 증상을 관찰하는 동안에는 속도 테스트를 동시에 돌리지 마세요. 부하 시험은 업무나 게임을 마친 뒤 따로 진행합니다.</li>
+</ol>
+<p class="notice">기관·통신사 측정 도구는 운영체제에 따라 프로그램 설치를 요구할 수 있습니다. 안내는 공식 주소에서 확인하고 회사 관리 기기는 설치 정책을 따르세요. 위의 세 번 측정은 가정에서 비교할 때 쓰는 방법입니다. 요금 감면을 위한 측정 횟수와 절차는 가입 약관을 따릅니다. <a href="https://www.jne.go.kr/upload/sse/na/bbs_374/ntt_5139152/doc_171c72a5-1dcc-453d-a39b-b7ed8968b3df1741a6187b07628.pdf#page=9">전라남도교육청 안내서의 NIA 측정 예시</a></p>
+<h3>공유기까지 느린지 짧은 핑으로 확인하기</h3>
+<p>개인 기기에서 연결 상태를 더 확인하고 싶다면 PC의 <strong>기본 게이트웨이</strong>로 먼저 핑을 보내세요. Windows는 명령 프롬프트의 <code>ipconfig</code>에서 현재 이더넷 또는 와이파이의 기본 게이트웨이를 찾습니다. macOS는 시스템 설정의 네트워크에서 사용 중인 연결의 세부사항을 열고 TCP/IP의 ‘라우터’ 주소를 확인합니다. 아래의 192.168.0.1은 주소 예시이므로 실제로 표시된 주소를 사용하세요.</p>
+<pre class="notion-code" tabindex="0" aria-label="운영체제별 게이트웨이 핑 예시"><code>Windows    ping -n 30 192.168.0.1
+macOS      ping -c 30 192.168.0.1</code></pre>
+<p class="notion-code-caption">명령창에는 자신의 운영체제에 맞는 <code>ping</code> 명령만 입력합니다.</p>
+<p>평소 자리에서 게이트웨이 핑이 크게 출렁이고 유선에서는 안정적이면 집 안 무선 구간을 먼저 살펴보세요. 게이트웨이는 안정적인데 인터넷 측정 서버나 앱에서만 끊긴다면 공유기 인터넷 포트 이후의 구간과 서비스 경로를 함께 확인합니다. 장비나 서버가 ICMP 응답을 제한할 수 있으므로 게이트웨이 무응답이나 중간 장비의 일부 응답 누락만으로 장애를 단정하기는 어렵습니다. <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ping">Microsoft Windows ping 명령 안내</a></p>
+</section>
+
+<section class="section" aria-labelledby="link">
+<h2 id="link">벽면 단자만 100Mbps일 때 Cat5e·Cat6와 4가닥 배선 확인</h2>
+<p><strong>4가닥은 2쌍, 8가닥은 4쌍</strong>입니다. 일반적인 100BASE-TX는 두 쌍을 쓰고, 1Gbps 이더넷인 1000BASE-T는 네 쌍을 씁니다. 벽 안 케이블이 8가닥이어도 벽면 단자나 통신함 쪽에서 두 쌍만 연결했거나 접점이 손상되면 기가비트 링크가 잡히지 않을 수 있습니다. 장비와 상태에 따라 100Mbps로 연결되거나 링크 자체가 끊길 수 있습니다. <a href="https://www.cisco.com/en/US/docs/switches/lan/catalyst2950/hardware/installation/legacy/hig2950_3.pdf#page=150">Cisco 이더넷 포트별 배선 사양</a></p>
+<h3>단자나 장비를 열기 전에 A/B 비교</h3>
+<ol>
+<li><strong>A. 공유기에 직접 꽂습니다.</strong> 기가비트 지원 PC 또는 어댑터를 상태가 확인된 짧은 Cat5e나 Cat6 랜선으로 공유기의 기가비트 LAN 포트에 꽂으세요. Windows는 설정의 이더넷 연결 속성을 보거나, PowerShell에서 <code>Get-NetAdapter | Select-Object Name, Status, LinkSpeed</code>를 실행해 사용 중인 이더넷 행을 보세요. 다른 운영체제에서 링크 속도를 찾기 어려우면 공유기나 스위치 관리 화면의 포트 상태를 확인합니다. <a href="https://learn.microsoft.com/en-us/powershell/module/netadapter/get-netadapter">Microsoft Get-NetAdapter 문서</a></li>
+<li><strong>A부터 100Mbps라면 공유기 가까이에서 확인합니다.</strong> 같은 포트에서 랜선만 바꿔 보고, 이어서 같은 랜선으로 기가비트를 지원하는 다른 LAN 포트도 확인합니다. USB 랜 어댑터나 도킹 스테이션의 이더넷 사양이 10/100인지 10/100/1000인지 제품 설명서에서 확인하세요. 장비가 지원한다면 자동 협상 상태로 시험합니다.</li>
+<li><strong>B. 같은 PC와 짧은 랜선을 방 단자로 옮깁니다.</strong> A는 1.0Gbps인데 B만 100Mbps라면 방 벽면 단자, 벽 안 케이블, 통신함 쪽 단자, 중간 패치 케이블이나 스위치가 추가된 구간입니다. 그 경로에 별도의 100Mbps 스위치가 있는지도 확인하세요.</li>
+<li><strong>둘 다 1.0Gbps인데 측정값만 낮다면 WAN 쪽을 봅니다.</strong> PC와 공유기 사이의 기가비트 연결은 확인된 상태입니다. 공유기에서 모뎀·광단말로 가는 케이블과 WAN 포트가 100Mbps로 연결되어 있는지 확인하고, 둘 다 기가비트라면 통신사 공식 유선 측정과 상품 설정 확인으로 넘어갑니다.</li>
+</ol>
+<h3>랜선에 Cat5e가 적혀 있으면 Cat6로 꼭 바꿔야 하나요?</h3>
+<p>정상적으로 연결된 Cat5e는 1Gbps 이더넷에 사용할 수 있습니다. Cat6도 적합한 선택입니다. 케이블 겉면의 등급 표기는 그 케이블의 사양을 보여 주므로, 방까지 가는 다른 케이블과 양 끝 단자가 온전한지는 따로 확인해야 합니다. 방 배선에 두 쌍만 연결된 상태에서 PC 앞의 짧은 랜선만 Cat6로 교체해도 벽 안 연결은 그대로입니다. <a href="https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst3650/hardware/installation/guide/Cat3650hig_book/HIGOVERV.html">Cisco 100BASE-TX 및 1000BASE-T 케이블 기준</a></p>
+<h3>방문 기사나 건물 관리에 무엇을 요청하나요?</h3>
+<p>“같은 PC와 랜선으로 공유기 직결은 1Gbps, 안방 벽면은 100Mbps입니다”라고 말하면 점검할 구간이 좁아집니다. <strong>방과 통신함 양쪽에 4쌍이 모두 결선되어 있는지, 접점과 짝 배치에 이상이 있는지, 중간 스위치가 기가비트를 지원하는지</strong>를 확인해 달라고 하세요. 기사에게 해당 방에서 작업 전후 링크 속도와 인터넷 실측 결과를 같이 확인해 달라고 요청할 수 있습니다.</p>
+<p class="notice">벽면 표기와 겉모양만으로 벽 안 배선을 확정하기는 어렵습니다. 임대 주택이나 공용 통신함은 집주인 또는 관리 주체와 먼저 조율하고, 전원 배선과 광단말의 광커넥터는 건드리지 마세요. IPTV·인터넷전화가 함께 연결된 장비는 배선 변경이나 초기화 전에 통신사 안내를 확인하세요.</p>
+</section>
+
+<section class="section" aria-labelledby="load">
+<h2 id="load">업로드할 때만 끊기면 부하 전후 지연을 비교하세요</h2>
+<p>평소 핑이 낮아도 사진을 백업하거나 대용량 파일을 올리면 작은 음성 패킷까지 전송을 기다릴 수 있습니다. 전송 구간의 대기열이 길어져 지연이 커지는 현상을 흔히 <strong>버퍼블로트</strong>라고 부릅니다. 업로드가 좁은 회선은 대용량 다운로드 중 발생하는 응답 트래픽에도 영향을 받을 수 있으므로, 테스트가 제공한다면 다운로드 부하와 업로드 부하의 지연을 각각 보세요. <a href="https://www.rfc-editor.org/rfc/rfc7567.html">IETF RFC 7567 대기열 관리 권고</a></p>
+<h3>같은 서버에서 유휴 상태와 부하 상태를 재기</h3>
+<ol>
+<li><strong>유선에서 유휴 지연을 적습니다.</strong> 백업과 전송을 잠시 멈추고 망이 한가할 때 RTT를 확인합니다.</li>
+<li><strong>부하 중 지연을 봅니다.</strong> 속도 테스트에 다운로드·업로드 부하 지연이 표시되면 두 방향을 각각 기록합니다. 표시되지 않으면 사용이 허용된 작은 테스트 파일의 업로드를 시작하고, 같은 응답 가능한 인터넷 대상에 대한 핑이 시작 전·진행 중·종료 뒤 어떻게 변하는지 관찰하세요. 짧은 파일에서 변화가 없더라도 실제 백업량이 클 때의 지연까지 배제할 수는 없습니다.</li>
+<li><strong>부하가 끝나면 값이 회복되는지 확인합니다.</strong> 예를 들어 유휴 12ms, 업로드 중 150ms, 종료 후 다시 12ms 안팎이라는 패턴이 반복되면 부하를 태우는 동안의 지연을 의심할 근거가 됩니다. 숫자는 비교 방법을 설명하는 예시입니다.</li>
+<li><strong>평소 작업에서도 원인을 하나씩 비교합니다.</strong> 사진 백업, 노트북 동기화, NAS 원격 전송 중 하나를 잠시 멈추고 회의가 개선되는지 봅니다. 계속 불안정하면 동일한 방법으로 유선과 와이파이의 차이도 확인합니다.</li>
+</ol>
+<h3>백업 시간을 옮기고, 필요하면 속도를 제한합니다</h3>
+<p>오늘 회의가 급하다면 백업 시간을 옮기거나 업로드 앱에서 전송 속도를 낮추고 같은 조건으로 다시 회의해 보세요. 관리 권한이 있는 가정용 공유기에서 SQM이나 대기열 관리 기능을 지원한다면 제조사 설명서를 참고해 적용 전후를 측정할 수 있습니다. 수동 상한이 필요한 장비에서는 평소 반복 측정으로 확인한 안정적인 속도보다 조금 낮게 시작한 뒤, 부하 지연과 남은 전송 속도를 확인하며 조정하세요. 장비 성능이나 접속 방식에 따라 효과가 달라질 수 있으므로 설정값과 되돌리는 방법을 남겨 두면 좋습니다.</p>
+<p>공유기 설정을 바꾸기 어렵고 백업과 회의를 동시에 해야 한다면 통신사가 제공하는 업로드 방향의 용량도 확인하세요. 500M에서 1G로 바꾸기 전에는 다운로드 상품명과 함께 현재 주소의 실제 제공 방식, 업로드 특성, 장비 교체 비용을 문의하세요. 유선 직결 상태에서도 반복되는 손실이 있다면 상품 변경을 결정하기 전에 현재 회선의 진단을 받는 편이 정확합니다.</p>
+</section>
+
+<section class="section" aria-labelledby="game">
+<h2 id="game">게임은 속도 테스트보다 경기 안의 핑과 손실을 확인하세요</h2>
+<p>게임에서 중요한 비교 대상은 <strong>같은 지역·같은 모드에서 평소에 나오던 핑과 손실</strong>입니다. 속도 측정 사이트의 서버와 게임 서버는 위치와 네트워크 경로가 다를 수 있습니다. 게임이 제공하는 연결 품질 아이콘이나 네트워크 그래프를 켜면 끊기는 순간의 지표를 확인할 수 있습니다. 예를 들어 EA SPORTS FC는 지연, 패킷로스, 지터를 각각 표시합니다. <a href="https://help.ea.com/en/articles/ea-sports-fc/connection-monitoring/">EA SPORTS FC 연결 모니터링 안내</a></p>
+<h3>같은 게임을 두 번 비교할 때 맞출 조건</h3>
+<ul>
+<li><strong>지역과 모드를 유지합니다.</strong> 국내에 있을 때 가까운 서버에서 혼자 접속한 경기와 해외 친구 파티에서 잡힌 경기는 매칭 지역이 다를 수 있습니다. 지역·모드·시간을 기록한 뒤 비교하세요.</li>
+<li><strong>백그라운드 업데이트를 확인합니다.</strong> PC 런처, 콘솔, 집 안 다른 기기가 파일을 받는지 보고 필요한 다운로드는 경기 후로 미룹니다. 테스트를 하면서 게임까지 실행하면 테스트 부하 자체가 경기에 영향을 줄 수 있습니다.</li>
+<li><strong>한 경기 또는 연습에서 유선으로 바꿉니다.</strong> 무선에서는 손실 아이콘이 반복되고 유선에서 사라지면 공유기에서 기기까지의 무선 경로를 먼저 점검합니다. 유선에서도 같은 시간에 해당 게임만 문제면 게임 서비스 상태와 매칭 지역을 확인하고 고객지원에 경기 시각을 전달하세요.</li>
+<li><strong>화면의 FPS도 같이 확인합니다.</strong> 핑·손실이 안정적인데 프레임이 떨어질 때만 버벅이면 발열, 그래픽 설정, 백그라운드 녹화 등 기기 상태를 살펴보세요. 핑이 오르는 시점과 FPS가 떨어지는 시점을 나눠 적으면 진단이 쉬워집니다.</li>
+</ul>
+<p>서버에 데이터를 보내는 게임과 서버에서 영상까지 받아 보는 클라우드 게임은 회선에 요구하는 작업이 다릅니다. 클라우드 게임은 서비스에 따라 목표 해상도나 프레임에 맞는 다운로드 조건을 별도로 확인하고, 가능하면 해당 서비스의 네트워크 검사 결과를 남기세요.</p>
+</section>
+
+<section class="section" aria-labelledby="meeting">
+<h2 id="meeting">화상회의와 재택근무는 송신·수신을 따로 점검하세요</h2>
+<h3>상대에게 내 영상과 소리만 끊겨 보일 때</h3>
+<p>회의 중 카메라를 잠시 끄고 음성이 이어지는지 본 뒤, 보내는 해상도를 낮추거나 잠시 화면 공유를 중단해 비교하세요. 회의 앞뒤로 파일 동기화를 멈춰 보기만 해도 업로드 포화 여부를 가늠할 수 있습니다. Teams에서는 회의 중 ‘추가 작업’ 메뉴의 통화 상태에서 항목별 수치를 볼 수 있습니다. 받은 손실률만 보이는 화면이라면 본인의 송신 상태를 판단할 때 상대방이 본 수신 상태나 사내 관리자 통계도 활용하세요. <a href="https://support.microsoft.com/en-us/teams/meetings/monitor-call-and-meeting-quality-in-microsoft-teams">Teams 통화 상태 메뉴와 지표</a></p>
+<h3>나만 상대방 음성이 끊기거나 특정 회의만 이상할 때</h3>
+<p>내가 받는 음성·영상이 끊기면 수신 대역폭, 수신 지터·손실과 함께 다른 웹 서비스도 같은 순간에 느린지 봅니다. 특정 참가자의 목소리만 여러 사람에게 똑같이 끊긴다면 그 참가자의 송신 품질도 확인해 달라고 요청할 수 있습니다. 네트워크 통계가 안정적인데 한 기기에서만 재현되면 마이크·헤드셋 연결, 오디오 장치 선택, PC의 CPU 부하를 함께 점검하세요. <a href="https://support.google.com/meet/answer/10620583?hl=ko">Google Meet 회의 동영상 및 오디오 품질 진단</a></p>
+<h3>회사 VPN을 쓸 때만 문제가 나타나는 경우</h3>
+<p>같은 기기와 회선에서 사내 앱만 끊기는지, VPN 상태에서 개인 서비스도 함께 느려지는지를 기록합니다. 회사 관리 기기는 VPN이나 보안 설정을 임의로 해제하지 말고, IT 지원팀에 문제 시간대·앱·송수신 방향과 유선 연결에서도 재현되는지를 전달하세요. 제공된 공식 비교 절차가 있다면 그 절차를 사용합니다. 회사 VPN 경로가 사용자 위치에서 서비스까지 우회하면 추가 지연이 생길 수 있습니다. <a href="https://learn.microsoft.com/en-gb/microsoftteams/prepare-network">Microsoft Learn Teams 네트워크 준비 안내</a></p>
+<p class="notice">중요한 회의 직전이라면 상태가 확인된 유선 포트로 옮기고, 먼저 음성 중심으로 연결해 보세요. 핫스팟은 회사 정책과 요금제에서 허용되고 실제 장소의 모바일 신호가 안정적인 경우에 대체 경로로 비교할 수 있습니다.</p>
+</section>
+
+<section class="section" aria-labelledby="wifi">
+<h2 id="wifi">와이파이가 의심될 때 자리·대역·메시 노드를 확인하세요</h2>
+<h3>공유기 바로 옆과 일하는 책상을 비교합니다</h3>
+<p>같은 노트북으로 공유기 가까이에서 한 번, 책상에서 한 번 측정하세요. 연결된 대역이 같은지 확인하고, 벽이나 문을 거치면서 나빠지는지 기록합니다. 5GHz는 가까운 거리에서 좋은 성능을 낼 수 있고, 벽을 여러 개 통과할 때는 2.4GHz가 더 잘 닿을 수 있습니다. 다만 이웃 네트워크나 주변 기기가 많은 곳에서는 2.4GHz 혼잡의 영향이 커질 수 있으므로, 실제 자리에 놓고 핑과 손실까지 비교하는 편이 정확합니다.</p>
+<h3>메시나 확장기를 쓴다면 노드와 본체 사이를 봅니다</h3>
+<p>휴대폰에서 신호 칸이 가득 차도 그 노드에서 본체 공유기까지 무선 연결이 약하면 전체 품질이 낮아질 수 있습니다. 앱에서 지금 연결된 노드와 노드 간 연결 상태를 확인하고, 가능하면 노드를 본체에 한 칸 가까운 곳으로 옮겨 다시 재 보세요. 노드를 이더넷으로 연결하려면 방의 벽면 단자 링크 속도도 함께 확인합니다. 노트북을 들고 움직일 때만 품질이 나빠지면 실제 고정 자리에서 재현되는지 별도로 관찰하세요.</p>
+<h3>설정 시험은 바꾼 항목과 원래 값을 기록합니다</h3>
+<p>공유기 위치, 연결 대역, 펌웨어, 무선 채널을 동시에 바꾸면 영향을 구분하기 어렵습니다. 집에서 관리하는 장비라면 제조사 권장 설정을 참고해 한 항목씩 조정하고 같은 자리의 결과를 남기세요. 관리자가 있는 건물이나 회사는 변경 대신 해당 위치와 시간대의 반복 증상을 전달하세요. <a href="https://support.apple.com/ko-kr/102766">Apple 와이파이 라우터 및 액세스 포인트 권장 설정</a></p>
+</section>
+
+<section class="section" aria-labelledby="examples">
+<h2 id="examples">이런 측정 결과라면 어디부터 점검하나요?</h2>
+<p>아래는 원인을 좁히는 방법을 보여 주는 가상의 사례입니다. 각 행에서 설명하는 연결 방식과 비교 조건이 일치할 때 다음 검사를 적용하세요.</p>
+<div class="details-table" tabindex="0" role="region" aria-label="측정 결과별 증상과 다음 점검 비교">
+<table>
+<caption>같은 기기로 비교했을 때의 결과 예시</caption>
+<thead><tr><th scope="col">재현된 증상</th><th scope="col">먼저 볼 구간</th><th scope="col">한 번 더 확인할 것</th></tr></thead>
+<tbody>
+<tr><th scope="row">500M 상품에서 방 유선만 100Mbps 링크</th><td>방 단자부터 통신함까지의 경로</td><td>공유기 직결 1Gbps 확인 뒤 방 단자 양쪽의 네 쌍 결선과 중간 포트를 점검합니다.</td></tr>
+<tr><th scope="row">PC 링크는 1Gbps, 집 안 모든 기기의 실측이 100Mbps 부근</th><td>공유기 인터넷 포트와 통신사 인입</td><td>공유기의 WAN 링크를 확인하고 공식 유선 측정 결과와 상품 설정을 통신사에 전달합니다.</td></tr>
+<tr><th scope="row">파일 업로드 중에만 통화와 게임이 동시에 끊김</th><td>업로드 중 대기열 또는 송신 용량</td><td>유선에서 유휴·업로드 부하 지연을 비교하고 업로드 앱을 멈출 때의 변화를 봅니다.</td></tr>
+<tr><th scope="row">방 와이파이에서만 게이트웨이 핑과 손실이 증가</th><td>기기와 공유기 또는 메시 노드 사이</td><td>공유기 가까이에서 같은 대역으로 재측정한 뒤 노드 위치를 확인합니다.</td></tr>
+<tr><th scope="row">유선도 여러 앱에서 저녁에만 품질 저하</th><td>집 안 동시 사용과 통신사 경로</td><td>집 안 백업을 멈춘 상태에서 한산한 시간·문제 시간의 공식 측정을 남깁니다.</td></tr>
+<tr><th scope="row">속도 테스트는 안정적이고 특정 게임 지역만 높은 핑</th><td>게임 서버 지역과 해당 경로</td><td>같은 지역의 다른 경기와 가까운 지역의 경기에서 인게임 수치가 어떻게 다른지 봅니다.</td></tr>
+</tbody>
+</table>
+</div>
+<h3>측정 메모에 남길 항목</h3>
+<ul>
+<li><strong>언제·어디서</strong> 날짜, 시간대, 방 위치, 문제 앱, 게임 서버 지역이나 회의 중 증상이 발생한 작업</li>
+<li><strong>어떻게 연결했는지</strong> PC·랜 어댑터, 공유기 직결 또는 방 단자, 유선 링크 속도 또는 무선 대역, VPN·메시 사용 여부</li>
+<li><strong>어떻게 달라졌는지</strong> 동일 서버에서 받은 다운로드·업로드, 유휴·부하 중 RTT, 지터·손실률, 중단한 백업 또는 바꿔 본 랜선</li>
+</ul>
+<p>측정 결과에 없는 값은 ‘미측정’으로 적고, 앱에서 보여 주는 단위와 항목명을 그대로 써 두세요. 손실 0%와 손실률이 표시되지 않은 경우를 구별하면 결과를 받은 기사나 IT 담당자가 다시 물어야 할 항목이 줄어듭니다. 공개 게시판에 캡처를 올릴 때는 공인 IP, 가입 정보, 회의 링크, 개인 이름을 가리세요.</p>
+</section>
+
+<section class="section" aria-labelledby="provider">
+<h2 id="provider">통신사 장애 접수와 최저보장속도 확인</h2>
+<p>공유기 근처 유선에서도 증상이 반복된다면 가입 통신사의 <strong>정확한 상품명, 적용 약관의 최저보장속도(SLA), 지정 측정 방법</strong>을 먼저 확인하세요. 예를 들어 KT의 공식 안내는 상품에 따라 최저보장값이 달라지고 시설 분계점까지의 보장 구간을 따로 둡니다. 계약 최대 속도와 보장 기준, 앱이 안내하는 연결 품질 수치는 각자 쓰임이 다릅니다. <a href="https://ermsweb.kt.com/search/faq/faqAnswerM.do?kbId=KNOW0002301063&amp;nodeId=NODE0000000255&amp;parentNodeId=NODE0000000238">KT 최저속도 보장제도 안내</a></p>
+<h3>문의하기 전 확인 순서</h3>
+<ol>
+<li><strong>자체 비교 결과를 준비합니다.</strong> 공유기 직결에서 확인한 링크 속도, 상품명, 증상이 나는 시간과 횟수, 다른 PC나 포트에서도 재현되는지를 기록합니다. 방에서만 100Mbps라면 직결·벽면 단자의 차이도 알려 주세요.</li>
+<li><strong>통신사에서 요구하는 시험을 확인합니다.</strong> 지정 사이트, 유선 연결 지점, 반복 횟수와 시간 간격, 대상 항목을 고객센터 또는 현재 약관에서 확인합니다. NIA와 게임 통계는 증상 설명에 활용하고, 감면 신청용 결과는 통신사 인정 절차에 맞춰 확보합니다. <a href="https://help.kt.com/servicetip/ServiceTipInfo.do?idx=1043">KT 인터넷 속도 측정 공식 도움말</a></li>
+<li><strong>네트워크와 계약 문의를 구체적으로 전달합니다.</strong> “기기와 케이블을 바꿔도 공유기 직결에서 저녁마다 끊깁니다. 같은 시간의 공식 유선 측정 기록이 있습니다”처럼 재현 조건을 말하세요. 방문 시 인입 상태와 장비 포트, 가입 상품 설정을 확인해 달라고 요청하고 접수 번호와 답변을 남깁니다.</li>
+<li><strong>해결되지 않으면 품질 분쟁조정 안내를 확인합니다.</strong> 품질과 계약 관련 통신 분쟁은 방송미디어통신위원회 안내를 참고해 통신분쟁조정위원회의 신청 절차를 확인할 수 있습니다. 계약 내용, 통신사 측정 결과, 시간대별 증상 기록, 접수 내역과 답변을 준비하세요. <a href="https://www.kmcc.go.kr/user.do?dc=K09031100&amp;page=A09031100">방송미디어통신위원회 통신분쟁 안내</a> · <a href="https://www.tdrc.kr/">통신분쟁조정위원회</a></li>
+</ol>
+<p class="notice">요금 감면, 해지 시 할인반환금, 방문 비용은 가입 상품과 약관 및 점검 결과에 따라 달라집니다. 재약정·이전 설치를 했다면 현재 약정 종료일과 반환금 산정 기준을 통신사에 확인한 뒤 날짜 계산 결과를 활용하세요.</p>
+</section>
+<!-- EMFLS_REPORT_SLOT_2_START -->
+<aside class="emfls-ad-slot" aria-label="광고" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">광고</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_SLOT_2_END -->
+<section class="section" id="faq" aria-labelledby="faq-title">
+<h2 id="faq-title">자주 묻는 질문</h2>
+<h3>다운로드가 500Mbps 가까이 나오는데 게임이 끊길 수 있나요?</h3>
+<p>그럴 수 있습니다. 경기 중 핑이 크게 변하거나 패킷이 연속으로 누락되면 다운로드 실측값이 높아도 끊길 수 있습니다. 게임 내 통계에서 끊긴 시각을 확인하고 같은 서버 지역에서 유선과 와이파이를 비교하세요.</p>
+<h3>핑과 지터, 패킷로스가 어느 정도면 화상회의에 적합한가요?</h3>
+<p>Microsoft Teams 통화 상태에서 RTT 200ms 미만, 오디오 수신 지터 30ms 미만, 오디오 수신 패킷로스 2% 미만은 일반적인 참고값입니다. 회의가 끊길 때는 평균뿐 아니라 그 순간의 변화와 상대방이 본 수신 상태도 확인하세요.</p>
+<h3>1Gbps 상품이 방에서만 100Mbps로 연결되면 랜선부터 사야 하나요?</h3>
+<p>같은 PC와 손상 없는 Cat5e 또는 Cat6 랜선으로 공유기 LAN에 직결해 비교하세요. 직결에서 1Gbps가 잡히고 방에서만 100Mbps라면 방 단자와 통신함 양 끝의 4쌍 결선, 중간 패치 케이블과 스위치 포트를 먼저 확인하세요.</p>
+<h3>업로드 속도는 충분해 보이는데 사진을 올릴 때 왜 내 목소리가 끊기나요?</h3>
+<p>사진 전송이 송신 구간을 가득 채우면 회의 패킷이 대기열에서 기다릴 수 있습니다. 같은 유선 연결에서 유휴 상태와 업로드 중 지연을 비교하고, 백업을 잠시 멈추거나 앱의 전송 속도를 낮춘 뒤 다시 확인하세요.</p>
+<h3>NIA 측정에서 느리게 나오면 바로 요금 감면을 신청할 수 있나요?</h3>
+<p>NIA 결과는 증상을 파악하는 데 쓸 수 있습니다. 요금 감면은 가입 약관에 따른 보장 구간과 지정 도구, 측정 횟수 등 별도 요건을 확인해야 합니다. 통신사에 공식 측정 절차와 접수 방법을 문의하고 결과와 답변을 함께 보관하세요.</p>
+</section>
+<section class="info-bottom" aria-labelledby="sources">
+<h2 id="sources">공식 측정 도구와 참고 자료</h2>
+<p>유선 회선은 NIA와 가입 통신사의 자료에서, 실시간 품질은 사용하는 앱의 지원 문서에서 확인할 수 있습니다.</p>
+<ul>
+<li><a href="https://speed.nia.or.kr/index.asp">한국지능정보사회진흥원 인터넷 품질측정</a> 및 <a href="https://www.jne.go.kr/upload/sse/na/bbs_374/ntt_5139152/doc_171c72a5-1dcc-453d-a39b-b7ed8968b3df1741a6187b07628.pdf#page=9">전라남도교육청 인터넷 속도 측정 안내</a></li>
+<li><a href="https://www.kmcc.go.kr/user.do?dc=K09031100&amp;page=A09031100">방송미디어통신위원회 통신분쟁 대상과 절차</a> 및 <a href="https://www.tdrc.kr/">통신분쟁조정위원회 신청 안내</a></li>
+<li><a href="https://support.microsoft.com/en-us/teams/meetings/monitor-call-and-meeting-quality-in-microsoft-teams">Microsoft Teams 통화 품질 지표</a> 및 <a href="https://learn.microsoft.com/en-gb/microsoftteams/prepare-network#bandwidth-requirements">Teams 기기당 대역폭 안내</a></li>
+<li><a href="https://www.cisco.com/en/US/docs/switches/lan/catalyst2950/hardware/installation/legacy/hig2950_3.pdf#page=150">Cisco 100Mbps·1Gbps 이더넷 케이블 결선 자료</a> 및 <a href="https://www.rfc-editor.org/rfc/rfc7567.html">IETF 대기열 관리 권고</a></li>
+</ul>
+</section>
+</div>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "2026 인터넷 속도 테스트 핑(Ping)·패킷로스·업로드 속도 정상 기준과 랜선 Cat5e/6 확인",
+      "description": "다운로드 수치 외 화상회의·게임 끊김의 진짜 원인인 핑·지터 수치와 벽면 단자 100Mbps 제한(4가닥 배선) 점검법입니다.",
+      "url": "https://emfls.github.io/kor/report/it/internet-speed-latency-ping-jitter-gaming-work-check-2026.html",
+      "mainEntityOfPage": "https://emfls.github.io/kor/report/it/internet-speed-latency-ping-jitter-gaming-work-check-2026.html",
+      "inLanguage": "ko",
+      "author": {
+        "@type": "Organization",
+        "name": "emfls",
+        "url": "https://emfls.github.io"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "emfls",
+        "url": "https://emfls.github.io"
+      },
+      "keywords": [
+        "인터넷속도테스트",
+        "핑",
+        "지터",
+        "패킷로스"
+      ],
+      "datePublished": "2026-12-03",
+      "dateModified": "2026-12-03"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "다운로드가 500Mbps 가까이 나오는데 게임이 끊길 수 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "그럴 수 있습니다. 경기 중 핑이 크게 변하거나 패킷이 연속으로 누락되면 다운로드 실측값이 높아도 끊길 수 있습니다. 게임 내 통계에서 끊긴 시각을 확인하고 같은 서버 지역에서 유선과 와이파이를 비교하세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "핑과 지터, 패킷로스가 어느 정도면 화상회의에 적합한가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Microsoft Teams 통화 상태에서 RTT 200ms 미만, 오디오 수신 지터 30ms 미만, 오디오 수신 패킷로스 2% 미만은 일반적인 참고값입니다. 회의가 끊길 때는 평균뿐 아니라 그 순간의 변화와 상대방이 본 수신 상태도 확인하세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "1Gbps 상품이 방에서만 100Mbps로 연결되면 랜선부터 사야 하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "같은 PC와 손상 없는 Cat5e 또는 Cat6 랜선으로 공유기 LAN에 직결해 비교하세요. 직결에서 1Gbps가 잡히고 방에서만 100Mbps라면 방 단자와 통신함 양 끝의 4쌍 결선, 중간 패치 케이블과 스위치 포트를 먼저 확인하세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "업로드 속도는 충분해 보이는데 사진을 올릴 때 왜 내 목소리가 끊기나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "사진 전송이 송신 구간을 가득 채우면 회의 패킷이 대기열에서 기다릴 수 있습니다. 같은 유선 연결에서 유휴 상태와 업로드 중 지연을 비교하고, 백업을 잠시 멈추거나 앱의 전송 속도를 낮춘 뒤 다시 확인하세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "NIA 측정에서 느리게 나오면 바로 요금 감면을 신청할 수 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "NIA 결과는 증상을 파악하는 데 쓸 수 있습니다. 요금 감면은 가입 약관에 따른 보장 구간과 지정 도구, 측정 횟수 등 별도 요건을 확인해야 합니다. 통신사에 공식 측정 절차와 접수 방법을 문의하고 결과와 답변을 함께 보관하세요."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://emfls.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "생활정보",
+          "item": "https://emfls.github.io/kor/report/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "it",
+          "item": "https://emfls.github.io/kor/report/it/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "2026 인터넷 속도 테스트 핑(Ping)·패킷로스·업로드 속도 정상 기준과 랜선 Cat5e/6 확인",
+          "item": "https://emfls.github.io/kor/report/it/internet-speed-latency-ping-jitter-gaming-work-check-2026.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<!-- EMFLS_REPORT_MULTIPLEX_START -->
+<aside class="emfls-ad-slot" aria-label="광고" style="width:100%;max-width:100%;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">광고</div>
+  <ins class="adsbygoogle" style="display:block;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205" data-ad-format="autorelaxed"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_MULTIPLEX_END -->
+</article>
+<footer class="site-footer"><a href="/kor/privacy-policy.html">개인정보처리방침</a></footer>
+</main>
+</body>
+</html>
