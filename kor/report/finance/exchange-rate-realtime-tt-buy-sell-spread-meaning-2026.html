@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 실시간 환율 조회 읽는 법: 송금 보낼 때 vs 현찰 팔 때 환율 차이 계산</title>
+<meta name="description" content="은행 고시 환율에서 현찰·전신환(송금) 환율이 다르게 적용되는 이유와 우대율 100% 적용 조건을 설명합니다.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0d1117">
+<link rel="canonical" href="https://emfls.github.io/kor/report/finance/exchange-rate-realtime-tt-buy-sell-spread-meaning-2026.html">
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<meta property="og:type" content="article">
+<meta property="og:title" content="2026 실시간 환율 조회 읽는 법: 송금 보낼 때 vs 현찰 팔 때 환율 차이 계산">
+<meta property="og:description" content="은행 고시 환율에서 현찰·전신환(송금) 환율이 다르게 적용되는 이유와 우대율 100% 적용 조건을 설명합니다.">
+<meta property="og:url" content="https://emfls.github.io/kor/report/finance/exchange-rate-realtime-tt-buy-sell-spread-meaning-2026.html">
+<meta property="og:site_name" content="emfls">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="2026 실시간 환율 조회 읽는 법: 송금 보낼 때 vs 현찰 팔 때 환율 차이 계산">
+<meta name="twitter:description" content="은행 고시 환율에서 현찰·전신환(송금) 환율이 다르게 적용되는 이유와 우대율 100% 적용 조건을 설명합니다.">
+<script>
+if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+  window.dataLayer=window.dataLayer||[];
+  window.gtag=function gtag(){window.dataLayer.push(arguments);};
+  window.gtag('js',new Date());
+  window.gtag('config','G-QP5Q67GE5B');
+  const analytics=document.createElement('script');
+  analytics.async=true;
+  analytics.src='https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B';
+  document.head.appendChild(analytics);
+}
+</script>
+<script>if(!['127.0.0.1','localhost',''].includes(location.hostname)){var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';document.head.appendChild(s);}</script>
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--surface:#161b22;--surface2:#1c2430;--border:#30363d;--text:#e6edf3;--muted:#abb6c3;--accent:#79c0ff;--soft:#c8b6ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;line-height:1.8;word-break:keep-all}
+a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+.skip{position:absolute;left:-9999px;top:4px;z-index:1000;padding:8px 16px;background:white;color:black}.skip:focus{left:4px}
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px max(18px,calc((100vw - 900px)/2));background:linear-gradient(90deg,#4e54c8,#8f94fb);border-bottom:1px solid #6867cc}
+.brand{color:white;text-decoration:none;font-size:1.14rem;font-weight:850;letter-spacing:.02em}
+.site-header nav{display:flex;gap:12px}.site-header nav a{color:#fff;text-decoration:none;font-size:.86rem;font-weight:600}
+.site-header nav a:hover{text-decoration:underline}
+.shell{max-width:900px;margin:auto;padding:20px 18px 70px}
+.breadcrumb{font-size:.81rem;color:var(--muted);margin:3px 0 18px}.breadcrumb a{color:#d4deff;text-decoration:none}
+.hero{position:relative;overflow:hidden;border:1px solid #47577b;border-radius:18px;padding:42px 32px;background:linear-gradient(135deg,#122140,#172c53 52%,#302754 100%);box-shadow:0 15px 40px #0003}
+.hero:after{content:"";position:absolute;right:-80px;top:-100px;width:310px;height:310px;border-radius:50%;background:radial-gradient(circle,#9b8bff27,transparent 70%);pointer-events:none}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #8092e05c;background:#ffffff12;border-radius:99px;padding:4px 13px;color:#e3dcff;font-size:.79rem;font-weight:700;margin-bottom:18px}
+.hero h1{font-weight:850;line-height:1.42;letter-spacing:-.037em;font-size:clamp(1.55rem,4vw,2.25rem);margin:0 0 16px;position:relative;z-index:1;overflow-wrap:anywhere}
+.hero .deck{font-size:.99rem;color:#e2e7f5;max-width:680px;margin:0 0 15px}
+.hero-meta{font-size:.82rem;color:#c8d2e5;display:flex;flex-wrap:wrap;gap:6px 18px}
+.highlight-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0 20px}
+.highlight{padding:17px 16px;border:1px solid var(--border);background:var(--surface);border-radius:13px}
+.highlight .value{display:block;color:#d6caff;font-size:1.12rem;font-weight:800;line-height:1.45}
+.highlight .label{display:block;color:var(--muted);font-size:.76rem;margin-top:5px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.contents,.section,.intro,.info-bottom{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:24px 27px;box-shadow:0 3px 15px #0002}
+.contents h2,.info-bottom h2{font-size:1.02rem;color:#d4c5ff;margin:0 0 12px}
+.contents ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 25px;margin:0;padding-left:19px}
+.contents li{font-size:.86rem;line-height:1.6;padding:3px 0}
+.contents a{color:#d3ddec;text-decoration:none}.contents a:hover{text-decoration:underline}
+.intro{border-left:4px solid #7e96e4;background:linear-gradient(125deg,#1a2335,var(--surface));}
+.section h2{font-size:1.32rem;line-height:1.5;margin:0 0 17px;color:#d4c5ff;letter-spacing:-.022em;border-bottom:1px solid #354052;padding-bottom:12px;scroll-margin-top:20px}
+.section h3{font-size:1.045rem;margin:23px 0 8px;color:#c3dcff;scroll-margin-top:20px}
+.section p,.intro p{font-size:.955rem;margin:0 0 14px;color:#d9e0e8;line-height:1.85}
+.section p:last-child,.intro p:last-child{margin-bottom:0}
+.section strong,.intro strong{color:#fff;font-weight:750}
+.section li,.intro li{font-size:.94rem;line-height:1.8;margin:5px 0;color:#d8e0e8}
+.section ul,.section ol,.intro ul,.intro ol{padding-left:22px;margin:12px 0 20px}
+.section blockquote{margin:16px 0;padding:13px 17px;border-left:3px solid #a18cff;background:#252440;border-radius:0 8px 8px 0}
+.section a{overflow-wrap:anywhere}
+.section hr{border:0;border-top:1px solid var(--border);margin:24px 0}
+.section ul,.section ol{background:#1c2430;border-radius:9px;padding:12px 20px 12px 37px;border:1px solid #28384b}
+.notion-code{max-width:100%;overflow-x:auto;white-space:pre;tab-size:2;margin:14px 0 9px;padding:14px 16px;border:1px solid #34465f;border-radius:9px;background:#141d2c;color:#e7efff;font-size:.88rem;line-height:1.65}
+.notion-code code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.section .notion-code-caption,.intro .notion-code-caption{margin:0 0 17px;color:#aebdd5;font-size:.82rem}
+.details-table{overflow-x:auto}
+.section table{border-collapse:collapse;width:100%;min-width:500px;margin:14px 0}
+.section th,.section td{padding:12px;text-align:left;border-bottom:1px solid var(--border);font-size:.89rem}
+.section th{background:#202a3c;color:#d3caff}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:11px 17px;border-radius:10px;background:#254975;color:white;text-decoration:none;font-size:.9rem;font-weight:700;border:1px solid #4e75a9}
+.cta:hover{background:#305989}
+.notice{border-left:4px solid #57b59b;padding:13px 16px;background:#122e2b;border-radius:4px 9px 9px 4px;color:#cfe6dd;font-size:.88rem;margin:16px 0}
+.info-bottom p{font-size:.87rem;color:var(--muted);margin:0 0 10px}
+.pills{display:flex;gap:9px;flex-wrap:wrap}.pills a{display:inline-block;border:1px solid #45516c;border-radius:99px;padding:6px 13px;text-decoration:none;color:#d5e3ff;font-size:.84rem}
+.site-footer{font-size:.8rem;color:#9ba9b8;text-align:center;margin-top:24px;padding-top:24px;border-top:1px solid var(--border)}
+.adsbygoogle,div[id^="aswift_"]{max-width:100%!important;overflow:hidden}
+@media(max-width:650px){.shell{padding:14px 12px 45px}.site-header{padding:14px}.hero{padding:29px 20px}.hero h1{font-size:1.58rem}.highlight-row{gap:7px}.highlight{padding:13px 9px}.highlight .value{font-size:.92rem}.highlight .label{font-size:.7rem}.contents,.section,.intro,.info-bottom{padding:19px 17px}.contents ol{grid-template-columns:1fr}.section h2{font-size:1.18rem}.site-header nav{gap:9px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.quick-diagnosis{min-width:0;max-width:100%;overflow-wrap:anywhere;border-left:4px solid var(--accent);background:#152235;margin:18px 0}
+.quick-diagnosis ul{margin-bottom:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-header"><a class="brand" href="/">emfls</a><nav aria-label="상단 메뉴"><a href="/kor/report/">생활정보</a><a href="/kor/report/finance/">finance</a></nav></header>
+<main class="shell" id="main">
+<nav class="breadcrumb" aria-label="현재 위치"><a href="/">홈</a> › <a href="/kor/report/">생활정보</a> › <a href="/kor/report/finance/">finance</a></nav>
+<article>
+<header class="hero">
+<h1>2026 실시간 환율 조회 읽는 법: 송금 보낼 때 vs 현찰 팔 때 환율 차이 계산</h1>
+<p class="deck">실시간 환율 조회에서 먼저 고를 것은 거래 종류입니다. 원화로 외화를 사서 해외로 보내면 ‘송금 보낼 때’, 여행 뒤 남은 외국 지폐를 원화로 바꾸면 ‘현찰 팔 때’를 봅니다. 같은 달러 1,000이라도 두 열의 차이는 원화 출금액과 수령액에 다르게 반영됩니다.</p>
+<div class="hero-meta"><span>내용 확인 <time datetime="2026-12-03">2026-12-03</time></span><span>작성 emfls</span></div>
+</header>
+<section class="section quick-diagnosis" aria-labelledby="quick">
+<h2 id="quick">내 거래에 맞는 환율부터 고르세요</h2>
+<ul>
+<li><strong>원화로 외화를 사서 해외 계좌에 보내요.</strong> 송금 보낼 때(전신환매도율)를 선택하고, 우대 적용 후 총 출금액과 상대방의 예상 수령액을 함께 확인하세요.</li>
+<li><strong>여행 뒤 남은 외국 지폐를 은행에 팔아요.</strong> 현찰 팔 때(현찰매입률)를 확인하세요. 지점에 권종과 매입 가능 여부를 먼저 물으면 다시 방문하는 일을 줄일 수 있습니다.</li>
+<li><strong>90%와 100% 우대 중 어디가 저렴한지 궁금해요.</strong> 같은 외화 금액으로 견적을 열고 적용환율을 확인하세요. 송금이라면 중계·수취 단계에서 빠지는 금액도 비교하세요.</li>
+</ul>
+</section>
+<!-- EMFLS_REPORT_SLOT_1_START -->
+<aside class="emfls-ad-slot" aria-label="광고" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">광고</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_SLOT_1_END -->
+<!-- EMFLS_REPORT_CALC_BRIDGE_START -->
+<nav class="emfls-report-calc-bridge" aria-label="EMFLS 관련 계산기 바로가기" style="box-sizing:border-box;width:100%;max-width:100%;margin:22px auto 26px;padding:15px 16px;border:1px solid #30363d;border-inline-start:4px solid #2563eb;border-radius:12px;background:#161b22;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#e6edf3;margin:0 0 3px;line-height:1.4;">일본 여행 준비 체크리스트</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#9ba9b8;line-height:1.45;">환전할 금액을 정했다면 여행 일정에 맞춰 결제수단과 준비물을 점검하세요.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/kor/util/japan-travel-packing-checklist/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">해외여행 경비·준비 체크리스트</a>
+  </div>
+</nav>
+<!-- EMFLS_REPORT_CALC_BRIDGE_END -->
+<nav class="contents" aria-label="글 목차">
+<h2>이 글의 목차</h2>
+<ol>
+<li><a href="#read-rates">은행 환율표에서 볼 열 고르기</a></li>
+<li><a href="#spread">스프레드와 우대율 계산</a></li>
+<li><a href="#outgoing-vs-cash">달러 송금과 현찰 판매 비교</a></li>
+<li><a href="#preferential">100% 우대 적용 범위</a></li>
+<li><a href="#settlement">해외송금 출금액과 수령액 비교</a></li>
+<li><a href="#yen">100엔 단위와 여행 후 재환전</a></li>
+<li><a href="#checklist">거래 전 확인 순서</a></li>
+<li><a href="#official-cautions">외화 휴대 신고와 과세환율</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+</ol>
+</nav>
+
+<div class="layout">
+<section class="section" aria-labelledby="read-rates">
+<h2 id="read-rates">실시간 환율 조회에서 어느 열을 봐야 할까요?</h2>
+<p>은행의 고시환율표에서 <strong>통화, 거래 방향, 현찰 여부</strong>를 확인하면 열을 고를 수 있습니다. USD는 미국 달러, JPY는 일본 엔, EUR는 유로입니다. ‘사실 때’와 ‘파실 때’는 고객이 외화를 사고파는 방향을 뜻합니다. 같은 거래를 은행 기준으로 표기하면 용어가 뒤집힙니다. 내가 외화를 사면 은행은 외화를 팔기 때문에 ‘매도율’이고, 내가 외화를 팔면 은행은 외화를 사기 때문에 ‘매입률’입니다.</p>
+<div class="details-table" role="region" aria-label="거래 유형별 은행 고시환율 비교" tabindex="0">
+<table>
+<caption>고객 거래에 따라 읽어야 할 환율</caption>
+<thead>
+<tr><th scope="col">내가 하는 거래</th><th scope="col">고시표에서 볼 열</th><th scope="col">은행 기준 용어와 금액의 방향</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">원화로 외화를 사서 해외 계좌로 보냄</th><td>송금 보낼 때</td><td>전신환매도율. 원화 계좌에서 환전 원금이 빠집니다.</td></tr>
+<tr><th scope="row">해외에서 받은 외화를 원화로 입금받음</th><td>송금 받을 때</td><td>전신환매입률. 원화 환전 후 내 계좌에 입금됩니다.</td></tr>
+<tr><th scope="row">원화를 내고 여행용 외국 지폐를 받음</th><td>현찰 사실 때</td><td>현찰매도율. 은행이 외화 지폐를 내주고 나는 원화를 냅니다.</td></tr>
+<tr><th scope="row">남은 외국 지폐를 내고 원화를 받음</th><td>현찰 파실 때</td><td>현찰매입률. 은행이 지폐를 매입하고 나는 원화를 받습니다.</td></tr>
+<tr><th scope="row">환율 움직임이나 스프레드를 확인함</th><td>매매기준율</td><td>거래별 스프레드를 구하는 기준입니다. 실제 출금·입금액은 적용환율로 계산합니다.</td></tr>
+</tbody>
+</table>
+</div>
+<h3>전신환(T/T)은 계좌를 통해 외화를 주고받을 때 보는 가격입니다</h3>
+<p>은행의 ‘송금(전신환)’ 열은 원화에서 외화로, 또는 외화에서 원화로 바뀌는 계좌 거래의 가격을 읽는 데 쓰입니다. 일부 외화예금 상품의 원화 환전에도 전신환 계열 환율이 쓰입니다. 현찰 환율에는 지폐 조달·보관·운송·검수 같은 취급 비용이 반영되므로 같은 통화에서도 일반적으로 현찰 스프레드가 전신환 스프레드보다 큽니다. 앱에서 신청하고 공항에서 지폐를 받는 환전은 신청 채널이 앱이라도 지폐를 수령하는 거래입니다. 상품이 고시표의 어느 열을 기준으로 우대를 적용하는지 확인하세요.</p>
+<p>반대로 외화로 도착한 송금을 같은 통화의 외화계좌로 받으면 입금 자체에 원화 환전이 생기지 않을 수 있습니다. 이후 원화로 바꾸는 날의 계좌 환전 가격을 확인하세요. 집에 있는 달러 지폐를 먼저 외화통장에 넣고 해외에 보내는 경우에는 현찰 입금 또는 현찰로 입금한 잔액을 송금할 때 비용이 있는지 물어보세요.</p>
+<h3>‘실시간’ 표시는 고시 시각과 함께 읽으세요</h3>
+<p>검색창에 보이는 가격은 조회 출처와 갱신 주기에 따라 은행의 최신 고시와 다를 수 있습니다. 은행 화면에서는 <strong>고시 일시와 고시 회차</strong>를 찾고, ‘최초’나 ‘최종’처럼 특정 회차를 고른 화면이면 가장 최근에 거래 가능한 값도 따로 확인하세요. 야간·휴일에는 서비스에 따라 직전 고시, 별도 적용환율 또는 예약 주문 안내가 표시될 수 있습니다. 최종 확인 화면이 새로고침되거나 유효시간이 끝나면 출금액을 다시 보세요.</p>
+<p class="notice"><strong>고시환율과 적용환율을 구분하세요.</strong> 같은 은행이라도 고시표는 일반 조회용이고, 내 거래의 적용환율은 거래 시각, 채널, 거래 규모, 우대 조건에 따라 달라질 수 있습니다. 환율표 확인에는 우리은행 조회 화면을, 시점 차이는 KB국민은행 안내를 참고할 수 있습니다. <a href="#sources">공식 자료 보기</a></p>
+</section>
+
+<section class="section" aria-labelledby="spread">
+<h2 id="spread">스프레드는 매매기준율과 거래 환율 사이의 차이입니다</h2>
+<p>은행이 달러를 고객에게 팔 때는 통상 매매기준율 위쪽에, 고객에게서 살 때는 아래쪽에 거래 가격을 고시합니다. 아래 계산에서 스프레드는 <strong>매매기준율에서 내가 쓸 열까지의 거리</strong>입니다. 시장 자료에서 스프레드라는 말이 매도·매입 가격 사이 전체 간격을 가리킬 때도 있으니, 표의 퍼센트가 어느 거래 방향의 값인지부터 보세요.</p>
+<h3>고시표의 숫자 두 개로 원 단위 스프레드 구하기</h3>
+<ol>
+<li><strong>고시 회차를 맞춥니다.</strong> 같은 은행, 같은 통화, 같은 회차에서 매매기준율과 우대 전 거래 환율을 읽습니다.</li>
+<li><strong>해당 열의 차이를 구합니다.</strong> 외화를 살 때는 거래 환율에서 기준율을 빼고, 외화를 팔 때는 기준율에서 거래 환율을 뺍니다. 이 방식으로 각각의 방향에 해당하는 스프레드를 구합니다.</li>
+<li><strong>실제 남는 차이를 구합니다.</strong> 우대율이 90%라면 스프레드에 0.10을 곱합니다. 50%라면 0.50을 곱합니다. 은행 앱이 이미 ‘우대 적용환율’을 표시했다면 그 숫자를 사용합니다.</li>
+<li><strong>기준율에 반영합니다.</strong> 외화를 살 때는 남은 차이를 기준율에 더하고, 팔 때는 기준율에서 뺍니다. 고시 단위가 100이면 외화 금액을 100으로 나눈 뒤 적용환율을 곱합니다.</li>
+</ol>
+<p>은행이 방향별 스프레드를 퍼센트로 표시했다면, 기준율에서 떨어진 비율은 <strong>스프레드 원화액 ÷ 매매기준율 × 100</strong>으로 계산할 수 있습니다. 예시 기준율이 1달러당 1,400원이고 현찰 사실 때가 1,424.50원이면 차이는 24.50원, 기준율 대비 1.75%입니다. 현찰 1,000달러를 사면 기준율로 환산한 금액과의 차이는 24,500원입니다.</p>
+<h3>90% 우대가 실제로 줄이는 금액</h3>
+<p>위 현찰 매수 조건에서 90% 우대를 받으면 24.50원의 10%인 2.45원이 남습니다. 적용환율은 1,402.45원이고, 1,000달러를 사는 환전 원금은 1,402,450원입니다. 우대 전에는 1,424,500원이므로 절감액은 22,050원입니다. 같은 고시 기준율에 스프레드 전체를 감면하는 100% 우대가 적용된다면 원금은 1,400,000원, 90% 우대와의 추가 차이는 2,450원입니다.</p>
+<p>고시표를 직접 계산할 때는 중간 자리수를 유지하고 마지막에 은행이 표시한 원화 금액과 대조하세요. 고시 환율의 자리수와 은행이 내부 계산에 쓰는 자리수, 원화 결제금액 처리 방식이 다르면 소액 차이가 생길 수 있습니다. 직접 계산한 예상액을 메모할 때는 고시 단위와 별도 비용 포함 여부를 같이 적어 두세요.</p>
+</section>
+
+<section class="section" aria-labelledby="outgoing-vs-cash">
+<h2 id="outgoing-vs-cash">1,000달러로 계산한 송금 보낼 때와 현찰 팔 때 차이</h2>
+<p>아래는 비교를 위해 만든 <strong>가상의 동일 시점 고시환율</strong>입니다. 매매기준율은 1달러당 1,400원으로 고정했습니다. 실제 은행에서 적용하는 환율이나 수수료가 궁금하면 이 표에서 숫자 대신 열 이름만 가져가고, 본인의 거래 화면에서 가격을 확인하세요.</p>
+<div class="details-table" role="region" aria-label="가상의 미국 달러 고시환율과 원화 금액" tabindex="0">
+<table>
+<caption>USD 1,000 환산 예시. 별도 수수료 제외</caption>
+<thead><tr><th scope="col">환율 종류</th><th scope="col">1 USD당</th><th scope="col">USD 1,000에 해당하는 원화</th></tr></thead>
+<tbody>
+<tr><th scope="row">매매기준율</th><td>1,400.00원</td><td>1,400,000원</td></tr>
+<tr><th scope="row">송금 보낼 때</th><td>1,414.00원</td><td>1,414,000원 출금 원금</td></tr>
+<tr><th scope="row">송금 받을 때</th><td>1,386.00원</td><td>1,386,000원 환전액</td></tr>
+<tr><th scope="row">현찰 사실 때</th><td>1,424.50원</td><td>1,424,500원 지불</td></tr>
+<tr><th scope="row">현찰 파실 때</th><td>1,375.50원</td><td>1,375,500원 수령</td></tr>
+</tbody>
+</table>
+</div>
+<h3>송금할 때 내는 돈과 지폐를 팔 때 받는 돈의 차이</h3>
+<p>원화로 1,000달러를 사서 송금하면 환전 원금은 <strong>1,414,000원</strong>입니다. 손에 든 1,000달러를 지폐로 팔면 <strong>1,375,500원</strong>을 받습니다. 두 가격의 간격은 달러당 38.50원, 1,000달러에 38,500원입니다. 한쪽은 기준율에 14.00원이 더해지고 다른 쪽은 기준율에서 24.50원이 빠져 두 스프레드가 간격에 모두 들어갑니다.</p>
+<p>두 건에 각각 90% 우대가 실제로 적용된다고 가정하면 송금 적용환율은 1,401.40원, 현찰 판매 적용환율은 1,397.55원입니다. 원화 금액은 각각 1,401,400원과 1,397,550원으로 간격이 3,850원으로 줄어듭니다. 송금 건의 은행 수수료와 상대방 계좌의 공제액은 다음 단계에서 계산합니다. 같은 달러를 다시 지폐로 살 예정이라면 비교의 출발점을 ‘현찰 사실 때’로 바꿔야 왕복 비용을 구할 수 있습니다.</p>
+<h3>고시 시각이 달라지면 스프레드와 환율 변동을 따로 계산하세요</h3>
+<p>가령 위 표의 현찰 매수 조건에서 우대 없이 300달러를 사면 427,350원을 냅니다. 기준율이 그대로인 시점에 현찰로 되팔면 412,650원을 받아 두 현찰 가격 사이에서 14,700원의 차이가 생깁니다. 실제로 며칠 뒤 되팔면 그날의 매매기준율과 현찰 매입 스프레드, 판매 우대가 모두 영향을 줍니다. 원래 매수 영수증의 원화 지출액에서 실제 재환전 입금액을 빼면 차액이 나옵니다. 차액의 원인을 보려면 두 거래의 기준율과 적용환율을 각각 기록해 두세요.</p>
+</section>
+
+<section class="section" aria-labelledby="preferential">
+<h2 id="preferential">환율 우대 100%가 적용되는 조건</h2>
+<p>우대율은 해당 거래에 붙는 스프레드를 얼마나 감면하는지 보여줍니다. <strong>스프레드 전부를 감면하는 구조에서 100% 우대가 적용되면 해당 서비스의 기준환율이 적용됩니다.</strong> 서비스가 기준으로 삼는 은행, 고시 시각과 환전 경로는 거래 화면에서 확인하세요. 두 은행이 모두 100%를 표시해도 각 은행이 그 순간 적용한 기준환율은 다를 수 있습니다.</p>
+<h3>‘최대 100%’ 문구를 결제 전 화면에서 확인하는 방법</h3>
+<ul>
+<li><strong>내 통화를 고릅니다.</strong> 혜택 페이지의 안내가 달러·엔 등 일부 통화에 한정되는지, 내가 교환하는 통화에 같은 우대가 표시되는지 확인합니다.</li>
+<li><strong>사는 방향과 파는 방향을 각각 확인합니다.</strong> 출국 전 매수 우대와 귀국 후 재환전 우대가 별도일 수 있습니다. 같은 은행에서 왕복하더라도 양쪽 거래의 우대율을 각각 읽으세요.</li>
+<li><strong>채널과 계좌 조건을 확인합니다.</strong> 앱 전용인지, 본인 연결계좌 간 환전인지, 영업점 현찰 교환에도 적용되는지 확인합니다. 토스뱅크 공식 안내에는 외화통장과 본인명의 원화통장 사이의 환전 거래가 적용 사례로 명시되어 있습니다.</li>
+<li><strong>한도와 유효기간을 확인합니다.</strong> 기간·금액·쿠폰·고객 조건이 있는 거래라면 혜택이 만료되거나 한도를 넘었을 때 적용되는 가격을 확인합니다. 안내에 금액별 조건이 있으면 내가 입력한 금액 전체의 적용환율을 보세요.</li>
+<li><strong>거래 마지막 화면에서 숫자를 확인합니다.</strong> ‘적용 우대율’, ‘적용환율’, ‘출금 또는 수령할 금액’을 확인합니다. 별도 비용이 없는지 확인하려면 환율과 함께 수수료 항목도 펼쳐 봅니다.</li>
+</ul>
+<h3>우대율보다 최종 적용환율이 중요해지는 두 상황</h3>
+<p>첫째, 우대하는 스프레드의 출발점이 다를 때입니다. 기준율이 똑같이 1,400원이라고 가정하면, 스프레드 24.50원에 90% 우대를 적용한 가격은 1,402.45원입니다. 스프레드 14원에 85% 우대를 적용한 가격은 1,402.10원입니다. 두 조건을 비교할 때는 같은 통화, 같은 거래 방향과 같은 수령 수단을 맞추세요. 지폐로 받는 견적과 계좌 잔액으로 받는 견적을 비교하는 경우에는 현찰로 바꾸는 데 들어가는 비용도 포함해야 합니다.</p>
+<p>둘째, 환전 이후에 비용이 추가될 때입니다. 외화통장에서 바꿀 때 우대를 받아도 외화 현찰 출금 비용이나 현지 ATM 운영사 비용이 따를 수 있습니다. 현찰 수령이 목적이라면 출금할 지점이나 ATM, 지원 통화, 권종, 한도와 비용까지 확인하세요. 여행지가 일본이라면 카드나 ATM 화면에 원화와 엔화 금액이 함께 표시될 때 결제통화와 원화 환산 비용도 확인합니다.</p>
+<p class="notice"><strong>상품 안내를 확인할 때 환전과 출금을 각각 찾아보세요.</strong> 할인 이름이 같아도 비용을 매기는 항목이 다릅니다. 해당 상품의 약관과 수수료표에서 통화, 계좌, 출금 경로에 맞는 조건을 확인하세요. <a href="#sources">은행 상품·거래 안내 보기</a></p>
+</section>
+
+<section class="section" aria-labelledby="settlement">
+<h2 id="settlement">해외송금은 총 출금액과 상대방 실수령액을 함께 비교하세요</h2>
+<h3>원화 출금액을 먼저 맞춥니다</h3>
+<p>원화에서 환전해 보내는 거래의 <strong>예상 총 출금액</strong>은 외화 송금 원금에 적용환율을 곱한 값에 송금인이 부담하는 비용을 더해 구합니다. 수수료에 외화 표시가 섞여 있다면 은행이 제시한 원화 총액을 확인하세요. 전신료가 따로 있는 은행과 견적에 이미 포함한 서비스가 있으므로 같은 비용을 두 번 더하지 않도록 ‘이미 포함’, ‘원화로 별도 출금’, ‘해외에서 공제’를 확인합니다.</p>
+<h3>계좌에 실제로 들어갈 금액을 확인합니다</h3>
+<p>예상 실수령액은 송금 원금에서 중계은행이나 받는 은행이 수취인 몫으로 공제하는 비용을 뺀 금액입니다. 중계 경로와 수수료 부담 방식에 따라 견적 시점에 모든 공제액이 확정되지 않을 수 있습니다. 학비·임대료처럼 납부액이 고정되어 있으면 현지 은행 수수료를 누가 내는지, 지급 통화가 계좌 통화와 같은지, 은행이 입금액을 확정해서 안내할 수 있는지 문의하세요. 접수일과 실제 입금일도 확인해 납부일을 맞추세요.</p>
+<div class="details-table" role="region" aria-label="해외송금 견적과 실수령액 비교" tabindex="0">
+<table>
+<caption>USD 1,000 송금 예시. 요율과 수수료는 계산을 위한 가정</caption>
+<thead><tr><th scope="col">항목</th><th scope="col">견적 A</th><th scope="col">견적 B</th></tr></thead>
+<tbody>
+<tr><th scope="row">1 USD당 적용환율</th><td>1,400원</td><td>1,406원</td></tr>
+<tr><th scope="row">환전 원금</th><td>1,400,000원</td><td>1,406,000원</td></tr>
+<tr><th scope="row">송금인 부담 비용</th><td>18,000원</td><td>7,000원</td></tr>
+<tr><th scope="row">원화 총 출금액</th><td>1,418,000원</td><td>1,413,000원</td></tr>
+<tr><th scope="row">수취인 부담 공제액</th><td>15달러</td><td>0달러</td></tr>
+<tr><th scope="row">예상 실수령액</th><td>985달러</td><td>1,000달러</td></tr>
+<tr><th scope="row">실수령 1달러당 원화 지출</th><td>약 1,439.59원</td><td>1,413.00원</td></tr>
+</tbody>
+</table>
+</div>
+<p>견적 A의 적용환율은 6원 낮지만 총 출금액은 견적 B보다 5,000원 크고 수령액은 15달러 적습니다. <strong>실수령 1달러당 원화 지출 = 원화 총 출금액 ÷ 달러 실수령액</strong>으로 비교할 수 있습니다. 엔화 등 다른 통화로 받는 거래에서는 먼저 두 견적의 도착통화를 맞추고, 수취인이 동일 통화로 받는 금액을 넣으세요. 수취 비용이 미정이라면 정해진 숫자로 단정하지 말고 은행이 알려준 공제 예상치나 범위를 쓰세요.</p>
+<p>받는 사람이 반드시 1,000달러를 받아야 한다면 두 견적의 <strong>목표 실수령액을 동일하게</strong> 맞추세요. A의 15달러 공제가 고정이고 나머지 조건도 같다면 1,015달러를 보내야 하므로 예시 출금액은 1,439,000원입니다. 다만 실제로는 송금액을 올리면 수수료 구간이나 공제 조건이 바뀔 수 있습니다. 금액을 수정한 견적을 다시 열어 확인하세요.</p>
+<h3>고정 수수료와 환율 차이가 어느 금액에서 상쇄되는지 계산하기</h3>
+<p>도착 통화와 수취 비용이 같은 두 견적에서 한쪽의 적용환율이 달러당 5원 낮지만 보내는 쪽 고정 비용이 5,000원 더 든다고 가정해 보세요. 5,000원을 5원으로 나누면 두 견적의 총 출금액이 같아지는 송금 원금인 1,000달러가 나옵니다. 300달러를 보낼 때 환율 차이로 아끼는 금액은 1,500원이므로 높은 수수료까지 합치면 3,500원을 더 냅니다. 2,000달러를 보낼 때는 환율 차이로 10,000원을 아껴 높은 수수료를 내고도 총 5,000원이 줄어듭니다.</p>
+<p>이 계산에는 송금 금액을 바꿔도 적용환율과 고정 비용이 그대로라는 가정이 들어 있습니다. 금액별로 요율이 달라지거나 상대방 계좌에서 공제하는 금액이 다르다면 실제 금액을 입력한 새 견적으로 비교하세요. 여러 번에 나눠 보낼 계획이라면 각 건에서 내는 고정 비용을 모두 합산하세요.</p>
+<h3>받은 달러를 원화로 환전할 때 적용하는 순서</h3>
+<p>송금 원금 1,000달러에서 중계 과정 중 15달러가 먼저 공제되어 985달러가 국내 은행에 도착했다고 가정해 보세요. 전신환매입률이 1,386원이라면 985에 1,386을 곱한 <strong>1,365,210원</strong>이 환전 금액입니다. 수취은행 수수료를 원화로 별도 징수한다면 그 비용을 추가로 반영합니다. 외화계좌에 그대로 입금받는 경우에는 수수료 공제 후의 외화 입금액부터 확인하고 훗날 원화 환전할 때 적용환율을 따로 확인하면 됩니다.</p>
+<p class="notice"><strong>계좌번호와 입금 확인만큼 송금 통화도 중요합니다.</strong> 청구서나 상대 은행이 제공한 수취인 이름, 계좌번호 또는 IBAN, 은행 식별코드, 입금 통화를 대조하세요. 송금 후에는 접수번호와 원화 출금액, 상대가 실제 받은 외화 금액을 확인할 수 있는 거래 내역을 보관하세요. <a href="#sources">KB국민은행의 송금 비용 안내 보기</a></p>
+</section>
+
+<section class="section" aria-labelledby="yen">
+<h2 id="yen">엔화는 100엔 단위를 놓치면 계산이 100배 달라집니다</h2>
+<p>우리은행의 환율 조회 화면처럼 JPY를 <strong>100엔당 원화</strong>로 표시하는 곳이 있습니다. ‘100 JPY에 920원’이라는 가정에서는 1엔이 9.20원입니다. 50,000엔의 기준 원화 금액은 <strong>50,000 ÷ 100 × 920 = 460,000원</strong>입니다. 앱과 영수증의 표시 단위가 다르면 모두 1엔 또는 100엔 단위로 통일해서 대조하세요.</p>
+<h3>50,000엔을 사고팔 때 우대를 적용해 보기</h3>
+<p>가상 고시에서 100엔당 기준율 920원, 현찰 사실 때 936.10원, 현찰 파실 때 903.90원을 가정합니다. 양쪽 스프레드는 각각 16.10원입니다. 80% 우대가 양쪽에 각각 적용되면 남는 스프레드는 3.22원이고, 적용환율은 살 때 923.22원, 팔 때 916.78원입니다.</p>
+<ul>
+<li><strong>살 때는 461,610원을 냅니다.</strong> 50,000 ÷ 100 × 923.22로 계산합니다.</li>
+<li><strong>팔 때는 458,390원을 받습니다.</strong> 50,000 ÷ 100 × 916.78로 계산합니다.</li>
+<li><strong>같은 시점에 사고판 차이는 3,220원입니다.</strong> 별도 비용이 없다고 가정한 값입니다.</li>
+</ul>
+<p>원화 예산에서 살 수 있는 엔화를 역산하려면 원화 예산을 100엔당 적용환율로 나누고 100을 곱합니다. 별도 비용을 같은 예산에서 낸다면 먼저 예산에서 그 비용을 빼세요. 실제 수령액은 은행이 취급하는 지폐 단위와 신청 가능 금액에 맞춰야 합니다. 출국 전 현찰이 필요한 지출과 카드로 결제할 지출을 나눠 적어 두면 신청할 현찰 규모를 잡기 쉽습니다.</p>
+<h3>여행 뒤 현찰을 원화로 바꾸기 전 확인할 것</h3>
+<p>지폐와 동전을 구분해 세고, 방문할 지점이 해당 통화를 매입하는지 문의하세요. 오래된 판본, 훼손 지폐, 동전은 취급 기준이 다를 수 있습니다. 외화 동전은 별도 환율을 적용하거나 취급하지 않는 지점이 있을 수 있으니 지폐 환율표의 금액을 동전에 그대로 적용하지 마세요. 예약 환전 뒤 수령하지 않은 외화가 앱에 남아 있다면 앱의 신청 취소 또는 재환전 조건을 확인합니다. 이미 지폐로 받은 뒤에는 지점의 현찰 매입 조건을 확인하면 됩니다.</p>
+</section>
+
+<section class="section" aria-labelledby="checklist">
+<h2 id="checklist">거래 직전 환율조회 체크리스트</h2>
+<ol>
+<li><strong>거래 방향을 한 줄로 씁니다.</strong> ‘원화에서 달러로 바꿔 해외 계좌에 보낸다’ 또는 ‘엔 지폐를 내고 원화를 받는다’처럼 출발 통화, 도착 통화와 형태를 적습니다.</li>
+<li><strong>외화금액과 표시 단위를 맞춥니다.</strong> 1,000달러가 ‘보낼 원금’인지 ‘상대방이 받아야 할 금액’인지 정합니다. JPY는 고시가 1엔당인지 100엔당인지 표시합니다.</li>
+<li><strong>고시 시각과 거래 종류를 확인합니다.</strong> 해당 은행의 최신 고시에서 맞는 열을 읽습니다. 앱에서 금액을 입력하고 환율이 주문 시점, 예약 체결 시점, 입금 시점 중 언제 정해지는지 확인합니다.</li>
+<li><strong>우대가 반영된 숫자로 견적을 비교합니다.</strong> 통화, 거래 경로, 원금과 견적 시점을 같게 맞춥니다. 환전한 외화를 지폐로 받아야 한다면 현찰 수령 경로와 부대비용까지 포함합니다.</li>
+<li><strong>별도 수수료의 부담자와 통화를 확인합니다.</strong> 송금이라면 비용이 출금액에 포함되는지, 수취액에서 공제되는지, 별도 비용이 확정인지 예상인지 봅니다. 현찰 환전이면 해당 지점의 매입·판매 가능 통화와 수령 가능 시간을 확인합니다.</li>
+<li><strong>최종 금액으로 승인합니다.</strong> 내 원화 계좌에서 나가는 총액, 지폐로 받는 통화와 수량 또는 해외 계좌에 들어갈 예상액을 확인해 이체나 환전을 실행합니다.</li>
+<li><strong>거래 내역을 대조합니다.</strong> 고시와 체결 시각, 적용환율, 우대, 수수료, 실제 입금액이 달라 보이면 거래번호로 은행에 문의합니다. 동일한 송금을 재접수하기 전 기존 거래의 처리 상태부터 확인하세요.</li>
+</ol>
+<h3>비교한 견적을 다시 확인할 때 남겨둘 숫자</h3>
+<p>은행·채널과 확인 시각에 이어 <strong>외화 원금, 표시 단위, 기준율과 적용환율, 원화 출금·입금액, 받는 쪽 공제액</strong>을 적으면 같은 조건으로 비교할 수 있습니다. 가령 은행 앱의 적용환율이 1,401.40원에서 1,403.40원으로 바뀌면 동일한 1,000달러 송금의 환전 원금은 2,000원 늘어납니다. 이때 총 출금액이 2,000원보다 더 늘었다면 수수료, 거래 금액 또는 우대 조건이 함께 바뀌었는지 확인해 보세요.</p>
+</section>
+
+<section class="section" aria-labelledby="official-cautions">
+<h2 id="official-cautions">외화를 들고 출입국하거나 세금 계산에 쓸 때</h2>
+<h3>여행경비 현찰은 관세청 외환신고 안내를 확인하세요</h3>
+<p>관세청 안내에 따르면 국민인 거주자가 일반 해외여행경비로 지급수단을 휴대해 출국할 때 미화 <strong>1만 달러 상당을 초과</strong>하면 세관 신고 대상입니다. 원화, 외화, 해당 수표 등은 미화 상당액으로 합산해 봅니다. 입국 시에도 해당 지급수단 합계가 기준을 넘으면 세관에 신고하는 절차가 있습니다. 유학·이주·해외체재 경비나 사업용 지급의 경우에는 은행 확인 또는 별도 신고가 필요한 경우가 있으니 목적과 거주자 구분에 해당하는 안내를 보세요. 목적지 국가의 현금 반입 규정도 별도로 확인하세요. <a href="https://www.customs.go.kr/kcs/cm/cntnts/cntntsView.do?cntntsId=2808&amp;mi=2837">관세청 출입국 외환신고 안내</a></p>
+<h3>통관 금액에는 적용기간이 맞는 과세환율을 확인하세요</h3>
+<p>수출입 신고나 관세 계산을 위해 환율을 찾는 경우에는 관세청 관세법령정보포털에서 조회 날짜, 통화, 적용기간과 과세환율을 확인하세요. 실제 환전에 사용한 영수증은 거래 기록으로 보관하고, 신고용 금액은 해당 신고 기준을 따라 계산합니다. <a href="https://unipass.customs.go.kr/clip/com/bsopcomn/baseinfo/otsd/COM0101049Q.do">관세청 주간환율조회</a></p>
+<p class="notice">본문의 숫자는 환율표 읽는 법과 수수료 계산을 설명하기 위한 가정입니다. 은행과 송금 서비스의 실제 적용환율, 비용, 처리일과 한도는 최종 견적과 약관에서 확인하세요. 본인 거래에 적용되는 외환 신고나 서류 제출 절차는 관세청 또는 거래 외국환은행의 안내를 따르세요.</p>
+</section>
+
+<!-- EMFLS_REPORT_SLOT_2_START -->
+<aside class="emfls-ad-slot" aria-label="광고" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">광고</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_SLOT_2_END -->
+<section class="section" id="faq" aria-labelledby="faq-title">
+<h2 id="faq-title">환율 조회와 우대율에 관한 자주 묻는 질문</h2>
+<h3>검색창 환율과 은행 앱의 환율이 왜 다른가요?</h3>
+<p>검색창과 은행 앱은 환율의 출처, 갱신 시각, 가격 종류가 다를 수 있습니다. 은행 앱에서 같은 통화와 표시 단위를 고른 뒤 거래 종류에 맞는 열과 고시 시각을 확인하세요. 결제 전에는 해당 거래의 우대 적용환율과 최종 원화 금액을 확인하면 됩니다.</p>
+<h3>여행 뒤 남은 달러 지폐를 원화로 바꿀 때 어느 열을 보나요?</h3>
+<p>현찰 파실 때를 확인하세요. 은행이 외화 지폐를 사들이는 거래라 은행 기준으로 현찰매입률이라고 표시됩니다. 방문 전 지점에서 해당 통화와 권종을 매입하는지, 되팔기 우대가 적용되는지 확인하세요.</p>
+<h3>환율 우대 100%면 해외송금과 현찰 인출 수수료도 무료인가요?</h3>
+<p>100% 우대는 해당 거래의 환율 스프레드를 전부 감면하는 조건입니다. 송금수수료, 전신료, 중계·수취은행 수수료와 현찰 인출 비용은 각 서비스의 수수료표를 확인하세요. 같은 상품 안에서도 외화 매수, 되팔기, 송금, 출금은 적용 범위가 다를 수 있습니다.</p>
+<h3>외화통장에 달러가 있으면 송금 보낼 때 환율을 또 곱하나요?</h3>
+<p>달러 잔액에서 달러 그대로 출금되어 송금된다면 송금 원금에 원화 환전 단계는 없습니다. 출금통화와 도착통화를 확인하고, 송금수수료가 어떤 계좌와 통화에서 빠지는지 확인하세요. 잔액 부족분이나 도착통화가 다른 경우 환전이 생길 수 있습니다.</p>
+<h3>엔화 환율이 923.22원이면 5만 엔은 얼마인가요?</h3>
+<p>923.22원이 100엔당 적용환율이면 50,000엔을 100으로 나눈 뒤 923.22원을 곱해 461,610원입니다. 1엔당 환율을 보여주는 화면이라면 표시환율을 50,000에 바로 곱합니다. 별도 비용과 은행의 원화 금액 처리 기준은 거래 화면에서 확인하세요.</p>
+</section>
+
+<section class="info-bottom" aria-labelledby="sources">
+<h2 id="sources">확인한 공식 자료</h2>
+<ul>
+<li>고시 환율 종류와 100엔 표시 단위. <a href="https://m.wooribank.com/smv/apps/fex/FEC/MOFEX00003/MOFEX00003_001M/">우리은행 환율 조회</a> · <a href="https://obank.kbstar.com/quics?page=C101423">KB국민은행 전체통화 환율 조회</a></li>
+<li>고시 알림 시점과 실제 거래 시점에 차이가 생길 수 있다는 안내. <a href="https://obank.kbstar.com/quics?page=C101428">KB국민은행 환율알림서비스 안내</a></li>
+<li>현찰 매도·매입 가격과 신청 화면에 표시되는 스프레드 우대. <a href="https://image.kebhana.com/cont/download/documents/manual/0000020260402_20260402_m.pdf#page=1">하나은행 제휴 환전 서비스 설명서</a></li>
+<li>외화통장 환율 우대 범위 및 해외 현금 인출 시 현지 ATM 운영사 비용 안내. <a href="https://www.tossbank.com/product-service/fx/account">토스뱅크 외화통장 상품안내</a> · <a href="https://www.tossbank.com/card/benefits?tab=0">토스뱅크 체크카드 해외 이용 안내</a></li>
+<li>송금수수료·전신료·중계수수료와 송금 전 확인 항목. <a href="https://kbthink.com/fx/overseas-remittance-fees.html">KB국민은행 해외송금 수수료 안내</a></li>
+<li>외환 휴대 신고와 관세 적용 환율. <a href="https://www.customs.go.kr/kcs/cm/cntnts/cntntsView.do?cntntsId=2808&amp;mi=2837">관세청 외환신고 안내</a> · <a href="https://unipass.customs.go.kr/clip/com/bsopcomn/baseinfo/otsd/COM0101049Q.do">관세청 주간환율 조회</a></li>
+</ul>
+</section>
+</div>
+
+<aside class="emfls-ad-multiplex" aria-label="광고" style="width:100%;max-width:100%;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">광고</div>
+  <ins class="adsbygoogle" style="display:block;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205" data-ad-format="autorelaxed"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+</article>
+<footer class="site-footer"><a href="/kor/privacy-policy.html">개인정보처리방침</a></footer>
+</main>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"2026 실시간 환율 조회 읽는 법: 송금 보낼 때 vs 현찰 팔 때 환율 차이 계산","description":"은행 고시 환율에서 현찰·전신환(송금) 환율이 다르게 적용되는 이유와 우대율 100% 적용 조건을 설명합니다.","url":"https://emfls.github.io/kor/report/finance/exchange-rate-realtime-tt-buy-sell-spread-meaning-2026.html","mainEntityOfPage":"https://emfls.github.io/kor/report/finance/exchange-rate-realtime-tt-buy-sell-spread-meaning-2026.html","inLanguage":"ko","author":{"@type":"Organization","name":"emfls","url":"https://emfls.github.io"},"publisher":{"@type":"Organization","name":"emfls","url":"https://emfls.github.io"},"datePublished":"2026-12-03","dateModified":"2026-12-03","keywords":"환율조회"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"검색창 환율과 은행 앱의 환율이 왜 다른가요?","acceptedAnswer":{"@type":"Answer","text":"검색창과 은행 앱은 환율의 출처, 갱신 시각, 가격 종류가 다를 수 있습니다. 은행 앱에서 같은 통화와 표시 단위를 고른 뒤 거래 종류에 맞는 열과 고시 시각을 확인하세요. 결제 전에는 해당 거래의 우대 적용환율과 최종 원화 금액을 확인하면 됩니다."}},{"@type":"Question","name":"여행 뒤 남은 달러 지폐를 원화로 바꿀 때 어느 열을 보나요?","acceptedAnswer":{"@type":"Answer","text":"현찰 파실 때를 확인하세요. 은행이 외화 지폐를 사들이는 거래라 은행 기준으로 현찰매입률이라고 표시됩니다. 방문 전 지점에서 해당 통화와 권종을 매입하는지, 되팔기 우대가 적용되는지 확인하세요."}},{"@type":"Question","name":"환율 우대 100%면 해외송금과 현찰 인출 수수료도 무료인가요?","acceptedAnswer":{"@type":"Answer","text":"100% 우대는 해당 거래의 환율 스프레드를 전부 감면하는 조건입니다. 송금수수료, 전신료, 중계·수취은행 수수료와 현찰 인출 비용은 각 서비스의 수수료표를 확인하세요. 같은 상품 안에서도 외화 매수, 되팔기, 송금, 출금은 적용 범위가 다를 수 있습니다."}},{"@type":"Question","name":"외화통장에 달러가 있으면 송금 보낼 때 환율을 또 곱하나요?","acceptedAnswer":{"@type":"Answer","text":"달러 잔액에서 달러 그대로 출금되어 송금된다면 송금 원금에 원화 환전 단계는 없습니다. 출금통화와 도착통화를 확인하고, 송금수수료가 어떤 계좌와 통화에서 빠지는지 확인하세요. 잔액 부족분이나 도착통화가 다른 경우 환전이 생길 수 있습니다."}},{"@type":"Question","name":"엔화 환율이 923.22원이면 5만 엔은 얼마인가요?","acceptedAnswer":{"@type":"Answer","text":"923.22원이 100엔당 적용환율이면 50,000엔을 100으로 나눈 뒤 923.22원을 곱해 461,610원입니다. 1엔당 환율을 보여주는 화면이라면 표시환율을 50,000에 바로 곱합니다. 별도 비용과 은행의 원화 금액 처리 기준은 거래 화면에서 확인하세요."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://emfls.github.io/"},{"@type":"ListItem","position":2,"name":"생활정보","item":"https://emfls.github.io/kor/report/"},{"@type":"ListItem","position":3,"name":"finance","item":"https://emfls.github.io/kor/report/finance/"},{"@type":"ListItem","position":4,"name":"2026 실시간 환율 조회 읽는 법: 송금 보낼 때 vs 현찰 팔 때 환율 차이 계산","item":"https://emfls.github.io/kor/report/finance/exchange-rate-realtime-tt-buy-sell-spread-meaning-2026.html"}]}]}</script>
+</body>
+</html>
