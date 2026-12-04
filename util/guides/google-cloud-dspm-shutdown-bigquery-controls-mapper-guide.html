@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Google Cloud DSPM Shutdown (Feb 1, 2027): BigQuery Compliance Manager: Rules, Worked Examples &amp; Guide</title>
+<meta name="description" content="Map Google Cloud DSPM BigQuery controls to Compliance Manager and Sensitive Data Protection. Check which active findings pair on the same resource.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0d1117">
+<link rel="canonical" href="https://emfls.github.io/util/guides/google-cloud-dspm-shutdown-bigquery-controls-mapper-guide.html">
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Google Cloud DSPM Shutdown (Feb 1, 2027): BigQuery Compliance Manager: Rules, Worked Examples &amp; Guide">
+<meta property="og:description" content="Map Google Cloud DSPM BigQuery controls to Compliance Manager and Sensitive Data Protection. Check which active findings pair on the same resource.">
+<meta property="og:url" content="https://emfls.github.io/util/guides/google-cloud-dspm-shutdown-bigquery-controls-mapper-guide.html">
+<meta property="og:site_name" content="emfls">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Google Cloud DSPM Shutdown (Feb 1, 2027): BigQuery Compliance Manager: Rules, Worked Examples &amp; Guide">
+<meta name="twitter:description" content="Map Google Cloud DSPM BigQuery controls to Compliance Manager and Sensitive Data Protection. Check which active findings pair on the same resource.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "Google Cloud DSPM Shutdown (Feb 1, 2027): BigQuery Compliance Manager: Rules, Worked Examples & Guide",
+      "description": "Map Google Cloud DSPM BigQuery controls to Compliance Manager and Sensitive Data Protection. Check which active findings pair on the same resource.",
+      "url": "https://emfls.github.io/util/guides/google-cloud-dspm-shutdown-bigquery-controls-mapper-guide.html",
+      "mainEntityOfPage": "https://emfls.github.io/util/guides/google-cloud-dspm-shutdown-bigquery-controls-mapper-guide.html",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Organization",
+        "name": "emfls",
+        "url": "https://emfls.github.io"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "emfls",
+        "url": "https://emfls.github.io"
+      },
+      "datePublished": "2026-12-04",
+      "dateModified": "2026-12-04"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Should we wait for SCC Enterprise to move to Premium before migrating DSPM controls?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use the February 1, 2027 DSPM shutdown to plan the control cutover. The separate SCC Enterprise tier shutdown is scheduled for May 21, 2027, with Enterprise organizations moving to Premium by default on or after that date. Check which detectors, profiles, and exports are available in your actual deployment scope."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does an ACTIVE BIGQUERY_TABLE_CMEK_DISABLED finding confirm sensitive data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It identifies a table without a customer-managed encryption key. To reproduce the comparable DSPM condition, also verify an ACTIVE DATA_SENSITIVITY finding whose reported level confirms sensitivity, then compare both full resource names at table scope."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a child table's sensitivity finding complete a PUBLIC_DATASET pair?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The documented pair uses a dataset-level sensitivity finding with the same full dataset resource name as PUBLIC_DATASET. Review a child table's profile separately as evidence for exposure triage, and check whether the dataset-level signal is available."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does a scheduled BigQuery report still show a pair after remediation?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Check the live finding state and the export filter. An ACTIVE-only export can retain an old ACTIVE row when the later INACTIVE update fails the filter. Include both states in the feed, select the latest snapshot for each finding before testing state, and verify the refresh in Security Command Center."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What should we retain for a custom or advanced DSPM control?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Save the original control definition, scope, thresholds, exceptions and needed legacy findings. Document the replacement evidence for each resource, test both outcomes of the rule, and record gaps with owners. Preserve original timestamps and finding IDs so an auditor can distinguish legacy evidence from new detections."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://emfls.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Tools & Guides",
+          "item": "https://emfls.github.io/util/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "2026–27 Guides",
+          "item": "https://emfls.github.io/util/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Google Cloud DSPM Shutdown (Feb 1, 2027): BigQuery Compliance Manager: Rules, Worked Examples & Guide",
+          "item": "https://emfls.github.io/util/guides/google-cloud-dspm-shutdown-bigquery-controls-mapper-guide.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script>
+if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+  var analytics = document.createElement('script');
+  analytics.async = true;
+  analytics.src = 'https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B';
+  document.head.appendChild(analytics);
+  window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-QP5Q67GE5B');
+}
+</script>
+<script>if(!['127.0.0.1','localhost',''].includes(location.hostname)){var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';document.head.appendChild(s);}</script>
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--surface:#161b22;--surface2:#1c2430;--border:#30363d;--text:#e6edf3;--muted:#abb6c3;--accent:#79c0ff;--soft:#c8b6ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;line-height:1.8;word-break:keep-all}
+a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+.skip{position:absolute;left:-9999px;top:4px;z-index:1000;padding:8px 16px;background:white;color:black}.skip:focus{left:4px}
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px max(18px,calc((100vw - 900px)/2));background:linear-gradient(90deg,#4e54c8,#8f94fb);border-bottom:1px solid #6867cc}
+.brand{color:white;text-decoration:none;font-size:1.14rem;font-weight:850;letter-spacing:.02em}
+.site-header nav{display:flex;gap:12px}.site-header nav a{color:#fff;text-decoration:none;font-size:.86rem;font-weight:600}
+.site-header nav a:hover{text-decoration:underline}
+.shell{max-width:900px;margin:auto;padding:20px 18px 70px}
+.breadcrumb{font-size:.81rem;color:var(--muted);margin:3px 0 18px}.breadcrumb a{color:#d4deff;text-decoration:none}
+.hero{position:relative;overflow:hidden;border:1px solid #47577b;border-radius:18px;padding:42px 32px;background:linear-gradient(135deg,#122140,#172c53 52%,#302754 100%);box-shadow:0 15px 40px #0003}
+.hero:after{content:"";position:absolute;right:-80px;top:-100px;width:310px;height:310px;border-radius:50%;background:radial-gradient(circle,#9b8bff27,transparent 70%);pointer-events:none}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #8092e05c;background:#ffffff12;border-radius:99px;padding:4px 13px;color:#e3dcff;font-size:.79rem;font-weight:700;margin-bottom:18px}
+.hero h1{font-weight:850;line-height:1.42;letter-spacing:-.037em;font-size:clamp(1.55rem,4vw,2.25rem);margin:0 0 16px;position:relative;z-index:1;overflow-wrap:anywhere}
+.hero .deck{font-size:.99rem;color:#e2e7f5;max-width:680px;margin:0 0 15px}
+.hero-meta{font-size:.82rem;color:#c8d2e5;display:flex;flex-wrap:wrap;gap:6px 18px}
+.highlight-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0 20px}
+.highlight{padding:17px 16px;border:1px solid var(--border);background:var(--surface);border-radius:13px}
+.highlight .value{display:block;color:#d6caff;font-size:1.12rem;font-weight:800;line-height:1.45}
+.highlight .label{display:block;color:var(--muted);font-size:.76rem;margin-top:5px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.contents,.section,.intro,.info-bottom{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:24px 27px;box-shadow:0 3px 15px #0002}
+.contents h2,.info-bottom h2{font-size:1.02rem;color:#d4c5ff;margin:0 0 12px}
+.contents ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 25px;margin:0;padding-left:19px}
+.contents li{font-size:.86rem;line-height:1.6;padding:3px 0}
+.contents a{color:#d3ddec;text-decoration:none}.contents a:hover{text-decoration:underline}
+.intro{border-left:4px solid #7e96e4;background:linear-gradient(125deg,#1a2335,var(--surface));}
+.section h2{font-size:1.32rem;line-height:1.5;margin:0 0 17px;color:#d4c5ff;letter-spacing:-.022em;border-bottom:1px solid #354052;padding-bottom:12px;scroll-margin-top:20px}
+.section h3{font-size:1.045rem;margin:23px 0 8px;color:#c3dcff;scroll-margin-top:20px}
+.section p,.intro p{font-size:.955rem;margin:0 0 14px;color:#d9e0e8;line-height:1.85}
+.section p:last-child,.intro p:last-child{margin-bottom:0}
+.section strong,.intro strong{color:#fff;font-weight:750}
+.section li,.intro li{font-size:.94rem;line-height:1.8;margin:5px 0;color:#d8e0e8}
+.section ul,.section ol,.intro ul,.intro ol{padding-left:22px;margin:12px 0 20px}
+.section blockquote{margin:16px 0;padding:13px 17px;border-left:3px solid #a18cff;background:#252440;border-radius:0 8px 8px 0}
+.section a{overflow-wrap:anywhere}
+.section hr{border:0;border-top:1px solid var(--border);margin:24px 0}
+.section ul,.section ol{background:#1c2430;border-radius:9px;padding:12px 20px 12px 37px;border:1px solid #28384b}
+.notion-code{max-width:100%;overflow-x:auto;white-space:pre;tab-size:2;margin:14px 0 9px;padding:14px 16px;border:1px solid #34465f;border-radius:9px;background:#141d2c;color:#e7efff;font-size:.88rem;line-height:1.65}
+.notion-code code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.section .notion-code-caption,.intro .notion-code-caption{margin:0 0 17px;color:#aebdd5;font-size:.82rem}
+.details-table{overflow-x:auto}
+.section table{border-collapse:collapse;width:100%;min-width:500px;margin:14px 0}
+.section th,.section td{padding:12px;text-align:left;border-bottom:1px solid var(--border);font-size:.89rem}
+.section th{background:#202a3c;color:#d3caff}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:11px 17px;border-radius:10px;background:#254975;color:white;text-decoration:none;font-size:.9rem;font-weight:700;border:1px solid #4e75a9}
+.cta:hover{background:#305989}
+.notice{border-left:4px solid #57b59b;padding:13px 16px;background:#122e2b;border-radius:4px 9px 9px 4px;color:#cfe6dd;font-size:.88rem;margin:16px 0}
+.info-bottom p{font-size:.87rem;color:var(--muted);margin:0 0 10px}
+.pills{display:flex;gap:9px;flex-wrap:wrap}.pills a{display:inline-block;border:1px solid #45516c;border-radius:99px;padding:6px 13px;text-decoration:none;color:#d5e3ff;font-size:.84rem}
+.site-footer{font-size:.8rem;color:#9ba9b8;text-align:center;margin-top:24px;padding-top:24px;border-top:1px solid var(--border)}
+.adsbygoogle,div[id^="aswift_"]{max-width:100%!important;overflow:hidden}
+@media(max-width:650px){.shell{padding:14px 12px 45px}.site-header{padding:14px}.hero{padding:29px 20px}.hero h1{font-size:1.58rem}.highlight-row{gap:7px}.highlight{padding:13px 9px}.highlight .value{font-size:.92rem}.highlight .label{font-size:.7rem}.contents,.section,.intro,.info-bottom{padding:19px 17px}.contents ol{grid-template-columns:1fr}.section h2{font-size:1.18rem}.site-header nav{gap:9px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.quick-diagnosis{min-width:0;max-width:100%;overflow-wrap:anywhere;border-left:4px solid var(--accent);background:#152235;margin:18px 0}
+.quick-diagnosis ul{margin-bottom:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="/">emfls</a><nav aria-label="Site navigation"><a href="/util/">Tools &amp; Guides</a></nav></header>
+<main class="shell" id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/util/">Tools &amp; Guides</a> › <a href="/util/">2026–27 Guides</a></nav>
+<article>
+<header class="hero">
+<h1>Google Cloud DSPM Shutdown (Feb 1, 2027): BigQuery Compliance Manager: Rules, Worked Examples &amp; Guide</h1>
+<p class="deck">Map legacy BigQuery controls to two sources of evidence. Compliance Manager identifies the configuration issue. Sensitive Data Protection supplies the sensitivity signal for that same resource.</p>
+<div class="hero-meta"><span>Updated <time datetime="2026-12-04">December 4, 2026</time></span><span>By emfls</span></div>
+</header>
+<section class="section quick-diagnosis" aria-labelledby="quick">
+<h2 id="quick">Can you confirm a comparable DSPM condition?</h2>
+<ul>
+<li><strong>Start with the configuration finding.</strong> Identify whether the issue is a missing table key, a missing dataset default key, or public dataset access.</li>
+<li><strong>Check both finding states and the resource name.</strong> A match needs two <code>ACTIVE</code> findings, a sensitivity level that confirms sensitive data, and the same full resource name at the correct BigQuery scope.</li>
+<li><strong>Keep unresolved findings open for review.</strong> Missing or stale sensitivity evidence leaves the configuration issue actionable. Custom and advanced controls need their own evidence and tests.</li>
+</ul>
+</section>
+<!-- EMFLS_REPORT_SLOT_1_START -->
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_SLOT_1_END -->
+<!-- EMFLS_REPORT_CALC_BRIDGE_START -->
+<nav class="emfls-report-calc-bridge" aria-label="Companion control mapper" style="box-sizing:border-box;width:100%;max-width:100%;margin:22px auto 26px;padding:15px 16px;border:1px solid #30363d;border-inline-start:4px solid #2563eb;border-radius:12px;background:#161b22;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#e6edf3;margin:0 0 3px;line-height:1.4;">Check a BigQuery finding pair</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#9ba9b8;line-height:1.45;">Select a legacy control, then enter the finding states and resource match you verified in Security Command Center.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/google-cloud-dspm-shutdown-bigquery-controls-mapper/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Google Cloud DSPM Shutdown (Feb 1, 2027): BigQuery Compliance Manager &amp; Sensitive Data Protection Control Mapper &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_REPORT_CALC_BRIDGE_END -->
+<nav class="contents" aria-label="Table of contents">
+<h2>On this page</h2>
+<ol>
+<li><a href="#map">Map a BigQuery control</a></li>
+<li><a href="#dates">DSPM and SCC Enterprise shutdown dates</a></li>
+<li><a href="#examples">Worked BigQuery examples</a></li>
+<li><a href="#exports">Correlate exported findings</a></li>
+<li><a href="#audit">Custom controls and audit evidence</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+</ol>
+</nav>
+<div class="layout" style="overflow-wrap:anywhere;">
+<section class="section" aria-labelledby="map">
+<h2 id="map">Map a BigQuery control</h2>
+<p>Use this crosswalk for the three BigQuery controls in the legacy Data security and privacy essentials baseline for Security Command Center (SCC) Premium and Enterprise. CMEK means customer-managed encryption key. Compare the configuration category with a separate <code>DATA_SENSITIVITY</code> finding from Sensitive Data Protection. Google describes the combination as comparable detection. <a href="https://docs.cloud.google.com/security-command-center/docs/dspm-data-security">Google Cloud DSPM control mappings</a></p>
+
+<div class="details-table" tabindex="0" role="region" aria-label="Scrollable BigQuery control crosswalk">
+<table>
+<caption>Legacy DSPM controls and their two evidence inputs</caption>
+<thead><tr><th scope="col">Legacy DSPM category</th><th scope="col">Compliance Manager configuration finding</th><th scope="col">Sensitive Data Protection finding</th><th scope="col">Required resource scope</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>SENSITIVE_DATA_BIGQUERY_TABLE_CMEK_DISABLED</code></th><td><code>BIGQUERY_TABLE_CMEK_DISABLED</code></td><td><code>DATA_SENSITIVITY</code></td><td>Same BigQuery table</td></tr>
+<tr><th scope="row"><code>SENSITIVE_DATA_DATASET_CMEK_DISABLED</code></th><td><code>DATASET_CMEK_DISABLED</code></td><td><code>DATA_SENSITIVITY</code></td><td>Same BigQuery dataset</td></tr>
+<tr><th scope="row"><code>SENSITIVE_DATA_PUBLIC_DATASET</code></th><td><code>PUBLIC_DATASET</code></td><td><code>DATA_SENSITIVITY</code></td><td>Same BigQuery dataset</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Review the findings in Security Command Center</h3>
+<ol>
+<li><strong>Choose the configuration issue.</strong> Open SCC Findings in the organization or project scope you are reviewing. Find the mapped configuration category and check the source, current state and affected resource type. Record the finding ID and observation time so a reviewer can reopen it.</li>
+<li><strong>Verify the sensitivity level.</strong> Find the <code>DATA_SENSITIVITY</code> observation for the asset. In SCC, the severity of this category reflects the calculated sensitivity. For example, a current moderate or high sensitivity classification can supply the signal when it fits the policy under review. <code>DATA_RISK</code> measures a different property. If the profile is missing, failed or out of date, check discovery scope, publishing and scan status. <a href="https://docs.cloud.google.com/sensitive-data-protection/docs/send-profiles-to-scc">Publish data profiles to SCC</a> and <a href="https://docs.cloud.google.com/sensitive-data-protection/docs/sensitivity-risk-calculation">interpret sensitivity levels</a>.</li>
+<li><strong>Compare full resource names.</strong> Match the full name from each finding, including its project and dataset path. For example, <code>//bigquery.googleapis.com/projects/demo-finance/datasets/payments</code> and <code>//bigquery.googleapis.com/projects/demo-finance/datasets/payments/tables/receipts</code> identify a dataset and its child table. They are different resources even though they share a path prefix.</li>
+<li><strong>Apply the mapper in order.</strong> An unverified or inactive configuration finding yields no comparable match. With an active configuration finding, missing, inactive or unconfirmed sensitivity leaves a configuration issue only. Once both states and the sensitivity level qualify, unequal names yield a mismatch and unchecked names require verification. Equal full names at the mapped scope yield a comparable DSPM condition.</li>
+</ol>
+<p class="notice"><strong>Keep state and mute status separate.</strong> An <code>ACTIVE</code> finding can be muted. Record mute status if your response process uses it to route or suppress alerts. The mapper checks finding state, confirmed sensitivity and resource identity. <a href="https://docs.cloud.google.com/security-command-center/docs/mute-individual-findings">Google Cloud finding mute behavior</a></p>
+</section>
+
+<section class="section" aria-labelledby="dates">
+<h2 id="dates">DSPM and SCC Enterprise shutdown dates</h2>
+<div class="details-table" tabindex="0" role="region" aria-label="Scrollable Google Cloud shutdown schedule">
+<table>
+<caption>Google Cloud announcements and migration milestones</caption>
+<thead><tr><th scope="col">Date</th><th scope="col">Google Cloud change</th><th scope="col">Operational action</th></tr></thead>
+<tbody>
+<tr><th scope="row"><time datetime="2026-09-14">September 14, 2026</time></th><td>Google deprecated DSPM.</td><td>Inventory the legacy controls and the teams that use their findings.</td></tr>
+<tr><th scope="row"><time datetime="2026-11-05">November 5, 2026</time></th><td>SCC release notes reported DSPM closed to new organizations. Existing enablements retain access until shutdown.</td><td>Use the remaining access window to capture the legacy baseline and compare replacement evidence.</td></tr>
+<tr><th scope="row">On or after <time datetime="2027-02-01">February 1, 2027</time></th><td>DSPM shuts down.</td><td>Have replacement findings and alert routing verified before the published shutdown date.</td></tr>
+<tr><th scope="row">On or after <time datetime="2027-05-21">May 21, 2027</time></th><td>The separate SCC Enterprise tier shuts down. Enterprise organizations move to Premium by default.</td><td>Verify detector availability, integrations and evidence access for the Premium deployment.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Assign owners for the DSPM control cutover before February and for the tier transition before May. Document the target tier, the organization or project activation scope, and where the findings are delivered. A project-level Compliance Manager setup needs its own scope check if discovery is configured at the organization level. <a href="https://docs.cloud.google.com/security-command-center/docs/deprecations">SCC deprecation schedule</a> and <a href="https://docs.cloud.google.com/security-command-center/docs/release-notes#November_05_2026">November 5 release notes</a>.</p>
+<h3>Check both evidence feeds before cutover</h3>
+<p>In Compliance Manager, verify that the framework containing the intended detection is deployed to the projects or folders you are reporting on. In Sensitive Data Protection, check the discovery configuration for BigQuery, confirm the assets are included, and verify that publishing to SCC is enabled. Open a recent finding from each source and compare it with your export. If one is absent, examine activation scope, scan errors, publishing settings and the export filter before scoring coverage. <a href="https://docs.cloud.google.com/security-command-center/docs/compliance-manager-enable">Enable Compliance Manager</a> and <a href="https://docs.cloud.google.com/security-command-center/docs/activate-sensitive-data-discovery">enable sensitive data discovery</a>.</p>
+</section>
+
+<section class="section" aria-labelledby="examples">
+<h2 id="examples">Worked BigQuery examples</h2>
+<p>These hypothetical counts apply Google Cloud's finding rules and the companion mapper's inputs. Count each distinct resource once per mapped control, even when the export contains repeated snapshots.</p>
+
+<h3>1. Sensitive table without CMEK</h3>
+<p>The <code>receipts</code> table has one active <code>BIGQUERY_TABLE_CMEK_DISABLED</code> finding and one active high-sensitivity <code>DATA_SENSITIVITY</code> finding. Both identify the same full table name. Select the sensitive table control, <strong>ACTIVE</strong>, <strong>ACTIVE, sensitivity confirmed</strong> and <strong>Same resource</strong>. The two findings produce <strong>one comparable table match</strong>. If the sensitivity observation describes the parent dataset, the same two inputs with <strong>Different resources</strong> yield zero matches.</p>
+<p>Check the table's encryption configuration and coordinate the key change with the data owner. Verify that the Cloud KMS key location matches the BigQuery dataset location and that the BigQuery service account can use the key. Recheck the table configuration, confirm a representative workload still runs, and review the current configuration finding after the detector refreshes. <a href="https://docs.cloud.google.com/bigquery/docs/customer-managed-encryption">BigQuery table CMEK procedures</a></p>
+
+<h3>2. Three public datasets, two confirmed pairs</h3>
+<div class="details-table" tabindex="0" role="region" aria-label="Scrollable public dataset example">
+<table>
+<caption>Review each dataset on its own before counting matches</caption>
+<thead><tr><th scope="col">Dataset</th><th scope="col">PUBLIC_DATASET</th><th scope="col">Sensitivity evidence</th><th scope="col">Mapper result</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>billing_stage</code></th><td>ACTIVE</td><td>ACTIVE, high, same dataset</td><td>Comparable match</td></tr>
+<tr><th scope="row"><code>partner_import</code></th><td>ACTIVE</td><td>ACTIVE, moderate, same dataset</td><td>Comparable match</td></tr>
+<tr><th scope="row"><code>reporting_shared</code></th><td>ACTIVE</td><td>ACTIVE on a child table only</td><td>Resource mismatch for that attempted pair. Dataset sensitivity remains unverified.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The result is <strong>2 ÷ 3</strong> of these flagged datasets with confirmed pairs. All three still have public-access findings. The child table in <code>reporting_shared</code> gives the incident reviewer a lead. Look for a corresponding dataset observation and review dataset permissions with the owner, including broad principals such as <code>allUsers</code> or <code>allAuthenticatedUsers</code> where present. Verify approved access still works after any permission change. <a href="https://docs.cloud.google.com/bigquery/docs/dataset-access-control">BigQuery dataset access controls</a> and <a href="https://docs.cloud.google.com/bigquery/docs/reference/rest/v2/datasets">dataset access entries</a>.</p>
+
+<h3>3. Dataset without a default key and an incomplete profile</h3>
+<p>A dataset has one active <code>DATASET_CMEK_DISABLED</code> finding and zero verified sensitivity findings. The mapper returns <strong>configuration issue only</strong>, with <strong>zero confirmed pairs</strong>. Check whether discovery includes the dataset's tables, whether profiling succeeded, and whether the expected dataset-level observation reached SCC. If an active sensitivity observation later confirms sensitivity on the exact dataset and the configuration finding remains active, the same run returns one comparable dataset match.</p>
+<p>Suppose the dataset has eight existing tables, three with CMEK. Applying a default key leaves the five existing tables that use Google-managed encryption unchanged. Review those five individually for required table-level remediation. Verify the new dataset default separately and check the key configuration of a representative newly created table. <a href="https://docs.cloud.google.com/bigquery/docs/customer-managed-encryption#set_a_dataset_default_key">BigQuery dataset default key behavior</a></p>
+
+<h3>4. Duplicate snapshots and an inactive update</h3>
+<p>Two exports of the same active configuration finding for one table and one confirmed sensitivity observation can produce two raw join rows. They represent <strong>one resource and one control match</strong>. If a later configuration snapshot is <code>INACTIVE</code>, the count becomes <strong>zero</strong> at the new review time even if sensitivity remains active. Retain earlier snapshots to explain the change, and count from the latest state of each finding when reporting current matches.</p>
+</section>
+
+<section class="section" aria-labelledby="exports">
+<h2 id="exports">Correlate exported findings</h2>
+<h3>Build a current-state view for scheduled analysis</h3>
+<p>Use a bulk export for a point-in-time snapshot or a streaming export for new and updated findings. Set the dataset location, export scope and access according to your organization's evidence policy. If you use both methods, distinguish the bulk snapshot from the stream and reconcile the starting inventory. Google documents possible duplicates or gaps when both exports target the same dataset. <a href="https://docs.cloud.google.com/security-command-center/docs/bulk-exports-to-big-query">Bulk exports</a> and <a href="https://docs.cloud.google.com/security-command-center/docs/how-to-analyze-findings-in-big-query">streaming exports and sample queries</a>.</p>
+<ol>
+<li><strong>Capture lifecycle updates.</strong> For a maintained current-state view, include both active and inactive states in the export. If deletion notifications are available and enabled, handle deleted snapshots as well. An active-only filter can drop a later inactive update and leave the old active row looking current.</li>
+<li><strong>Select the latest snapshot per finding.</strong> In GoogleSQL, use <code>ROW_NUMBER()</code> over the finding's full identity, ordered by <code>event_time</code> descending. When using separate IDs, scope <code>source_id</code> and <code>finding_id</code> to the organization and relevant SCC location. Use the mute update time where needed for mute-only updates and investigate ambiguous ties. Apply the active-state criterion after you choose the latest snapshot.</li>
+<li><strong>Join the two sources on the full resource name.</strong> Confirm where <code>resource_name</code> resides in the actual export schema. Pair the active configuration rows with current active <code>DATA_SENSITIVITY</code> rows from the expected source. Apply the sensitivity level and asset type checks, then group by legacy control and resource. A left join can keep configuration issues with no qualifying partner in the review queue.</li>
+<li><strong>Publish counts that a reviewer can reproduce.</strong> Record the run time, source scope, latest data timestamp and distinct matched control-resource pairs. Track unresolved configuration issues and profiling coverage separately. Keep both finding IDs for each pair so the reviewer can trace the result back to SCC.</li>
+</ol>
+<p class="notice"><strong>Check why a pair disappeared.</strong> An inactive configuration finding after remediation, an inactive sensitivity finding, and a delayed export all call for different follow-up. Compare the current console finding, the profile's last successful run and the latest ingested event before closing the issue.</p>
+
+<h3>Handle updates in an existing alert workflow</h3>
+<p>Google also describes using SCC continuous exports to Pub/Sub. If you use that route, confirm both current states for the full resource name before alerting. Key your incident record by control and resource, so a retry or duplicate event updates the same case. Reconcile state periodically or consume state changes so a later closure can retire an alert. Address mute status in your routing policy and retain the underlying state for audit. <a href="https://docs.cloud.google.com/security-command-center/docs/dspm-data-security#correlate_findings_from_compliance_manager_and_sensitive_data_protection">Google Cloud finding correlation options</a></p>
+</section>
+
+<section class="section" aria-labelledby="audit">
+<h2 id="audit">Custom controls and audit evidence</h2>
+<h3>Write a replacement test for each policy</h3>
+<p>Start with the policy revision, asset types, deployment scope, predicate, exclusions and approved exceptions. An advanced maximum-retention rule, for instance, needs evidence about the resource age or retention setting required by the original rule. The two baseline signals for a missing key cannot answer that question. Verify the applicable replacement control or evidence source before moving its alert. <a href="https://docs.cloud.google.com/security-command-center/docs/dspm-data-security#advanced_data_governance_and_security_cloud_controls">Advanced DSPM controls</a> and <a href="https://docs.cloud.google.com/security-command-center/docs/compliance-manager-manage-cloud-controls">Compliance Manager cloud controls</a>.</p>
+<ol>
+<li><strong>Define expected outcomes.</strong> For a policy requiring the approved key on sensitive managed tables, test a classified table with the approved key, a classified table using a different customer-managed key, and a table whose sensitivity is still unverified. The generic missing-CMEK category only supplies evidence about the presence of a customer-managed key. Verify key identity separately when the policy specifies an approved key.</li>
+<li><strong>Test the boundaries.</strong> Use a non-production fixture or reviewed snapshots to cover a violation, a conforming asset, an out-of-scope asset and an approved exception. Record the expected finding, what appeared and the time between the change and its observation. A detection rule's output and an enforcement policy's behavior require separate evidence.</li>
+<li><strong>Reconcile against an asset inventory.</strong> If a control covers 12 datasets and both evidence sources are verified for nine, the tested coverage is 9 of 12. List the three remaining datasets, their owners, the missing evidence and next review dates. A zero-match report from the nine tested datasets leaves those three unevaluated.</li>
+</ol>
+
+<h3>Preserve the audit trail before cutover</h3>
+<p>Export the legacy findings your team needs while DSPM is still accessible. Save the original source, category, finding ID, resource name, state and timestamps. Store the framework revision, export time, scope and filters with the export. Verify retrieval from the approved evidence store and compare sample rows with SCC. Give the replacement finding IDs their own fields so reviewers can follow the history even when the categories or sources change.</p>
+<p>For each control, retain who owns the rule, which resources were checked, which exceptions remain and when the next review is due. Use access controls and the approved retention policy for the evidence store. Reference finding IDs and derived sensitivity levels in ordinary tickets and reports to limit exposure of sensitive samples. <a href="https://docs.cloud.google.com/security-command-center/docs/compliance-manager-audit">Compliance Manager audit evidence</a></p>
+<h3>Compare the old and new counts before retiring an alert</h3>
+<p>Take the comparison at a defined UTC review time and start from a fixed list of in-scope resources. Suppose the legacy report shows six violations and the replacement report shows five comparable pairs. A row-by-row comparison could reveal four in both reports, two legacy-only rows and one replacement-only row. The count difference is one, but three resources need an explanation. For each discrepant row, check for a timing difference between scans, a different project or resource scope, a policy revision, or missing evidence from one source.</p>
+<p>Have the receiving team open a replacement alert and verify that it contains the full resource name, both findings and the issue owner. Test a closure using a reviewed inactive update and verify that a subsequent report reflects it. If a feed stops updating, mark the affected scope as unverified and assign an owner to reconcile it with live SCC findings. Keep the cutover decision and any agreed exceptions with the evidence so a later reviewer can reproduce the comparison.</p>
+<p class="notice"><strong>Use findings as technical evidence for the applicable policy.</strong> Where the EU GDPR applies, Article 32 calls for safeguards appropriate to the processing risk and includes encryption where appropriate. For example, finding two sensitive tables without CMEK supplies two issues to assess under your organization's encryption policy. The legal assessment also depends on the processing context, access controls, effectiveness of safeguards and applicable obligations. The dates in this guide are Google Cloud service milestones. <a href="https://eur-lex.europa.eu/eli/reg/2016/679/2016-05-04/eng/pdf#page=28">EUR-Lex, GDPR Article 32</a></p>
+</section>
+
+<section class="info-bottom" aria-labelledby="sources">
+<h2 id="sources">Official references</h2>
+<ul>
+<li><a href="https://docs.cloud.google.com/security-command-center/docs/deprecations">SCC deprecations and shutdown dates</a></li>
+<li><a href="https://docs.cloud.google.com/security-command-center/docs/dspm-data-security">DSPM baseline categories and comparable detections</a></li>
+<li><a href="https://docs.cloud.google.com/sensitive-data-protection/docs/send-profiles-to-scc">Sensitive Data Protection profiles in SCC</a></li>
+<li><a href="https://docs.cloud.google.com/security-command-center/docs/how-to-analyze-findings-in-big-query">SCC export schema and finding state queries</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/customer-managed-encryption">BigQuery key configuration</a></li>
+</ul>
+</section>
+<!-- EMFLS_REPORT_SLOT_2_START -->
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_SLOT_2_END -->
+<section class="section" id="faq" aria-labelledby="faq-title">
+<h2 id="faq-title">Frequently asked questions</h2>
+<h3>Should we wait for SCC Enterprise to move to Premium before migrating DSPM controls?</h3>
+<p>Use the February 1, 2027 DSPM shutdown to plan the control cutover. The separate SCC Enterprise tier shutdown is scheduled for May 21, 2027, with Enterprise organizations moving to Premium by default on or after that date. Check which detectors, profiles, and exports are available in your actual deployment scope.</p>
+<h3>Does an ACTIVE BIGQUERY_TABLE_CMEK_DISABLED finding confirm sensitive data?</h3>
+<p>It identifies a table without a customer-managed encryption key. To reproduce the comparable DSPM condition, also verify an ACTIVE DATA_SENSITIVITY finding whose reported level confirms sensitivity, then compare both full resource names at table scope.</p>
+<h3>Can a child table&#x27;s sensitivity finding complete a PUBLIC_DATASET pair?</h3>
+<p>The documented pair uses a dataset-level sensitivity finding with the same full dataset resource name as PUBLIC_DATASET. Review a child table&#x27;s profile separately as evidence for exposure triage, and check whether the dataset-level signal is available.</p>
+<h3>Why does a scheduled BigQuery report still show a pair after remediation?</h3>
+<p>Check the live finding state and the export filter. An ACTIVE-only export can retain an old ACTIVE row when the later INACTIVE update fails the filter. Include both states in the feed, select the latest snapshot for each finding before testing state, and verify the refresh in Security Command Center.</p>
+<h3>What should we retain for a custom or advanced DSPM control?</h3>
+<p>Save the original control definition, scope, thresholds, exceptions and needed legacy findings. Document the replacement evidence for each resource, test both outcomes of the rule, and record gaps with owners. Preserve original timestamps and finding IDs so an auditor can distinguish legacy evidence from new detections.</p>
+</section>
+</div>
+<!-- EMFLS_REPORT_MULTIPLEX_START -->
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205" data-ad-format="autorelaxed"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_MULTIPLEX_END -->
+</article>
+<footer class="site-footer"><a href="/kor/privacy-policy.html">Privacy Policy</a></footer>
+</main>
+</body>
+</html>

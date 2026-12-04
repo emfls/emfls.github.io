@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Google Cloud VMware Engine BYOL Deadline (June 30, 2027): VCF Cores vs: Rules, Worked Examples & Guide</title>
+<meta name="description" content="Compare VCF cores and standalone vSAN TiB by VMware Engine node type. Check the June 30, 2027 on-demand deadline and the separate CUD expiration rule.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0d1117">
+<link rel="canonical" href="https://emfls.github.io/util/guides/google-cloud-vmware-engine-june-2027-byol-vcf-vsan-guide.html">
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Google Cloud VMware Engine BYOL Deadline (June 30, 2027): VCF Cores vs: Rules, Worked Examples & Guide">
+<meta property="og:description" content="Compare VCF cores and standalone vSAN TiB by VMware Engine node type. Check the June 30, 2027 on-demand deadline and the separate CUD expiration rule.">
+<meta property="og:url" content="https://emfls.github.io/util/guides/google-cloud-vmware-engine-june-2027-byol-vcf-vsan-guide.html">
+<meta property="og:site_name" content="emfls">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Google Cloud VMware Engine BYOL Deadline (June 30, 2027): VCF Cores vs: Rules, Worked Examples & Guide">
+<meta name="twitter:description" content="Compare VCF cores and standalone vSAN TiB by VMware Engine node type. Check the June 30, 2027 on-demand deadline and the separate CUD expiration rule.">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Google Cloud VMware Engine BYOL Deadline (June 30, 2027): VCF Cores vs: Rules, Worked Examples & Guide","description":"Compare VCF cores and standalone vSAN TiB by VMware Engine node type. Check the June 30, 2027 on-demand deadline and the separate CUD expiration rule.","datePublished":"2026-12-04","dateModified":"2026-12-04","url":"https://emfls.github.io/util/guides/google-cloud-vmware-engine-june-2027-byol-vcf-vsan-guide.html","mainEntityOfPage":"https://emfls.github.io/util/guides/google-cloud-vmware-engine-june-2027-byol-vcf-vsan-guide.html","inLanguage":"en","author":{"@type":"Organization","name":"emfls","url":"https://emfls.github.io"},"publisher":{"@type":"Organization","name":"emfls","url":"https://emfls.github.io"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do all VMware Engine customers switch on June 30, 2027?","acceptedAnswer":{"@type":"Answer","text":"Google sets June 30, 2027 for the on-demand transition and requires valid customer-managed VCF keys before July 1 for existing on-demand nodes. Existing license-included commitments retain their bundled coverage through their own terms. Supply valid BYOL coverage when each such commitment expires."}},{"@type":"Question","name":"Do the numbers at the end of VE2 node names give the licensed cores?","acceptedAnswer":{"@type":"Answer","text":"Use the exact node row in Google's license table. For example, ve2-mega-80 requires 47 VCF cores under the all-VCF option or 40 VCF cores and 7 TiB of standalone vSAN under the split option. The suffix alone gives neither licensing total."}},{"@type":"Question","name":"How do I count a storage-only node in the calculator?","acceptedAnswer":{"@type":"Answer","text":"Use the licensing row for the HCI node type in its cluster and count each matched storage-only node once. For three ve2-mega-64 HCI nodes plus one ve2-mega-so node, the reference totals are 188 VCF cores or 128 VCF cores and 60 TiB of standalone vSAN."}},{"@type":"Question","name":"Can one registered VCF key cover projects on different Cloud Billing accounts?","acceptedAnswer":{"@type":"Answer","text":"Google applies registered capacity across projects linked to the Cloud Billing account where the entitlement is registered. Reconcile each account independently and confirm any proposed reallocation with Google Cloud and Broadcom or your authorized reseller."}},{"@type":"Question","name":"Does registering a VCF key prove compliance?","acceptedAnswer":{"@type":"Answer","text":"Google's console checks formatting at registration. Confirm portability and the entitlement against your Broadcom agreement, then reconcile active VCF cores, standalone vSAN where applicable, effective dates, and usage across the billing account."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://emfls.github.io/"},{"@type":"ListItem","position":2,"name":"Tools & Guides","item":"https://emfls.github.io/util/"},{"@type":"ListItem","position":3,"name":"2026–27 Guides","item":"https://emfls.github.io/util/"},{"@type":"ListItem","position":4,"name":"Google Cloud VMware Engine BYOL Deadline (June 30, 2027): VCF Cores vs: Rules, Worked Examples & Guide","item":"https://emfls.github.io/util/guides/google-cloud-vmware-engine-june-2027-byol-vcf-vsan-guide.html"}]}]}</script>
+<script>
+if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function gtag() { window.dataLayer.push(arguments); };
+  window.gtag('js', new Date());
+  window.gtag('config', 'G-QP5Q67GE5B');
+  const ga = document.createElement('script');
+  ga.async = true;
+  ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B';
+  document.head.appendChild(ga);
+}
+</script>
+<script>if(!['127.0.0.1','localhost',''].includes(location.hostname)){var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';document.head.appendChild(s);}</script>
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--surface:#161b22;--surface2:#1c2430;--border:#30363d;--text:#e6edf3;--muted:#abb6c3;--accent:#79c0ff;--soft:#c8b6ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;line-height:1.8;word-break:keep-all}
+a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+.skip{position:absolute;left:-9999px;top:4px;z-index:1000;padding:8px 16px;background:white;color:black}.skip:focus{left:4px}
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px max(18px,calc((100vw - 900px)/2));background:linear-gradient(90deg,#4e54c8,#8f94fb);border-bottom:1px solid #6867cc}
+.brand{color:white;text-decoration:none;font-size:1.14rem;font-weight:850;letter-spacing:.02em}
+.site-header nav{display:flex;gap:12px}.site-header nav a{color:#fff;text-decoration:none;font-size:.86rem;font-weight:600}
+.site-header nav a:hover{text-decoration:underline}
+.shell{max-width:900px;margin:auto;padding:20px 18px 70px}
+.breadcrumb{font-size:.81rem;color:var(--muted);margin:3px 0 18px}.breadcrumb a{color:#d4deff;text-decoration:none}
+.hero{position:relative;overflow:hidden;border:1px solid #47577b;border-radius:18px;padding:42px 32px;background:linear-gradient(135deg,#122140,#172c53 52%,#302754 100%);box-shadow:0 15px 40px #0003}
+.hero:after{content:"";position:absolute;right:-80px;top:-100px;width:310px;height:310px;border-radius:50%;background:radial-gradient(circle,#9b8bff27,transparent 70%);pointer-events:none}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #8092e05c;background:#ffffff12;border-radius:99px;padding:4px 13px;color:#e3dcff;font-size:.79rem;font-weight:700;margin-bottom:18px}
+.hero h1{font-weight:850;line-height:1.42;letter-spacing:-.037em;font-size:clamp(1.55rem,4vw,2.25rem);margin:0 0 16px;position:relative;z-index:1;overflow-wrap:anywhere}
+.hero .deck{font-size:.99rem;color:#e2e7f5;max-width:680px;margin:0 0 15px}
+.hero-meta{font-size:.82rem;color:#c8d2e5;display:flex;flex-wrap:wrap;gap:6px 18px}
+.highlight-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0 20px}
+.highlight{padding:17px 16px;border:1px solid var(--border);background:var(--surface);border-radius:13px}
+.highlight .value{display:block;color:#d6caff;font-size:1.12rem;font-weight:800;line-height:1.45}
+.highlight .label{display:block;color:var(--muted);font-size:.76rem;margin-top:5px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.contents,.section,.intro,.info-bottom{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:24px 27px;box-shadow:0 3px 15px #0002}
+.contents h2,.info-bottom h2{font-size:1.02rem;color:#d4c5ff;margin:0 0 12px}
+.contents ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 25px;margin:0;padding-left:19px}
+.contents li{font-size:.86rem;line-height:1.6;padding:3px 0}
+.contents a{color:#d3ddec;text-decoration:none}.contents a:hover{text-decoration:underline}
+.intro{border-left:4px solid #7e96e4;background:linear-gradient(125deg,#1a2335,var(--surface));}
+.section h2{font-size:1.32rem;line-height:1.5;margin:0 0 17px;color:#d4c5ff;letter-spacing:-.022em;border-bottom:1px solid #354052;padding-bottom:12px;scroll-margin-top:20px}
+.section h3{font-size:1.045rem;margin:23px 0 8px;color:#c3dcff;scroll-margin-top:20px}
+.section p,.intro p{font-size:.955rem;margin:0 0 14px;color:#d9e0e8;line-height:1.85}
+.section p:last-child,.intro p:last-child{margin-bottom:0}
+.section strong,.intro strong{color:#fff;font-weight:750}
+.section li,.intro li{font-size:.94rem;line-height:1.8;margin:5px 0;color:#d8e0e8}
+.section ul,.section ol,.intro ul,.intro ol{padding-left:22px;margin:12px 0 20px}
+.section blockquote{margin:16px 0;padding:13px 17px;border-left:3px solid #a18cff;background:#252440;border-radius:0 8px 8px 0}
+.section a{overflow-wrap:anywhere}
+.section hr{border:0;border-top:1px solid var(--border);margin:24px 0}
+.section ul,.section ol{background:#1c2430;border-radius:9px;padding:12px 20px 12px 37px;border:1px solid #28384b}
+.notion-code{max-width:100%;overflow-x:auto;white-space:pre;tab-size:2;margin:14px 0 9px;padding:14px 16px;border:1px solid #34465f;border-radius:9px;background:#141d2c;color:#e7efff;font-size:.88rem;line-height:1.65}
+.notion-code code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.section .notion-code-caption,.intro .notion-code-caption{margin:0 0 17px;color:#aebdd5;font-size:.82rem}
+.details-table{overflow-x:auto}
+.section table{border-collapse:collapse;width:100%;min-width:500px;margin:14px 0}
+.section th,.section td{padding:12px;text-align:left;border-bottom:1px solid var(--border);font-size:.89rem}
+.section th{background:#202a3c;color:#d3caff}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:11px 17px;border-radius:10px;background:#254975;color:white;text-decoration:none;font-size:.9rem;font-weight:700;border:1px solid #4e75a9}
+.cta:hover{background:#305989}
+.notice{border-left:4px solid #57b59b;padding:13px 16px;background:#122e2b;border-radius:4px 9px 9px 4px;color:#cfe6dd;font-size:.88rem;margin:16px 0}
+.info-bottom p{font-size:.87rem;color:var(--muted);margin:0 0 10px}
+.pills{display:flex;gap:9px;flex-wrap:wrap}.pills a{display:inline-block;border:1px solid #45516c;border-radius:99px;padding:6px 13px;text-decoration:none;color:#d5e3ff;font-size:.84rem}
+.site-footer{font-size:.8rem;color:#9ba9b8;text-align:center;margin-top:24px;padding-top:24px;border-top:1px solid var(--border)}
+.adsbygoogle,div[id^="aswift_"]{max-width:100%!important;overflow:hidden}
+@media(max-width:650px){.shell{padding:14px 12px 45px}.site-header{padding:14px}.hero{padding:29px 20px}.hero h1{font-size:1.58rem}.highlight-row{gap:7px}.highlight{padding:13px 9px}.highlight .value{font-size:.92rem}.highlight .label{font-size:.7rem}.contents,.section,.intro,.info-bottom{padding:19px 17px}.contents ol{grid-template-columns:1fr}.section h2{font-size:1.18rem}.site-header nav{gap:9px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.quick-diagnosis{min-width:0;max-width:100%;overflow-wrap:anywhere;border-left:4px solid var(--accent);background:#152235;margin:18px 0}
+.quick-diagnosis ul{margin-bottom:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="/">emfls</a><nav aria-label="Main navigation"><a href="/util/">Tools & Guides</a></nav></header>
+<main class="shell" id="main">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/util/">Tools & Guides</a> › <a href="/util/">2026–27 Guides</a></nav>
+<article>
+<header class="hero">
+<h1>Google Cloud VMware Engine BYOL Deadline (June 30, 2027): VCF Cores vs: Rules, Worked Examples & Guide</h1>
+<p class="deck">Compare VMware Cloud Foundation (VCF) cores and standalone vSAN TiB by Google Cloud VMware Engine node type. Then check when each billing account needs its own keys and what evidence to gather before the switch.</p>
+<div class="hero-meta"><span>Updated <time datetime="2026-12-04">December 4, 2026</time></span><span>By emfls</span></div>
+</header>
+<section class="section quick-diagnosis" aria-labelledby="quick">
+<h2 id="quick">Which BYOL rule applies to you?</h2>
+<ul>
+<li><strong>Existing on-demand usage with an included license.</strong> Google sets the transition at June 30, 2027 and requires a valid customer-managed VCF key before July 1. Complete onboarding ahead of June 30.</li>
+<li><strong>Existing license-included committed use discount (CUD).</strong> Confirm which eligible usage it covers and the actual expiration date. Have valid customer-managed coverage ready as each included term ends.</li>
+<li><strong>Portable-license usage or new capacity.</strong> Reconcile the VCF cores and any standalone vSAN already needed. Forecast the peak yourself if you plan to add nodes or run two clusters during a migration.</li>
+</ul>
+</section>
+<!-- EMFLS_REPORT_SLOT_1_START -->
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_SLOT_1_END -->
+<!-- EMFLS_REPORT_CALC_BRIDGE_START -->
+<nav class="emfls-report-calc-bridge" aria-label="VMware Engine calculator" style="box-sizing:border-box;width:100%;max-width:100%;margin:22px auto 26px;padding:15px 16px;border:1px solid #30363d;border-inline-start:4px solid #2563eb;border-radius:12px;background:#161b22;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#e6edf3;margin:0 0 3px;line-height:1.4;">Calculate both licensing options for your cluster</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#9ba9b8;line-height:1.45;">Use the exact node type and count to compare the all-VCF total with the VCF plus standalone vSAN quantities.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/google-cloud-vmware-engine-june-2027-byol-vcf-vsan-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Google Cloud VMware Engine BYOL Deadline (June 30, 2027): VCF Cores vs vSAN TiB Node Reference Calculator &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_REPORT_CALC_BRIDGE_END -->
+<nav class="contents" aria-label="Table of contents">
+<h2>In this guide</h2>
+<ol>
+<li><a href="#deadlines">BYOL deadlines by billing model</a></li>
+<li><a href="#compare">Compare licensing options for one cluster</a></li>
+<li><a href="#node-reference">Per-node VCF and vSAN reference</a></li>
+<li><a href="#verify">Verify coverage before the transition</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+</ol>
+</nav>
+<div class="layout">
+<section class="section" aria-labelledby="deadlines">
+<h2 id="deadlines">BYOL deadlines by billing model</h2>
+<p>Bring your own license (BYOL) means supplying eligible portable VCF subscription coverage for VMware Engine. Google announced the June 30, 2027 on-demand transition on November 24, 2026 and called for valid customer-managed keys before July 1, 2027. Its license-management guide asks customers to finish onboarding before June 30. Use that earlier planning instruction when setting a change window and get any account-specific timing confirmed by Google. <a href="https://docs.cloud.google.com/vmware-engine/docs/service-announcements#november_24_2026">Google Cloud service announcement</a> · <a href="https://docs.cloud.google.com/vmware-engine/docs/vcf-license-management">VCF license management</a></p>
+<div class="details-table" role="region" aria-label="BYOL deadlines by usage type" tabindex="0">
+<table>
+<thead><tr><th scope="col">Usage or agreement</th><th scope="col">When to have BYOL ready</th><th scope="col">What to confirm</th></tr></thead>
+<tbody>
+<tr><th scope="row">Existing on-demand with included VCF</th><td>Complete onboarding ahead of June 30, 2027, and supply a valid key before July 1.</td><td>Find the usage still billed under the included-license model. Confirm the billing account for its projects.</td></tr>
+<tr><th scope="row">Existing CUD that includes VCF</th><td>Have valid BYOL ready at the expiration of each applicable included-license commitment.</td><td>Confirm the agreement type, region, eligible usage, and expiration shown for each commitment.</td></tr>
+<tr><th scope="row">Portable-license CUD or usage already on BYOL</th><td>Provide and maintain eligible coverage throughout usage.</td><td>Check the active subscription quantities and effective dates, including the next license renewal.</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Read the agreement type and the usage together</h3>
+<p>An account can contain projects in several regions and commitments with different expiry dates. Start with the actual VMware Engine agreements and reconcile them against eligible regional usage. CUDs apply to eligible aggregate spend within their terms, so a node inventory or a label in vCenter cannot tell you how much usage gets covered by a commitment. If a record says only “CUD,” look up the agreement type before assigning any bundled VCF coverage. Google identifies portable-license commitments as the current model for new purchases. <a href="https://docs.cloud.google.com/vmware-engine/docs/cud">VMware Engine committed use discounts</a></p>
+<p>Keep two dates in your inventory for each affected scope: the end of the bundled coverage where it exists and the start of the portable entitlement intended to replace it. Record which document or console view supplies each date. If an internal spreadsheet lists an anniversary while the commitment record specifies a different expiration, review the difference with your account team before approving the change. Use the same process when a reseller manages part of the contract and the cloud team sees only the applied billing entries.</p>
+<h3>Worked timeline with two license-included commitments</h3>
+<p>Suppose the same organization still has existing license-included on-demand usage plus two legacy included-license commitments. In this example the commitments expire May 31 and September 30, 2027. Prepare the first replacement by the May expiration, handle the on-demand scope ahead of June 30, and prepare the second replacement by the September expiration. The May commitment does not gain a month of bundled coverage from the on-demand deadline. The September commitment retains its own included term for the eligible usage it actually covers.</p>
+<p>Map each event to a fresh forecast of billed usage. For example, an expansion planned between the May and September expirations can change which capacity needs portable licenses before the later event. Give the billing owner the region, applicable agreement, and the projected footprint for each date. Give the licensing owner the effective dates and quantities required for each period so the team can recognize any gaps before a purchase order is due.</p>
+<p class="notice"><strong>Plan against effective coverage.</strong> A request for a quote, a signed purchase order, and an active entitlement are separate milestones. Allow time to resolve differences in account assignment, product, quantities, or start dates before Google’s transition or your commitment expiry.</p>
+</section>
+<section class="section" aria-labelledby="compare">
+<h2 id="compare">Compare licensing options for one cluster</h2>
+<p>Start with a cluster's exact Google Cloud node type and count. Google's all-VCF option covers the node's compute and storage through VCF cores. Its split option pairs base VCF cores with standalone vSAN capacity where the node's row requires extra storage entitlement. A tebibyte (TiB) is a binary storage unit. The split option's TiB quantity represents the extra vSAN license requirement from the table. Use that figure even if current datastore utilization is lower. <a href="https://docs.cloud.google.com/vmware-engine/docs/vcf-license-management">Google Cloud per-node licensing model</a></p>
+<ol>
+<li>Take the all-VCF cores, split-option VCF cores, and extra standalone vSAN TiB from the matched node row.</li>
+<li>Multiply each of the three values by the number of nodes the row represents. For storage-only nodes, use the matching HCI row in that cluster.</li>
+<li>For a larger inventory, add the all-VCF amounts together. Separately add the split VCF cores and the split vSAN TiB. Carry both resulting options into procurement discussions.</li>
+</ol>
+<h3>Example 1. Three ve2-mega-80 HCI nodes</h3>
+<p>The <code>ve2-mega-80</code> row has 47 VCF cores per node for the all-VCF option. The split row has 40 VCF cores and 7 TiB of standalone vSAN per node. Three nodes therefore need <strong>141 VCF cores</strong> under all-VCF or <strong>120 VCF cores plus 21 TiB of standalone vSAN</strong> under the split option. The split option exchanges 21 VCF core units for 21 TiB in this particular calculation. Keep the units on the quote so the purchasing team can compare the two bundles using the offered rates and terms.</p>
+<h3>Example 2. Four ve2-large-64 HCI nodes</h3>
+<p>Use 35 VCF cores per node for all-VCF. Use 32 VCF cores and 3 TiB of standalone vSAN per node for the split option. The four-node totals are <strong>140 VCF cores</strong> or <strong>128 VCF cores plus 12 TiB of standalone vSAN</strong>. The existing inventory could meet the split core count and still have a storage shortfall. For instance, 128 eligible VCF cores and 10 TiB of eligible standalone vSAN would leave this example 2 TiB short, assuming the units are valid for the billing account and available to allocate.</p>
+<h3>Example 3. Three ve2-mega-64 HCI nodes plus one storage-only node</h3>
+<p>In a cluster with three <code>ve2-mega-64</code> HCI nodes and one <code>ve2-mega-so</code> storage-only node, use the HCI row four times. The all-VCF result is <strong>4 × 47 = 188 VCF cores</strong>. The split result is <strong>4 × 32 = 128 VCF cores and 4 × 15 = 60 TiB of standalone vSAN</strong>. The storage-only node adds 47 VCF cores under the all-VCF option or 32 VCF cores and 15 TiB under the split option even though it adds zero customer-usable compute cores. <a href="https://docs.cloud.google.com/vmware-engine/docs/vcf-license-management">Google Cloud licensing table</a> · <a href="https://docs.cloud.google.com/vmware-engine/docs/concepts-storage-only-nodes">Storage-only node behavior</a></p>
+<h3>Example 4. A node type with zero extra standalone TiB</h3>
+<p>Three <code>ve1-standard-72</code> HCI nodes require <strong>108 VCF cores</strong> under either option. Here the split option calls for <strong>0 TiB</strong> of standalone vSAN. A zero in the table refers to extra standalone vSAN for the specific row. It reflects the storage coverage included with the stated VCF amount. If you move to three <code>ve2-mega-64</code> HCI nodes, look up the destination row and recalculate rather than carrying the old quantities forward.</p>
+<div class="details-table" role="region" aria-label="Worked examples comparing the two VCF licensing options" tabindex="0">
+<table>
+<thead><tr><th scope="col">Example footprint</th><th scope="col">All-VCF cores</th><th scope="col">Split VCF cores</th><th scope="col">Split standalone vSAN TiB</th></tr></thead>
+<tbody>
+<tr><th scope="row">3 × <code>ve2-mega-80</code></th><td>141</td><td>120</td><td>21</td></tr>
+<tr><th scope="row">4 × <code>ve2-large-64</code></th><td>140</td><td>128</td><td>12</td></tr>
+<tr><th scope="row">3 × <code>ve2-mega-64</code> + 1 × <code>ve2-mega-so</code></th><td>188</td><td>128</td><td>60</td></tr>
+<tr><th scope="row">3 × <code>ve1-standard-72</code></th><td>108</td><td>108</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Ask for comparable quotes</h3>
+<p>For a like-for-like first pass, ask the licensing vendor to price the all-VCF total and the split quantities for the same subscription term and intended effective dates. With linear pricing, multiply all-VCF cores by the VCF unit price. For the split option, multiply split cores by the VCF unit price and add standalone vSAN TiB times its unit price. In the three-node <code>ve2-mega-80</code> example, the split uses 21 fewer VCF core units and 21 standalone TiB. If the quotes use one common VCF unit rate and have identical terms and no minimums or fees, the split has a lower license subtotal when the per-TiB price is lower than the per-core price. Confirm actual bundles, purchase minimums, support terms, and any existing reusable entitlements with the vendor before using the subtotal.</p>
+<p>Pair the Broadcom software quote with the applicable Google Cloud VMware Engine infrastructure SKU, region, and commitment term. Compare the same node counts and usage periods, and itemize recurring costs for services such as backup and network transfer when they apply. Include a separate line for any migration overlap. This keeps a software-only comparison from being read as the entire change in your cloud bill. <a href="https://cloud.google.com/vmware-engine/pricing">Google Cloud VMware Engine pricing</a></p>
+</section>
+<section class="section" aria-labelledby="node-reference">
+<h2 id="node-reference">Per-node VCF and vSAN reference</h2>
+<p>Match the full node identifier first. Two families can have the same suffix and different storage entitlements. For example, <code>ve2-mega-80</code> uses 40 base VCF cores and 7 TiB under the split option, while <code>ve2-standard-80</code> uses 40 base VCF cores and zero standalone TiB. These are the per-node quantities from Google's licensing reference. The last column applies to the split option only. <a href="https://docs.cloud.google.com/vmware-engine/docs/vcf-license-management">Google Cloud VCF and vSAN requirements</a></p>
+<h3 id="hci-rows">Hyperconverged infrastructure (HCI) nodes</h3>
+<div class="details-table" role="region" aria-labelledby="hci-rows" tabindex="0">
+<table>
+<thead><tr><th scope="col">Node type</th><th scope="col">All-VCF cores</th><th scope="col">Split VCF cores</th><th scope="col">Split standalone vSAN TiB</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>ve1-standard-72</code></th><td>36</td><td>36</td><td>0</td></tr>
+<tr><th scope="row"><code>ve2-mega-128</code></th><td>64</td><td>64</td><td>0</td></tr>
+<tr><th scope="row"><code>ve2-mega-112</code></th><td>56</td><td>56</td><td>0</td></tr>
+<tr><th scope="row"><code>ve2-mega-96</code></th><td>48</td><td>48</td><td>0</td></tr>
+<tr><th scope="row"><code>ve2-mega-80</code></th><td>47</td><td>40</td><td>7</td></tr>
+<tr><th scope="row"><code>ve2-mega-64</code></th><td>47</td><td>32</td><td>15</td></tr>
+<tr><th scope="row"><code>ve2-large-128</code></th><td>64</td><td>64</td><td>0</td></tr>
+<tr><th scope="row"><code>ve2-large-112</code></th><td>56</td><td>56</td><td>0</td></tr>
+<tr><th scope="row"><code>ve2-large-96</code></th><td>48</td><td>48</td><td>0</td></tr>
+<tr><th scope="row"><code>ve2-large-80</code></th><td>40</td><td>40</td><td>0</td></tr>
+<tr><th scope="row"><code>ve2-large-64</code></th><td>35</td><td>32</td><td>3</td></tr>
+<tr><th scope="row"><code>ve2-standard-128</code></th><td>64</td><td>64</td><td>0</td></tr>
+<tr><th scope="row"><code>ve2-standard-112</code></th><td>56</td><td>56</td><td>0</td></tr>
+<tr><th scope="row"><code>ve2-standard-96</code></th><td>48</td><td>48</td><td>0</td></tr>
+<tr><th scope="row"><code>ve2-standard-80</code></th><td>40</td><td>40</td><td>0</td></tr>
+<tr><th scope="row"><code>ve2-standard-64</code></th><td>32</td><td>32</td><td>0</td></tr>
+<tr><th scope="row"><code>ve2-small-128</code></th><td>64</td><td>64</td><td>0</td></tr>
+<tr><th scope="row"><code>ve2-small-112</code></th><td>56</td><td>56</td><td>0</td></tr>
+<tr><th scope="row"><code>ve2-small-96</code></th><td>48</td><td>48</td><td>0</td></tr>
+<tr><th scope="row"><code>ve2-small-80</code></th><td>40</td><td>40</td><td>0</td></tr>
+<tr><th scope="row"><code>ve2-small-64</code></th><td>32</td><td>32</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Storage-only nodes inherit the HCI licensing row</h3>
+<p>Google lists <code>ve1-standard-so</code>, <code>ve2-mega-so</code>, <code>ve2-large-so</code>, <code>ve2-standard-so</code>, and <code>ve2-small-so</code> as matched to the HCI node type in their cluster. Select the HCI configuration for that specific cluster before counting its storage-only nodes. Under all-VCF, assign the matched all-VCF value to each storage-only node. Under split, assign both the matched base core value and its extra TiB. For <code>ve2-mega-so</code>, a cluster using <code>ve2-mega-80</code> yields a different split calculation from one using <code>ve2-mega-64</code>.</p>
+<p>If your export shows only the storage-only family and the cluster ID, join it to the active HCI node inventory before using the reference. Confirm any ambiguous cluster with operations or Google Cloud. Use a separate row for each cluster when the same storage-only SKU matches different HCI configurations, and include a distinct count for HCI and storage-only nodes so the total can be traced. Google also publishes limits on how many storage-only nodes a cluster can contain and how many HCI nodes must be present. Check those restrictions independently when planning capacity. <a href="https://docs.cloud.google.com/vmware-engine/docs/concepts-storage-only-nodes">Google Cloud storage-only node limits</a></p>
+<h3>Use the table at node level, then reconcile at account level</h3>
+<p>For every cluster, retain one record of the billing account, project, region, node types, HCI count, storage-only count, and the date the inventory was captured. Attach planned changes separately with expected start and retirement dates. When a private cloud contains more than one cluster, keep those cluster rows separate until you have multiplied the correct licensing values. A blended estimate from average cores per node can hide the extra TiB in a storage-heavy configuration.</p>
+<p>After obtaining the raw node totals, roll them up for the linked Cloud Billing account and reconcile actual effective coverage. Google's account-level calculation also takes into account active core consumption across clusters, existing commitments, vSAN usage, firewall usage, and registered VCF entitlements. Keep those factors in the account reconciliation even if they do not appear in the per-node estimate. If a node type or usage class is missing from the reference, get its current licensing treatment confirmed by Google before including it in a signed order. <a href="https://docs.cloud.google.com/vmware-engine/docs/vcf-license-management">Google Cloud account-level licensing calculation</a></p>
+</section>
+<section class="section" aria-labelledby="verify">
+<h2 id="verify">Verify coverage before the transition</h2>
+<h3>1. Create a usage and expiration record for each Cloud Billing account</h3>
+<p>List every project with VMware Engine capacity, including test, disaster recovery, and migration environments. Record the active billing account on each project and the dates of scheduled moves. Export the applicable commitment records and note the agreement type, region, expiration, and covered usage. Keep existing license-included terms tagged by expiry and portable-license coverage tagged by the entitlement's dates. The inventory should let another reviewer reproduce which usage is covered and when that coverage ends.</p>
+<p>Make a dated record for each event that changes the licensing requirement, including a node addition, node-type change, account move, commitment expiry, or key expiry. Share that timeline with procurement and the infrastructure team. For an account transfer, check the assignments on both sides of the move and verify coverage at the destination before using the new billing relationship as evidence of readiness.</p>
+<h3>2. Model the peak overlap, then reconcile existing entitlements</h3>
+<p>Suppose a source cluster has three <code>ve2-mega-80</code> nodes and the destination has four <code>ve2-large-64</code> nodes, and both clusters need portable coverage during a migration. On that assumption, the overlap totals are <strong>281 all-VCF cores</strong> or <strong>248 VCF cores plus 33 TiB of standalone vSAN</strong>. These are the sums of Examples 1 and 2. After retiring the source cluster, the reference drops to 140 all-VCF cores or 128 VCF cores plus 12 TiB. If the clusters are on different billing accounts, keep separate allocations and validate each one. If legacy bundled capacity is involved, ask Google how the contracted coverage applies to the overlap.</p>
+<p>Reconcile effective entitlement by product, account, date, and allowed use. For example, an account expecting to use 248 split-option VCF cores and 33 TiB needs both quantities throughout that modeled overlap. If it has 250 eligible cores but only 30 eligible standalone TiB for the same dates, the VCF surplus does not close the standalone vSAN deficit under the split plan. Either cover the missing TiB or obtain and confirm a different licensed configuration before the overlap starts.</p>
+<h3>3. Buy portable entitlements and register VCF keys</h3>
+<p>Confirm with Broadcom or an authorized reseller that the product and quantities can be used on Google Cloud VMware Engine. If using the split option, confirm the procurement and verification process for standalone vSAN as well. The VCF registration page asks for the Broadcom product, license key string, quantity in cores, effective start and end dates, and Broadcom Site ID. Use the approved console process to enter the key and keep raw key strings out of ordinary project notes and support-ticket attachments. <a href="https://docs.cloud.google.com/vmware-engine/docs/license-management">Google Cloud BYOL key registration guide</a></p>
+<p>Enable the Enterprise Purchasing API and verify access for the person making the change. Google documents the Enterprise Purchasing Admin role for registering, updating, or sunsetting keys, and a Viewer role for checking keys. In License Management, select the account context through the intended project and check the product, quantity, dates, and Site ID against the entitlement before attesting to compliance. Google documents that the console checks key syntax and format without a live Broadcom validation at entry. Confirm the underlying agreement separately and check the dashboard for the recorded status and active VCF capacity. <a href="https://docs.cloud.google.com/vmware-engine/docs/license-management#register-byol-license-keys">Permissions and console steps</a></p>
+<h3>4. Record the evidence needed to approve the change</h3>
+<div class="details-table" role="region" aria-label="Evidence checklist for the VMware Engine transition" tabindex="0">
+<table>
+<thead><tr><th scope="col">Owner</th><th scope="col">Evidence to review</th><th scope="col">Ready when</th></tr></thead>
+<tbody>
+<tr><th scope="row">Billing or FinOps</th><td>Project-to-account mapping, regional billing records, commitment agreement types and expiry dates.</td><td>The owner can explain which usage depends on bundled licenses and which requires BYOL for each date.</td></tr>
+<tr><th scope="row">Platform operations</th><td>Cluster inventory, HCI and storage-only counts, node types, and the peak migration or expansion footprint.</td><td>Each affected cluster maps to the correct reference row and the account sees the expected usable entitlement.</td></tr>
+<tr><th scope="row">Procurement or licensing</th><td>Broadcom or reseller confirmation of portability, eligible quantities, effective dates, and any standalone vSAN terms.</td><td>The licensed amounts cover the forecast for the intended account and period under the chosen option.</td></tr>
+<tr><th scope="row">Account administrator</th><td>Console evidence of registered VCF product, effective dates, active quantity, and account context, with key strings redacted.</td><td>The confirmed entitlement and console evidence agree, and a named owner can act on any renewal or discrepancy.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Recheck the inventory immediately after a planned node addition, account move, or commitment expiration. Track the next expiry for every effective entitlement. If a purchase was made but the expected capacity is missing from the dashboard, first verify the account, linked projects, key status, and effective date. Ask Cloud Customer Care to investigate service-side discrepancies, and ask Broadcom or the reseller to resolve entitlement or renewal questions. <a href="https://docs.cloud.google.com/vmware-engine/docs/license-management#troubleshooting">Google Cloud key troubleshooting</a></p>
+<p class="notice"><strong>Confirm the applicable terms before accepting a coverage gap.</strong> This guide provides planning calculations. Google warns that insufficient entitlements can lead to restricted access or service disruption and can affect SLA coverage. Review your Google Cloud service terms, the VMware Engine SLA, and your Broadcom agreement for your obligations and applicable remedies. For an unresolved shortfall, escalate with the account, affected usage, and expected entitlement evidence before the deadline. <a href="https://cloud.google.com/terms/service-terms">Google Cloud Service Specific Terms</a> · <a href="https://cloud.google.com/vmware-engine/sla">VMware Engine SLA</a></p>
+</section>
+<!-- EMFLS_REPORT_SLOT_2_START -->
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_SLOT_2_END -->
+<section class="section" aria-labelledby="faq">
+<h2 id="faq">Frequently asked questions</h2>
+<h3>Do all VMware Engine customers switch on June 30, 2027?</h3>
+<p>Google sets June 30, 2027 for the on-demand transition and requires valid customer-managed VCF keys before July 1 for existing on-demand nodes. Existing license-included commitments retain their bundled coverage through their own terms. Supply valid BYOL coverage when each such commitment expires.</p>
+<h3>Do the numbers at the end of VE2 node names give the licensed cores?</h3>
+<p>Use the exact node row in Google&#x27;s license table. For example, ve2-mega-80 requires 47 VCF cores under the all-VCF option or 40 VCF cores and 7 TiB of standalone vSAN under the split option. The suffix alone gives neither licensing total.</p>
+<h3>How do I count a storage-only node in the calculator?</h3>
+<p>Use the licensing row for the HCI node type in its cluster and count each matched storage-only node once. For three ve2-mega-64 HCI nodes plus one ve2-mega-so node, the reference totals are 188 VCF cores or 128 VCF cores and 60 TiB of standalone vSAN.</p>
+<h3>Can one registered VCF key cover projects on different Cloud Billing accounts?</h3>
+<p>Google applies registered capacity across projects linked to the Cloud Billing account where the entitlement is registered. Reconcile each account independently and confirm any proposed reallocation with Google Cloud and Broadcom or your authorized reseller.</p>
+<h3>Does registering a VCF key prove compliance?</h3>
+<p>Google&#x27;s console checks formatting at registration. Confirm portability and the entitlement against your Broadcom agreement, then reconcile active VCF cores, standalone vSAN where applicable, effective dates, and usage across the billing account.</p>
+</section>
+<section class="info-bottom" aria-labelledby="sources">
+<h2 id="sources">Official Google Cloud references</h2>
+<ul>
+<li><a href="https://docs.cloud.google.com/vmware-engine/docs/service-announcements#november_24_2026">November 24, 2026 VMware Engine service announcement</a> for the on-demand transition and license-included CUD rule.</li>
+<li><a href="https://docs.cloud.google.com/vmware-engine/docs/vcf-license-management">VCF license management</a> for the per-node quantities, billing-account calculation, and service consequences of insufficient coverage.</li>
+<li><a href="https://docs.cloud.google.com/vmware-engine/docs/cud">VMware Engine committed use discounts</a> for agreement types, eligibility, and how to view commitments.</li>
+<li><a href="https://docs.cloud.google.com/vmware-engine/docs/license-management">Register and manage VCF BYOL license keys</a> for console prerequisites, key fields, and lifecycle actions.</li>
+<li><a href="https://docs.cloud.google.com/vmware-engine/docs/concepts-storage-only-nodes">Storage-only nodes</a> for cluster limits and how to distinguish storage nodes from HCI nodes.</li>
+</ul>
+</section>
+</div>
+<!-- EMFLS_REPORT_MULTIPLEX_START -->
+<aside class="emfls-ad-slot" aria-label="Advertisements" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">Advertisements</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205" data-ad-format="autorelaxed"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+<!-- EMFLS_REPORT_MULTIPLEX_END -->
+</article>
+<footer class="site-footer"><a href="/kor/privacy-policy.html">Privacy Policy</a></footer>
+</main>
+</body>
+</html>
