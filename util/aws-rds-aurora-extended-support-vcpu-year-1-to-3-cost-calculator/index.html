@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amazon RDS &amp; Aurora Extended Support Cost Calculator ($0.100 vs $0.200/vCPU-hr &amp; Multi-AZ Doubling)</title>
+<meta name="description" content="Estimate Amazon RDS and provisioned Aurora Extended Support by engine, date, region and billed vCPUs. Compare Multi-AZ costs and upgrade payback.">
+<link rel="canonical" href="https://emfls.github.io/util/aws-rds-aurora-extended-support-vcpu-year-1-to-3-cost-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Amazon RDS &amp; Aurora Extended Support Cost Calculator ($0.100 vs $0.200/vCPU-hr &amp; Multi-AZ Doubling)">
+<meta property="og:description" content="Estimate Amazon RDS and provisioned Aurora Extended Support by engine, date, region and billed vCPUs. Compare Multi-AZ costs and upgrade payback.">
+<meta property="og:url" content="https://emfls.github.io/util/aws-rds-aurora-extended-support-vcpu-year-1-to-3-cost-calculator/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Amazon RDS &amp; Aurora Extended Support Cost Calculator ($0.100 vs $0.200/vCPU-hr &amp; Multi-AZ Doubling)">
+<meta name="twitter:description" content="Estimate Amazon RDS and provisioned Aurora Extended Support by engine, date, region and billed vCPUs. Compare Multi-AZ costs and upgrade payback.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { window.dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-QP5Q67GE5B');
+</script>
+<script>
+let adsEnabled = false;
+if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+  const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+  const loopback = hostname === 'localhost' || hostname.endsWith('.localhost') ||
+    /^127(?:\.\d{1,3}){3}$/.test(hostname) || hostname === '[::1]' ||
+    /^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+  if (!loopback) {
+    adsEnabled = true;
+    for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+      const hint = document.createElement('link');
+      hint.rel = 'preconnect';
+      hint.href = origin;
+      hint.crossOrigin = '';
+      document.head.append(hint);
+    }
+    const adScript = document.createElement('script');
+    adScript.async = true;
+    adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+    adScript.crossOrigin = 'anonymous';
+    document.head.append(adScript);
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Amazon RDS & Aurora Extended Support Cost Calculator ($0.100 vs $0.200/vCPU-hr & Multi-AZ Doubling)",
+  "url": "https://emfls.github.io/util/aws-rds-aurora-extended-support-vcpu-year-1-to-3-cost-calculator/",
+  "description": "Estimate Amazon RDS and provisioned Aurora Extended Support by engine, date, region and billed vCPUs. Compare Multi-AZ costs and upgrade payback.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "EMFLS",
+      "item": "https://emfls.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tools",
+      "item": "https://emfls.github.io/util/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "RDS & Aurora Extended Support Calculator",
+      "item": "https://emfls.github.io/util/aws-rds-aurora-extended-support-vcpu-year-1-to-3-cost-calculator/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "When does the higher Extended Support rate start for RDS MySQL 8.0 and PostgreSQL 12?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "RDS MySQL 8.0 standard support ended July 31, 2026. Years 1–2 pricing runs from August 1, 2026 through July 31, 2028, and Year 3 starts August 1, 2028. RDS PostgreSQL 12 enters Year 3 on March 1, 2027."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How many vCPUs are billed for a Multi-AZ deployment?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "An RDS Multi-AZ DB instance bills the primary and its standby, or 2× the vCPUs of one instance. A Multi-AZ DB cluster bills the writer and two readable standbys, or 3×. For provisioned Aurora, add the vCPUs of the writer and each reader subject to Extended Support."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can an RDS Reserved Instance discount reduce Extended Support charges?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. AWS bills Extended Support separately from eligible instance usage. A Reserved Instance discount does not reduce the Extended Support surcharge."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I estimate upgrade payback?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Multiply engineering hours by the loaded hourly cost. Divide that cost by the daily Extended Support surcharge avoided. An upgrade costing $4,800 breaks even in 250 days if it avoids $19.20 per day at a constant rate."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  .tool-shell { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+  .tool-shell [hidden] { display: none; }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .grid > *, .actions > *, .links > *, .metrics > *, fieldset { min-width: 0; }
+  fieldset { margin: 18px 0; padding: 12px; border: 1px solid #d9e0ea; border-radius: 10px; }
+  legend { padding-inline: 4px; color: #173f8a; font-weight: 800; }
+  input, select, button { min-width: 0; max-width: 100%; }
+  input[type="date"] { min-height: 48px; }
+  .form-note { margin: 6px 0 0; }
+  .result, .error { white-space: normal; }
+  .result h3, .metric h4 { margin: 0; }
+  .metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+  .metric { padding: 13px; border: 1px solid #c6d9f3; border-radius: 10px; background: #fff; }
+  .metric h4 { font-size: 1rem; color: #173f8a; }
+  .metric p { margin: 6px 0 0; }
+  .metric .amount { display: block; font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .takeaways { border-inline-start: 5px solid #60a5fa; }
+  .breakdown { padding-inline-start: 1.4rem; }
+  .breakdown li + li { margin-top: 6px; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 36px auto; text-align: center; }
+  .ad-label { height: 28px; font: 12px/20px system-ui,sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins { width: 100%; height: 250px; }
+  @media (max-width: 650px) { .metrics { grid-template-columns: minmax(0,1fr); } }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>Amazon RDS &amp; Aurora Extended Support Cost Calculator ($0.100 vs $0.200/vCPU-hr &amp; Multi-AZ Doubling)</h1>
+    <p>Estimate the surcharge for provisioned RDS and Aurora, including standby and reader vCPUs. See when an engine moves to the higher rate and how many days of avoided charges would repay an upgrade.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="calculator-title">
+    <h2 id="calculator-title">Estimate your Extended Support bill</h2>
+    <p class="note">Zero AWS credentials required. Calculations run locally in your browser.</p>
+    <noscript><p>Enable JavaScript to calculate an estimate. The worked examples below are available without JavaScript.</p></noscript>
+    <form id="calculator" aria-labelledby="calculator-title" autocomplete="off">
+      <p id="preset-label"><strong>Load an example</strong></p>
+      <div class="actions" role="group" aria-labelledby="preset-label">
+        <button type="button" class="secondary" data-preset="mysql">MySQL 8.0 · Multi-AZ cluster</button>
+        <button type="button" class="secondary" data-preset="postgres">PostgreSQL 12 · Multi-AZ instance</button>
+        <button type="button" class="secondary" data-preset="aurora">Aurora MySQL 2 · Writer + reader</button>
+      </div>
+      <fieldset>
+        <legend>Engine and deployment</legend>
+        <div class="grid">
+          <div>
+            <label for="engine">Major engine version</label>
+            <select id="engine">
+              <option value="mysql80">RDS MySQL 8.0</option>
+              <option value="mysql57">RDS MySQL 5.7</option>
+              <option value="postgres12">RDS PostgreSQL 12</option>
+              <option value="auroraPg12">Aurora PostgreSQL 12</option>
+              <option value="auroraMy2">Aurora MySQL version 2 (5.7 compatible)</option>
+              <option value="auroraMy3">Aurora MySQL version 3 (8.0 compatible)</option>
+            </select>
+          </div>
+          <div>
+            <label for="as-of">Usage date (UTC)</label>
+            <input id="as-of" type="date" min="2000-01-01" max="2099-12-31" required value="2026-12-05">
+          </div>
+          <div id="rds-field">
+            <label for="topology">RDS deployment</label>
+            <select id="topology">
+              <option value="1">Single-AZ · 1 instance</option>
+              <option value="2">Multi-AZ DB instance · primary + standby</option>
+              <option id="cluster-option" value="3" selected>Multi-AZ DB cluster · writer + 2 standbys</option>
+            </select>
+            <p class="note form-note">Check your <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.RDS_Fea_Regions_DB-eng.Feature.MultiAZDBClusters.html">engine and region in the AWS cluster availability matrix</a>.</p>
+          </div>
+          <div id="aurora-field" hidden>
+            <label for="aurora-vcpus">Total provisioned Aurora vCPUs</label>
+            <input id="aurora-vcpus" type="number" min="1" max="1000000" step="1" value="8" required disabled>
+            <p class="note form-note">Add the billed writer and reader vCPUs in one region. A 4-vCPU writer and 8-vCPU reader total 12.</p>
+          </div>
+          <div id="vcpu-field">
+            <label for="vcpus">vCPUs per RDS instance</label>
+            <input id="vcpus" type="number" min="1" max="1000000" step="1" value="4" required>
+          </div>
+          <div>
+            <label for="hours">Average billable hours per day</label>
+            <input id="hours" type="number" min="0" max="24" step="any" value="24" required aria-describedby="hours-help">
+            <p class="note form-note" id="hours-help">Use 24 for continuous operation across all counted vCPUs.</p>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Regional rates in USD</legend>
+        <div class="grid">
+          <div class="full">
+            <label for="region">Pricing basis</label>
+            <select id="region" aria-describedby="region-help">
+              <option value="ohio">US East (Ohio) · editable baseline</option>
+              <option value="custom">Regional override · EU, APAC or other</option>
+            </select>
+            <p class="note form-note" id="region-help">For a regional override, enter the published rates for your engine and region. <a href="https://aws.amazon.com/rds/mysql/pricing/">RDS MySQL</a> · <a href="https://aws.amazon.com/rds/postgresql/pricing/">RDS PostgreSQL</a> · <a href="https://aws.amazon.com/rds/aurora/pricing/">Aurora pricing</a></p>
+          </div>
+          <div>
+            <label for="rate-early">Years 1–2 (USD per vCPU-hr)</label>
+            <input id="rate-early" type="number" min="0" max="10000" step="any" value="0.100" required>
+          </div>
+          <div id="late-field">
+            <label for="rate-late">Year 3 (USD per vCPU-hr)</label>
+            <input id="rate-late" type="number" min="0" max="10000" step="any" value="0.200" required>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Upgrade labor</legend>
+        <div class="grid">
+          <div>
+            <label for="labor-hours">Total engineering hours</label>
+            <input id="labor-hours" type="number" min="0" max="1000000" step="any" value="40" required>
+          </div>
+          <div>
+            <label for="labor-rate">Loaded hourly cost (USD)</label>
+            <input id="labor-rate" type="number" min="0" max="1000000" step="any" value="120" required>
+          </div>
+        </div>
+      </fieldset>
+    </form>
+
+    <p id="estimate-status" role="status"></p>
+    <section id="estimate" class="result" aria-labelledby="estimate-title" hidden>
+      <h3 id="estimate-title">Surcharge and upgrade payback</h3>
+      <p class="note">Monthly and annual figures are run rates at a single tier, based on a 365-day year. Actual bills follow metered usage and any rate change within the billing period.</p>
+      <div class="metrics">
+        <article class="metric">
+          <h4>Selected date</h4>
+          <p id="active-month" class="amount"></p>
+          <p id="active-year"></p>
+          <p id="active-payback"></p>
+        </article>
+        <article class="metric">
+          <h4>Years 1–2 pricing</h4>
+          <p id="early-month" class="amount"></p>
+          <p id="early-year"></p>
+          <p id="early-payback"></p>
+        </article>
+        <article class="metric" id="late-card">
+          <h4>Year 3 pricing</h4>
+          <p id="late-month" class="amount"></p>
+          <p id="late-year"></p>
+          <p id="late-payback"></p>
+        </article>
+      </div>
+      <h4>Calculation breakdown</h4>
+      <ol class="breakdown">
+        <li id="step-vcpus"></li>
+        <li id="step-rate"></li>
+        <li id="step-usage"></li>
+        <li id="step-cost"></li>
+        <li id="step-payback"></li>
+      </ol>
+      <p id="window-payback"></p>
+    </section>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Azure Key Vault Management API Retirement Checker &rarr;</a>
+    <a href="/util/loan-payment-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Loan Payment &amp; Amortization Calculator &rarr;</a>
+    <a href="/util/profit-margin-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Profit Margin &amp; Markup Calculator &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel takeaways" aria-labelledby="billing-title">
+    <h2 id="billing-title">Two billing rules that change the estimate</h2>
+    <ol class="breakdown">
+      <li><strong>Count the standby instances.</strong> RDS Multi-AZ with one standby bills two instances. An RDS Multi-AZ DB cluster bills three. Include any additional eligible read replicas in a separate estimate. For provisioned Aurora, count the vCPUs of each billed writer and reader in its region. Aurora Serverless uses ACU-hours and is outside this calculator’s scope. <a href="https://aws.amazon.com/rds/postgresql/pricing/">RDS billing FAQ</a> · <a href="https://aws.amazon.com/rds/aurora/pricing/">Aurora pricing</a></li>
+      <li><strong>Keep Reserved Instance discounts out of the surcharge.</strong> Extended Support is a separate charge. Apply any RI savings to eligible base usage when preparing a full database budget. <a href="https://aws.amazon.com/rds/postgresql/pricing/">AWS Reserved Instance FAQ for Extended Support</a></li>
+    </ol>
+  </section>
+
+  <section class="panel" aria-labelledby="worked-title">
+    <h2 id="worked-title">Worked examples at the Ohio baseline</h2>
+    <ul class="breakdown">
+      <li><strong>RDS MySQL 8.0 Multi-AZ DB cluster.</strong> On December 5, 2026, 4 vCPUs × 3 instances × 730 average hours × $0.100 gives <strong>$876.00/month</strong> or <strong>$10,512.00/year</strong>. A $4,800 upgrade breaks even in about 166.7 days at $28.80/day.</li>
+      <li><strong>RDS PostgreSQL 12 Multi-AZ DB instance.</strong> On March 1, 2027, 8 vCPUs × 2 instances × 730 average hours × $0.200 gives <strong>$2,336.00/month</strong> or <strong>$28,032.00/year</strong>. A $7,200 upgrade breaks even in about 93.8 days at $76.80/day.</li>
+      <li><strong>Aurora MySQL version 2.</strong> On December 5, 2026, an always-on 4-vCPU writer and 4-vCPU reader cost <strong>$1,168.00/month</strong> or <strong>$14,016.00/year</strong> at the Year 3 baseline. A $4,800 upgrade breaks even in 125 days at $38.40/day.</li>
+    </ul>
+    <h3>Engine lifecycle dates</h3>
+    <p>RDS MySQL 8.0 standard support ended July 31, 2026. Years 1–2 pricing runs from August 1, 2026 through July 31, 2028. Year 3 begins August 1, 2028. PostgreSQL 12 enters Year 3 on March 1, 2027 for both RDS and Aurora. <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MySQL.Concepts.VersionMgmt.html">RDS MySQL version policy</a> · <a href="https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html">RDS PostgreSQL release calendar</a> · <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraPostgreSQLReleaseNotes/aurorapostgresql-release-calendar.html">Aurora PostgreSQL release calendar</a></p>
+    <p>Aurora MySQL version 2 moves to Year 3 pricing on December 1, 2026 and stays at that tier through June 30, 2029. Aurora MySQL version 3 pricing begins May 1, 2028, and AWS lists no Year 3 rate for that version. <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraMySQLReleaseNotes/AuroraMySQL.release-calendars.html">Aurora MySQL release calendar</a> · <a href="https://aws.amazon.com/about-aws/whats-new/2026/06/rds-mysql-es-extension/">AWS MySQL 5.7 support extension</a></p>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>When does the higher Extended Support rate start for RDS MySQL 8.0 and PostgreSQL 12?</summary>
+      <p>RDS MySQL 8.0 standard support ended July 31, 2026. Years 1–2 pricing runs from August 1, 2026 through July 31, 2028, and Year 3 starts August 1, 2028. RDS PostgreSQL 12 enters Year 3 on March 1, 2027.</p>
+    </details>
+    <details>
+      <summary>How many vCPUs are billed for a Multi-AZ deployment?</summary>
+      <p>An RDS Multi-AZ DB instance bills the primary and its standby, or 2× the vCPUs of one instance. A Multi-AZ DB cluster bills the writer and two readable standbys, or 3×. For provisioned Aurora, add the vCPUs of the writer and each reader subject to Extended Support.</p>
+    </details>
+    <details>
+      <summary>Can an RDS Reserved Instance discount reduce Extended Support charges?</summary>
+      <p>No. AWS bills Extended Support separately from eligible instance usage. A Reserved Instance discount does not reduce the Extended Support surcharge.</p>
+    </details>
+    <details>
+      <summary>How do I estimate upgrade payback?</summary>
+      <p>Multiply engineering hours by the loaded hourly cost. Divide that cost by the daily Extended Support surcharge avoided. An upgrade costing $4,800 breaks even in 250 days if it avoids $19.20 per day at a constant rate.</p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="scope-title">
+    <h2 id="scope-title">Estimate scope and related resources</h2>
+    <p>This educational planning estimate is neither an AWS quote nor CPA, accounting, tax or legal advice. It covers the Extended Support surcharge and upgrade labor only. Check your region, engine eligibility and AWS billing data before budgeting. Test compatibility, a restore and rollback procedure before changing a production database. <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_UpgradeDBInstance.Upgrading.html">AWS database upgrade guide</a></p>
+    <div class="links" aria-label="Related EMFLS resources">
+      <a href="https://emfls.github.io/util/">All EMFLS tools</a>
+      <a href="https://emfls.github.io/util/date-difference/">Date difference calculator</a>
+      <a href="https://emfls.github.io/util/break-even-calculator/">Break-even calculator</a>
+    </div>
+  </section>
+</main>
+<footer>RDS &amp; Aurora Extended Support · emfls.github.io</footer>
+<script id="calculator-script">
+(() => {
+  'use strict';
+
+  const get = id => document.getElementById(id);
+  const form = get('calculator');
+  const dayMs = 86400000;
+  const daysPerYear = 365;
+  const ohioRates = ['0.100', '0.200'];
+  // End dates are exclusive. Pricing can start after standard support ends.
+  const schedules = {
+    mysql80: { early: '2026-08-01', late: '2028-08-01', end: '2029-08-01', cluster: true },
+    mysql57: { early: '2024-03-01', late: '2026-03-01', end: '2029-07-01' },
+    postgres12: { early: '2025-03-01', late: '2027-03-01', end: '2028-03-01' },
+    auroraPg12: { early: '2025-03-01', late: '2027-03-01', end: '2028-03-01', aurora: true },
+    auroraMy2: { early: '2024-12-01', late: '2026-12-01', end: '2029-07-01', aurora: true },
+    auroraMy3: { early: '2028-05-01', late: null, end: '2029-08-01', aurora: true }
+  };
+  const presets = {
+    mysql: { engine: 'mysql80', 'as-of': '2026-12-05', topology: 3, vcpus: 4, 'labor-hours': 40 },
+    postgres: { engine: 'postgres12', 'as-of': '2027-03-01', topology: 2, vcpus: 8, 'labor-hours': 60 },
+    aurora: { engine: 'auroraMy2', 'as-of': '2026-12-05', 'aurora-vcpus': 8, 'labor-hours': 40 }
+  };
+
+  const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 4 });
+  const rateFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 8 });
+  const daysFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
+  const cash = value => value > 0 && value < 0.005 ? 'less than $0.01' : currency.format(value);
+  const rateText = value => (value > 0 && value < 0.00000001 ? '$' + value.toExponential(2) : '$' + rateFormat.format(value)) + '/vCPU-hr';
+  const daysText = value => {
+    if (!Number.isFinite(value)) return 'No payback at this usage';
+    if (value > 0 && value < 0.05) return 'less than 0.1 days';
+    return daysFormat.format(value) + (value === 1 ? ' day' : ' days');
+  };
+
+  function resetRates() {
+    const baseline = get('region').value === 'ohio';
+    get('rate-early').value = baseline ? ohioRates[0] : '';
+    get('rate-late').value = baseline ? ohioRates[1] : '';
+  }
+
+  function toggleField(wrapperId, controlId, enabled) {
+    get(wrapperId).hidden = !enabled;
+    get(controlId).disabled = !enabled;
+  }
+
+  function renderCard(prefix, daily, upgradeCost) {
+    get(prefix + '-month').textContent = cash(daily * daysPerYear / 12) + ' per month';
+    get(prefix + '-year').textContent = cash(daily * daysPerYear) + ' per year';
+    get(prefix + '-payback').textContent = daily > 0
+      ? 'At this rate, payback in ' + daysText(upgradeCost / daily)
+      : 'No surcharge savings at this usage';
+  }
+
+  function describeWindow(schedule, date, earlyDaily, lateDaily, upgradeCost) {
+    if (date >= schedule.end) return 'The selected date is outside this version’s published Extended Support window.';
+    const start = Date.parse(date);
+    const earlyStart = Date.parse(schedule.early);
+    const end = Date.parse(schedule.end);
+    const boundary = Date.parse(schedule.late || schedule.end);
+    const earlyDays = Math.max(0, (boundary - Math.max(start, earlyStart)) / dayMs);
+    const lateDays = schedule.late ? Math.max(0, (end - Math.max(start, boundary)) / dayMs) : 0;
+    const earlySavings = earlyDays * earlyDaily;
+    const remainingSavings = earlySavings + lateDays * lateDaily;
+    if (remainingSavings <= 0) return 'There are no modeled surcharge savings left in the published support window.';
+    if (upgradeCost <= 0) return 'No labor cost needs to be recovered in this estimate.';
+    if (upgradeCost > remainingSavings) {
+      return 'The upgrade labor does not break even before support ends. Remaining modeled surcharge: ' + cash(remainingSavings) + '.';
+    }
+
+    const waitForPricing = Math.max(0, (earlyStart - start) / dayMs);
+    const elapsedDays = earlyDaily > 0 && upgradeCost <= earlySavings
+      ? waitForPricing + upgradeCost / earlyDaily
+      : Math.max(0, (boundary - start) / dayMs) + (upgradeCost - earlySavings) / lateDaily;
+    return 'Across the remaining calendar, an upgrade completed on the selected date would break even in ' + daysText(elapsedDays) + '.';
+  }
+
+  function calculate() {
+    const schedule = schedules[get('engine').value];
+    const topology = get('topology');
+    get('cluster-option').disabled = !schedule.cluster;
+    if (!schedule.cluster && topology.value === '3') topology.value = '2';
+    toggleField('aurora-field', 'aurora-vcpus', Boolean(schedule.aurora));
+    toggleField('rds-field', 'topology', !schedule.aurora);
+    toggleField('vcpu-field', 'vcpus', !schedule.aurora);
+    toggleField('late-field', 'rate-late', Boolean(schedule.late));
+    get('late-card').hidden = !schedule.late;
+
+    const invalid = form.querySelector('input:invalid, select:invalid');
+    get('estimate').hidden = Boolean(invalid);
+    const status = get('estimate-status');
+    if (invalid) {
+      status.className = 'error';
+      status.textContent = invalid.labels[0].textContent + ' — ' + invalid.validationMessage;
+      return;
+    }
+
+    const date = get('as-of').value;
+    const instances = Number(topology.value);
+    const perInstance = get('vcpus').valueAsNumber;
+    const vcpus = schedule.aurora ? get('aurora-vcpus').valueAsNumber : instances * perInstance;
+    const hours = get('hours').valueAsNumber;
+    const earlyRate = get('rate-early').valueAsNumber;
+    const lateRate = schedule.late ? get('rate-late').valueAsNumber : 0;
+    const laborHours = get('labor-hours').valueAsNumber;
+    const laborRate = get('labor-rate').valueAsNumber;
+    const upgradeCost = laborHours * laborRate;
+    const dailyUsage = vcpus * hours;
+    const earlyDaily = dailyUsage * earlyRate;
+    const lateDaily = dailyUsage * lateRate;
+
+    let activeRate = 0;
+    let phase = 'Before the first Extended Support charge';
+    if (date >= schedule.end) phase = 'Published Extended Support window has ended';
+    else if (schedule.late && date >= schedule.late) {
+      activeRate = lateRate;
+      phase = 'Year 3 pricing';
+    } else if (date >= schedule.early) {
+      activeRate = earlyRate;
+      phase = 'Years 1–2 pricing';
+    }
+
+    status.className = 'note';
+    status.textContent = date + ' · ' + phase + ' · ' + rateText(activeRate);
+    const activeDaily = dailyUsage * activeRate;
+    renderCard('active', activeDaily, upgradeCost);
+    renderCard('early', earlyDaily, upgradeCost);
+    if (schedule.late) renderCard('late', lateDaily, upgradeCost);
+    get('step-vcpus').textContent = schedule.aurora
+      ? 'Billable capacity: ' + number.format(vcpus) + ' provisioned vCPUs across the writer and any readers.'
+      : 'Billable capacity: ' + number.format(perInstance) + ' vCPUs per instance × ' + instances + ' billed instance(s) = ' + number.format(vcpus) + ' vCPUs.';
+    get('step-rate').textContent = 'Pricing starts ' + schedule.early +
+      (schedule.late ? '. Year 3 begins ' + schedule.late : '. AWS lists no Year 3 price for this version') +
+      '. The published charge window closes at the start of ' + schedule.end + ' (UTC).';
+    get('step-usage').textContent = 'Average usage: ' + number.format(vcpus) + ' vCPUs × ' +
+      number.format(hours) + ' billable hours/day = ' + number.format(dailyUsage) + ' vCPU-hours/day.';
+    get('step-cost').textContent = 'Selected tier: ' + number.format(dailyUsage) + ' vCPU-hours/day × ' +
+      rateText(activeRate) + ' = ' + cash(activeDaily) + '/day. Multiply by 365 for the annualized estimate, then divide by 12 for the monthly average.';
+    get('step-payback').textContent = 'Upgrade labor: ' + number.format(laborHours) + ' hours × ' + cash(laborRate) +
+      '/hour = ' + cash(upgradeCost) + '. Payback equals upgrade labor cost divided by the daily surcharge avoided after the upgrade.';
+    get('window-payback').textContent = describeWindow(schedule, date, earlyDaily, lateDaily, upgradeCost);
+  }
+
+  form.addEventListener('input', event => {
+    if (event.target === get('region')) resetRates();
+    calculate();
+  });
+  form.addEventListener('submit', event => event.preventDefault());
+
+  for (const button of form.querySelectorAll('[data-preset]')) {
+    button.addEventListener('click', () => {
+      form.reset();
+      for (const [id, value] of Object.entries(presets[button.dataset.preset])) get(id).value = value;
+      calculate();
+    });
+  }
+
+  calculate();
+})();
+</script>
+</body>
+</html>
