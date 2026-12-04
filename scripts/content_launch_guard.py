@@ -3858,6 +3858,14 @@ APPROVED_OWNER_P1_ADLABEL_20261204_TRANSITIONS = {
     "report/travel/qatar-doha.html": ("e57115a9922b83ced6602f2d79603077edc6603d", "2fdc909137c53da63fc286aaf2f34b1532410477"),
 }
 
+# Owner-approved autonomous revenue delegation (update_id: 542580649, 2026-12-04):
+# Surgical removal of 2 redundant Nov-13 5441320677 ad blocks on 3 crowded 5-slot camp winners.
+APPROVED_OWNER_AUTONOMOUS_CROWDING_TRIM_20261204_TRANSITIONS = {
+    "kor/report/camp/gyeonggi-best.html": ("432d5eb802ef4575dae664ffd2f26c3cfb0c390d", "29ca5e85c7c75e8d62d2196b2a5a5bd25cfc303f"),
+    "kor/report/camp/ansan.html": ("ed82706e674aa0fbaf51d5209f1465f5ce0d52b4", "de734af470bac2bcf079c19102103bc7345948fe"),
+    "kor/report/camp/chungcheong-camping-best.html": ("5d2478abce331bf7dd3a30fc5c8ed3cdec2a8bc0", "15815c49be66d9de3af76617efb92f472d7cba4b"),
+}
+
 APPROVED_MONETIZATION_TRANSITIONS = {
     "scripts/collect_adsense_snapshot.py": {
         ("94f34228ed8b10213085b3de19bbab14e4fee0de", "83595861b3ea484b7fd9ad0c7fb11515f6516692"),
@@ -5015,6 +5023,8 @@ def validate_launch(root, manifest, changed_paths, trusted_base=None, ops_dir=No
             approved.add(APPROVED_OWNER_TURNAROUND_20261203_TRANSITIONS[path])
         if path in APPROVED_OWNER_P1_ADLABEL_20261204_TRANSITIONS:
             approved.add(APPROVED_OWNER_P1_ADLABEL_20261204_TRANSITIONS[path])
+        if path in APPROVED_OWNER_AUTONOMOUS_CROWDING_TRIM_20261204_TRANSITIONS:
+            approved.add(APPROVED_OWNER_AUTONOMOUS_CROWDING_TRIM_20261204_TRANSITIONS[path])
         if (
             len(path_changes) == 1
             and path_changes[0][0] == "D"
@@ -5129,6 +5139,7 @@ def _git_changes(root, base_ref):
             or path in APPROVED_OWNER_OPTION1_RANK51_300_20261203_TRANSITIONS
             or path in APPROVED_OWNER_TURNAROUND_20261203_TRANSITIONS
             or path in APPROVED_OWNER_P1_ADLABEL_20261204_TRANSITIONS
+            or path in APPROVED_OWNER_AUTONOMOUS_CROWDING_TRIM_20261204_TRANSITIONS
         ):
             before = subprocess.run(
                 ["git", "rev-parse", f"{base_ref}:{path}"],
