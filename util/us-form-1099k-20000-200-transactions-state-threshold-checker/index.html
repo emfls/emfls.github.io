@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRS Form 1099-K Threshold Checker (2026 OBBBA &gt;$20,000 &amp; &gt;200 Transactions vs State $600 Rules)</title>
+<meta name="description" content="Check the 2026 federal and selected state Form 1099-K thresholds, then see how to handle side-hustle income, reimbursements and personal items sold at a loss.">
+<link rel="canonical" href="https://emfls.github.io/util/us-form-1099k-20000-200-transactions-state-threshold-checker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="2026 IRS Form 1099-K Threshold Checker">
+<meta property="og:description" content="Check the 2026 federal and selected state Form 1099-K thresholds, then see how to handle side-hustle income, reimbursements and personal items sold at a loss.">
+<meta property="og:url" content="https://emfls.github.io/util/us-form-1099k-20000-200-transactions-state-threshold-checker/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="2026 IRS Form 1099-K Threshold Checker">
+<meta name="twitter:description" content="Check the 2026 federal and selected state Form 1099-K thresholds, then see how to handle side-hustle income, reimbursements and personal items sold at a loss.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-QP5Q67GE5B')</script>
+<script>
+let adsEnabled = false;
+if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+  const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+  const loopback = hostname === 'localhost' || hostname.endsWith('.localhost') ||
+    /^127(?:\.\d{1,3}){3}$/.test(hostname) || hostname === '[::1]' ||
+    /^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+  if (!loopback) {
+    adsEnabled = true;
+    for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+      const hint = document.createElement('link');
+      hint.rel = 'preconnect';
+      hint.href = origin;
+      hint.crossOrigin = '';
+      document.head.append(hint);
+    }
+    const adScript = document.createElement('script');
+    adScript.async = true;
+    adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+    adScript.crossOrigin = 'anonymous';
+    document.head.append(adScript);
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "2026 IRS Form 1099-K Threshold Checker",
+  "url": "https://emfls.github.io/util/us-form-1099k-20000-200-transactions-state-threshold-checker/",
+  "description": "Check the 2026 federal and selected state Form 1099-K thresholds, then see how to handle side-hustle income, reimbursements and personal items sold at a loss.",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "EMFLS",
+      "item": "https://emfls.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tools",
+      "item": "https://emfls.github.io/util/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "2026 IRS Form 1099-K Threshold Checker",
+      "item": "https://emfls.github.io/util/us-form-1099k-20000-200-transactions-state-threshold-checker/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does exactly $20,000 or exactly 200 transactions trigger federal TPSO reporting?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Both limits must be exceeded. $20,000 with 201 transactions and $20,000.01 with 200 transactions both miss the federal threshold. $20,000.01 with 201 transactions meets it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can a state require a 1099-K below the federal threshold?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. $600 in qualifying payments to a Massachusetts payee can meet the state threshold with one transaction. Illinois uses more than $1,000 and at least four separate transactions under its lower rule."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is side-hustle profit taxable without a Form 1099-K?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Report all net business profit even without a 1099-K. Sole proprietors generally use Schedule C to report receipts and allowable expenses. Self-employment tax may also apply."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if I get a 1099-K for a personal item sold at a loss?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Enter the reported personal-loss proceeds in the designated space at the top of Schedule 1 (Form 1040). For a couch bought for $1,000 and sold for $700, enter the $700 reported proceeds. The sale produces $0 in federal income tax and a nondeductible $300 personal loss."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  .tool-shell, footer { word-break: keep-all; overflow-wrap: anywhere; }
+  .tool-shell [hidden] { display: none; }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .tool-shell :is(.grid, .actions, .cards, .links, .tool-nav) > * { min-width: 0; }
+  .tool-shell :is(input, select, button) { max-width: 100%; }
+  .input-grid { margin-top: 18px; }
+  .preset-label { margin-bottom: 6px; }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .result { white-space: normal; }
+  .result > h3 { margin-top: 0; }
+  .finding { border-inline-start: 4px solid #64748b; background: #fff; border-radius: 8px; padding: 12px; }
+  .finding h4, .finding p { margin: 0 0 6px; }
+  .finding p:last-child { margin-bottom: 0; }
+  .verdict { color: #173f8a; font-weight: 800; }
+  .steps { margin-bottom: 0; padding-inline-start: 1.4rem; }
+  .steps li + li { margin-top: 8px; }
+  .takeaways { border-inline-start: 5px solid #60a5fa; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 36px auto; text-align: center; overflow: hidden; }
+  .ad-label { height: 28px; font: 12px/20px system-ui,sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins { width: 100%; height: 250px; }
+  @media (max-width: 650px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="/util/">All tools</a>
+  </nav>
+  <header class="hero">
+    <h1>IRS Form 1099-K Threshold Checker (2026 OBBBA &gt;$20,000 &amp; &gt;200 Transactions vs State $600 Rules)</h1>
+    <p>For calendar year 2026, the federal third-party settlement organization (TPSO) rule requires both <strong>more than $20,000</strong> and <strong>more than 200 transactions</strong>. A state can require a form earlier. Taxability depends on what the payments were for.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="checker-title">
+    <h2 id="checker-title">Check your 2026 payments</h2>
+    <p id="scope-help">Use calendar-year totals for one payee at one TPSO, such as PayPal, Stripe, Venmo Business, Etsy or eBay when acting in that capacity. For goods and services, use gross reportable payments before fees, refunds and other adjustments. Repeat the check for each TPSO.</p>
+    <noscript><p>Enable JavaScript for instant results, or use the worked examples below.</p></noscript>
+    <p id="presets-label" class="preset-label"><strong>Load an example</strong></p>
+    <div class="actions" role="group" aria-labelledby="presets-label">
+      <button class="secondary" type="button" data-preset="business">$20,000.01 business sales</button>
+      <button class="secondary" type="button" data-preset="loss">$700 Massachusetts resale</button>
+      <button class="secondary" type="button" data-preset="personal">$1,200 shared rent</button>
+    </div>
+    <form id="checker-form" autocomplete="off" aria-describedby="scope-help">
+      <div class="grid input-grid">
+        <div>
+          <label for="gross">Gross platform payments ($)</label>
+          <input id="gross" type="text" inputmode="decimal" maxlength="20" placeholder="20,000.01" spellcheck="false">
+        </div>
+        <div>
+          <label for="transactions">Number of transactions</label>
+          <input id="transactions" type="text" inputmode="numeric" maxlength="12" placeholder="201" spellcheck="false">
+        </div>
+        <div>
+          <label for="payment">Payment type</label>
+          <select id="payment">
+            <option value="business">Goods or services for a business</option>
+            <option value="personal">Friends &amp; family reimbursement</option>
+            <option value="loss">Used personal items sold at a loss</option>
+          </select>
+        </div>
+        <div>
+          <label for="jurisdiction">State reporting category</label>
+          <select id="jurisdiction" aria-describedby="state-help">
+            <option value="">Select a state or category</option>
+            <option value="aligned">Federal-aligned state</option>
+            <option value="ma">Massachusetts</option>
+            <option value="vt">Vermont</option>
+            <option value="md">Maryland</option>
+            <option value="va">Virginia</option>
+            <option value="il">Illinois</option>
+            <option value="nj">New Jersey</option>
+            <option value="dc">District of Columbia</option>
+            <option value="ca-driver">California · qualifying app-based driver</option>
+            <option value="ca-other">California · other TPSO activity</option>
+            <option value="other">Other state or unsure</option>
+          </select>
+        </div>
+      </div>
+      <p id="state-help" class="note">Choose federal-aligned only if your state follows the federal TPSO threshold. For mixed accounts, exclude genuine reimbursements, include all reportable sales when checking the threshold, and reconcile each payment type separately for tax.</p>
+    </form>
+    <p id="input-status" class="note" role="status"></p>
+    <section class="result" id="results" aria-labelledby="results-title" aria-live="polite" hidden>
+      <h3 id="results-title">Your 2026 results</h3>
+      <div class="cards">
+        <article class="finding">
+          <h4>Federal TPSO filing</h4>
+          <p class="verdict" id="federal-verdict"></p>
+          <p id="federal-detail"></p>
+        </article>
+        <article class="finding">
+          <h4>Lower state threshold</h4>
+          <p class="verdict" id="state-verdict"></p>
+          <p id="state-detail"></p>
+        </article>
+        <article class="finding">
+          <h4>Federal income tax</h4>
+          <p class="verdict" id="tax-verdict"></p>
+          <p id="tax-detail"></p>
+        </article>
+      </div>
+      <h4>How the checker reached these results</h4>
+      <ol class="steps">
+        <li id="step-payment"></li>
+        <li id="step-federal"></li>
+        <li id="step-state"></li>
+        <li id="step-tax"></li>
+      </ol>
+    </section>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/us-tax-finance-calculators-2026/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2026 U.S. tax calculator hub &rarr;</a>
+    <a href="/util/us-estimated-quarterly-tax-safe-harbor-110-percent-2026-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Quarterly estimated tax and safe harbor &rarr;</a>
+    <a href="/util/2026-global-tax-finance-calculators/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2026 global tax calculator hub &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel takeaways" aria-labelledby="law-title">
+    <h2 id="law-title">What OBBBA restored</h2>
+    <p>Public Law 119-21 § 70432 retroactively restored the pre-ARPA reporting rule in IRC § 6050W(e), with no scheduled sunset. Direct merchant payment-card settlement has no federal minimum. A TPSO may furnish a form below the limits, and federal backup withholding actually taken can require a filing. <a href="https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm">Public Law 119-21 §§ 70432–70433</a> · <a href="https://www.irs.gov/newsroom/form-1099-k-faqs-general-information">IRS Fact Sheet 2025-08 FAQs</a> · <a href="https://www.irs.gov/instructions/i1099k">IRS Form 1099-K instructions and Treas. Reg. § 1.6050W-1 guidance</a></p>
+    <p><strong>Federal boundaries.</strong> $20,000 with 201 transactions misses the dollar test. $20,000.01 with 200 transactions misses the count test. $20,000.01 with 201 transactions clears both.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="states-title">
+    <h2 id="states-title">Selected state rules for 2026</h2>
+    <ul class="steps">
+      <li><strong>Massachusetts.</strong> At least $600 in reportable payments to a payee with a Massachusetts address, regardless of count. <a href="https://www.mass.gov/regulations/830-CMR-62c81-massachusetts-reporting-requirements-for-third-party-settlement-organizations">830 CMR 62C.8.1</a></li>
+      <li><strong>Vermont, Maryland and Virginia.</strong> Their statutes reference IRC § 6041(a), which OBBBA § 70433 raised to $2,000 for 2026 payments. This checker uses the resulting $2,000 statutory screen without a count minimum. Vermont and Virginia use the address or mailing address specified by their statutes. Maryland’s rule applies to payees required to file a Maryland return or declaration under the referenced provisions. Virginia Tax’s general guidance still lists $600. Confirm issuance with the payer, especially between $600 and $1,999.99. <a href="https://legislature.vermont.gov/statutes/section/32/151/05862d">32 V.S.A. § 5862d(b)</a> · <a href="https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&amp;section=10-825">Md. Tax–Gen. § 10-825</a> · <a href="https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-356/">Va. Code § 58.1-356</a> · <a href="https://www.tax.virginia.gov/withholding-tax">Virginia Tax filing guidance</a></li>
+      <li><strong>Illinois.</strong> More than $1,000 across at least four separate transactions for a payee with an Illinois address. A separate Illinois filing rule is tied to required federal electronic filing. <a href="https://tax.illinois.gov/content/dam/soi/en/web/tax/research/publications/pubs/documents/pub-110.pdf">Illinois Department of Revenue Publication 110</a></li>
+      <li><strong>New Jersey and DC.</strong> New Jersey’s general 1099 guidance uses $1,000 or more, with a separate withholding provision. DC’s published specifications list Form 1099-K and specify $600 or more in income paid to a DC resident individual, with a separate provision for payments subject to withholding. Confirm the applicable payer, residency, income and withholding rules before expecting a form. <a href="https://www.nj.gov/treasury/taxation/pdf/current/njwt.pdf">New Jersey NJ-WT, 1099 reporting</a> · <a href="https://cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025%20MyTax%201099_W2G%20instructions%20v1.0_Final.pdf">DC OTR electronic filing specifications</a></li>
+      <li><strong>California.</strong> At least $600 in qualifying network payments to an app-based driver with a California address, regardless of count. Other TPSO activity generally follows the federal threshold. <a href="https://www.ftb.ca.gov/file/personal/income-types/information-returns-1099.html">California FTB 1099-K guidance</a></li>
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="tax-title">
+    <h2 id="tax-title">How to report the payments</h2>
+    <ul class="steps">
+      <li><strong>Business or side hustle.</strong> All net business profit is taxable even when no form arrives. Sole proprietors generally report receipts and allowable expenses on Schedule C. For example, $1,500 gross across 12 Massachusetts business sales meets the state threshold and falls short federally. With $400 in allowable expenses, the example yields $1,100 in reportable net profit. <a href="https://www.irs.gov/businesses/gig-economy-tax-center">IRS Gig Economy Tax Center</a> · <a href="https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section61&amp;num=0&amp;edition=prelim">IRC § 61</a></li>
+      <li><strong>Friends and family.</strong> A genuine repayment of a shared personal expense, such as $1,200 in rent reimbursements, creates no income from the repayment. If a form includes that amount in error, ask the issuer for a correction. Keep a record of the transfer and use the designated Schedule 1 entry for the erroneous amount if it remains uncorrected. <a href="https://www.irs.gov/businesses/understanding-your-form-1099-k">IRS guidance on personal transfers</a> · <a href="https://www.irs.gov/businesses/what-to-do-with-form-1099-k">IRS correction instructions</a></li>
+      <li><strong>Used items sold below cost.</strong> If you bought a couch for $1,000 and sold it for $700, there is $0 taxable gain and a nondeductible $300 personal loss. If a 1099-K lists the $700, enter $700 of reported proceeds in the designated space above Part I on Schedule 1 (Form 1040). Keep proof of cost basis and sale proceeds. For a mixed form, enter only personal-loss proceeds and uncorrected erroneous amounts in that space. Report personal-item gains separately on Form 8949 and Schedule D. <a href="https://www.irs.gov/businesses/what-to-do-with-form-1099-k">IRS guidance on personal-item sales</a> · <a href="https://www.irs.gov/pub/irs-dft/f1040s1--dft.pdf">Draft 2026 Schedule 1</a> · <a href="https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section165&amp;num=0&amp;edition=prelim">IRC § 165(c)</a></li>
+    </ul>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>Does exactly $20,000 or exactly 200 transactions trigger federal TPSO reporting?</summary>
+      <p>Both limits must be exceeded. $20,000 with 201 transactions and $20,000.01 with 200 transactions both miss the federal threshold. $20,000.01 with 201 transactions meets it.</p>
+    </details>
+    <details>
+      <summary>Can a state require a 1099-K below the federal threshold?</summary>
+      <p>Yes. $600 in qualifying payments to a Massachusetts payee can meet the state threshold with one transaction. Illinois uses more than $1,000 and at least four separate transactions under its lower rule.</p>
+    </details>
+    <details>
+      <summary>Is side-hustle profit taxable without a Form 1099-K?</summary>
+      <p>Yes. Report all net business profit even without a 1099-K. Sole proprietors generally use Schedule C to report receipts and allowable expenses. Self-employment tax may also apply.</p>
+    </details>
+    <details>
+      <summary>What if I get a 1099-K for a personal item sold at a loss?</summary>
+      <p>Enter the reported personal-loss proceeds in the designated space at the top of Schedule 1 (Form 1040). For a couch bought for $1,000 and sold for $700, enter the $700 reported proceeds. The sale produces $0 in federal income tax and a nondeductible $300 personal loss.</p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="related-title">
+    <h2 id="related-title">Related EMFLS tools</h2>
+    <div class="links">
+      <a href="/util/us-tax-finance-calculators-2026/">2026 U.S. tax calculator hub</a>
+      <a href="/util/us-estimated-quarterly-tax-safe-harbor-110-percent-2026-calculator/">Quarterly estimated tax and safe harbor</a>
+      <a href="/util/2026-global-tax-finance-calculators/">2026 global tax calculator hub</a>
+    </div>
+  </section>
+
+  <aside class="panel" aria-label="Educational disclaimer">
+    <p class="note"><strong>Educational use only.</strong> This tool provides general information and does not constitute professional tax, CPA or legal advice. Confirm payer treatment and applicable state rules, use the final IRS instructions for the filing year, and consult a CPA, enrolled agent or tax attorney for individual advice. The calculator processes totals in the browser. Keep tax IDs, receipts and account details private.</p>
+  </aside>
+</main>
+<footer>Form 1099-K threshold checker · emfls.github.io</footer>
+<script id="checker-script">
+'use strict';
+
+const get = id => document.getElementById(id);
+const form = get('checker-form');
+const grossInput = get('gross');
+const countInput = get('transactions');
+const paymentInput = get('payment');
+const stateInput = get('jurisdiction');
+const currency = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'});
+const wholeNumber = new Intl.NumberFormat('en-US');
+const wholeDigits = '(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)';
+const dollarsPattern = new RegExp('^(' + wholeDigits + ')(?:[.]([0-9]{1,2}))?$');
+const countPattern = new RegExp('^' + wholeDigits + '$');
+const presets = {
+  business: ['20,000.01', '201', 'business', 'aligned'],
+  loss: ['700', '1', 'loss', 'ma'],
+  personal: ['1,200', '12', 'personal', 'aligned']
+};
+const tax = {
+  business: ['Net business profit is taxable', 'Report all net business profit even without a 1099-K. Sole proprietors generally use Schedule C. Self-employment tax may apply.', 'Reconcile gross business receipts with refunds, fees and other allowable costs.'],
+  personal: ['$0 from genuine reimbursement', 'Repayment of a shared personal expense creates no income. If a form includes the payment in error, request a correction.', 'If the error remains, enter the erroneous amount in the designated Schedule 1 entry.'],
+  loss: ['$0 federal income tax on these sales', 'A sale below adjusted basis, usually original cost, creates no taxable gain. The personal loss is nondeductible.', 'If a form arrives, enter reported personal-loss proceeds at the top of Schedule 1.']
+};
+const stateRules = {
+  ma: {cents: 60000, text: 'Massachusetts uses $600 or more for reportable payments to a payee with a Massachusetts address.'},
+  vt: {cents: 200000, text: 'Vermont uses the $2,000 statutory § 6041(a) screen for payees with a Vermont address.'},
+  md: {cents: 200000, text: 'Maryland uses the $2,000 statutory § 6041(a) screen for qualifying payees with a Maryland filing obligation.'},
+  va: {cents: 200000, text: 'Virginia’s statute points to the $2,000 § 6041(a) floor for Virginia mailing addresses. Virginia Tax’s general page still lists $600. Confirm with the payer.'},
+  il: {cents: 100000, strict: true, count: 4, text: 'Illinois requires more than $1,000 and at least four separate transactions under the lower rule.'},
+  nj: {cents: 100000, conditional: true, text: 'New Jersey’s general guidance uses $1,000 or more for covered payers and payments. Withholding can also require reporting.'},
+  dc: {cents: 60000, conditional: true, text: 'DC’s general guidance uses $600 or more in covered income for DC resident individuals. Withholding can also require reporting.'},
+  'ca-driver': {cents: 60000, text: 'California uses $600 or more for qualifying network payments to app-based drivers with a California address.'}
+};
+
+function parseCents(value) {
+  const match = dollarsPattern.exec(value);
+  if (!match) return NaN;
+  const dollars = Number(match[1].replace(/,/g, ''));
+  if (dollars >= 10000000000000) return NaN;
+  return dollars * 100 + Number((match[2] || '').padEnd(2, '0'));
+}
+
+function stateResult(state, cents, count, payment) {
+  if (payment === 'personal') {
+    return ['Personal transfer excluded', 'Genuine reimbursements fall outside the goods-or-services screens.'];
+  }
+  if (!state || state === 'other') {
+    return ['Check state rules', 'Confirm your jurisdiction and the platform’s reporting policy. This checker covers selected state rules.'];
+  }
+  if (state === 'aligned' || state === 'ca-other') {
+    return ['Federal threshold used', 'This selection uses the federal TPSO threshold for the activity entered.'];
+  }
+  if (state === 'ca-driver' && payment === 'loss') {
+    return ['Driver rule outside scope', 'California’s $600 rule applies to qualifying driver payments. For marketplace resale, select California · other TPSO activity.'];
+  }
+
+  const rule = stateRules[state];
+  const amountMet = rule.strict ? cents > rule.cents : cents >= rule.cents;
+  const countMet = !rule.count || count >= rule.count;
+  const thresholdMet = amountMet && countMet;
+  if (state === 'va' && cents >= 60000 && !amountMet) return ['Confirm with payer', rule.text];
+  if (state === 'ma' && payment === 'loss' && thresholdMet) {
+    return ['State form possible', rule.text + ' A form can still show proceeds from a personal item sold at a loss.'];
+  }
+  if (rule.conditional) return [thresholdMet ? 'State form possible' : 'Below general dollar threshold', rule.text];
+  return [thresholdMet ? 'State threshold met' : 'State threshold unmet', rule.text];
+}
+
+function showResult(name, verdict, detail) {
+  get(name + '-verdict').textContent = verdict;
+  get(name + '-detail').textContent = detail;
+}
+
+function update() {
+  const gross = grossInput.value.trim();
+  const transactions = countInput.value.trim();
+  const cents = parseCents(gross);
+  const count = countPattern.test(transactions) ? Number(transactions.replace(/,/g, '')) : NaN;
+  const invalidAmount = Boolean(gross) && !Number.isSafeInteger(cents);
+  const invalidCount = Boolean(transactions) && !Number.isSafeInteger(count);
+  const inconsistent = !invalidAmount && cents > 0 && count === 0;
+
+  grossInput.setAttribute('aria-invalid', String(invalidAmount));
+  countInput.setAttribute('aria-invalid', String(invalidCount || inconsistent));
+  const issues = [];
+  if (invalidAmount) issues.push('Use a nonnegative dollar amount below $10 trillion with up to two decimal places.');
+  if (invalidCount) issues.push('Use a nonnegative whole number for transactions.');
+  if (inconsistent) issues.push('Enter at least one transaction for a positive payment total.');
+  if (!gross || !transactions) issues.push('Enter both the gross amount and transaction count.');
+  get('input-status').textContent = issues.join(' ');
+  get('results').hidden = issues.length > 0;
+  if (issues.length) return;
+
+  const payment = paymentInput.value;
+  const personal = payment === 'personal';
+  const amountMet = cents > 2000000;
+  const countMet = count > 200;
+  const federalMet = amountMet && countMet;
+  const [stateVerdict, stateDetail] = stateResult(stateInput.value, cents, count, payment);
+  const [taxVerdict, taxDetail, taxStep] = tax[payment];
+
+  if (personal) {
+    showResult('federal', 'Personal transfer excluded', 'Genuine reimbursements fall outside the TPSO sales test.');
+  } else if (federalMet) {
+    showResult('federal', 'Federal threshold met', 'The TPSO generally must file because both federal limits are exceeded.');
+  } else {
+    showResult('federal', 'Federal threshold unmet', 'Both federal tests must pass. A payer can still furnish a form below the threshold.');
+  }
+
+  showResult('state', stateVerdict, stateDetail);
+  showResult('tax', taxVerdict, taxDetail);
+  const amount = currency.format(cents / 100);
+  const transactionCount = wholeNumber.format(count) + (count === 1 ? ' transaction' : ' transactions');
+  get('step-payment').textContent = personal
+    ? 'Treat ' + amount + ' across ' + transactionCount + ' as personal reimbursement.'
+    : 'Use ' + amount + ' across ' + transactionCount + ' as gross reportable sales.';
+  get('step-federal').textContent = personal
+    ? 'Exclude genuine reimbursements from the federal test.'
+    : 'Federal gross test (> $20,000) ' + (amountMet ? 'passes' : 'fails') +
+      '. Federal count test (> 200) ' + (countMet ? 'passes' : 'fails') + '.';
+  get('step-state').textContent = stateVerdict + '. ' + stateDetail;
+  get('step-tax').textContent = taxStep;
+}
+
+form.addEventListener('submit', event => event.preventDefault());
+form.addEventListener('input', update);
+form.addEventListener('change', update);
+for (const button of document.querySelectorAll('[data-preset]')) {
+  button.addEventListener('click', () => {
+    [grossInput.value, countInput.value, paymentInput.value, stateInput.value] = presets[button.dataset.preset];
+    update();
+  });
+}
+update();
+</script>
+</body>
+</html>

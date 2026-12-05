@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+<link rel="preconnect" href="https://googleads.g.doubleclick.net" crossorigin>
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<title>비상장주식 보충적 평가액(순손익가치 3 : 순자산가치 2·순자산 80% 하한) 상증세법 시가 산출 계산기</title>
+<meta name="description" content="비상장주식의 순손익가치와 순자산가치를 비교해 1주당 보충적 평가액과 양도·증여 대상 주식의 총평가액을 계산합니다.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0d1117">
+<link rel="canonical" href="https://emfls.github.io/kor/util/kr-unlisted-stock-supplementary-valuation-3-to-2-tax-calculator/">
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<meta property="og:type" content="website">
+<meta property="og:title" content="비상장주식 보충적 평가액(순손익가치 3 : 순자산가치 2·순자산 80% 하한) 상증세법 시가 산출 계산기">
+<meta property="og:description" content="비상장주식의 순손익가치와 순자산가치를 비교해 1주당 보충적 평가액과 양도·증여 대상 주식의 총평가액을 계산합니다.">
+<meta property="og:url" content="https://emfls.github.io/kor/util/kr-unlisted-stock-supplementary-valuation-3-to-2-tax-calculator/">
+<meta property="og:site_name" content="emfls">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="비상장주식 보충적 평가액(순손익가치 3 : 순자산가치 2·순자산 80% 하한) 상증세법 시가 산출 계산기">
+<meta name="twitter:description" content="비상장주식의 순손익가치와 순자산가치를 비교해 1주당 보충적 평가액과 양도·증여 대상 주식의 총평가액을 계산합니다.">
+<meta name="twitter:url" content="https://emfls.github.io/kor/util/kr-unlisted-stock-supplementary-valuation-3-to-2-tax-calculator/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "비상장주식 보충적 평가액(순손익가치 3 : 순자산가치 2·순자산 80% 하한) 상증세법 시가 산출 계산기",
+  "description": "비상장주식의 순손익가치와 순자산가치를 비교해 1주당 보충적 평가액과 양도·증여 대상 주식의 총평가액을 계산합니다.",
+  "url": "https://emfls.github.io/kor/util/kr-unlisted-stock-supplementary-valuation-3-to-2-tax-calculator/",
+  "inLanguage": "ko-KR",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "KRW"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "emfls",
+    "url": "https://emfls.github.io/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "홈",
+      "item": "https://emfls.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "한국어 도구",
+      "item": "https://emfls.github.io/kor/util/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "비상장주식 보충적 평가액(순손익가치 3 : 순자산가치 2·순자산 80% 하한) 상증세법 시가 산출 계산기",
+      "item": "https://emfls.github.io/kor/util/kr-unlisted-stock-supplementary-valuation-3-to-2-tax-calculator/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "가중평균액이 1주당 순자산가치의 80%보다 낮으면 얼마로 평가하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "1주당 순자산가치가 1만 원이고 가중평균액이 7천 원이면 8천 원을 씁니다. 일반법인과 2 대 3 가중평균을 쓰는 부동산과다보유법인에 같은 하한을 적용합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "부동산 등 자산 비율이 80% 이상이면 순자산가치로만 평가하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "가중평균액이 1주당 순자산가치보다 낮으면 순자산가치로 평가합니다. 가중평균액이 더 높으면 그 금액을 씁니다. 청산이나 사업개시 후 3년 미만 등 별도의 순자산 단독 평가 사유가 있으면 그 사유를 먼저 적용합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "3년 연속 결손이면 순자산가치만 쓰나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "현행 시행령 제54조에서 3년 연속 결손은 순자산 단독 평가 사유에서 빠져 있습니다. 법인세법상 결손 요건을 충족하면 최대주주 할증은 배제합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "최대주주 등의 합산 지분이 50% 이하면 할증이 없나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "평가 대상이 최대주주 등의 주식이고 배제 사유가 없으면 지분이 50% 이하인 경우에도 20%를 더합니다. 법령상 중소기업과 일정 요건을 갖춘 중견기업 등의 주식은 할증을 배제합니다."
+      }
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-QP5Q67GE5B');</script>
+<script>
+if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+  const adScript = document.createElement('script');
+  adScript.async = true;
+  adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+  adScript.crossOrigin = 'anonymous';
+  document.head.append(adScript);
+}
+</script>
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--surface:#161b22;--panel:#1c2430;--border:#354052;--text:#e6edf3;--muted:#abb6c3;--accent:#79c0ff;--lavender:#d4c5ff}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+.skip{position:absolute;inset:4px auto auto 4px;z-index:2;transform:translateY(-150%);padding:8px 14px;background:#fff;color:#101820}
+.skip:focus{transform:none}
+.site-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:14px max(14px,calc((100% - 864px)/2));background:linear-gradient(90deg,#4148b2,#6867c9)}
+.brand{font-size:1.15rem;font-weight:800;text-decoration:none}
+.site-header a{color:white}
+.site-header nav,.actions,.pills{display:flex;flex-wrap:wrap;gap:8px}
+.site-header nav{gap:12px;font-size:.88rem}
+.shell{max-width:900px;margin:auto;padding:14px 18px 54px}
+.breadcrumb,.site-footer{font-size:.83rem;color:var(--muted)}
+.breadcrumb{margin:0 0 12px}
+.hero,.section{min-width:0;padding:24px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.hero{padding:30px;background:linear-gradient(135deg,#122140,#172c53 52%,#302754);border-color:#47577b}
+h1{margin:0;font-size:clamp(1.4rem,4vw,2.15rem);line-height:1.35;letter-spacing:-.035em}
+h2{margin:0 0 14px;padding-bottom:9px;border-bottom:1px solid var(--border);color:var(--lavender);font-size:1.22rem}
+h3{margin:18px 0 5px;color:#c3dcff;font-size:1rem}
+p{margin:0 0 10px}
+.hero p{margin:12px 0 0;color:#e2e7f5}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:15px;margin-top:15px}
+.grid,.result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.layout > *,.grid > *,.result-grid > *,.site-header > *,.actions > *,.pills > *{min-width:0;max-width:100%}
+fieldset{min-inline-size:0;margin:15px 0 0;padding:12px;border:1px solid var(--border);border-radius:9px}
+legend{max-width:100%;padding:0 6px;color:#c3dcff;font-weight:700}
+label{display:block;margin-bottom:4px;font-size:.91rem;font-weight:700}
+input,select,button{min-width:0;max-width:100%;min-height:44px;padding:8px 10px;border:1px solid #52617b;border-radius:8px;background:#101a2a;color:var(--text);font:inherit}
+input,select{width:100%}
+select{font-size:.91rem;text-overflow:ellipsis}
+input[readonly]{color:var(--muted)}
+[aria-invalid="true"]{border-color:#ffa198}
+small,.hint{display:block;color:var(--muted);font-size:.83rem;line-height:1.55}
+small{margin-top:5px}
+.actions button{background:#254975;border-color:#4e75a9;font-size:.88rem;font-weight:700;cursor:pointer}
+.actions button:hover{background:#305989}
+.actions button.secondary{background:var(--panel)}
+.form-error{margin-top:10px;color:#ffa198}
+.form-error:empty,.status:empty{display:none}
+#results{margin-top:16px;padding-top:4px;border-top:1px solid var(--border)}
+.result-grid{margin:10px 0 14px}
+.result-grid div{padding:10px 12px;background:var(--panel);border:1px solid var(--border);border-radius:9px}
+.result-grid .featured{background:#252440;border-color:#626197}
+.result-grid dt{color:var(--muted);font-size:.85rem}
+.result-grid dd{margin:2px 0 0;color:var(--lavender);font-weight:800;font-variant-numeric:tabular-nums}
+ol,ul{padding-inline-start:23px}
+li{margin-block:5px}
+.notice{padding:11px 13px;border-left:4px solid #57b59b;background:#122e2b;color:#cfe6dd;border-radius:4px 9px 9px 4px;font-size:.88rem}
+.ad,.adsbygoogle,div[id^="aswift_"]{min-width:0;max-width:100%!important;overflow:hidden}
+.ad{container-type:inline-size}
+.pills a{border:1px solid #45516c;border-radius:9px;padding:5px 10px;color:#d5e3ff;font-size:.88rem}
+.site-footer{margin-top:24px;padding-top:20px;border-top:1px solid var(--border);text-align:center}
+@media(max-width:650px){
+  .shell{padding:12px 10px 40px}
+  .hero,.section{padding:16px}
+  .grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .result-grid{gap:8px}
+  .result-grid div{padding:8px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-header">
+  <a class="brand" href="/">emfls</a>
+  <nav aria-label="상단 메뉴"><a href="/kor/util/">계산기</a><a href="/kor/report/gov/">정부·세금</a><a href="/">홈</a></nav>
+</header>
+<main class="shell" id="main">
+  <nav class="breadcrumb" aria-label="현재 위치"><a href="/">홈</a> › <a href="/kor/util/">한국어 도구</a> › 비상장주식 보충적 평가</nav>
+  <article>
+    <header class="hero">
+      <h1>비상장주식 보충적 평가액(순손익가치 3 : 순자산가치 2·순자산 80% 하한) 상증세법 시가 산출 계산기</h1>
+      <p>세법상 인정되는 시가를 산정하기 어려울 때 쓰는 보충적 평가 방법입니다. 순자산 80% 하한과 최대주주 할증을 적용해 양도·증여할 주식의 평가액을 확인하세요.</p>
+    </header>
+    <div class="layout">
+      <section class="section" aria-labelledby="calculator">
+        <h2 id="calculator">주식 평가액 계산</h2>
+        <div class="actions" role="group" aria-label="예시 입력">
+          <button type="button" data-example="general">일반법인 · 3 대 2</button>
+          <button type="button" data-example="property">부동산과다보유 · 80% 하한</button>
+          <button type="button" data-example="assets">사업개시 3년 미만 · 순자산 100%</button>
+        </div>
+        <form id="valuation-form" novalidate>
+          <fieldset>
+            <legend>법인 유형과 주식 수</legend>
+            <div class="grid">
+              <div>
+                <label for="company">가중평균 유형</label>
+                <select id="company" aria-describedby="company-help">
+                  <option value="general">일반법인 · 3 대 2</option>
+                  <option value="property">부동산과다보유법인 · 2 대 3</option>
+                </select>
+                <small id="company-help">부동산 등 비율이 50% 이상이고 소득세법 제94조 제1항 제4호 다목에 해당할 때 2 대 3을 선택하세요.</small>
+              </div>
+              <div>
+                <label for="exception">순자산 특례 사유</label>
+                <select id="exception">
+                  <option value="none">해당 없음</option>
+                  <option value="young">사업개시 전·3년 미만 또는 휴업·폐업</option>
+                  <option value="liquidation">신고기한 내 청산 등 사업 계속 곤란</option>
+                  <option value="property80">부동산 등 자산 비율 80% 이상</option>
+                  <option value="stock80">주식 등 자산 비율 80% 이상</option>
+                  <option value="term">정관상 남은 존속기한 3년 이내</option>
+                </select>
+              </div>
+              <div>
+                <label for="issued">발행주식총수 (주)</label>
+                <input id="issued" type="text" inputmode="numeric" maxlength="23" autocomplete="off" required aria-describedby="issued-help">
+                <small id="issued-help">평가기준일 현재 발행주식 수</small>
+              </div>
+              <div>
+                <label for="transferred">양도·증여 대상 주식 수 (주)</label>
+                <input id="transferred" type="text" inputmode="numeric" maxlength="23" autocomplete="off" required>
+              </div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>평가기준일 현재 자산과 부채</legend>
+            <div class="grid">
+              <div>
+                <label for="assets">세법상 평가한 자산가액 (원)</label>
+                <input id="assets" type="text" inputmode="numeric" maxlength="23" autocomplete="off" required aria-describedby="assets-help">
+                <small id="assets-help">영업권 등 시행령 제55조의 세법상 조정을 반영한 금액</small>
+              </div>
+              <div>
+                <label for="liabilities">세법상 차감할 부채 (원)</label>
+                <input id="liabilities" type="text" inputmode="numeric" maxlength="23" autocomplete="off" required>
+              </div>
+            </div>
+          </fieldset>
+          <fieldset id="earnings-fields">
+            <legend>직전 3개 사업연도의 주당 순손익액</legend>
+            <p class="hint">세무조정과 해당 연도 주식 수를 반영한 주당 금액을 입력하세요. 손실은 음수, 금액은 소수 둘째 자리까지 입력할 수 있습니다.</p>
+            <div class="grid">
+              <div><label for="year1">직전 1년 (원) · 가중치 3</label><input id="year1" type="text" inputmode="text" maxlength="27" autocomplete="off" required></div>
+              <div><label for="year2">직전 2년 (원) · 가중치 2</label><input id="year2" type="text" inputmode="text" maxlength="27" autocomplete="off" required></div>
+              <div><label for="year3">직전 3년 (원) · 가중치 1</label><input id="year3" type="text" inputmode="text" maxlength="27" autocomplete="off" required></div>
+              <div><label for="rate">법정 환원율</label><input id="rate" type="text" value="10%" readonly></div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>최대주주 할증</legend>
+            <div class="grid">
+              <div>
+                <label for="holder">평가 대상 주식의 보유자</label>
+                <select id="holder" required>
+                  <option value="">선택하세요</option>
+                  <option value="other">최대주주 등 외의 주주</option>
+                  <option value="major">최대주주 또는 그 특수관계인</option>
+                </select>
+              </div>
+              <div id="group-field" hidden>
+                <label for="group">최대주주 등 합산 지분율 (%)</label>
+                <input id="group" type="text" inputmode="decimal" maxlength="7" autocomplete="off" aria-describedby="group-help" disabled>
+                <small id="group-help">50% 초과 여부를 표시합니다. 할증률은 법령상 대상 주식인지에 따라 정해집니다.</small>
+              </div>
+              <div id="exemption-field" hidden>
+                <label for="exemption">할증 배제 사유</label>
+                <select id="exemption" disabled>
+                  <option value="">선택하세요</option>
+                  <option value="none">배제 사유 없음</option>
+                  <option value="sme">법령상 중소기업</option>
+                  <option value="mid">법령상 중견기업</option>
+                  <option value="loss">법령상 3년 연속 결손 요건 충족</option>
+                  <option value="other">그 밖의 법정 배제 사유</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+          <p id="form-error" class="form-error" role="alert"></p>
+        </form>
+        <noscript><p class="notice">자동 계산을 이용하려면 자바스크립트를 켜세요. 아래에서 계산식을 확인할 수 있습니다.</p></noscript>
+        <p id="status" class="status hint" role="status" aria-atomic="true"></p>
+        <section id="results" aria-labelledby="results-heading" hidden>
+          <h3 id="results-heading">보충적 평가 결과</h3>
+          <dl class="result-grid">
+            <div class="featured"><dt>최종 1주당 평가액</dt><dd id="final"></dd></div>
+            <div class="featured"><dt>양도·증여 지분 총평가액</dt><dd id="total"></dd></div>
+            <div><dt>1주당 순손익가치</dt><dd id="earnings"></dd></div>
+            <div><dt>1주당 순자산가치</dt><dd id="net-assets"></dd></div>
+            <div><dt>가중평균 평가액</dt><dd id="weighted"></dd></div>
+            <div><dt>1주당 순자산가치 80% 하한</dt><dd id="floor"></dd></div>
+          </dl>
+          <h3>계산 내역</h3>
+          <ol>
+            <li id="step-assets"></li>
+            <li id="step-earnings"></li>
+            <li id="step-method"></li>
+            <li id="step-premium"></li>
+            <li id="step-total"></li>
+          </ol>
+          <p class="hint">화면에는 소수 둘째 자리까지 반올림한 금액을 표시합니다. 총평가액에는 반올림 전 1주당 평가액을 씁니다.</p>
+        </section>
+      </section>
+      <aside class="ad" aria-label="광고">
+        <div class="ad-label" style="font-size:11px;color:#64748b;letter-spacing:.06em;margin-bottom:6px;text-align:center">광고</div>
+        <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="관련 계산기 바로가기" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #30363d;border-inline-start:4px solid #2563eb;border-radius:12px;background:#161b22;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#e6edf3;margin:0 0 3px;line-height:1.4;">이어서 바로 계산해보기</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#9ba9b8;line-height:1.45;">방금 확인한 결과와 함께 많이 비교하는 관련 계산기입니다.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/kor/util/kr-2027-salary-take-home-pension-10pct-4-insurance-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2027 연봉 실수령액 &amp; 4대보험(국민연금 10%) 계산기 &rarr;</a>
+    <a href="/kor/util/kr-credit-card-debit-cash-receipt-year-end-25pct-deduction-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">연말정산 신용·체크카드·현금영수증 25% 소득공제 계산기 &rarr;</a>
+    <a href="/kor/util/kr-comprehensive-real-estate-tax-jongbuse-2026-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2026 종합부동산세(종부세) &amp; 분납 계산기 &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+      <section class="section" aria-labelledby="rules">
+        <h2 id="rules">보충적 평가 계산식</h2>
+        <p>평가기준일의 세법상 자산가액에서 부채를 뺀 뒤 발행주식총수로 나누면 1주당 순자산가치가 나옵니다. 부채가 자산보다 많으면 순자산가치는 0원입니다.</p>
+        <p>최근 사업연도부터 주당 순손익액에 3, 2, 1을 곱해 더하고 6으로 나눕니다. 이 가중평균이 음수면 0원을 쓰고, 가중평균이 양수면 10%로 나눠 1주당 순손익가치를 구합니다.</p>
+        <p>두 가치를 일반법인은 3 대 2, 부동산과다보유법인은 2 대 3으로 가중평균합니다. 가중평균액과 순자산가치의 80%를 비교해 큰 금액을 고릅니다. 부동산 등 또는 주식 등 자산 비율이 80% 이상인 특례는 순자산가치 전액과 비교합니다.</p>
+        <p class="notice">이 계산기는 교육과 사전 검토용입니다. 신고서에 쓸 평가액이나 납부세액을 확정하지 않습니다. 신고나 계약 전에는 인정되는 매매사례가액, 평가기준일의 법령, 세무조정과 예외 적용을 세무 전문가에게 확인하세요.</p>
+      </section>
+      <section class="section" aria-labelledby="faq">
+        <h2 id="faq">자주 묻는 질문</h2>
+        <h3>가중평균액이 1주당 순자산가치의 80%보다 낮으면 얼마로 평가하나요?</h3>
+        <p>1주당 순자산가치가 1만 원이고 가중평균액이 7천 원이면 8천 원을 씁니다. 일반법인과 2 대 3 가중평균을 쓰는 부동산과다보유법인에 같은 하한을 적용합니다.</p>
+        <h3>부동산 등 자산 비율이 80% 이상이면 순자산가치로만 평가하나요?</h3>
+        <p>가중평균액이 1주당 순자산가치보다 낮으면 순자산가치로 평가합니다. 가중평균액이 더 높으면 그 금액을 씁니다. 청산이나 사업개시 후 3년 미만 등 별도의 순자산 단독 평가 사유가 있으면 그 사유를 먼저 적용합니다.</p>
+        <h3>3년 연속 결손이면 순자산가치만 쓰나요?</h3>
+        <p>현행 시행령 제54조에서 3년 연속 결손은 순자산 단독 평가 사유에서 빠져 있습니다. 법인세법상 결손 요건을 충족하면 최대주주 할증은 배제합니다.</p>
+        <h3>최대주주 등의 합산 지분이 50% 이하면 할증이 없나요?</h3>
+        <p>평가 대상이 최대주주 등의 주식이고 배제 사유가 없으면 지분이 50% 이하인 경우에도 20%를 더합니다. 법령상 중소기업과 일정 요건을 갖춘 중견기업 등의 주식은 할증을 배제합니다.</p>
+      </section>
+      <aside class="ad" aria-label="광고">
+        <div class="ad-label" style="font-size:11px;color:#64748b;letter-spacing:.06em;margin-bottom:6px;text-align:center">광고</div>
+        <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      </aside>
+      <section class="section" aria-labelledby="sources">
+        <h2 id="sources">공식 참고 자료</h2>
+        <ul>
+          <li><a href="https://law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1032161817">상속세 및 증여세법 제63조 · 유가증권 평가와 할증</a></li>
+          <li><a href="https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1034952815">상속세 및 증여세법 시행령 제54조 · 비상장주식 평가</a></li>
+          <li><a href="https://law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1032162273">상속세 및 증여세법 시행령 제55조 · 순자산가액</a></li>
+          <li><a href="https://law.go.kr/lsLawLinkInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=900412814">상속세 및 증여세법 시행령 제56조 · 주당 순손익액</a></li>
+          <li><a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1032470917">상속세 및 증여세법 시행규칙 제17조 · 환원율</a></li>
+        </ul>
+      </section>
+      <section class="section" aria-labelledby="related">
+        <h2 id="related">관련 계산기와 가이드</h2>
+        <div class="pills">
+          <a href="https://emfls.github.io/kor/util/">한국어 계산기 모음</a>
+          <a href="https://emfls.github.io/kor/report/gov/">정부·세금 가이드</a>
+          <a href="https://emfls.github.io/kor/util/overseas-stock-tax-calculator/">해외주식 양도소득세 계산기</a>
+        </div>
+      </section>
+    </div>
+  </article>
+  <footer class="site-footer">© 2026 emfls</footer>
+</main>
+<script>
+if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+  for (const unit of document.querySelectorAll('.adsbygoogle')) {
+    (window.adsbygoogle = window.adsbygoogle || []).push({});
+  }
+}
+</script>
+<script>
+(() => {
+  'use strict';
+
+  const get = id => document.getElementById(id);
+  const form = get('valuation-form');
+  const results = get('results');
+  const error = get('form-error');
+  const status = get('status');
+  const earningsFields = get('earnings-fields');
+  const fields = [...form.querySelectorAll('input, select')];
+
+  const common = {issued: '100,000', transferred: '5,000', assets: '1,500,000,000', liabilities: '500,000,000'};
+  const examples = {
+    general: {...common, company: 'general', exception: 'none', year1: '1,400', year2: '1,000', year3: '800', holder: 'major', group: '60', exemption: 'none'},
+    property: {...common, company: 'property', exception: 'none', year1: '200', year2: '100', year3: '-100', holder: 'major', group: '60', exemption: 'sme'},
+    assets: {...common, company: 'general', exception: 'young', year1: '', year2: '', year3: '', holder: 'other', group: '', exemption: ''}
+  };
+
+  function won(numerator, denominator = 1n) {
+    const cents = (numerator * 200n + denominator) / (denominator * 2n);
+    const fraction = (cents % 100n).toString().padStart(2, '0').replace(/0+$/, '');
+    return (cents / 100n).toLocaleString('ko-KR') + (fraction ? '.' + fraction : '') + '원';
+  }
+
+  function invalid(id, message) {
+    const field = get(id);
+    field.setAttribute('aria-invalid', 'true');
+    error.textContent = message;
+    return null;
+  }
+
+  function readNumber(id, {min = 0n, max = 999999999999999999n, decimals = false} = {}) {
+    const value = get(id).value.trim();
+    if (!value) return null;
+    const pattern = decimals
+      ? /^-?(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]{1,2})?$/
+      : /^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)$/;
+    const label = get(id).labels[0].textContent;
+    if (!pattern.test(value)) return invalid(id, label + (decimals ? '에 소수 둘째 자리까지 입력하세요.' : '에 정수를 입력하세요.'));
+    const [whole, fraction = ''] = value.replace(/[,-]/g, '').split('.');
+    const amount = decimals ? BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0')) : BigInt(whole);
+    const signed = value.startsWith('-') ? -amount : amount;
+    if (signed < min || signed > max) return invalid(id, label + '의 입력 범위를 확인하세요.');
+    return signed;
+  }
+
+  function calculate({issued, transferred, assets, liabilities, years, assetOnly, fullFloor, isProperty, surcharge}) {
+    const net = assets > liabilities ? assets - liabilities : 0n;
+    const rawEarnings = years ? years[0] * 3n + years[1] * 2n + years[2] : 0n;
+    const appliedEarnings = rawEarnings > 0n ? rawEarnings : 0n;
+    // Use a shared denominator for the annual weights, the 10% rate and both valuation ratios.
+    const denominator = 300n * issued;
+    const assetValue = net * 300n;
+    const earningsValue = appliedEarnings * 5n * issued;
+    const incomeWeight = isProperty ? 2n : 3n;
+    const assetWeight = 5n - incomeWeight;
+    const average = (incomeWeight * earningsValue + assetWeight * assetValue) / 5n;
+    const standardFloor = assetValue * 4n / 5n;
+    const threshold = fullFloor ? assetValue : standardFloor;
+    const beforePremium = assetOnly ? assetValue : (average < threshold ? threshold : average);
+    const final = beforePremium * (surcharge ? 6n : 5n);
+    return {net, appliedEarnings, denominator, assetValue, earningsValue, average, standardFloor, threshold,
+      incomeWeight, assetWeight, beforePremium, final, total: final * transferred};
+  }
+
+  function render() {
+    error.textContent = '';
+    fields.forEach(field => field.removeAttribute('aria-invalid'));
+    results.hidden = true;
+    status.textContent = '';
+
+    const exception = get('exception').value;
+    const assetOnly = ['young', 'liquidation', 'term'].includes(exception);
+    const fullFloor = ['property80', 'stock80'].includes(exception);
+    const major = get('holder').value === 'major';
+    const exemption = get('exemption').value;
+    earningsFields.disabled = assetOnly;
+    earningsFields.hidden = assetOnly;
+    for (const id of ['group', 'exemption']) {
+      get(id + '-field').hidden = !major;
+      get(id).disabled = !major;
+    }
+
+    const issued = readNumber('issued', {min: 1n});
+    if (issued === null) return;
+    const transferred = readNumber('transferred', {min: 1n, max: issued});
+    if (transferred === null) return;
+    const assets = readNumber('assets');
+    if (assets === null) return;
+    const liabilities = readNumber('liabilities');
+    if (liabilities === null) return;
+    let years = null;
+    if (!assetOnly) {
+      years = [];
+      for (const id of ['year1', 'year2', 'year3']) {
+        const value = readNumber(id, {min: -99999999999999999999n, max: 99999999999999999999n, decimals: true});
+        if (value === null) return;
+        years.push(value);
+      }
+    }
+    if (!get('holder').value || (major && !exemption)) return;
+    const group = major ? readNumber('group', {min: 1n, max: 10000n, decimals: true}) : null;
+    if (major && group === null) return;
+
+    const surcharge = major && exemption === 'none';
+    const result = calculate({issued, transferred, assets, liabilities, years, assetOnly, fullFloor,
+      isProperty: get('company').value === 'property', surcharge});
+    const perShare = value => won(value, result.denominator);
+    const finalWon = won(result.final, result.denominator * 5n);
+    const totalWon = won(result.total, result.denominator * 5n);
+    const baseWon = perShare(result.beforePremium);
+    const referenceFloor = perShare(result.standardFloor);
+    let method = '순자산 단독 평가 사유에 해당해 1주당 순자산가치 ' + baseWon + '을 적용합니다.';
+    if (!assetOnly) {
+      const floorLabel = fullFloor ? '특례 기준인 순자산가치 100%' : '순자산가치 80% 하한';
+      method = result.incomeWeight + ' 대 ' + result.assetWeight + ' 가중평균 '
+        + perShare(result.average) + '과 ' + floorLabel + ' ' + perShare(result.threshold)
+        + ' 중 큰 금액인 ' + baseWon + '을 적용합니다.';
+    }
+    let premium = '최대주주 등 외의 주주가 보유한 주식이므로 할증 없이 ' + finalWon + '으로 평가합니다.';
+    if (major) {
+      const ownership = group > 5000n ? '합산 지분 50% 초과. ' : '합산 지분 50% 이하. ';
+      const selectedExemption = get('exemption').selectedOptions[0].textContent;
+      premium = ownership + (surcharge
+        ? baseWon + '에 최대주주 할증 20%를 더해 ' + finalWon + '으로 평가합니다.'
+        : selectedExemption + '에 해당하므로 할증 없이 ' + finalWon + '으로 평가합니다.');
+    }
+
+    const values = {
+      final: finalWon,
+      total: totalWon,
+      earnings: assetOnly ? '계산 제외' : perShare(result.earningsValue),
+      'net-assets': perShare(result.assetValue),
+      weighted: assetOnly ? '계산 제외' : perShare(result.average),
+      floor: assetOnly ? referenceFloor + ' (비교 제외)' : referenceFloor,
+      'step-assets': '자산에서 부채를 뺀 순자산가액 ' + won(result.net)
+        + '을 발행주식 ' + issued.toLocaleString('ko-KR') + '주로 나누면 ' + perShare(result.assetValue) + '입니다.',
+      'step-earnings': assetOnly ? '순자산 단독 평가이므로 주당 순손익가치는 계산하지 않습니다.'
+        : '연도별 순손익액을 3·2·1로 가중평균하고 음수면 0원을 씁니다. 이 금액 '
+          + won(result.appliedEarnings, 600n) + '을 환원율 10%로 나누면 ' + perShare(result.earningsValue) + '입니다.',
+      'step-method': method,
+      'step-premium': premium,
+      'step-total': '최종 1주당 평가액에 대상 주식 ' + transferred.toLocaleString('ko-KR')
+        + '주를 곱한 총평가액은 ' + totalWon + '입니다.'
+    };
+    for (const [id, value] of Object.entries(values)) get(id).textContent = value;
+    results.hidden = false;
+    status.textContent = '1주당 ' + finalWon + ' · 대상 주식 총 ' + totalWon;
+  }
+
+  form.addEventListener('input', render);
+  form.addEventListener('submit', event => event.preventDefault());
+  for (const button of document.querySelectorAll('[data-example]')) {
+    button.addEventListener('click', () => {
+      for (const [id, value] of Object.entries(examples[button.dataset.example])) get(id).value = value;
+      render();
+    });
+  }
+  render();
+})();
+</script>
+</body>
+</html>
