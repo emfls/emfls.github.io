@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitHub Actions Runner &amp; Storage Cost Calculator (Linux $0.006 vs Windows $0.010 vs macOS $0.062/min)</title>
+<meta name="description" content="Estimate GitHub Actions compute and storage charges in USD with per-job rounding, editable runner rates, plan allowances and cache overage.">
+<link rel="canonical" href="https://emfls.github.io/util/github-actions-runner-minutes-macos-linux-multiplier-cost-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="GitHub Actions Runner &amp; Storage Cost Calculator">
+<meta property="og:description" content="Estimate GitHub Actions compute and storage charges in USD with per-job rounding, editable runner rates, plan allowances and cache overage.">
+<meta property="og:url" content="https://emfls.github.io/util/github-actions-runner-minutes-macos-linux-multiplier-cost-calculator/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="GitHub Actions Runner &amp; Storage Cost Calculator">
+<meta name="twitter:description" content="Estimate GitHub Actions compute and storage charges in USD with per-job rounding, editable runner rates, plan allowances and cache overage.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-QP5Q67GE5B');</script>
+<script>
+let adsEnabled = false;
+if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+  const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+  const loopback = hostname === 'localhost' || hostname.endsWith('.localhost') ||
+    /^127(?:\.\d{1,3}){3}$/.test(hostname) || hostname === '[::1]' ||
+    /^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+  if (!loopback) {
+    adsEnabled = true;
+    for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+      const hint = document.createElement('link');
+      hint.rel = 'preconnect';
+      hint.href = origin;
+      hint.crossOrigin = '';
+      document.head.append(hint);
+    }
+    const adScript = document.createElement('script');
+    adScript.async = true;
+    adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+    adScript.crossOrigin = 'anonymous';
+    document.head.append(adScript);
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "GitHub Actions Runner & Storage Cost Calculator",
+  "url": "https://emfls.github.io/util/github-actions-runner-minutes-macos-linux-multiplier-cost-calculator/",
+  "description": "Estimate GitHub Actions compute and storage charges in USD with per-job rounding, editable runner rates, plan allowances and cache overage.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "EMFLS",
+      "item": "https://emfls.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tools",
+      "item": "https://emfls.github.io/util/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "GitHub Actions Runner & Storage Cost Calculator",
+      "item": "https://emfls.github.io/util/github-actions-runner-minutes-macos-linux-multiplier-cost-calculator/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How many minutes do 1,000 jobs lasting 15 seconds each use?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "GitHub rounds each job up to one minute. The jobs use 1,000 rounded minutes. At the standard Linux x64 rate of $0.006 per minute, that is $6 before the plan allowance."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do Windows and macOS compare with standard Linux?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "At equal rounded minutes, Windows at $0.010 is about 1.67 times the Linux x64 rate of $0.006. Standard macOS at $0.062 is about 10.33 times that rate. Compare rounded durations as well when jobs finish at different speeds."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "When do public repositories pay for runner time?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Standard GitHub-hosted runners cost $0 for public repositories. Larger runners are metered, and their eligible charges can draw from a Team or Enterprise Cloud billing account’s included compute."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is the 10 GB cache quota shared with artifacts or packages?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Each repository has its own 10 GB cache allowance. If an eligible repository raises its cache limit, GitHub charges for hourly peak usage above 10 GB. Actions artifacts and metered GitHub Packages storage share a separate plan allowance."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  .tool-shell, .tool-shell * { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+  .tool-shell [hidden] { display: none; }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .field-group { margin: 18px 0; padding: 12px; border: 1px solid #d9e0ea; border-radius: 10px; }
+  .field-group legend { padding-inline: 4px; color: #173f8a; font-weight: 800; }
+  .field-group p:first-of-type { margin-top: 0; }
+  .tool-shell input, .tool-shell select, .tool-shell button { max-width: 100%; }
+  .runner-group { margin: 12px 0; padding: 12px; border-radius: 10px; background: #f1f5f9; }
+  .runner-fields { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 10px; align-items: end; }
+  .runner-group button, #add-group { width: auto; margin-top: 10px; }
+  .result { white-space: normal; }
+  .result h3 { margin: 0 0 12px; }
+  .result h4 { margin: 16px 0 8px; }
+  .result-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
+  .result-summary > div { padding: 10px; border-radius: 8px; background: #fff; }
+  .result-summary > div:first-child { background: #173f8a; color: #fff; }
+  .result-summary dt { font-size: .9rem; }
+  .result-summary dd { margin: 2px 0 0; font-size: 1.2rem; font-weight: 800; }
+  .breakdown { margin: 0; padding-inline-start: 1.35rem; }
+  .breakdown li + li { margin-top: 6px; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 36px auto; text-align: center; }
+  .ad-label { height: 28px; font: 12px/20px system-ui, sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins { width: 100%; height: 250px; }
+  @media (max-width: 680px) {
+    .runner-fields, .result-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .runner-fields > :first-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 420px) {
+    .runner-fields { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>GitHub Actions Runner &amp; Storage Cost Calculator (Linux $0.006 vs Windows $0.010 vs macOS $0.062/min)</h1>
+    <p>Estimate one billing cycle of GitHub-hosted runner jobs, shared artifact and package storage, and cache overage for one repository.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="calculator-title">
+    <h2 id="calculator-title">Estimate monthly usage charges</h2>
+    <noscript><p>Enable JavaScript to calculate an estimate in this browser. The worked examples below show the formulas.</p></noscript>
+    <form id="calculator" hidden autocomplete="off">
+      <div class="actions" role="group" aria-label="Load a preset">
+        <button class="secondary" type="button" data-preset="short">1,000 short Linux jobs</button>
+        <button class="secondary" type="button" data-preset="mixed">Team release pipeline</button>
+        <button class="secondary" type="button" data-preset="public">Public build matrix</button>
+      </div>
+
+      <fieldset class="field-group">
+        <legend>Repository and billing plan</legend>
+        <div class="grid">
+          <div>
+            <label for="visibility">Repository visibility</label>
+            <select id="visibility">
+              <option value="private">Private or internal</option>
+              <option value="public">Public repository · $0 standard runners</option>
+            </select>
+          </div>
+          <div>
+            <label for="plan">Repository owner’s plan</label>
+            <select id="plan">
+              <option value="free">GitHub Free · $12 / 500 MB</option>
+              <option value="pro">GitHub Pro · $18 / 1 GB</option>
+              <option value="team">GitHub Team · $18 / 2 GB</option>
+              <option value="enterprise">Enterprise Cloud · $300 / 50 GB</option>
+            </select>
+          </div>
+          <div>
+            <label for="used">Compute allowance already used (USD)</label>
+            <input id="used" type="number" min="0" max="300" step="any" value="0" required aria-describedby="used-help">
+            <p class="note" id="used-help">Include usage elsewhere on the same billing account, such as other repositories or cloud sandboxes. The deduction is capped at the selected plan allowance.</p>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="field-group">
+        <legend>Runner jobs</legend>
+        <p class="note" id="job-help">Add one group per runner and job duration. Count matrix legs and reruns separately. For jobs with different durations, use separate groups to preserve per-job rounding.</p>
+        <div id="job-groups" aria-describedby="job-help"></div>
+        <button class="secondary" id="add-group" type="button">Add job group</button>
+      </fieldset>
+
+      <fieldset class="field-group">
+        <legend>Storage</legend>
+        <div class="grid">
+          <div class="full">
+            <label for="shared">Metered artifacts and packages (GB-month)</label>
+            <input id="shared" type="number" min="0" max="1000000000" step="any" value="0" required aria-describedby="shared-help">
+            <p class="note" id="shared-help">Enter the billing account’s combined metered GB-hours divided by hours in the cycle. Include storage drawing from the same quota. GitHub uses binary GB. Exclude public packages and other storage GitHub reports as free.</p>
+          </div>
+          <div>
+            <label for="cache">Hourly cache peak (GB)</label>
+            <input id="cache" type="number" min="0" max="1000000000" step="any" value="0" required aria-describedby="cache-help">
+          </div>
+          <div>
+            <label for="cache-share">Hours at that peak (% of cycle)</label>
+            <input id="cache-share" type="number" min="0" max="100" step="any" value="100" required aria-describedby="cache-help">
+          </div>
+        </div>
+        <p class="note" id="cache-help">Model one repository at the entered peak for the specified share of hours, with usage at or below 10 GB for the remaining hours. Enter a peak above 10 GB only if a higher cache limit is configured. With varying paid usage, use 10 GB plus the cycle-average hourly excess as the peak and enter 100%.</p>
+      </fieldset>
+    </form>
+
+    <p class="error" id="input-error" role="status" hidden></p>
+    <section class="result" id="estimate" aria-labelledby="estimate-title" hidden>
+      <h3 id="estimate-title">Monthly estimate in USD</h3>
+      <dl class="result-summary">
+        <div><dt>Estimated total</dt><dd id="total" aria-live="polite"></dd></div>
+        <div><dt>Compute after allowance</dt><dd id="compute"></dd></div>
+        <div><dt>Artifacts &amp; packages</dt><dd id="shared-cost"></dd></div>
+        <div><dt>Actions cache</dt><dd id="cache-cost"></dd></div>
+      </dl>
+      <h4>Step-by-step breakdown</h4>
+      <ol class="breakdown">
+        <li><strong>Round each job, then multiply by its runner rate.</strong><ul id="runner-breakdown"></ul></li>
+        <li id="compute-breakdown"></li>
+        <li id="shared-breakdown"></li>
+        <li id="cache-breakdown"></li>
+        <li id="total-breakdown"></li>
+      </ol>
+    </section>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/data-storage-converter/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Data Storage Converter &rarr;</a>
+    <a href="/util/download-time-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Download Time Calculator &rarr;</a>
+    <a href="/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Azure Key Vault Management API Retirement Checker &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel" aria-labelledby="examples-title">
+    <h2 id="examples-title">Worked billing examples</h2>
+    <ul>
+      <li><strong>Short private Linux jobs on Free.</strong> Each of 1,000 jobs at 15 seconds rounds up to one minute. The total is 1,000 rounded minutes from 250 raw minutes. At $0.006 per minute, gross compute is $6.00. With the full $12 allowance available and no storage overage, the estimate is $0.00.</li>
+      <li><strong>Private Team release pipeline.</strong> 500 Linux x64 jobs at 181 seconds produce 2,000 minutes ($12.00). 200 Windows jobs at 125 seconds produce 600 minutes ($6.00). 100 standard macOS jobs at 125 seconds produce 300 minutes ($18.60). Gross compute of $36.60 less $18 leaves $18.60. Shared storage of 6 GB-month adds $1.00 above the 2 GB allowance. A 15 GB hourly cache peak for half the cycle adds $0.175. Total rounded to cents is <strong>$19.78</strong>.</li>
+      <li><strong>Public build matrix on Team.</strong> 600 standard Linux ARM64 jobs at 61 seconds and 80 standard macOS jobs at 121 seconds use 1,440 rounded runner minutes. With free standard compute and no storage overage, the estimate is <strong>$0.00</strong>.</li>
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="rules-title">
+    <h2 id="rules-title">Billing rules and sources</h2>
+    <p>GitHub bills each runner type at its published rate after rounding each job up to a whole minute. To compare runner costs, divide a runner’s rate by the Linux x64 rate of $0.006. The published USD rates already account for the runner type. <a href="https://docs.github.com/en/billing/reference/actions-runner-pricing">Actions runner pricing and rounding</a> · <a href="https://github.blog/changelog/2026-01-01-reduced-pricing-for-github-hosted-runners-usage/">January 1, 2026 hosted runner pricing release</a></p>
+    <p>The billing account’s included compute resets each cycle and is shared across eligible usage. macOS xlarge is available on Team and Enterprise Cloud. GitHub also meters larger runners on public repositories. Eligible larger-runner spend can draw from those plans’ available allowance. <a href="https://docs.github.com/en/billing/reference/product-usage-included">Plan usage allowances</a> · <a href="https://github.blog/changelog/2026-10-28-work-from-anywhere-with-a-new-connected-copilot-cloud-experience/">October 28, 2026 shared compute announcement</a></p>
+    <p>Shared storage overage is $0.25 per GB-month. Cache overage is $0.07 per GB-month, based on excess above 10 GB of peak cache use in each hour. Deleting artifacts ends future accrual for those files. Previously accrued GB-hours still count. <a href="https://docs.github.com/en/billing/concepts/product-billing/github-actions#how-storage-billing-works">GitHub Actions storage billing</a> · <a href="https://github.blog/changelog/2025-11-20-github-actions-cache-size-can-now-exceed-10-gb-per-repository/">November 20, 2025 expanded cache release</a></p>
+    <p>GitHub’s product terms govern Actions usage and refer to the service documentation for metering and limits. <a href="https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features#actions">GitHub Terms for Additional Products and Features, Actions section</a></p>
+    <p class="note"><strong>Educational estimate only.</strong> This calculator does not provide accounting, CPA, tax, or legal advice. Estimates exclude taxes, subscriptions, custom images, data transfer and negotiated adjustments. Verify rates, account budgets, usage and charges in GitHub Billing before committing spend. Use aggregate usage figures and keep credentials and private identifiers out of the form. Calculation fields run locally. Analytics and advertising services may receive ordinary page usage and device data.</p>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>How many minutes do 1,000 jobs lasting 15 seconds each use?</summary>
+      <p>GitHub rounds each job up to one minute. The jobs use 1,000 rounded minutes. At the standard Linux x64 rate of $0.006 per minute, that is $6 before the plan allowance.</p>
+    </details>
+    <details>
+      <summary>How do Windows and macOS compare with standard Linux?</summary>
+      <p>At equal rounded minutes, Windows at $0.010 is about 1.67 times the Linux x64 rate of $0.006. Standard macOS at $0.062 is about 10.33 times that rate. Compare rounded durations as well when jobs finish at different speeds.</p>
+    </details>
+    <details>
+      <summary>When do public repositories pay for runner time?</summary>
+      <p>Standard GitHub-hosted runners cost $0 for public repositories. Larger runners are metered, and their eligible charges can draw from a Team or Enterprise Cloud billing account’s included compute.</p>
+    </details>
+    <details>
+      <summary>Is the 10 GB cache quota shared with artifacts or packages?</summary>
+      <p>Each repository has its own 10 GB cache allowance. If an eligible repository raises its cache limit, GitHub charges for hourly peak usage above 10 GB. Actions artifacts and metered GitHub Packages storage share a separate plan allowance.</p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="related-title">
+    <h2 id="related-title">Related tools</h2>
+    <div class="links">
+      <a href="/util/data-storage-converter/">Data Storage Converter</a>
+      <a href="/util/download-time-calculator/">Download Time Calculator</a>
+      <a href="/util/">All EMFLS tools</a>
+    </div>
+  </section>
+</main>
+<footer>GitHub Actions cost estimate · emfls.github.io</footer>
+
+<template id="job-template">
+  <fieldset class="runner-group">
+    <legend>Job group</legend>
+    <div class="runner-fields">
+      <label>Runner<select class="runner"></select></label>
+      <label>Jobs per cycle<input class="jobs" type="number" min="1" max="1000000000" step="1" required></label>
+      <label>Seconds per job<input class="seconds" type="number" min="0.001" max="21600" step="any" required></label>
+      <label>USD per minute<input class="rate" type="number" min="0" max="1000" step="any" required></label>
+    </div>
+    <button class="secondary remove-group" type="button">Remove group</button>
+  </fieldset>
+</template>
+
+<script id="calculator-script">
+'use strict';
+
+const runners = {
+  slim: { label: 'Linux 1-core Slim (x64)', rate: '0.002' },
+  linux: { label: 'Linux 2-core x64', rate: '0.006' },
+  arm: { label: 'Linux 2-core ARM64', rate: '0.005' },
+  windows: { label: 'Windows 2-core x64', rate: '0.010' },
+  mac: { label: 'macOS 3-core M1 / 4-core Intel', rate: '0.062' },
+  xl: { label: 'macOS xlarge M2 Pro (5-core)', rate: '0.102', larger: true }
+};
+const plans = {
+  free: { compute: 12, shared: 500 / 1024 },
+  pro: { compute: 18, shared: 1 },
+  team: { compute: 18, shared: 2, larger: true },
+  enterprise: { compute: 300, shared: 50, larger: true }
+};
+const presets = {
+  short: { visibility: 'private', plan: 'free', shared: 0, cache: 0, 'cache-share': 100, groups: [['linux', 1000, 15]] },
+  mixed: { visibility: 'private', plan: 'team', shared: 6, cache: 15, 'cache-share': 50,
+    groups: [['linux', 500, 181], ['windows', 200, 125], ['mac', 100, 125]] },
+  public: { visibility: 'public', plan: 'team', shared: 0, cache: 0, 'cache-share': 100,
+    groups: [['arm', 600, 61], ['mac', 80, 121]] }
+};
+const sharedRate = 0.25;
+const cacheRate = 0.07;
+const cacheQuota = 10;
+const get = id => document.getElementById(id);
+const form = get('calculator');
+const groups = get('job-groups');
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 });
+const rateNumber = new Intl.NumberFormat('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 12 });
+const cents = value => usd.format(value);
+const rateText = value => value < 1e-12 && value > 0 ? '$' + String(value) : '$' + rateNumber.format(value);
+const quantity = value => number.format(value);
+
+function addGroup(kind, jobs, seconds) {
+  const row = get('job-template').content.firstElementChild.cloneNode(true);
+  const select = row.querySelector('.runner');
+  for (const [key, runner] of Object.entries(runners)) {
+    select.add(new Option(runner.label, key));
+  }
+  select.value = kind;
+  row.querySelector('.jobs').value = jobs;
+  row.querySelector('.seconds').value = seconds;
+  row.querySelector('.rate').value = runners[kind].rate;
+  groups.append(row);
+  return row;
+}
+
+function loadPreset(key) {
+  const preset = presets[key];
+  for (const id of ['visibility', 'plan', 'shared', 'cache', 'cache-share']) {
+    get(id).value = preset[id];
+  }
+  get('used').value = 0;
+  groups.replaceChildren();
+  for (const group of preset.groups) {
+    addGroup(...group);
+  }
+  render();
+}
+
+function calculate(rows, plan, isPublic, allowanceUsed, sharedGB, cacheGB, cacheShare) {
+  let gross = 0;
+  const lines = rows.map(({ runner, jobs, seconds, rate }) => {
+    const minutesPerJob = Math.ceil(seconds / 60);
+    const minutes = jobs * minutesPerJob;
+    const isFree = isPublic && !runner.larger;
+    const cost = isFree ? 0 : minutes * rate;
+    gross += cost;
+    return { runner, jobs, seconds, rate, minutesPerJob, minutes, isFree, cost };
+  });
+  const available = Math.max(0, plan.compute - allowanceUsed);
+  const applied = Math.min(gross, available);
+  const compute = gross - applied;
+  const sharedOver = Math.max(0, sharedGB - plan.shared);
+  const cacheOver = Math.max(0, cacheGB - cacheQuota) * (cacheShare / 100);
+  const shared = sharedOver * sharedRate;
+  const cache = cacheOver * cacheRate;
+  return { lines, gross, available, applied, compute, sharedOver, cacheOver, shared, cache, total: compute + shared + cache };
+}
+
+function render() {
+  for (const [index, row] of Array.from(groups.children).entries()) {
+    row.querySelector('legend').textContent = 'Job group ' + (index + 1);
+    row.querySelector('.remove-group').setAttribute('aria-label', 'Remove job group ' + (index + 1));
+  }
+
+  const plan = plans[get('plan').value];
+  const rows = Array.from(groups.children, row => ({
+    runner: runners[row.querySelector('.runner').value],
+    jobs: row.querySelector('.jobs').valueAsNumber,
+    seconds: row.querySelector('.seconds').valueAsNumber,
+    rate: row.querySelector('.rate').valueAsNumber
+  }));
+  const invalidInput = form.querySelector('input:invalid');
+  const unavailable = !plan.larger && rows.some(row => row.runner.larger);
+  const error = get('input-error');
+  error.textContent = invalidInput ? 'Check the numeric entries. Use a whole job count, a positive duration up to 21,600 seconds, and nonnegative rates and storage values within the field limits.'
+    : unavailable ? 'macOS xlarge requires an eligible Team or Enterprise Cloud account. Change the plan or choose a standard runner.'
+    : '';
+  error.hidden = error.textContent === '';
+  get('estimate').hidden = !error.hidden;
+  if (!error.hidden) return;
+
+  const sharedGB = get('shared').valueAsNumber;
+  const cacheGB = get('cache').valueAsNumber;
+  const cacheShare = get('cache-share').valueAsNumber;
+  const result = calculate(rows, plan, get('visibility').value === 'public', get('used').valueAsNumber, sharedGB, cacheGB, cacheShare);
+  get('total').textContent = cents(result.total);
+  get('compute').textContent = cents(result.compute);
+  get('shared-cost').textContent = cents(result.shared);
+  get('cache-cost').textContent = cents(result.cache);
+  const breakdown = get('runner-breakdown');
+  breakdown.replaceChildren();
+  for (const line of result.lines) {
+    const item = document.createElement('li');
+    const math = quantity(line.jobs) + ' jobs × ' + line.minutesPerJob + ' min/job (rounded up from ' +
+      quantity(line.seconds) + ' sec/job) = ' + quantity(line.minutes) + ' rounded min';
+    item.textContent = line.runner.label + ' · ' + math + ' · ' +
+      (line.isFree ? '$0.00 for standard public compute.' : '× ' + rateText(line.rate) + '/min = ' + cents(line.cost) + '.');
+    breakdown.append(item);
+  }
+  if (result.lines.length === 0) {
+    const item = document.createElement('li');
+    item.textContent = 'No runner jobs entered.';
+    breakdown.append(item);
+  }
+  get('compute-breakdown').textContent = 'Apply the compute allowance. ' + cents(result.gross) +
+    ' in metered runner cost − ' + cents(result.applied) + ' of ' + cents(result.available) +
+    ' available = ' + cents(result.compute) + ' in compute overage.';
+  get('shared-breakdown').textContent = 'Price shared storage. ' + quantity(sharedGB) + ' GB-month − ' +
+    quantity(plan.shared) + ' included (floor at zero) = ' + quantity(result.sharedOver) +
+    ' GB-month × $0.25 = ' + cents(result.shared) + '.';
+  get('cache-breakdown').textContent = 'Price cache above 10 GB. (' + quantity(cacheGB) +
+    ' GB − 10 GB, floor at zero) × ' + quantity(cacheShare) + '% of the cycle = ' +
+    quantity(result.cacheOver) + ' GB-month × $0.07 = ' + cents(result.cache) + '.';
+  get('total-breakdown').textContent = 'Add compute, shared storage and cache. Total rounds to ' +
+    cents(result.total) + ' after adding the unrounded charges.';
+}
+
+form.addEventListener('submit', event => event.preventDefault());
+form.addEventListener('input', event => {
+  if (event.target.matches('.runner')) {
+    event.target.closest('.runner-group').querySelector('.rate').value = runners[event.target.value].rate;
+  }
+  render();
+});
+form.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  if (button.dataset.preset) {
+    loadPreset(button.dataset.preset);
+  } else if (button.id === 'add-group') {
+    addGroup('linux', 1, 60).querySelector('.runner').focus();
+    render();
+  } else if (button.matches('.remove-group')) {
+    const group = button.closest('.runner-group');
+    const next = group.nextElementSibling || group.previousElementSibling;
+    group.remove();
+    (next ? next.querySelector('.runner') : get('add-group')).focus();
+    render();
+  }
+});
+loadPreset('short');
+form.hidden = false;
+</script>
+</body>
+</html>
