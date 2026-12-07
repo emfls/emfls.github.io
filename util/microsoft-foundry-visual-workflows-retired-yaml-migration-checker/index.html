@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microsoft Foundry Visual Workflows Retired: What to Do With (or Without) Exported YAML</title>
+<meta name="description" content="Get a migration checklist after the December 1, 2026 retirement. Choose saved YAML, no export, or an existing Hosted Agent, then find an editing path.">
+<link rel="canonical" href="https://emfls.github.io/util/microsoft-foundry-visual-workflows-retired-yaml-migration-checker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Microsoft Foundry Visual Workflows Retired: What to Do With (or Without) Exported YAML">
+<meta property="og:description" content="Get a migration checklist after the December 1, 2026 retirement. Choose saved YAML, no export, or an existing Hosted Agent, then find an editing path.">
+<meta property="og:url" content="https://emfls.github.io/util/microsoft-foundry-visual-workflows-retired-yaml-migration-checker/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Microsoft Foundry Visual Workflows Retired: What to Do With (or Without) Exported YAML">
+<meta name="twitter:description" content="Get a migration checklist after the December 1, 2026 retirement. Choose saved YAML, no export, or an existing Hosted Agent, then find an editing path.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-QP5Q67GE5B')</script>
+<script>
+let adsEnabled = false;
+if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+  const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+  const loopback = hostname === 'localhost' || hostname.endsWith('.localhost') ||
+    /^127(?:\.\d{1,3}){3}$/.test(hostname) || hostname === '[::1]' ||
+    /^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+  if (!loopback) {
+    adsEnabled = true;
+    for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+      const hint = document.createElement('link');
+      hint.rel = 'preconnect';
+      hint.href = origin;
+      hint.crossOrigin = '';
+      document.head.append(hint);
+    }
+    const adScript = document.createElement('script');
+    adScript.async = true;
+    adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+    adScript.crossOrigin = 'anonymous';
+    document.head.append(adScript);
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Microsoft Foundry Visual Workflows Retired: What to Do With (or Without) Exported YAML",
+  "url": "https://emfls.github.io/util/microsoft-foundry-visual-workflows-retired-yaml-migration-checker/",
+  "description": "Get a migration checklist after the December 1, 2026 retirement. Choose saved YAML, no export, or an existing Hosted Agent, then find an editing path.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "EMFLS",
+      "item": "https://emfls.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tools",
+      "item": "https://emfls.github.io/util/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Foundry Visual Workflows Migration Checker",
+      "item": "https://emfls.github.io/util/microsoft-foundry-visual-workflows-retired-yaml-migration-checker/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What retired on December 1, 2026?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Microsoft retired the preview visual workflow designer in the Foundry portal and in-portal execution for those workflows. Code-based orchestration in Foundry Hosted Agents is outside the retirement."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I use an exported workflow YAML file?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Keep the original export. Use Microsoft Foundry Toolkit in VS Code to prepare a Hosted Agent project. Validate the YAML in an Agent Framework workflow or port the logic to code, then deploy it as a Hosted Agent. Retest branching, tool bindings, and human approvals before directing production traffic to it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if I missed the YAML export deadline?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Check Git history, CI artifacts, and team backups for a saved copy. If none exists, rebuild from business requirements. Do not plan around a post-retirement portal export or assume Microsoft Support can recover the definition."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which tool should I use for ongoing changes?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use Azure Logic Apps for visual business automation, Microsoft Agent Framework for code-first multi-step orchestration, or Agent2Agent (A2A) for lightweight agent handoffs. Verify feature fit and check applicable runtime, model, and connector charges."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  .tool-shell, footer { word-break: keep-all; overflow-wrap: anywhere; }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a, .hero a { color: #fff; }
+  .tool-nav .logo { font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .hero p + p { margin-top: 8px; }
+  .tool-shell [hidden] { display: none; }
+  .grid > *, .actions > *, .tool-nav > *, .links > * { min-width: 0; }
+  .actions { margin-bottom: 18px; }
+  .actions > button { flex-basis: min(100%, 155px); }
+  .actions button[aria-pressed="true"] { background: #173f8a; }
+  .checker-controls select { max-width: 100%; min-width: 0; }
+  .result { white-space: normal; }
+  .result h3, .result h4 { margin: 0 0 8px; }
+  .finding { padding: 12px; border-inline-start: 4px solid #2563eb; border-radius: 8px; background: #fff; }
+  .finding p { margin: 0 0 8px; }
+  .finding .links { margin-top: 10px; }
+  .finding ol, .worked-examples ol { padding-inline-start: 1.4rem; margin-bottom: 0; }
+  .finding li + li, .worked-examples li + li { margin-top: 8px; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 36px auto; text-align: center; }
+  .ad-label { height: 28px; font: 12px/20px system-ui,sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins { width: 100%; }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>Microsoft Foundry Visual Workflows Retired: What to Do With (or Without) Exported YAML</h1>
+    <p>On <strong><time datetime="2026-12-01">December 1, 2026</time></strong>, Microsoft retired the preview visual workflow designer in the Foundry portal and in-portal execution for those workflows. <strong>Code-based orchestration in Foundry Hosted Agents continues.</strong></p>
+    <p><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/workflow#migration-guide">Microsoft’s retirement and migration guidance</a> · <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/general-availability">Foundry portal GA scope</a></p>
+  </header>
+
+  <section class="panel" aria-labelledby="checker-title">
+    <h2 id="checker-title">Find your migration path</h2>
+    <noscript><p>Enable JavaScript for tailored results. The worked examples and FAQs below cover all three starting points.</p></noscript>
+    <div id="checker-controls" class="checker-controls" hidden>
+      <p id="presets-label"><strong>Load a scenario</strong></p>
+      <div class="actions" role="group" aria-labelledby="presets-label">
+        <button class="secondary" type="button" data-state="saved" data-path="framework" aria-pressed="false">Saved YAML</button>
+        <button class="secondary" type="button" data-state="missing" data-path="visual" aria-pressed="false">Missed the export</button>
+        <button class="secondary" type="button" data-state="hosted" data-path="handoff" aria-pressed="false">Hosted Agent already running</button>
+      </div>
+      <div class="grid" aria-describedby="privacy-note">
+        <div>
+          <label for="current-state">Current state</label>
+          <select id="current-state" autocomplete="off">
+            <option value="saved">I have exported YAML</option>
+            <option value="missing">I did not export YAML before December 1</option>
+            <option value="hosted">I already run a code-based Hosted Agent</option>
+          </select>
+        </div>
+        <div>
+          <label for="ongoing-path">Ongoing editing requirement</label>
+          <select id="ongoing-path" autocomplete="off">
+            <option value="visual">Visual low-code business workflow</option>
+            <option value="framework" selected>Code-first multi-step orchestration</option>
+            <option value="handoff">Lightweight agent-to-agent handoff</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <p class="note" id="privacy-note">The checker uses two selections and calculates the plan in your browser. There are no YAML, key, or log uploads.</p>
+    <section id="results" class="result" aria-labelledby="results-title" hidden>
+      <h3 id="results-title">Your migration plan</h3>
+      <p id="result-summary" class="note" role="status"></p>
+      <div class="grid" id="result-cards"></div>
+    </section>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/date-difference/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Date Difference Calculator &rarr;</a>
+    <a href="/util/url-encoder/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">URL Encoder and Decoder &rarr;</a>
+    <a href="/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Azure Key Vault Management API Retirement Checker &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel worked-examples" aria-labelledby="examples-title">
+    <h2 id="examples-title">Worked migration examples</h2>
+    <ol>
+      <li><strong>Saved YAML for invoice routing.</strong> The workflow can approve, reject, or time out after a review request. With 2 invoice routes and 3 review outcomes on each route, start with 2 × 3 = 6 test cases. Run them locally and against the Hosted Agent endpoint. For cases that do not approve, verify that the protected tool never runs.</li>
+      <li><strong>Lost YAML for purchase requests.</strong> Search Git history, CI artifacts, and team backups. If all 3 searches come up empty, rebuild from the trigger, routing rules, and approval policy. For an example threshold of $5,000 and above, run $4,999, $5,000, and $5,001 through the Logic Apps rebuild and check that only the last 2 require approval.</li>
+      <li><strong>Existing Hosted Agent handing off to another agent.</strong> Keep the current deployment. For a new A2A handoff, test 4 cases before enabling production traffic. Cover successful delivery, rejected authentication, timeout, and duplicate delivery. Verify that retries do not repeat the downstream action.</li>
+    </ol>
+  </section>
+
+  <section class="panel" aria-labelledby="references-title">
+    <h2 id="references-title">Microsoft documentation and release notes</h2>
+    <ul>
+      <li>The Foundry portal’s general availability covered core Agents while visual Workflows were still in preview. Microsoft separately announced general availability for the Hosted Agents runtime. Review the status of each feature you depend on in your region. <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/general-availability">Microsoft Learn GA scope</a> · <a href="https://azure.microsoft.com/en-us/blog/gpt-5-6-now-available-in-microsoft-foundry/">Hosted Agents GA announcement</a></li>
+      <li>For a saved export, use the Toolkit migration guide for the workflow definition and the separate Hosted Agent guide for deployment. The legacy workflow editor’s deploy action applied before the retirement. <a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/develop/vs-code-agents-workflow-low-code">Toolkit workflow migration</a> · <a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/develop/vs-code-agents-workflow-pro-code">Toolkit Hosted Agent deployment</a></li>
+      <li>Microsoft’s November 24, 2026 update lists native inbound A2A passthrough for Hosted Agents as public preview. Check the status and supported features of your specific integration before relying on it. <a href="https://azure.microsoft.com/en-us/updates?id=581313">Azure Updates notice</a> · <a href="https://azure.microsoft.com/en-us/support/legal/preview-supplemental-terms/">Azure Preview Supplemental Terms</a></li>
+      <li>Budget using your selected plan, region, and expected usage. Include runtime compute, model tokens, and any connector or licensing charges that apply. <a href="https://azure.microsoft.com/en-us/pricing/details/foundry-agent-service/">Foundry Agent Service pricing</a> · <a href="https://azure.microsoft.com/en-us/pricing/details/logic-apps/">Azure Logic Apps pricing</a></li>
+    </ul>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>What retired on December 1, 2026?</summary>
+      <p>Microsoft retired the preview visual workflow designer in the Foundry portal and in-portal execution for those workflows. Code-based orchestration in Foundry Hosted Agents is outside the retirement.</p>
+    </details>
+    <details>
+      <summary>How do I use an exported workflow YAML file?</summary>
+      <p>Keep the original export. Use Microsoft Foundry Toolkit in VS Code to prepare a Hosted Agent project. Validate the YAML in an Agent Framework workflow or port the logic to code, then deploy it as a Hosted Agent. Retest branching, tool bindings, and human approvals before directing production traffic to it.</p>
+    </details>
+    <details>
+      <summary>What if I missed the YAML export deadline?</summary>
+      <p>Check Git history, CI artifacts, and team backups for a saved copy. If none exists, rebuild from business requirements. Do not plan around a post-retirement portal export or assume Microsoft Support can recover the definition.</p>
+    </details>
+    <details>
+      <summary>Which tool should I use for ongoing changes?</summary>
+      <p>Use Azure Logic Apps for visual business automation, Microsoft Agent Framework for code-first multi-step orchestration, or Agent2Agent (A2A) for lightweight agent handoffs. Verify feature fit and check applicable runtime, model, and connector charges.</p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="related-title">
+    <h2 id="related-title">Related EMFLS tools</h2>
+    <div class="links">
+      <a href="/util/">All EMFLS tools</a>
+      <a href="/util/date-difference/">Date Difference Calculator</a>
+      <a href="/util/url-encoder/">URL Encoder and Decoder</a>
+    </div>
+    <p class="note">For educational engineering planning only. It offers no legal, tax, or CPA advice and provides no certification of production readiness or guarantee of compatibility or recovery. Test in an isolated environment with synthetic data and least-privilege identities. Verify approval controls and rollback before switching production traffic.</p>
+  </section>
+</main>
+<footer>Microsoft Foundry workflow migration · emfls.github.io</footer>
+<script id="checker-script">
+'use strict';
+
+const currentPlans = {
+  saved: {
+    title: 'Migrate the saved YAML to a Hosted Agent',
+    detail: 'Use the exported definition as the reference for the replacement. Preserve the original in your approved repository.',
+    steps: [
+      'Open the export in VS Code. Inventory its branches, variables, model references, tool bindings, and approval steps.',
+      'Use the Foundry Toolkit workflow migration guide to prepare an Agent Framework project. Validate supported YAML in that project or port its logic to code. Replace project-specific bindings and test locally.',
+      'Deploy the project as a Hosted Agent through Foundry Toolkit and test the deployed endpoint. Verify branch outcomes, least-privilege tool access, and approval, rejection, and timeout behavior before switching callers.'
+    ],
+    link: ['Toolkit Hosted Agent deployment', 'https://learn.microsoft.com/en-us/azure/foundry/how-to/develop/vs-code-agents-workflow-pro-code']
+  },
+  missing: {
+    title: 'Look for an existing copy, then rebuild if needed',
+    detail: 'Plan without post-retirement portal export or Microsoft Support recovery.',
+    steps: [
+      'Search Git history, retained CI artifacts, and team backups. Verify any candidate against the last known workflow version.',
+      'If you find the export, choose “I have exported YAML” above. If no copy exists, gather business requirements and document triggers, branching, integrations, approvals, and error handling.',
+      'Rebuild from those requirements. Use the editing path below where it fits, with a separate orchestration layer if A2A handles the handoff. Compare outcomes with the approved requirements before cutover.'
+    ]
+  },
+  hosted: {
+    title: 'Keep the existing code-based Hosted Agent',
+    detail: 'The December 1 retirement does not require redeployment of an already-running code-based Hosted Agent.',
+    steps: [
+      'Confirm callers use the Hosted Agent endpoint and check for dependencies on the retired portal workflow.',
+      'Run a baseline test on the live agent version with safe inputs. Check tool authorization and approval behavior where applicable.',
+      'Keep the current version available while you test any new editing or handoff requirements separately.'
+    ]
+  }
+};
+
+const ongoingPlans = {
+  visual: {
+    title: 'Use Azure Logic Apps for visual editing',
+    detail: 'Choose the visual designer for business processes that depend on triggers, connectors, and routing rules.',
+    steps: [
+      'Recreate required triggers, conditions, connections, and approval steps in a test Logic App.',
+      'Verify connector identity, access, retries, and billing for the selected plan. Test each business route before declaring equivalent behavior.'
+    ],
+    link: ['Azure Logic Apps pricing', 'https://azure.microsoft.com/en-us/pricing/details/logic-apps/']
+  },
+  framework: {
+    title: 'Use Microsoft Agent Framework for orchestration',
+    detail: 'Choose code-first ownership for multiple steps, explicit branching, and approval gates.',
+    steps: [
+      'Version the workflow and test branch conditions, tool bindings, and approval outcomes locally.',
+      'Check feature support and runtime charges in the target environment. Deploy a test version and compare outcomes before cutover.'
+    ],
+    link: ['Foundry workflow migration guide', 'https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/workflow#migration-guide']
+  },
+  handoff: {
+    title: 'Use Agent2Agent (A2A) for a lightweight handoff',
+    detail: 'Use A2A to exchange tasks between agents. Keep multi-step business logic and approval gates in an orchestration layer where required.',
+    steps: [
+      'Confirm both agents support the intended protocol version, authentication, and message or task format.',
+      'Test errors, timeouts, and duplicate deliveries. Verify the release status and costs of the hosting route you choose.'
+    ],
+    link: ['Foundry workflow migration guide', 'https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/workflow#migration-guide']
+  }
+};
+
+const currentState = document.getElementById('current-state');
+const ongoingPath = document.getElementById('ongoing-path');
+const presets = document.querySelectorAll('[data-state][data-path]');
+const resultCards = document.getElementById('result-cards');
+const resultSummary = document.getElementById('result-summary');
+
+function element(tag, content, className) {
+  const node = document.createElement(tag);
+  if (content) node.textContent = content;
+  if (className) node.className = className;
+  return node;
+}
+
+function renderCard(plan) {
+  const card = element('article', '', 'finding');
+  const steps = element('ol');
+  for (const step of plan.steps) steps.append(element('li', step));
+  card.append(element('h4', plan.title), element('p', plan.detail), steps);
+  if (plan.link) {
+    const link = element('a', plan.link[0]);
+    link.href = plan.link[1];
+    const links = element('div', '', 'links');
+    links.append(link);
+    card.append(links);
+  }
+  return card;
+}
+
+function renderPlan() {
+  const current = currentPlans[currentState.value];
+  const ongoing = ongoingPlans[ongoingPath.value];
+  resultCards.replaceChildren(renderCard(current), renderCard(ongoing));
+  resultSummary.textContent = current.title + '. ' + ongoing.title + '.';
+  for (const button of presets) {
+    const active = button.dataset.state === currentState.value && button.dataset.path === ongoingPath.value;
+    button.setAttribute('aria-pressed', String(active));
+  }
+}
+
+for (const button of presets) {
+  button.addEventListener('click', () => {
+    currentState.value = button.dataset.state;
+    ongoingPath.value = button.dataset.path;
+    renderPlan();
+  });
+}
+currentState.addEventListener('change', renderPlan);
+ongoingPath.addEventListener('change', renderPlan);
+document.getElementById('checker-controls').hidden = false;
+document.getElementById('results').hidden = false;
+renderPlan();
+</script>
+</body>
+</html>

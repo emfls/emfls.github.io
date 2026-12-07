@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google SecOps SOAR Legacy API Migration: Which Integrations Need Changes Before March 31, 2027?</title>
+<meta name="description" content="Check whether a Google SecOps integration needs a Chronicle API code review, a Content Hub update, or endpoint verification before March 31, 2027.">
+<link rel="canonical" href="https://emfls.github.io/util/google-secops-soar-legacy-api-march-2027-migration-checker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Google SecOps SOAR Legacy API Migration: Which Integrations Need Changes Before March 31, 2027?">
+<meta property="og:description" content="Check whether a Google SecOps integration needs a Chronicle API code review, a Content Hub update, or endpoint verification before March 31, 2027.">
+<meta property="og:url" content="https://emfls.github.io/util/google-secops-soar-legacy-api-march-2027-migration-checker/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Google SecOps SOAR Legacy API Migration Checker">
+<meta name="twitter:description" content="Check whether a Google SecOps integration needs a Chronicle API code review, a Content Hub update, or endpoint verification before March 31, 2027.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { window.dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-QP5Q67GE5B');
+</script>
+<script>
+let adsEnabled = false;
+if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+  const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+  const loopback = hostname === 'localhost' || hostname.endsWith('.localhost') ||
+    /^127(?:\.\d{1,3}){3}$/.test(hostname) || hostname === '[::1]' ||
+    /^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+  if (!loopback) {
+    adsEnabled = true;
+    for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+      const hint = document.createElement('link');
+      hint.rel = 'preconnect';
+      hint.href = origin;
+      hint.crossOrigin = '';
+      document.head.append(hint);
+    }
+    const adScript = document.createElement('script');
+    adScript.async = true;
+    adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+    adScript.crossOrigin = 'anonymous';
+    document.head.append(adScript);
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Google SecOps SOAR Legacy API Migration Checker",
+  "url": "https://emfls.github.io/util/google-secops-soar-legacy-api-march-2027-migration-checker/",
+  "description": "Check whether a Google SecOps integration needs a Chronicle API code review, a Content Hub update, or endpoint verification before March 31, 2027.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "EMFLS",
+      "item": "https://emfls.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tools",
+      "item": "https://emfls.github.io/util/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Google SecOps SOAR Legacy API Migration Checker",
+      "item": "https://emfls.github.io/util/google-secops-soar-legacy-api-march-2027-migration-checker/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is the current general legacy SOAR API migration deadline?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "March 31, 2027. Google’s October 12, 2026 SOAR release notes moved the general API deadline from November 30, 2026. November 30 remains a separate date in the Stage 2 IAM transition guidance."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do official Content Hub integrations need a source-code rewrite?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Google maintains official commercial packages. Compare your installed package with the current Content Hub release and update any outdated version that still calls legacy SOAR APIs. Review local forks as custom code."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if my custom SOAR action only uses standard built-in SDK methods?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Standard built-in methods such as siemplify.add_comment() need no code changes for this migration. Review any manually constructed legacy HTTP calls in the same action separately."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does March 31, 2027 also apply to legacy SIEM APIs?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Legacy Backstory and Ingestion APIs have a separate schedule. Google lists July 20, 2027 as their shutdown date for existing instances. Check the specific endpoint and your instance’s eligibility."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  .tool-shell, footer { word-break: keep-all; overflow-wrap: anywhere; }
+  .tool-shell [hidden] { display: none; }
+  .tool-nav { display: flex; flex-wrap: wrap; margin-bottom: 14px; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .grid > *, .actions > *, .links > *, .tool-nav > * { min-width: 0; }
+  .tool-shell select { min-width: 0; max-width: 100%; }
+  .checker-controls { margin-top: 18px; }
+  .result { white-space: normal; }
+  .finding { background: #fff; border-inline-start: 4px solid #2563eb; border-radius: 8px; padding: 12px; }
+  .finding h3, .staging h3 { margin: 0 0 6px; }
+  .finding p, .staging ol { margin: 0; }
+  .staging { margin-top: 14px; }
+  .staging ol, .examples { padding-inline-start: 1.4rem; }
+  .staging li + li, .examples li + li { margin-top: 6px; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 36px auto; text-align: center; overflow-x: clip; }
+  .ad-label { height: 28px; font: 12px/20px system-ui,sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins { width: 100%; max-width: 100%; height: 250px; }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="/" aria-label="EMFLS home">emfls<span>.</span></a>
+  </nav>
+
+  <header class="hero">
+    <h1>Google SecOps SOAR Legacy API Migration: Which Integrations Need Changes Before March 31, 2027?</h1>
+    <p>Google moved the general legacy SOAR API migration deadline from <time datetime="2026-11-30">November 30, 2026</time> to <strong><time datetime="2027-03-31">March 31, 2027</time></strong>. Classify each integration by the API it calls and how it calls it.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="checker-title">
+    <h2 id="checker-title">Classify an integration</h2>
+    <p>Choose the product that owns the endpoint, even if the caller runs in a SOAR playbook. Classify each call path separately when an integration combines patterns.</p>
+    <p class="note" id="input-privacy">The checker uses two selections in your browser. It collects zero tenant URLs, org codes, or API keys and sends no selections to Google SecOps or analytics. This page uses standard site analytics and advertising.</p>
+    <noscript><p>Enable JavaScript for instant results. The worked examples and official guidance below are available without JavaScript.</p></noscript>
+
+    <div id="checker-controls" hidden>
+      <p id="preset-label"><strong>Load an example</strong></p>
+      <div class="actions" role="group" aria-labelledby="preset-label">
+        <button class="secondary" type="button" data-preset="external">External case script</button>
+        <button class="secondary" type="button" data-preset="package">Content Hub package</button>
+        <button class="secondary" type="button" data-preset="sdk">SDK-only action</button>
+      </div>
+      <div class="grid checker-controls" role="group" aria-label="Integration details" aria-describedby="input-privacy">
+        <div>
+          <label for="scope">Product Scope</label>
+          <select id="scope" autocomplete="off">
+            <option value="">Choose a scope</option>
+            <option value="soar">SecOps SOAR</option>
+            <option value="siem">SecOps SIEM</option>
+            <option value="unknown">Not Sure</option>
+          </select>
+        </div>
+        <div>
+          <label for="pattern">Integration Pattern</label>
+          <select id="pattern" autocomplete="off">
+            <option value="">Choose a pattern</option>
+            <option value="external">External script calling legacy REST endpoints directly</option>
+            <option value="package">Official Content Hub integration package</option>
+            <option value="sdk">Standard built-in SOAR SDK methods only</option>
+            <option value="manual">Custom manual HTTP calls inside playbooks or custom jobs</option>
+          </select>
+        </div>
+      </div>
+      <div class="result" id="result" hidden>
+        <section class="finding" aria-labelledby="verdict">
+          <h3 id="verdict"></h3>
+          <p id="reason"></p>
+        </section>
+        <section class="finding staging" aria-labelledby="staging-title">
+          <h3 id="staging-title">Staging checklist</h3>
+          <ol id="steps"></ol>
+        </section>
+      </div>
+      <p class="note" id="status" role="status"></p>
+    </div>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/date-difference/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Date Difference Calculator &rarr;</a>
+    <a href="/util/url-encoder/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">URL Encoder and Decoder &rarr;</a>
+    <a href="/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Azure Key Vault Management API Retirement Checker &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel" aria-labelledby="schedule-title">
+    <h2 id="schedule-title">Which schedule applies?</h2>
+    <p>The October 12, 2026 announcement extends the general SOAR API migration to March 31, 2027. The Stage 2 IAM transition has separate guidance that lists November 30, 2026. Plan validation ahead of the API deadline and use it as a calendar date. <a href="https://docs.cloud.google.com/chronicle/docs/soar/release-notes#october_12_2026">Google SecOps SOAR release notes, October 12, 2026</a> · <a href="https://docs.cloud.google.com/chronicle/docs/soar/admin-tasks/advanced/migrate-to-gcp">SOAR migration overview</a></p>
+    <p>Individual endpoints can have their own lifecycle. Google deprecated <code>ListCaseEvents</code> effective October 12, 2026 and directs callers to <code>ListCaseEvidenceData</code>. For legacy SIEM Backstory and Ingestion APIs, Google lists October 26, 2026 as the start of the restriction on newly provisioned instances and July 20, 2027 as shutdown for existing instances. <a href="https://docs.cloud.google.com/chronicle/docs/soar/release-notes#october_18_2026">SOAR endpoint deprecation</a> · <a href="https://docs.cloud.google.com/chronicle/docs/deprecations">Google SecOps product deprecations</a></p>
+    <p class="note">The extension adds 121 elapsed calendar days between the two published dates. This date-only comparison assumes no shutdown hour or timezone.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="examples-title">
+    <h2 id="examples-title">Worked examples</h2>
+    <ol class="examples">
+      <li><strong>External case script.</strong> A scheduled Python worker makes two direct legacy SOAR calls, one to read a case and one to write a comment. Result: <strong>Code Migration Review Needed</strong>. Map and stage both operations, including the write permission and resulting case comment.</li>
+      <li><strong>Official Content Hub package.</strong> A vendor-maintained connector has a newer release and emits legacy SOAR warnings. Result: <strong>Check &amp; Update Content Hub Package Version</strong>. Stage the supported update and check that the connector still produces the expected alerts.</li>
+      <li><strong>SDK-only action.</strong> A custom action calls <code>siemplify.add_comment()</code> exclusively. Result: <strong>No Code Change Needed for Standard Built-In SDK</strong>. Run the action on a test case and verify the comment.</li>
+      <li><strong>Mixed playbook.</strong> One action uses the built-in SDK and a second builds its own legacy SOAR HTTP request. Review the second action as custom manual HTTP and track Google’s instructions for that runtime. If the second action calls a legacy Backstory endpoint instead, choose <strong>SecOps SIEM</strong> and verify the SIEM schedule.</li>
+    </ol>
+    <p class="note"><a href="https://docs.cloud.google.com/chronicle/docs/soar/admin-tasks/advanced/api-migration-guide">Google’s Chronicle API migration guide</a> · <a href="https://docs.cloud.google.com/chronicle/docs/soar/admin-tasks/advanced/endpoint-mapping-table">SOAR API endpoint and IAM mapping</a> · <a href="https://docs.cloud.google.com/chronicle/docs/reference/migrate-from-legacy-api-to-chronicle-api">Legacy SIEM API migration guide</a></p>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>What is the current general legacy SOAR API migration deadline?</summary>
+      <p>March 31, 2027. Google’s October 12, 2026 SOAR release notes moved the general API deadline from November 30, 2026. November 30 remains a separate date in the Stage 2 IAM transition guidance.</p>
+    </details>
+    <details>
+      <summary>Do official Content Hub integrations need a source-code rewrite?</summary>
+      <p>Google maintains official commercial packages. Compare your installed package with the current Content Hub release and update any outdated version that still calls legacy SOAR APIs. Review local forks as custom code.</p>
+    </details>
+    <details>
+      <summary>What if my custom SOAR action only uses standard built-in SDK methods?</summary>
+      <p>Standard built-in methods such as siemplify.add_comment() need no code changes for this migration. Review any manually constructed legacy HTTP calls in the same action separately.</p>
+    </details>
+    <details>
+      <summary>Does March 31, 2027 also apply to legacy SIEM APIs?</summary>
+      <p>Legacy Backstory and Ingestion APIs have a separate schedule. Google lists July 20, 2027 as their shutdown date for existing instances. Check the specific endpoint and your instance’s eligibility.</p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="related-title">
+    <h2 id="related-title">Related tools</h2>
+    <div class="links">
+      <a href="/util/">All EMFLS tools</a>
+      <a href="/util/date-difference/">Date Difference Calculator</a>
+      <a href="/util/url-encoder/">URL Encoder and Decoder</a>
+    </div>
+    <p class="note"><strong>Educational use only.</strong> This classification is for engineering planning and provides no legal, tax, or CPA advice or compliance certification. Confirm endpoint and runtime support against Google’s current guidance. Use authorized staging environments and test data before changing production automation.</p>
+  </section>
+</main>
+<footer>Google SecOps SOAR migration planning · emfls.github.io</footer>
+
+<script id="checker-script">
+'use strict';
+
+const dispositions = {
+  review: 'Code Migration Review Needed',
+  package: 'Check & Update Content Hub Package Version',
+  sdk: 'No Code Change Needed for Standard Built-In SDK',
+  verify: 'Verify Official Endpoint Docs'
+};
+
+const soarFindings = {
+  external: {
+    verdict: dispositions.review,
+    reason: 'An external caller that directly invokes legacy SOAR REST endpoints must migrate those calls to the Chronicle API.',
+    steps: [
+      'Confirm SOAR Stage 1 is complete. Inventory each legacy method and map it to the supported Chronicle method, API version, and regional endpoint.',
+      'Update request and response handling and switch to OAuth 2.0. Verify the caller’s least-privilege IAM permissions and its SOAR Group Mapping where required.',
+      'Run read and write tests in staging. Compare outputs and side effects, then monitor for remaining legacy API warnings after rollout.'
+    ]
+  },
+  package: {
+    verdict: dispositions.package,
+    reason: 'Google maintains official commercial Content Hub packages. Installed versions that still call legacy SOAR APIs require a package update.',
+    steps: [
+      'Confirm the installed package is the official release. Compare the installed and current Content Hub versions and review the release notes.',
+      'Stage the supported update if needed. Verify configurations and run tests for affected actions, connectors, or jobs.',
+      'Check for legacy API warnings after rollout. Review any local fork or wrapper that issues its own legacy API calls separately.'
+    ]
+  },
+  sdk: {
+    verdict: dispositions.sdk,
+    reason: 'Google routes standard built-in SOAR SDK methods through the unified API surface. This applies when the component uses those methods exclusively for SOAR calls.',
+    steps: [
+      'Review the component and helpers for raw HTTP requests or direct use of legacy SOAR endpoints.',
+      'Run representative actions or jobs on staging cases and compare their outputs and side effects with the expected behavior.',
+      'Classify any separate manual HTTP path on its own and check deprecation warnings after exercising the workflow.'
+    ]
+  },
+  manual: {
+    verdict: dispositions.review,
+    reason: 'Manual HTTP inside a SOAR component can depend on legacy endpoints even when the code uses SDK properties to build or authenticate the request.',
+    steps: [
+      'Inventory the calls and affected actions or jobs. Use deprecation warnings to corroborate which components still call legacy SOAR endpoints.',
+      'Check Google’s current guidance for the specific runtime. The migration guide directs teams to wait for the applicable internal migration instructions before modifying internal custom Python code.',
+      'Once the documented path is available, stage the mapped request with the prescribed identity and permissions. Verify behavior and monitor for legacy warnings.'
+    ]
+  }
+};
+
+const verifyFindings = {
+  siem: {
+    verdict: dispositions.verify,
+    reason: 'The SOAR migration deadline applies to legacy SOAR APIs. SIEM endpoints follow their own deprecation and replacement schedule.',
+    steps: [
+      'Identify the called API family and method. Verify the schedule and instance eligibility in the SIEM deprecation notice.',
+      'Match the method to the Chronicle replacement and check the supported version, region, and authorization requirements.',
+      'Run representative staging operations and compare results before changing the production caller.'
+    ]
+  },
+  unknown: {
+    verdict: dispositions.verify,
+    reason: 'The endpoint’s product family needs confirmation before this checker can assign a migration path or deadline.',
+    steps: [
+      'Identify the endpoint’s product and method from approved configuration or sanitized logs.',
+      'Match the method to Google’s SOAR mapping or SIEM migration guide and check any endpoint-specific notices.',
+      'Recheck with the confirmed product scope and stage the documented replacement if required.'
+    ]
+  }
+};
+
+const scope = document.getElementById('scope');
+const pattern = document.getElementById('pattern');
+const result = document.getElementById('result');
+const verdict = document.getElementById('verdict');
+const reason = document.getElementById('reason');
+const steps = document.getElementById('steps');
+const status = document.getElementById('status');
+
+function updateResult() {
+  if (!scope.value || !pattern.value) {
+    result.hidden = true;
+    status.textContent = 'Choose a product scope and integration pattern to see the result.';
+    return;
+  }
+
+  const finding = scope.value === 'soar' ? soarFindings[pattern.value] : verifyFindings[scope.value];
+  verdict.textContent = finding.verdict;
+  reason.textContent = finding.reason;
+  const items = finding.steps.map(step => {
+    const item = document.createElement('li');
+    item.textContent = step;
+    return item;
+  });
+  steps.replaceChildren(...items);
+  result.hidden = false;
+  status.textContent = 'Result for ' + pattern.selectedOptions[0].textContent + ' in ' +
+    scope.selectedOptions[0].textContent + '. ' + finding.verdict + '.';
+}
+
+scope.addEventListener('change', updateResult);
+pattern.addEventListener('change', updateResult);
+for (const button of document.querySelectorAll('[data-preset]')) {
+  button.addEventListener('click', () => {
+    scope.value = 'soar';
+    pattern.value = button.dataset.preset;
+    updateResult();
+  });
+}
+document.getElementById('checker-controls').hidden = false;
+updateResult();
+</script>
+</body>
+</html>

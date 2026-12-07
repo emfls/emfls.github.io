@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Cloud Composer / Managed Airflow Dec 2026 Upgrade: ray_dist.jar &amp; Python 3.12 Preflight Checker</title>
+<meta name="description" content="Check whether the December 2026 Managed Airflow image changes affect your worker-local Ray JAR and whether your DAGs and PyPI dependencies need Python 3.12 testing.">
+<link rel="canonical" href="https://emfls.github.io/util/managed-airflow-dec-2026-ray-dist-jar-python312-upgrade-checker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Managed Airflow Dec 2026 Upgrade Preflight Checker">
+<meta property="og:description" content="Check worker-local ray_dist.jar exposure and Python 3.12 compatibility testing separately before upgrading Cloud Composer.">
+<meta property="og:url" content="https://emfls.github.io/util/managed-airflow-dec-2026-ray-dist-jar-python312-upgrade-checker/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Managed Airflow Dec 2026 Upgrade Preflight Checker">
+<meta name="twitter:description" content="Check worker-local ray_dist.jar exposure and Python 3.12 compatibility testing before upgrading Cloud Composer.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { window.dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-QP5Q67GE5B');
+</script>
+<script>
+const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+const adsEnabled = hostname !== '' && hostname !== 'localhost' && !hostname.endsWith('.localhost') &&
+  !/^127(?:\.\d{1,3}){3}$/.test(hostname) && hostname !== '[::1]' &&
+  !/^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+if (adsEnabled) {
+  for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+    const hint = document.createElement('link');
+    hint.rel = 'preconnect';
+    hint.href = origin;
+    hint.crossOrigin = '';
+    document.head.append(hint);
+  }
+  const adScript = document.createElement('script');
+  adScript.async = true;
+  adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+  adScript.crossOrigin = 'anonymous';
+  document.head.append(adScript);
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Google Cloud Composer / Managed Airflow Dec 2026 Upgrade: ray_dist.jar & Python 3.12 Preflight Checker",
+  "url": "https://emfls.github.io/util/managed-airflow-dec-2026-ray-dist-jar-python312-upgrade-checker/",
+  "description": "Check worker-local Ray JAR exposure and the need for Python 3.12 compatibility testing for a Managed Airflow upgrade.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "EMFLS", "item": "https://emfls.github.io/"},
+    {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://emfls.github.io/util/"},
+    {"@type": "ListItem", "position": 3, "name": "Managed Airflow Upgrade Preflight Checker", "item": "https://emfls.github.io/util/managed-airflow-dec-2026-ray-dist-jar-python312-upgrade-checker/"}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does keeping the current Python 3.11.8 build trigger either change?",
+      "acceptedAnswer": {"@type": "Answer", "text": "No. Keeping the same build or image retains Python 3.11.8 and does not trigger the announced removal of the bundled Ray JAR."}
+    },
+    {
+      "@type": "Question",
+      "name": "Does a Python-only Ray DAG need testing on Python 3.12?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Yes. A Python-only Ray DAG with no local JAR dependency is unaffected by JAR removal. Test DAG imports and custom PyPI requirements against the target build's Python 3.12 runtime."}
+    },
+    {
+      "@type": "Question",
+      "name": "When does remote Ray submission depend on the Airflow worker's JAR?",
+      "acceptedAnswer": {"@type": "Answer", "text": "A remote Java job can use the JAR in its cluster image. If the Airflow-side submission code checks or reads the worker's bundled JAR path, that submission is affected on an image that omits the file."}
+    },
+    {
+      "@type": "Question",
+      "name": "How do I stage the JAR for worker-local Java or cross-language Ray?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Extract ray_dist.jar from the exact Ray version installed in the target environment. Stage it in the environment bucket's data/ folder, point Ray's java_jars runtime setting to the accessible JAR, and run a staging smoke test."}
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { word-break: keep-all; overflow-wrap: anywhere; }
+  .tool-shell { width: min(920px, calc(100% - 28px)); }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .grid > *, .actions > *, .links > *, .tool-nav > * { min-width: 0; }
+  .preflight-fields { margin-top: 18px; }
+  .preflight-fields select { display: block; width: 100%; min-width: 0; max-width: 100%; }
+  .preflight-fields .note { margin: 6px 0 0; }
+  .preset-label { margin-bottom: 6px; }
+  .result { white-space: normal; }
+  .result h3 { margin: 0 0 10px; }
+  .finding { background: #fff; border-inline-start: 4px solid #64748b; border-radius: 8px; padding: 12px; }
+  .finding h4 { font-size: 1rem; margin: 0 0 8px; }
+  .finding p { margin: 6px 0 0; }
+  .verdict { font-weight: 800; }
+  .finding[data-tone="action"] { border-color: #b45309; }
+  .finding[data-tone="action"] .verdict { color: #92400e; }
+  .finding[data-tone="clear"] { border-color: #15803d; }
+  .finding[data-tone="clear"] .verdict { color: #166534; }
+  .table-scroll { max-width: 100%; overflow-x: auto; }
+  .examples { width: 100%; border-collapse: collapse; text-align: start; }
+  .examples th, .examples td { padding: 8px; border-bottom: 1px solid #d9e0ea; vertical-align: top; text-align: start; }
+  .examples thead { background: #eaf3ff; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 36px auto; text-align: center; }
+  .ad-label { height: 28px; font: 12px/20px system-ui,sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins { width: 100%; max-width: 100%; height: 250px; }
+  footer { padding-inline: 14px; }
+  @media (max-width: 650px) {
+    .tool-shell .grid { grid-template-columns: minmax(0, 1fr); }
+    .examples th, .examples td { padding: 6px; font-size: .875rem; }
+  }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="https://emfls.github.io/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="https://emfls.github.io/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>Google Cloud Composer / Managed Airflow Dec 2026 Upgrade: <code>ray_dist.jar</code> &amp; Python 3.12 Preflight Checker</h1>
+    <p>Check whether your Airflow workload relies on the worker’s bundled Ray JAR and whether your target runtime requires Python 3.12 testing.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="checker-title">
+    <h2 id="checker-title">Check your target image and Ray workload</h2>
+    <p>Use one workload at a time. If any code on the Airflow side reads or checks the bundled JAR path, include that dependency even when the Ray job runs remotely.</p>
+    <noscript><p>Enable JavaScript to use the checker. The worked examples below show the outcomes for five common cases.</p></noscript>
+    <form id="checker-form" autocomplete="off">
+      <p id="preset-label" class="preset-label"><strong>Load an example</strong></p>
+      <div class="actions" role="group" aria-labelledby="preset-label">
+        <button type="button" class="secondary" data-build="retain" data-workload="local">Keep Python 3.11.8</button>
+        <button type="button" class="secondary" data-build="december" data-workload="python">Upgrade with Python-only Ray</button>
+        <button type="button" class="secondary" data-build="december" data-workload="local">Upgrade with worker-local Java Ray</button>
+      </div>
+      <div class="grid preflight-fields">
+        <div>
+          <label for="target-build">Target build or image</label>
+          <select id="target-build" aria-describedby="build-help">
+            <option value="unknown">Target build unverified</option>
+            <option value="retain">Keep the existing Python 3.11.8 build</option>
+            <option value="december">New build covered by both December changes</option>
+            <option value="python312">Python 3.12 confirmed, JAR packaging unverified</option>
+            <option value="nojar">JAR omitted, Python runtime unverified</option>
+          </select>
+          <p class="note" id="build-help">Identify the exact Gen 3 Airflow build or Gen 2 image in your region.</p>
+        </div>
+        <div>
+          <label for="ray-workload">Airflow-side Ray dependency</label>
+          <select id="ray-workload" aria-describedby="ray-help">
+            <option value="unknown">Worker JAR use unverified</option>
+            <option value="python">No Ray, or Python-only Ray with no local JAR access</option>
+            <option value="remote">Remote Java or cross-language job, no local JAR access</option>
+            <option value="path">DAG checks or reads the bundled JAR path</option>
+            <option value="local">Worker-local Java or cross-language Ray runtime</option>
+          </select>
+          <p class="note" id="ray-help">Include path checks, file reads and classpath references in operators, plugins and helper code.</p>
+        </div>
+      </div>
+    </form>
+
+    <section class="result" aria-labelledby="results-title" aria-live="polite">
+      <h3 id="results-title">Preflight results</h3>
+      <div class="grid">
+        <article class="finding" id="jar-card" aria-labelledby="jar-heading">
+          <h4 id="jar-heading"><code>ray_dist.jar</code> Impact</h4>
+          <p class="verdict" id="jar-verdict">Insufficient Evidence</p>
+          <p id="jar-detail">Confirm the target image’s JAR packaging and whether Airflow-side code depends on the bundled file.</p>
+        </article>
+        <article class="finding" id="python-card" aria-labelledby="python-heading">
+          <h4 id="python-heading">Python 3.12 Runtime Compatibility Check</h4>
+          <p class="verdict" id="python-verdict">Verify Target Build</p>
+          <p id="python-detail">Check the Python version listed for your exact target image or build.</p>
+        </article>
+      </div>
+    </section>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Azure Key Vault Management API Retirement Checker &rarr;</a>
+    <a href="/util/loan-payment-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Loan Payment &amp; Amortization Calculator &rarr;</a>
+    <a href="/util/profit-margin-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Profit Margin &amp; Markup Calculator &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel" aria-labelledby="steps-title">
+    <h2 id="steps-title">Run the preflight in staging</h2>
+    <ol>
+      <li><strong>Confirm the target.</strong> Google’s November 24, 2026 announcements say new Managed Airflow images and builds will omit <code>site-packages/ray/jars/ray_dist.jar</code> starting in December 2026. New Gen 3 Airflow builds and Gen 2 versions will use Python 3.12. Keeping the same Python 3.11.8 image or build triggers neither change. Confirm the target and regional availability before planning a rollout. <a href="https://docs.cloud.google.com/composer/docs/release-notes">November 24 release notes</a> · <a href="https://docs.cloud.google.com/composer/docs/composer-versions">Image and Python version list</a></li>
+      <li><strong>Trace the JAR dependency.</strong> Find where Java or cross-language Ray runs and where the bundled path is checked or opened. For a worker-local runtime, extract <code>ray_dist.jar</code> from the exact <code>ray</code> version installed on the target, stage it in the environment bucket’s <code>data/</code> folder, and configure Ray’s <code>java_jars</code> runtime setting with the accessible JAR path. Verify readability in the task context and smoke-test Java initialization. For a direct read of the bundled path, remove the dependency or point the reader at the staged artifact and test submission again. <a href="https://docs.ray.io/en/latest/ray-overview/installation.html#install-ray-java-with-maven">Ray Java installation and version matching</a> · <a href="https://docs.cloud.google.com/composer/docs/composer-3/cloud-storage">Managed Airflow bucket paths</a></li>
+      <li><strong>Test the target Python runtime.</strong> Compare the target image’s preinstalled packages with your custom PyPI pins and constraints. On the exact staging build, resolve and install the requirements, parse DAGs, check import errors, and run representative tasks. Include compiled dependencies and wheels where applicable. Google’s November 26, 2026 release note announced a console Agentic upgrade check for DAG compatibility. Use its code-inspection findings to select staging tests. <a href="https://docs.cloud.google.com/composer/docs/release-notes">November 26 release notes</a> · <a href="https://docs.cloud.google.com/composer/docs/composer-3/upgrade-environments">Managed Airflow upgrade guidance</a> · <a href="https://docs.cloud.google.com/composer/docs/composer-3/install-python-dependencies">PyPI installation guidance</a></li>
+    </ol>
+  </section>
+
+  <section class="panel" aria-labelledby="examples-title">
+    <h2 id="examples-title">Worked preflight examples</h2>
+    <p>Rows 2–5 assume a move from Python 3.11.8 to a new Python 3.12 image that omits the bundled JAR.</p>
+    <div class="table-scroll" role="region" aria-label="Worked examples and verdicts" tabindex="0">
+      <table class="examples">
+        <thead>
+          <tr><th scope="col">Scenario</th><th scope="col">JAR impact</th><th scope="col">Python check</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Keep the current 3.11.8 build</th><td>Not Affected by JAR Removal</td><td>Existing Runtime Retained</td></tr>
+          <tr><th scope="row">Python-only Ray with zero bundled JAR reads</th><td>Not Affected by JAR Removal</td><td>Required</td></tr>
+          <tr><th scope="row">Remote Java job with zero Airflow-side JAR reads or checks</th><td>Not Affected by JAR Removal</td><td>Required</td></tr>
+          <tr><th scope="row">Remote submission with one required check of the bundled path</th><td>Affected</td><td>Required</td></tr>
+          <tr><th scope="row">Worker starts local Java or cross-language Ray</th><td>Affected</td><td>Required</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>Does keeping the current Python 3.11.8 build trigger either change?</summary>
+      <p>No. Keeping the same build or image retains Python 3.11.8 and does not trigger the announced removal of the bundled Ray JAR.</p>
+    </details>
+    <details>
+      <summary>Does a Python-only Ray DAG need testing on Python 3.12?</summary>
+      <p>Yes. A Python-only Ray DAG with no local JAR dependency is unaffected by JAR removal. Test DAG imports and custom PyPI requirements against the target build's Python 3.12 runtime.</p>
+    </details>
+    <details>
+      <summary>When does remote Ray submission depend on the Airflow worker's JAR?</summary>
+      <p>A remote Java job can use the JAR in its cluster image. If the Airflow-side submission code checks or reads the worker's bundled JAR path, that submission is affected on an image that omits the file.</p>
+    </details>
+    <details>
+      <summary>How do I stage the JAR for worker-local Java or cross-language Ray?</summary>
+      <p>Extract <code>ray_dist.jar</code> from the exact Ray version installed in the target environment. Stage it in the environment bucket's <code>data/</code> folder, point Ray's <code>java_jars</code> runtime setting to the accessible JAR, and run a staging smoke test.</p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="scope-title">
+    <h2 id="scope-title">Scope and safety</h2>
+    <p>This educational engineering checker provides no legal, tax, or accounting advice and no CPA opinion. Use the results to plan tests and follow your organization’s change controls before upgrading production. The checker evaluates selections in your browser and accepts no DAG code, JAR files, or credentials.</p>
+    <div class="links"><a href="https://emfls.github.io/util/url-encoder/">URL encoder and decoder</a></div>
+  </section>
+</main>
+<footer>Managed Airflow upgrade preflight · emfls.github.io</footer>
+
+<script id="checker-script">
+'use strict';
+
+const jarStatusByBuild = {
+  "unknown":   {"unknown":"unknown","python":"clear","remote":"clear","path":"unknown","local":"unknown"},
+  "retain":    {"unknown":"clear","python":"clear","remote":"clear","path":"clear","local":"clear"},
+  "december":  {"unknown":"unknown","python":"clear","remote":"clear","path":"action","local":"action"},
+  "python312": {"unknown":"unknown","python":"clear","remote":"clear","path":"unknown","local":"unknown"},
+  "nojar":     {"unknown":"unknown","python":"clear","remote":"clear","path":"action","local":"action"}
+};
+
+const pythonStatusByBuild = {
+  "unknown": "unknown",
+  "retain": "clear",
+  "december": "action",
+  "python312": "action",
+  "nojar": "unknown"
+};
+
+const jarVerdicts = {
+  action: 'Affected',
+  clear: 'Not Affected by JAR Removal',
+  unknown: 'Insufficient Evidence'
+};
+
+const jarDetailByEvidence = {
+  retain: 'Keeping the same build does not trigger the December removal of the bundled file.',
+  python: 'This workload does not depend on the Airflow image’s bundled JAR.',
+  remote: 'The remote Ray cluster supplies its own JAR. The Airflow worker has no dependency on its bundled copy.',
+  path: 'The target omits the file your DAG checks or reads. Remove or repoint the path dependency and retest submission in staging.',
+  local: 'Stage ray_dist.jar from the exact installed Ray version in the environment bucket’s data/ folder. Configure Ray java_jars and run a worker-local smoke test.',
+  unknown: 'Confirm the target image’s JAR packaging and whether Airflow-side code depends on the bundled file.'
+};
+
+const pythonResults = {
+  action: ['Required', 'On the target Python 3.12 build, test DAG imports, custom PyPI pins and constraints, and representative task runs.'],
+  clear: ['Existing Runtime Retained', 'Keeping the same build retains Python 3.11.8. The December announcement does not switch this build to Python 3.12.'],
+  unknown: ['Verify Target Build', 'Check the Python version listed for your exact target image or build.']
+};
+
+const get = id => document.getElementById(id);
+const form = get('checker-form');
+const build = get('target-build');
+const workload = get('ray-workload');
+
+function renderCard(card, status, verdict, detail) {
+  get(card + '-card').dataset.tone = status;
+  get(card + '-verdict').textContent = verdict;
+  get(card + '-detail').textContent = detail;
+}
+
+function updateResults() {
+  const jarStatus = jarStatusByBuild[build.value][workload.value];
+  const evidence = jarStatus === 'unknown' ? 'unknown' : build.value === 'retain' ? 'retain' : workload.value;
+  renderCard('jar', jarStatus, jarVerdicts[jarStatus], jarDetailByEvidence[evidence]);
+
+  const pythonStatus = pythonStatusByBuild[build.value];
+  renderCard('python', pythonStatus, ...pythonResults[pythonStatus]);
+}
+
+form.addEventListener('submit', event => event.preventDefault());
+form.addEventListener('change', updateResults);
+for (const button of form.querySelectorAll('[data-build]')) {
+  button.addEventListener('click', () => {
+    build.value = button.dataset.build;
+    workload.value = button.dataset.workload;
+    updateResults();
+  });
+}
+updateResults();
+</script>
+</body>
+</html>
