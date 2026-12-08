@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+<link rel="preconnect" href="https://googleads.g.doubleclick.net" crossorigin>
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<title>캠핑·차박 인산철 파워뱅크 용량(Wh) · AC 인버터 손실 반영 실사용 시간 계산기</title>
+<meta name="description" content="캠핑·차박용 파워뱅크로 전기요, 냉장고, 선풍기를 몇 시간 쓸 수 있는지 계산합니다. DC·AC 변환 손실과 인버터 대기전력, BMS 예비율, 저온에서 줄어드는 용량을 반영합니다.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0d1117">
+<link rel="canonical" href="https://emfls.github.io/kor/util/kr-camping-power-station-wh-dc-ac-inverter-loss-runtime-calculator/">
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<meta property="og:type" content="website">
+<meta property="og:title" content="캠핑·차박 인산철 파워뱅크 용량(Wh) · AC 인버터 손실 반영 실사용 시간 계산기">
+<meta property="og:description" content="캠핑·차박용 파워뱅크로 전기요, 냉장고, 선풍기를 몇 시간 쓸 수 있는지 계산합니다. DC·AC 변환 손실과 인버터 대기전력, BMS 예비율, 저온에서 줄어드는 용량을 반영합니다.">
+<meta property="og:url" content="https://emfls.github.io/kor/util/kr-camping-power-station-wh-dc-ac-inverter-loss-runtime-calculator/">
+<meta property="og:site_name" content="emfls">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="캠핑·차박 인산철 파워뱅크 용량(Wh) · AC 인버터 손실 반영 실사용 시간 계산기">
+<meta name="twitter:description" content="캠핑·차박용 파워뱅크로 전기요, 냉장고, 선풍기를 몇 시간 쓸 수 있는지 계산합니다. DC·AC 변환 손실과 인버터 대기전력, BMS 예비율, 저온에서 줄어드는 용량을 반영합니다.">
+<meta name="twitter:url" content="https://emfls.github.io/kor/util/kr-camping-power-station-wh-dc-ac-inverter-loss-runtime-calculator/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "캠핑·차박 인산철 파워뱅크 용량(Wh) · AC 인버터 손실 반영 실사용 시간 계산기",
+      "description": "캠핑·차박용 파워뱅크로 전기요, 냉장고, 선풍기를 몇 시간 쓸 수 있는지 계산합니다. DC·AC 변환 손실과 인버터 대기전력, BMS 예비율, 저온에서 줄어드는 용량을 반영합니다.",
+      "url": "https://emfls.github.io/kor/util/kr-camping-power-station-wh-dc-ac-inverter-loss-runtime-calculator/",
+      "inLanguage": "ko-KR",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "emfls",
+        "url": "https://emfls.github.io/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://emfls.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "한국어 도구",
+          "item": "https://emfls.github.io/kor/util/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "캠핑·차박 파워뱅크 계산기",
+          "item": "https://emfls.github.io/kor/util/kr-camping-power-station-wh-dc-ac-inverter-loss-runtime-calculator/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "500Wh 파워뱅크로 60W 전기요를 얼마나 쓸 수 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "DC 효율 92%, 가동 비율 50%, BMS 예비율 10%, 저온 용량 감소 10%를 넣으면 약 12시간 25분입니다. 전기요가 계속 가열하면 시간이 짧아집니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "인버터 대기전력에도 가동 비율을 곱하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "인버터를 내내 켜 두는 조건이므로 기기가 쉬는 동안에도 대기전력을 더합니다. 45W 냉장고가 60%만 작동하고 AC 효율이 85%, 대기전력이 8W라면 배터리에서 평균 약 39.76W를 끌어옵니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "50%만 가동하는 150W 기기를 120W 포트에 꽂아도 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "150W를 쓰는 순간 포트의 120W 정격을 넘습니다. 가동 비율은 사용 시간을 계산할 때 쓰며, 출력은 기기가 켜졌을 때의 소비전력으로 확인합니다. 냉장고는 시동전력도 확인하세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "영하에서는 용량 감소율을 얼마로 넣어야 하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "예시의 10%는 계산을 위한 가정입니다. 파워뱅크 설명서에서 사용 온도와 저온 방전 용량을 확인하고, 조건에 맞춰 감소율을 바꿔 보세요."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { window.dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-QP5Q67GE5B');
+</script>
+<script>
+if (!['127.0.0.1', 'localhost', ''].includes(location.hostname)) {
+  const adScript = document.createElement('script');
+  adScript.async = true;
+  adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+  adScript.crossOrigin = 'anonymous';
+  document.head.append(adScript);
+}
+</script>
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--surface:#161b22;--field:#0f151e;--border:#30363d;--text:#e6edf3;--muted:#abb6c3;--accent:#79c0ff;--warning:#ffd38c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.65 system-ui,-apple-system,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--accent)}
+.site-header{border-bottom:1px solid var(--border)}
+.header-inner,.shell{width:min(100%,960px);margin-inline:auto;padding-inline:clamp(.75rem,3vw,1.5rem)}
+.header-inner,.header-inner nav,.presets{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem}
+.header-inner{min-height:3.5rem;justify-content:space-between;padding-block:.55rem}
+.brand{font-weight:800;letter-spacing:.05em;text-decoration:none}
+.breadcrumb,.note,.site-footer{color:var(--muted);font-size:.9rem}
+.breadcrumb{margin-top:1.05rem}
+h1{font-size:clamp(1.65rem,4.2vw,2.55rem);line-height:1.22;margin:.65rem 0 .85rem}
+h2{font-size:1.25rem;line-height:1.38;margin:0 0 .75rem}
+p{margin:.65rem 0}
+.panel{min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:clamp(.8rem,3vw,1.45rem);margin-block:1.1rem}
+fieldset{border:0;padding:0;margin:0;min-inline-size:0}
+legend{font-weight:700;margin-bottom:.5rem;padding:0}
+.presets{gap:.55rem;margin-bottom:1.15rem}
+button,input,select{font:inherit;color:inherit;max-width:100%}
+button{min-height:44px;padding:.42rem .7rem;background:#223044;border:1px solid #476282;border-radius:8px;cursor:pointer;text-align:left}
+button:hover{background:#2d415a}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.grid,.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+label{display:block;font-weight:650;margin-bottom:.3rem}
+input,select{width:100%;min-width:0;min-height:44px;border:1px solid #515f70;border-radius:8px;background:var(--field);padding:.45rem .55rem}
+form details{margin-top:1rem}
+details+details{border-top:1px solid var(--border)}
+summary{cursor:pointer;font-weight:700;padding:.55rem 0}
+.cards{grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
+.card{min-width:0;border:1px solid var(--border);border-radius:10px;background:var(--field);padding:.75rem}
+.card dt{color:var(--muted);font-size:.88rem}
+.card dd{margin:0;font-size:clamp(1.25rem,3.4vw,1.8rem);font-weight:800;font-variant-numeric:tabular-nums}
+.card.delta{border-color:#5185b8;color:var(--accent)}
+.status{padding:.65rem .75rem;background:var(--field);border-inline-start:3px solid var(--accent)}
+.status.warn{border-color:var(--warning);color:var(--warning)}
+.ad-wrap{min-width:0;max-width:100%;overflow:hidden;margin-block:1.25rem}
+.adsbygoogle{display:block;max-width:100%!important;overflow:hidden}
+.site-footer{padding:1rem 0 2rem}
+@media(max-width:520px){.grid,.cards{grid-template-columns:minmax(0,1fr)}}
+.grid>*,.cards>*,.header-inner>*,.presets>*{min-width:0}
+.safety{margin-top:1rem;padding:.75rem;border-inline-start:4px solid #f59e0b;background:#2d2112;color:#fde68a;border-radius:8px}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner"><a class="brand" href="/">EMFLS</a><nav aria-label="상단 메뉴"><a href="/kor/util/">계산기</a><a href="/">홈</a></nav></div>
+</header>
+<main class="shell" id="main">
+  <p class="safety" role="alert"><strong>파워뱅크에 침낭·담요를 덮어 밀폐 상태로 방치하거나 빗물·결로가 맺히는 곳, 고온 차량 내부에 보관하지 마세요. 정격 출력을 초과하는 전열기구(전기포트·히터 등) 연결을 피하고 반드시 KC 인증 및 제조사 허용 출력 범위를 지키세요.</strong></p>
+  <nav class="breadcrumb" aria-label="현재 위치"><a href="/">홈</a> › <a href="/kor/util/">한국어 도구</a> › 캠핑·차박 파워뱅크 계산기</nav>
+  <h1>캠핑·차박 인산철 파워뱅크 용량(Wh) · AC 인버터 손실 반영 실사용 시간 계산기</h1>
+  <p>파워뱅크 하나로 전기요를 밤새 쓸 수 있을까요? 리튬인산철(LFP) 등 휴대용 파워뱅크의 표기 용량을 넣고, DC 직결과 AC 인버터 연결에서 각각 얼마나 쓸 수 있는지 비교해 보세요.</p>
+  <div class="ad-wrap" aria-label="Advertisement"><div class="ad-label" style="font-size:11px;color:#94a3b8;letter-spacing:.04em;margin-bottom:4px;text-transform:uppercase;text-align:center;">Advertisement</div><ins class="adsbygoogle" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins></div>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="관련 계산기 바로가기" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #30363d;border-inline-start:4px solid #2563eb;border-radius:12px;background:#161b22;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#e6edf3;margin:0 0 3px;line-height:1.4;">이어서 바로 계산해보기</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#9ba9b8;line-height:1.45;">방금 확인한 결과와 함께 많이 비교하는 관련 계산기입니다.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/kor/util/kr-winter-electric-heater-wattage-progressive-bill-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">겨울 전기히터·온풍기 전기요금 계산기 &rarr;</a>
+    <a href="/kor/util/electricity-bill-progressive-rate-summer-ac-2026/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">여름철 전기요금 누진제·에어컨 계산기 &rarr;</a>
+    <a href="/kor/util/kr-2027-salary-take-home-pension-10pct-4-insurance-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2027 연봉 실수령액 &amp; 4대보험(국민연금 10%) 계산기 &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel" aria-labelledby="input-title">
+    <h2 id="input-title">파워뱅크와 연결 기기</h2>
+    <form id="power-form">
+      <fieldset>
+        <legend>사용 예시</legend>
+        <div class="presets">
+          <button type="button" data-preset="blanket">DC 전기요 · 60W</button>
+          <button type="button" data-preset="fridge">AC 캠핑 냉장고 · 45W</button>
+          <button type="button" data-preset="fan">DC 선풍기 · 15W</button>
+        </div>
+      </fieldset>
+      <div class="grid">
+        <div><label for="capacity">파워뱅크 표기 용량 (Wh)</label><input id="capacity" type="number" inputmode="decimal" min="1" max="100000" step="any" value="500" required></div>
+        <div><label for="port">연결 방식</label><select id="port"><option value="dc">DC 12V 시거잭 직결</option><option value="ac">AC 220V 인버터</option></select></div>
+        <div><label for="output">선택한 포트의 연속 정격 출력 (W)</label><input id="output" type="number" inputmode="decimal" min="0.1" max="100000" step="any" value="120" required></div>
+        <div><label for="power">기기 가동 중 소비전력 (W)</label><input id="power" type="number" inputmode="decimal" min="0.1" max="100000" step="any" value="60" required></div>
+        <div><label for="duty">실제 가동 비율 (듀티비, %)</label><input id="duty" type="number" inputmode="decimal" min="1" max="100" step="any" value="50" required></div>
+        <div><label for="reserve">BMS 보호 예비율 (%)</label><input id="reserve" type="number" inputmode="decimal" min="0" max="99" step="any" value="10" required></div>
+        <div><label for="cold">영하에서 줄어드는 용량 (%)</label><input id="cold" type="number" inputmode="decimal" min="0" max="99" step="any" value="10" required></div>
+        <div><label for="target">목표 사용 시간 (시간)</label><input id="target" type="number" inputmode="decimal" min="0.01" max="720" step="any" value="8" required></div>
+      </div>
+      <p class="note">연결 방식을 바꾸면 해당 포트의 연속 정격 출력을 다시 입력하세요.</p>
+      <p class="note">계속 켜는 선풍기는 100%로 두세요. 전기요나 냉장고가 온도에 따라 쉬었다 켜진다면 50~60%를 예로 넣어 보세요.</p>
+      <p class="note">BMS(배터리 관리 시스템)가 보호를 위해 남겨 두는 몫과 추위로 줄어드는 몫을 차례로 뺍니다. 제조사가 이미 보호 예비분을 뺀 용량을 표기했다면 예비율을 0%로 두세요.</p>
+      <details>
+        <summary>DC·AC 효율과 인버터 대기전력</summary>
+        <div class="grid">
+        <div><label for="dc-efficiency">DC 변환 효율 (%)</label><input id="dc-efficiency" type="number" inputmode="decimal" min="1" max="100" step="any" value="92" required></div>
+        <div><label for="ac-efficiency">AC 변환 효율 (%)</label><input id="ac-efficiency" type="number" inputmode="decimal" min="1" max="100" step="any" value="85" required></div>
+        <div><label for="idle">AC 인버터 대기전력 (W)</label><input id="idle" type="number" inputmode="decimal" min="0" max="10000" step="any" value="8" required></div>
+        </div>
+        <p class="note">DC 효율 90~92%, AC 효율 80~85%, 인버터 대기전력 8W는 계산 예시입니다. 제품 설명서나 측정값에 맞춰 바꾸세요. AC 모드에서는 인버터를 사용 시간 내내 켜 둔다고 봅니다.</p>
+      </details>
+    </form>
+    <noscript><p>계산하려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+  </section>
+
+  <section class="panel" aria-labelledby="result-title" aria-live="polite" aria-atomic="true">
+    <h2 id="result-title">예상 가동 시간과 필요 용량</h2>
+    <p id="input-error" class="status warn" hidden></p>
+    <div id="results" hidden>
+      <dl class="cards">
+        <div class="card delta"><dt>선택한 포트의 예상 사용 시간</dt><dd id="runtime"></dd></div>
+        <div class="card"><dt>목표 시간에 필요한 최소 표기 용량</dt><dd id="minimum"></dd></div>
+        <div class="card"><dt>선택한 포트의 배터리 평균 소모</dt><dd id="draw"></dd></div>
+      </dl>
+      <p class="status" id="output-status"></p>
+      <p id="target-status"></p>
+      <p class="note" id="comparison"></p>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="breakdown-title">
+    <h2 id="breakdown-title">계산 과정</h2>
+    <ol>
+      <li>표기 용량에 보호 예비분을 뺀 비율과 저온에서 남는 용량 비율을 차례로 곱합니다. <strong id="energy-step"></strong></li>
+      <li>기기 소비전력에 가동 비율을 곱한 뒤 변환 효율로 나눕니다. AC에서는 인버터 대기전력을 더합니다. <strong id="draw-step"></strong></li>
+      <li>가용 용량(Wh)을 배터리 평균 소모(W)로 나눕니다. <strong id="runtime-step"></strong></li>
+      <li>평균 소모(W)에 목표 시간(h)을 곱한 뒤 가용 용량 비율로 나눕니다. 최소 표기 용량은 1Wh 단위로 올림합니다. <strong id="minimum-step"></strong></li>
+    </ol>
+    <p class="note">교육용 추정치입니다. 취침 중 전원 유지나 기기 연결 가능 여부는 계산 결과만으로 판단할 수 없습니다. 냉장고의 시동전력, 함께 꽂은 기기의 합산 출력, 포트별 전압·전류 한도, 제조사가 정한 사용 온도를 확인하세요. 기기 자체가 쉬는 동안 쓰는 전력은 이 계산에서 빠집니다.</p>
+  </section>
+
+  <div class="ad-wrap" aria-label="Advertisement"><div class="ad-label" style="font-size:11px;color:#94a3b8;letter-spacing:.04em;margin-bottom:4px;text-transform:uppercase;text-align:center;">Advertisement</div><ins class="adsbygoogle" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins></div>
+  <section class="panel" aria-labelledby="faq-title">
+    <h2 id="faq-title">자주 묻는 질문</h2>
+    <details><summary>500Wh 파워뱅크로 60W 전기요를 얼마나 쓸 수 있나요?</summary><p>DC 효율 92%, 가동 비율 50%, BMS 예비율 10%, 저온 용량 감소 10%를 넣으면 약 12시간 25분입니다. 전기요가 계속 가열하면 시간이 짧아집니다.</p></details>
+    <details><summary>인버터 대기전력에도 가동 비율을 곱하나요?</summary><p>인버터를 내내 켜 두는 조건이므로 기기가 쉬는 동안에도 대기전력을 더합니다. 45W 냉장고가 60%만 작동하고 AC 효율이 85%, 대기전력이 8W라면 배터리에서 평균 약 39.76W를 끌어옵니다.</p></details>
+    <details><summary>50%만 가동하는 150W 기기를 120W 포트에 꽂아도 되나요?</summary><p>150W를 쓰는 순간 포트의 120W 정격을 넘습니다. 가동 비율은 사용 시간을 계산할 때 쓰며, 출력은 기기가 켜졌을 때의 소비전력으로 확인합니다. 냉장고는 시동전력도 확인하세요.</p></details>
+    <details><summary>영하에서는 용량 감소율을 얼마로 넣어야 하나요?</summary><p>예시의 10%는 계산을 위한 가정입니다. 파워뱅크 설명서에서 사용 온도와 저온 방전 용량을 확인하고, 조건에 맞춰 감소율을 바꿔 보세요.</p></details>
+  </section>
+
+  <nav class="panel" aria-labelledby="related-title">
+    <h2 id="related-title">함께 볼 계산기</h2>
+    <ul>
+      <li><a href="/kor/util/kr-winter-electric-heater-wattage-progressive-bill-calculator/">겨울 전기히터·온풍기 전기요금 계산기</a></li>
+      <li><a href="/kor/util/electricity-bill-progressive-rate-summer-ac-2026/">여름철 전기요금 누진제·에어컨 계산기</a></li>
+      <li><a href="/kor/util/">무료 웹 도구·계산기 모음</a></li>
+    </ul>
+  </nav>
+  <footer class="site-footer">© 2026 emfls</footer>
+</main>
+<script>
+'use strict';
+const get = (id) => document.getElementById(id);
+const read = (id) => get(id).valueAsNumber;
+const write = (id, text) => { get(id).textContent = text; };
+const format = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 2 }).format;
+const percent = (id) => read(id) / 100;
+const form = get('power-form');
+const results = get('results');
+const error = get('input-error');
+const stepIds = ['energy-step', 'draw-step', 'runtime-step', 'minimum-step'];
+
+const presets = {
+  blanket: { port: 'dc', output: 120, power: 60, duty: 50, cold: 10, target: 8 },
+  fridge: { port: 'ac', output: 300, power: 45, duty: 60, cold: 0, target: 10 },
+  fan: { port: 'dc', output: 120, power: 15, duty: 100, cold: 0, target: 8 }
+};
+
+function duration(hours) {
+  if (hours * 60 < 1) return '1분 미만';
+  const minutes = Math.round(hours * 60);
+  return format(Math.floor(minutes / 60)) + '시간 ' + minutes % 60 + '분';
+}
+
+function render() {
+  const invalid = [...form.querySelectorAll('input')].find((input) => !input.validity.valid);
+  results.hidden = Boolean(invalid);
+  error.hidden = !invalid;
+  if (invalid) {
+    write('input-error', invalid.labels[0].textContent + ' 입력값을 확인하세요. 허용 범위는 ' + invalid.min + '~' + invalid.max + '입니다.');
+    stepIds.forEach((id) => write(id, ''));
+    return;
+  }
+
+  const capacity = read('capacity');
+  const output = read('output');
+  const power = read('power');
+  const target = read('target');
+  const useAC = get('port').value === 'ac';
+  const idle = read('idle');
+  const availableRatio = (1 - percent('reserve')) * (1 - percent('cold'));
+  const energy = capacity * availableRatio;
+  const runningAverage = power * percent('duty');
+  const dcDraw = runningAverage / percent('dc-efficiency');
+  const acDraw = runningAverage / percent('ac-efficiency') + idle;
+  const draw = useAC ? acDraw : dcDraw;
+  const runtime = energy / draw;
+  const required = draw * target / availableRatio;
+  // Allow for rounding noise at exact whole-Wh boundaries.
+  const minimum = Math.ceil(required - Number.EPSILON * Math.max(1, required) * 8);
+  const overloaded = power > output;
+  const portName = useAC ? 'AC' : 'DC';
+  const comparisonPort = useAC ? 'DC' : 'AC';
+  const comparisonRuntime = energy / (useAC ? dcDraw : acDraw);
+  const drawText = (draw < 0.01 ? '0.01 미만' : format(draw)) + ' W';
+
+  write('runtime', overloaded ? '계산 보류' : duration(runtime));
+  write('minimum', overloaded ? '계산 보류' : format(minimum) + ' Wh');
+  write('draw', drawText);
+  get('output-status').classList.toggle('warn', overloaded);
+  write('output-status', overloaded
+    ? portName + ' 포트 정격 ' + format(output) + ' W를 기기 소비전력 ' + format(power) + ' W가 넘습니다. 이 조건으로 연결하지 마세요.'
+    : '가동 중 소비전력 ' + format(power) + ' W는 입력한 ' + portName + ' 포트 정격 ' + format(output) + ' W 이내입니다. 시동전력은 제품 설명서에서 따로 확인하세요.');
+  write('target-status', overloaded ? '' : (runtime >= target
+    ? '입력한 용량으로 목표 ' + format(target) + '시간을 채울 것으로 추정합니다.'
+    : '목표 ' + format(target) + '시간에는 더 큰 표기 용량이 필요합니다.'));
+  write('comparison', overloaded ? '' : comparisonPort + '로 연결할 수 있는 기기라면 약 ' + duration(comparisonRuntime) +
+    '입니다. 같은 부하를 가정한 값이므로 해당 포트의 정격과 기기 호환 여부를 확인하세요.');
+  write('energy-step', format(capacity) + ' Wh × ' + format(100 - read('reserve')) + '% × ' +
+    format(100 - read('cold')) + '% ≈ ' + format(energy) + ' Wh');
+  write('draw-step', format(power) + ' W × ' + format(read('duty')) + '% ÷ ' +
+    format(read(useAC ? 'ac-efficiency' : 'dc-efficiency')) + '%' +
+    (useAC ? ' + ' + format(idle) + ' W' : '') + ' ≈ ' + drawText);
+  write('runtime-step', overloaded ? '포트 정격 초과로 보류' : '약 ' + duration(runtime));
+  write('minimum-step', overloaded ? '포트 정격 초과로 보류' : '최소 ' + format(minimum) + ' Wh');
+}
+
+form.addEventListener('submit', (event) => event.preventDefault());
+get('port').addEventListener('input', () => { get('output').value = ''; });
+form.addEventListener('input', render);
+form.addEventListener('change', render);
+for (const button of form.querySelectorAll('[data-preset]')) {
+  button.addEventListener('click', () => {
+    const values = {
+      capacity: 500, reserve: 10, 'dc-efficiency': 92, 'ac-efficiency': 85, idle: 8,
+      ...presets[button.dataset.preset]
+    };
+    for (const [id, value] of Object.entries(values)) get(id).value = value;
+    render();
+  });
+}
+render();
+if (!['127.0.0.1', 'localhost', ''].includes(location.hostname)) {
+  for (const unit of document.querySelectorAll('.adsbygoogle')) {
+    if (!unit.dataset.adsbygoogleStatus) (window.adsbygoogle = window.adsbygoogle || []).push({});
+  }
+}
+</script>
+</body>
+</html>

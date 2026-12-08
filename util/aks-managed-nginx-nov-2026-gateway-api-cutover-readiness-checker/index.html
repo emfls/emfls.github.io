@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure AKS NGINX Retirement &amp; Gateway API Readiness Checker</title>
+<meta name="description" content="Check AKS managed NGINX retirement scope, separate Gateway API frontend IP dependencies, TLS and route parity, and parallel validation before DNS cutover.">
+<link rel="canonical" href="https://emfls.github.io/util/aks-managed-nginx-nov-2026-gateway-api-cutover-readiness-checker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Azure AKS NGINX Retirement &amp; Gateway API Readiness Checker">
+<meta property="og:description" content="Check AKS managed NGINX retirement scope, separate Gateway API frontend IP dependencies, TLS and route parity, and parallel validation before DNS cutover.">
+<meta property="og:url" content="https://emfls.github.io/util/aks-managed-nginx-nov-2026-gateway-api-cutover-readiness-checker/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Azure AKS NGINX Retirement &amp; Gateway API Readiness Checker">
+<meta name="twitter:description" content="Check AKS managed NGINX retirement scope, separate Gateway API frontend IP dependencies, TLS and route parity, and parallel validation before DNS cutover.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { window.dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-QP5Q67GE5B');
+</script>
+<script>
+let adsEnabled = false;
+if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+  const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+  const loopback = hostname === 'localhost' || hostname.endsWith('.localhost') ||
+    /^127(?:\.\d{1,3}){3}$/.test(hostname) || hostname === '[::1]' ||
+    /^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+  if (!loopback) {
+    adsEnabled = true;
+    for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+      const hint = document.createElement('link');
+      hint.rel = 'preconnect';
+      hint.href = origin;
+      hint.crossOrigin = '';
+      document.head.append(hint);
+    }
+    const adScript = document.createElement('script');
+    adScript.async = true;
+    adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+    adScript.crossOrigin = 'anonymous';
+    document.head.append(adScript);
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Azure AKS Application-Routing NGINX Retirement: Gateway API Cutover & Frontend IP Readiness Checker",
+  "url": "https://emfls.github.io/util/aks-managed-nginx-nov-2026-gateway-api-cutover-readiness-checker/",
+  "description": "Check AKS managed NGINX retirement scope, separate Gateway API frontend IP dependencies, TLS and route parity, and parallel validation before DNS cutover.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "isAccessibleForFree": true
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "EMFLS",
+      "item": "https://emfls.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tools",
+      "item": "https://emfls.github.io/util/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "AKS Gateway API Readiness Checker",
+      "item": "https://emfls.github.io/util/aks-managed-nginx-nov-2026-gateway-api-cutover-readiness-checker/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "When did upstream ingress-nginx maintenance end?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The Kubernetes community retired ingress-nginx on March 24, 2026. The upstream project stopped producing fixes and security updates. The AKS managed add-on had a separate Microsoft support window."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will workloads automatically stop on December 1, 2026?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. November 30, 2026 is the Azure Advisor retirement date for the managed application-routing NGINX add-on and the cutoff for its Microsoft critical security patch support. It does not switch off running workloads on December 1 or retire every NGINX product."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can the AKS application-routing Gateway reuse the old frontend IP?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The documented migration provisions a separate Azure Load Balancer frontend IP for the Gateway. Do not assume reuse. Verify the new address and plan updates for DNS, pinned origins, allowlists and firewall rules."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What should pass before changing production DNS?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Keep both data planes running and compare them with representative traffic. Verify TLS, redirects, rewrites, headers, route coverage and upstream health. Plan the DNS and upstream changes, monitoring and rollback before shifting traffic."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  .tool-shell, footer { word-break: keep-all; overflow-wrap: anywhere; }
+  .tool-shell [hidden] { display: none; }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .grid > *, .links > *, .actions > *, .tool-nav > *, fieldset, select { min-width: 0; max-width: 100%; }
+  fieldset { margin: 16px 0 0; padding: 12px; border: 1px solid #d9e0ea; border-radius: 10px; }
+  legend { padding-inline: 4px; font-weight: 800; }
+  select { text-overflow: ellipsis; }
+  .note { margin: 6px 0 0; }
+  .notice { margin: 16px 0; border-inline-start: 4px solid #2563eb; background: #eef5ff; padding: 12px; border-radius: 8px; }
+  .result { white-space: normal; }
+  .result h3, .finding h4 { margin: 0 0 6px; }
+  .finding { border-inline-start: 4px solid #64748b; background: #fff; border-radius: 8px; padding: 12px; }
+  .finding p { margin: 4px 0 0; }
+  .finding[data-state="blocked"] { border-color: #b45309; }
+  .finding[data-state="recorded"] { border-color: #15803d; }
+  .findings { gap: 10px; }
+  .steps { padding-inline-start: 1.4rem; }
+  .steps li + li { margin-top: 8px; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 36px auto; text-align: center; }
+  .ad-label { height: 28px; font: 12px/20px system-ui, sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins { width: 100%; height: 250px; }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>Azure AKS Application-Routing NGINX Retirement: Gateway API Cutover &amp; Frontend IP Readiness Checker</h1>
+    <p>Identify which retirement applies to your ingress, then check the frontend IP, routing behavior and validation evidence before changing production DNS.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="dates-title">
+    <h2 id="dates-title">Three facts about the retirement</h2>
+    <ol class="steps">
+      <li><strong>Upstream maintenance ended March 24, 2026.</strong> The Kubernetes community retired its <code>ingress-nginx</code> controller, including the project installed through its Helm chart. Upstream bug fixes and security updates ended. <a href="https://kubernetes.io/blog/2026/04/22/kubernetes-v1-36-release/">Kubernetes v1.36 release announcement</a></li>
+      <li><strong>Azure’s managed add-on cutoff was November 30, 2026.</strong> Azure Advisor lists the NGINX ingress feature of the AKS application-routing add-on on that date. Microsoft’s extended support window covered critical security patches for that managed feature. <a href="https://learn.microsoft.com/en-us/azure/advisor/advisor-how-to-use-service-upgrade-retirement-recommendations#retiring-november-2026">Azure Advisor retirement schedule</a> · <a href="https://blog.aks.azure.com/2025/11/13/ingress-nginx-update">AKS engineering support announcement</a></li>
+      <li><strong>Existing workloads do not automatically shut off on December 1.</strong> Traffic can continue through the existing controller after patch support ends. That traffic says nothing about support or security. The announcements concern the community controller and the named AKS feature. Other NGINX products have their own lifecycles. <a href="https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/">Kubernetes retirement notice</a></li>
+    </ol>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/date-difference/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Date Difference Calculator &rarr;</a>
+    <a href="/util/url-encoder/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">URL Encoder and Decoder &rarr;</a>
+    <a href="/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Azure Key Vault Management API Retirement Checker &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel" aria-labelledby="checker-title">
+    <h2 id="checker-title">Check one ingress controller at a time</h2>
+    <p>Use the controller that actually handles the routes in scope. Check separately for each controller in a mixed cluster. Use Unknown when an answer lacks evidence.</p>
+    <p class="notice"><strong>Plan for a separate frontend IP.</strong> The AKS application-routing Gateway API implementation provisions a separate Azure Load Balancer frontend IP. Do not assume the old IP can be reused, even if it was marked static. <a href="https://learn.microsoft.com/en-us/azure/aks/app-routing-nginx-to-gateway-api-migration#how-the-migration-works">Microsoft migration guide</a></p>
+    <p class="note">The checker uses selections in this browser and does not collect cluster names, hostnames, frontend IPs or kubeconfigs.</p>
+    <noscript><p>Enable JavaScript for instant results. The migration checklist and sources are available below.</p></noscript>
+
+    <form id="checker-form" autocomplete="off">
+      <p id="examples-label"><strong>Load a scenario</strong></p>
+      <div class="actions" role="group" aria-labelledby="examples-label">
+        <button class="secondary" type="button" data-preset="pinned">Managed NGINX with pinned IP</button>
+        <button class="secondary" type="button" data-preset="validated">Managed NGINX with validated Gateway</button>
+        <button class="secondary" type="button" data-preset="helm">Self-managed Helm with unverified routes</button>
+      </div>
+      <fieldset>
+        <legend>Ingress inventory</legend>
+        <label for="controller">Which controller serves these routes?</label>
+        <select id="controller" aria-describedby="controller-help">
+          <option value="unknown">Unknown</option>
+          <option value="managed">AKS managed application-routing NGINX add-on</option>
+          <option value="helm">Self-managed community ingress-nginx (Helm)</option>
+          <option value="other">Other controller</option>
+        </select>
+        <p class="note" id="controller-help">Match the route’s IngressClass to its controller and verify who manages that controller. The managed add-on’s default class is <code>webapprouting.kubernetes.azure.com</code>. Custom classes are possible.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Cutover evidence</legend>
+        <div class="grid">
+        <div id="pinned-field">
+          <label for="pinned">Does anything pin the old frontend IP beyond the primary DNS record you plan to switch?</label>
+          <select id="pinned" aria-describedby="pinned-help">
+            <option value="unknown">Unknown</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+          <p class="note" id="pinned-help">Check secondary DNS records, upstream origins and endpoints, partner allowlists, firewall rules and hardcoded clients. Choose No only after inventorying those references.</p>
+        </div>
+        <div id="ip-plan-field" hidden>
+          <label for="ip-plan">Is the plan for pinned IP dependencies verified?</label>
+          <select id="ip-plan" aria-describedby="ip-plan-help">
+            <option value="unknown">Unknown</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+          <p class="note" id="ip-plan-help">Confirm who will update each reference and when. Test the new Gateway IP through the affected upstream paths where possible.</p>
+        </div>
+        <div id="tls-field">
+          <label for="tls">Does TLS behavior meet the cutover requirements?</label>
+          <select id="tls" aria-describedby="tls-help">
+            <option value="unknown">Unknown</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+          <p class="note" id="tls-help">Verify HTTPS listeners, certificate chain and names, SNI and any separate upstream TLS requirements. Choose Yes if you verified TLS is unnecessary.</p>
+        </div>
+        <div id="redirects-field">
+          <label for="redirects">Do required redirects match?</label>
+          <select id="redirects" aria-describedby="redirects-help">
+            <option value="unknown">Unknown</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+          <p class="note" id="redirects-help">Compare status codes and Location headers, including HTTP-to-HTTPS and path or query behavior. Choose Yes if you verified no redirects are required.</p>
+        </div>
+        <div id="rewrites-field">
+          <label for="rewrites">Do required rewrites match?</label>
+          <select id="rewrites" aria-describedby="rewrites-help">
+            <option value="unknown">Unknown</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+          <p class="note" id="rewrites-help">Check the host and path received by the backend, including path prefixes and unmatched routes. Choose Yes if you verified no rewrites are required.</p>
+        </div>
+        <div id="headers-field">
+          <label for="headers">Do required header rules match?</label>
+          <select id="headers" aria-describedby="headers-help">
+            <option value="unknown">Unknown</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+          <p class="note" id="headers-help">Verify request and response header changes, match rules and forwarded headers where used. Choose Yes if you verified no header rules are required.</p>
+        </div>
+        <div id="parallel-field">
+          <label for="parallel">Did both frontends pass side-by-side validation before DNS cutover?</label>
+          <select id="parallel" aria-describedby="parallel-help">
+            <option value="unknown">Unknown</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+          <p class="note" id="parallel-help">Compare both paths with production DNS unchanged. Cover representative routes, upstream health and sustained traffic. A successful startup probe alone is insufficient.</p>
+        </div>
+        </div>
+      </fieldset>
+    </form>
+
+    <section class="result" aria-labelledby="result-title" hidden id="results">
+      <h3 id="result-title">Readiness results</h3>
+      <p id="status" role="status"></p>
+      <div id="findings" class="grid findings"></div>
+    </section>
+  </section>
+
+  <section class="panel" aria-labelledby="steps-title">
+    <h2 id="steps-title">Cutover checklist</h2>
+    <ol class="steps">
+      <li><strong>Inventory current traffic.</strong> Identify the owner of each IngressClass, list routes, and record the old frontend IP and its consumers in your internal change record. Include DNS, Azure Front Door origins, Traffic Manager endpoints, allowlists and firewalls.</li>
+      <li><strong>Bring up the replacement alongside NGINX.</strong> For AKS application routing, verify the new <code>Gateway</code> is programmed, the <code>HTTPRoute</code> resources are accepted with resolved references, and the Gateway reports an address. Prepare changes for pins and allowlists before directing clients to the new address.</li>
+      <li><strong>Translate and compare behavior.</strong> Validate listener certificates and hostnames, redirect codes and destinations, backend paths after rewrites, and request and response header rules. Review support for controller-specific annotations and features.</li>
+      <li><strong>Test both IPs with production DNS unchanged.</strong> Use direct probes that preserve the intended hostname and HTTPS SNI, such as <code>curl --resolve</code>. Test representative clients, authentication and upstream health, plus route coverage under sustained traffic. Record expected results, errors and latency.</li>
+      <li><strong>Shift, observe and retain a rollback path.</strong> Lower DNS TTL in advance and allow the previous TTL to age out where practical. Coordinate DNS and upstream reference changes. Watch health, latency, errors and old-path traffic. Keep the old path available until the rollback window closes. If rolling back, restore affected upstream references as well as DNS. Retire the old path only after stability and traffic drain are confirmed.</li>
+    </ol>
+    <p><a href="https://learn.microsoft.com/en-us/azure/aks/app-routing-nginx-to-gateway-api-migration">Microsoft’s step-by-step migration guide</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="worked-title">
+    <h2 id="worked-title">Worked scenarios</h2>
+    <ul class="steps">
+      <li><strong>Managed NGINX with a pinned IP.</strong> A secondary DNS record, a Front Door origin and a partner firewall reference the old frontend. With no verified update plan and no parallel validation, an example with three parity checks passed and rewrites unknown reports <strong>3 of 6 verified, 2 blockers and 1 unknown</strong>. A DNS-only flip leaves the origin and firewall dependencies unresolved.</li>
+      <li><strong>Managed NGINX with a validated Gateway.</strong> The team found no pins beyond the primary DNS record they plan to switch. With all four parity checks and parallel validation recorded, the preset shows <strong>6 of 6 verified</strong>. If a DNS TTL drops from 3,600 to 60 seconds, a resolver that just cached the old answer may still keep it for about an hour. The lower TTL does not bound every client’s drain time.</li>
+      <li><strong>Self-managed Helm ingress-nginx.</strong> A team confirms there are no old-IP pins and verifies TLS and redirects, but has no rewrite or header evidence and has not tested in parallel. The preset shows <strong>3 of 6 verified, 1 blocker and 2 unknowns</strong>. The applicable project maintenance cutoff was March 2026.</li>
+    </ul>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>When did upstream ingress-nginx maintenance end?</summary>
+      <p>The Kubernetes community retired ingress-nginx on March 24, 2026. The upstream project stopped producing fixes and security updates. The AKS managed add-on had a separate Microsoft support window.</p>
+    </details>
+    <details>
+      <summary>Will workloads automatically stop on December 1, 2026?</summary>
+      <p>No. November 30, 2026 is the Azure Advisor retirement date for the managed application-routing NGINX add-on and the cutoff for its Microsoft critical security patch support. It does not switch off running workloads on December 1 or retire every NGINX product.</p>
+    </details>
+    <details>
+      <summary>Can the AKS application-routing Gateway reuse the old frontend IP?</summary>
+      <p>The documented migration provisions a separate Azure Load Balancer frontend IP for the Gateway. Do not assume reuse. Verify the new address and plan updates for DNS, pinned origins, allowlists and firewall rules.</p>
+    </details>
+    <details>
+      <summary>What should pass before changing production DNS?</summary>
+      <p>Keep both data planes running and compare them with representative traffic. Verify TLS, redirects, rewrites, headers, route coverage and upstream health. Plan the DNS and upstream changes, monitoring and rollback before shifting traffic.</p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="related-title">
+    <h2 id="related-title">Related EMFLS tools</h2>
+    <div class="links">
+      <a href="/util/">EMFLS Utilities</a>
+      <a href="/util/date-difference/">Date Difference Calculator</a>
+      <a href="/util/url-encoder/">URL Encoder and Decoder</a>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="disclaimer-title">
+    <h2 id="disclaimer-title">Use and limits</h2>
+    <p>This educational engineering checklist summarizes self-reported evidence. It provides no production change authorization, availability guarantee, legal advice or CPA services. Azure’s dates are product support milestones. Verify scope in Azure Advisor and use your organization’s change, monitoring and rollback procedures. Even with all checks recorded, a cutover can interrupt traffic.</p>
+  </section>
+</main>
+<footer>AKS Gateway API readiness · emfls.github.io</footer>
+<script id="checker-script">
+(() => {
+  'use strict';
+
+  const get = id => document.getElementById(id);
+  const controllerScopes = {
+    managed: 'Azure Advisor lists November 30, 2026 for the managed add-on. The cutoff ends Microsoft’s critical security patch support for this feature.',
+    helm: 'Upstream ingress-nginx maintenance ended in March 2026. The Azure managed add-on’s patch extension did not cover self-managed Helm deployments.',
+    other: 'The selected controller is outside these two retirement cases. Verify the controller’s own lifecycle and implementation-specific migration guidance.',
+    unknown: 'Confirm the IngressClass and the controller owner before assigning a retirement date or assessing readiness.'
+  };
+
+  const gates = [
+    ['tls', 'TLS', 'Check listener and upstream TLS requirements, then verify the certificate chain, SNI and hostname matches.'],
+    ['redirects', 'Redirects', 'Compare required status codes, destinations and path or query behavior.'],
+    ['rewrites', 'Rewrites', 'Compare the backend host and path across representative route matches.'],
+    ['headers', 'Headers', 'Compare request and response header behavior and any header-based routing.'],
+    ['parallel', 'Parallel validation', 'Probe both frontends with DNS unchanged. Include representative client traffic, upstream health, error rates and latency.']
+  ];
+
+  const presets = {
+    pinned: { controller: 'managed', pinned: 'yes', 'ip-plan': 'no', tls: 'yes', redirects: 'yes', headers: 'yes', parallel: 'no' },
+    validated: { controller: 'managed', pinned: 'no', tls: 'yes', redirects: 'yes', rewrites: 'yes', headers: 'yes', parallel: 'yes' },
+    helm: { controller: 'helm', pinned: 'no', tls: 'yes', redirects: 'yes', parallel: 'no' }
+  };
+
+  const stateByAnswer = { yes: 'recorded', no: 'blocked', unknown: 'unknown' };
+  const stateLabel = { recorded: 'Verified by you', blocked: 'Blocker', unknown: 'Unknown' };
+  const form = get('checker-form');
+
+  function card(title, message, state) {
+    const article = document.createElement('article');
+    article.className = 'finding';
+    const heading = document.createElement('h4');
+    heading.textContent = title;
+    article.append(heading);
+    if (state) {
+      article.dataset.state = state;
+      const label = document.createElement('p');
+      const emphasis = document.createElement('strong');
+      emphasis.textContent = stateLabel[state];
+      label.append(emphasis);
+      article.append(label);
+    }
+    const detail = document.createElement('p');
+    detail.textContent = message;
+    article.append(detail);
+    return article;
+  }
+
+  function frontendGate(pinned) {
+    if (pinned === 'no') {
+      return ['recorded', 'Your inventory found no additional old-IP pins. Include the new address in the primary DNS cutover plan.'];
+    }
+    if (pinned === 'yes') {
+      return [
+        stateByAnswer[get('ip-plan').value],
+        'Verify an owner and tested update plan for every old-IP dependency. Coordinate pinned references and the DNS change while both paths are available.'
+      ];
+    }
+    return ['unknown', 'Inventory DNS records, origins, allowlists, firewall rules and hardcoded clients before assuming the old IP can be removed.'];
+  }
+
+  function render() {
+    const controller = get('controller').value;
+    const pinned = get('pinned').value;
+    const planVisible = pinned === 'yes';
+    get('ip-plan-field').hidden = !planVisible;
+    if (!planVisible) get('ip-plan').value = 'unknown';
+
+    const cards = [card('Retirement scope', controllerScopes[controller])];
+    const status = get('status');
+    if (controller === 'other') {
+      status.textContent = 'Outside the scope of this AKS and community ingress-nginx readiness result.';
+    } else {
+      const [frontendState, frontendDetail] = frontendGate(pinned);
+      const outcomes = [frontendState];
+      cards.push(card('Frontend IP dependencies', frontendDetail, frontendState));
+      for (const [id, title, action] of gates) {
+        const state = stateByAnswer[get(id).value];
+        outcomes.push(state);
+        cards.push(card(title, state === 'recorded' ? 'Required behavior or validation recorded.' : action, state));
+      }
+      const verified = outcomes.filter(state => state === 'recorded').length;
+      const blockers = outcomes.filter(state => state === 'blocked').length;
+      const unknowns = outcomes.length - verified - blockers;
+      const count = verified + ' of ' + outcomes.length + ' verified · ' + blockers + ' blocked · ' + unknowns + ' unknown.';
+      let summary = 'Evidence recorded for change review.';
+      if (blockers) summary = 'Hold DNS cutover. Resolve the blockers.';
+      else if (unknowns) summary = 'Hold DNS cutover. Verify the missing evidence.';
+      if (controller === 'unknown') summary = 'Confirm the controller before assessing cutover readiness.';
+      if (controller === 'helm') summary += ' Verify the chosen Gateway implementation’s requirements.';
+      status.textContent = summary + ' ' + count;
+    }
+    get('findings').replaceChildren(...cards);
+    get('results').hidden = false;
+  }
+
+  form.addEventListener('submit', event => event.preventDefault());
+  form.addEventListener('change', render);
+  for (const button of form.querySelectorAll('[data-preset]')) {
+    button.addEventListener('click', () => {
+      form.reset();
+      for (const [id, value] of Object.entries(presets[button.dataset.preset])) get(id).value = value;
+      render();
+    });
+  }
+  render();
+})();
+</script>
+</body>
+</html>
