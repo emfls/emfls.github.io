@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRC §139 Disaster Relief Tax-Free Checker (2026)</title>
+<meta name="description" content="Check whether employer disaster aid qualifies under IRC §139, compare income & FICA tax savings vs a taxable bonus.">
+<link rel="canonical" href="https://emfls.github.io/util/us-irc-section-139-qualified-disaster-relief-payment-tax-free-checker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="IRC Section 139 Disaster Relief Payment Checker">
+<meta property="og:description" content="Check whether employer disaster aid qualifies under IRC §139, compare income & FICA tax savings vs a taxable bonus.">
+<meta property="og:url" content="https://emfls.github.io/util/us-irc-section-139-qualified-disaster-relief-payment-tax-free-checker/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="IRC Section 139 Disaster Relief Payment Checker">
+<meta name="twitter:description" content="Check whether employer disaster aid qualifies under IRC §139, compare income & FICA tax savings vs a taxable bonus.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { window.dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-QP5Q67GE5B');
+</script>
+<script>
+const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+const adsEnabled = Boolean(hostname) && hostname !== 'localhost' && !hostname.endsWith('.localhost') &&
+  !/^127(?:\.\d{1,3}){3}$/.test(hostname) && hostname !== '[::1]' &&
+  !/^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+if (adsEnabled) {
+  for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+    const hint = document.createElement('link');
+    hint.rel = 'preconnect';
+    hint.href = origin;
+    hint.crossOrigin = '';
+    document.head.append(hint);
+  }
+  const adScript = document.createElement('script');
+  adScript.async = true;
+  adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+  adScript.crossOrigin = 'anonymous';
+  document.head.append(adScript);
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "IRC Section 139 Qualified Disaster Relief Payment Checker: Tax-Free Expense vs Taxable Wage Replacement",
+  "url": "https://emfls.github.io/util/us-irc-section-139-qualified-disaster-relief-payment-tax-free-checker/",
+  "description": "Check whether employer disaster aid qualifies under IRC §139. Estimate employee federal income tax, employee and employer FICA, and an equal-net taxable bonus.",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "EMFLS",
+      "item": "https://emfls.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tools",
+      "item": "https://emfls.github.io/util/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "IRC Section 139 Disaster Relief Payment Checker",
+      "item": "https://emfls.github.io/util/us-irc-section-139-qualified-disaster-relief-payment-tax-free-checker/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can my employer replace missed wages or cash out PTO tax-free under §139?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Employer wage or lost-income replacement and ordinary PTO cash-outs are compensation. Process them as taxable Form W-2 wages under the applicable payroll rules, even when a qualified disaster caused the work interruption."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if insurance or FEMA covered part of the expense?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Subtract insurance, FEMA assistance and other reimbursements that cover the same expense. For example, $8,000 of eligible repairs with $5,000 of overlapping aid leaves up to $3,000 eligible for §139 if the other requirements are met."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does qualified relief go on Form W-2 or Form 1099?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Omit the qualifying employer payment from Forms W-2 and 1099. The eligible amount is fully excluded from federal gross income, federal income tax withholding, FICA and FUTA. Report any taxable wage portion on Form W-2."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can the employer deduct the payment, and does the employee need every receipt?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The employer can generally deduct the full qualifying payment as an ordinary and necessary business expense under §162, subject to applicable deduction rules. In Rev. Rul. 2003-12, the IRS accepted an employer program that reasonably matched payments to eligible unreimbursed expenses without requiring proof of each actual expense. Keep records that support the estimate and approval."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { word-break: keep-all; overflow-wrap: anywhere; }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .tool-shell [hidden] { display: none; }
+  .hero, .panel, fieldset, .grid > *, .actions > *, .links > *, .tool-nav > * { min-width: 0; }
+  input, select { min-width: 0; max-width: 100%; }
+  fieldset { margin: 18px 0; padding: 12px; border: 1px solid #d9e0ea; border-radius: 10px; }
+  legend { max-width: 100%; color: #173f8a; font-weight: 800; padding-inline: 4px; }
+  ol { padding-inline-start: 1.35rem; }
+  li + li { margin-top: 8px; }
+  .check { display: flex; align-items: baseline; gap: 8px; margin: 6px 0 0; }
+  .check input { flex: 0 0 auto; width: auto; }
+  .check span { min-width: 0; }
+  .result { white-space: normal; }
+  .result h3 { margin: 0; }
+  .result h4 { margin: 14px 0 6px; }
+  .cards { margin-top: 12px; }
+  .stat { margin: 0; background: #fff; border: 1px solid #d9e0ea; border-radius: 9px; padding: 10px 12px; }
+  .stat dt { font-size: .93rem; font-weight: 700; }
+  .stat dd { margin: 4px 0 0; color: #173f8a; font-size: clamp(1.25rem, 4vw, 1.65rem); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 36px auto; text-align: center; overflow: hidden; }
+  .ad-label { height: 28px; font: 12px/20px system-ui,sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins { width: 100%; max-width: 100%; height: 250px; }
+  @media (max-width: 650px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .actions > * { flex-basis: 100%; }
+  }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>IRC Section 139 Qualified Disaster Relief Payment Checker: Tax-Free Expense vs Taxable Wage Replacement</h1>
+    <p>Estimate the federal tax treatment of employer disaster assistance and compare qualifying relief with the taxable bonus needed to deliver the same take-home amount. Uses 2026 federal payroll rates.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="checker-title">
+    <h2 id="checker-title">Check a proposed employer payment</h2>
+    <p class="note" id="scope-note">Educational estimate for U.S. employees and payroll teams. This tool provides neither CPA nor legal advice. Verify eligibility, withholding, reporting and state treatment with a qualified tax or payroll professional before paying or filing.</p>
+    <noscript><p>Enable JavaScript to use the calculator. The worked examples and federal rules are below.</p></noscript>
+    <form id="checker-form" aria-describedby="scope-note" autocomplete="off" novalidate>
+      <p id="examples-label"><strong>Load a worked example</strong></p>
+      <div class="actions" role="group" aria-labelledby="examples-label">
+        <button class="secondary" type="button" data-preset="housing">Temporary housing</button>
+        <button class="secondary" type="button" data-preset="repair">Repairs with insurance</button>
+        <button class="secondary" type="button" data-preset="wages">Lost wages</button>
+      </div>
+      <fieldset>
+        <legend>Disaster and payment</legend>
+        <div class="grid">
+          <div>
+            <label for="event">§139 disaster status</label>
+            <select id="event">
+              <option value="unknown">Unverified</option>
+              <option value="stafford">Verified federal Stafford Act declaration</option>
+              <option value="other">Other documented §139(c)(1) or (3) event</option>
+              <option value="none">No qualifying disaster</option>
+            </select>
+          </div>
+          <div>
+            <label for="purpose">Payment purpose</label>
+            <select id="purpose">
+              <option value="">Select a purpose</option>
+              <option value="living">Reasonable personal, family, living or funeral expenses</option>
+              <option value="repair">Necessary personal residence repairs or contents</option>
+              <option value="wages">Wage or lost-income replacement</option>
+              <option value="pto">Ordinary PTO cash-out</option>
+              <option value="luxury">Luxury, nonessential or unrelated items</option>
+            </select>
+          </div>
+          <div>
+            <label for="payment">Proposed employer payment ($)</label>
+            <input id="payment" type="number" inputmode="decimal" min="0.01" max="1000000" step="0.01" required>
+          </div>
+          <div data-expense>
+            <label for="expense">Eligible disaster-related expenses ($)</label>
+            <input id="expense" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" required disabled>
+          </div>
+          <div data-expense>
+            <label for="coverage">Insurance, FEMA or other aid for the same expenses ($)</label>
+            <input id="coverage" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" value="0" required disabled>
+          </div>
+          <label class="check full" data-expense for="pending">
+            <input id="pending" type="checkbox" disabled>
+            <span>Same-expense reimbursement is pending or uncertain</span>
+          </label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>2026 payroll assumptions</legend>
+        <p class="note" id="payroll-note">Use wage totals from this employer immediately before the proposed payment. Enter a flat federal rate for the comparison, such as 22% when the optional supplemental withholding method applies. Actual withholding can use the aggregate method or require 37% on cumulative supplemental wages above $1 million. Withholding can differ from final income tax. Enter dollar amounts up to $1,000,000 and year-to-date wages up to $10,000,000.</p>
+        <div class="grid">
+          <div>
+            <label for="rate">Federal income tax rate used for estimate (%)</label>
+            <input id="rate" type="number" inputmode="decimal" min="0" max="50" step="0.01" value="22" required aria-describedby="payroll-note">
+          </div>
+          <div>
+            <label for="social-ytd">YTD Social Security wages ($)</label>
+            <input id="social-ytd" type="number" inputmode="decimal" min="0" max="10000000" step="0.01" value="0" required>
+          </div>
+          <div>
+            <label for="medicare-ytd">YTD Medicare wages ($)</label>
+            <input id="medicare-ytd" type="number" inputmode="decimal" min="0" max="10000000" step="0.01" value="0" required>
+          </div>
+        </div>
+      </fieldset>
+      <div class="actions">
+        <button type="submit">Calculate</button>
+        <button class="secondary" type="reset">Reset</button>
+      </div>
+    </form>
+    <p id="status" class="note" role="status"></p>
+    <section class="result" id="results" aria-labelledby="verdict" hidden>
+      <h3 id="verdict"></h3>
+      <dl class="grid cards">
+        <div class="stat"><dt>Potential §139 exclusion</dt><dd id="qualified"></dd></div>
+        <div class="stat"><dt>Taxable pay if paid as compensation</dt><dd id="taxable"></dd></div>
+        <div class="stat" data-comparison><dt>Equal-net taxable bonus to replace the relief</dt><dd id="gross-bonus"></dd></div>
+        <div class="stat" data-comparison><dt>Employee federal income tax avoided</dt><dd id="income-saved"></dd></div>
+        <div class="stat" data-comparison><dt>Employee FICA avoided</dt><dd id="employee-saved"></dd></div>
+        <div class="stat" data-comparison><dt>Employer FICA avoided</dt><dd id="employer-saved"></dd></div>
+      </dl>
+      <h4>How the estimate works</h4>
+      <ol id="steps"></ol>
+    </section>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/us-tax-finance-calculators-2026/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">U.S. tax and finance calculators &rarr;</a>
+    <a href="/util/us-year-end-bonus-tax-withholding-22-percent-vs-37-percent-aggregate-refund-2026-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Year-end bonus withholding calculator &rarr;</a>
+    <a href="/util/us-section-127-employer-student-loan-repayment-5250-obbba-permanent-2026-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Section 127 employer student loan repayment calculator &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel" aria-labelledby="rules-title">
+    <h2 id="rules-title">Federal eligibility and payroll treatment</h2>
+    <ol>
+      <li><strong>Verify the event.</strong> For the usual employer program, confirm the federal Stafford Act declaration and that the employee’s expenses resulted from that event. Section 139(c)(1) and (3) also cover specified terroristic or military actions and events the Treasury Secretary determines are catastrophic. The separate §139(c)(4) route applies to government general-welfare payments under §139(b)(4). <a href="https://uscode.house.gov/us/usc/119-136/t26/s139/">26 U.S.C. §139(b)–(c)</a> · <a href="https://www.fema.gov/disaster/declarations">FEMA disaster declarations</a></li>
+      <li><strong>Identify the expense and subtract other coverage.</strong> Section 139(b)(1)–(2) covers reasonable and necessary disaster-related personal, family, living or funeral costs, such as evacuation lodging, and repair or rehabilitation of a personal residence or repair or replacement of its contents. Primary-home repairs are a common example. Exclude amounts covering the same costs already paid by insurance, FEMA, or other assistance. <a href="https://www.irs.gov/pub/irs-drop/rr-03-12.pdf">IRS Rev. Rul. 2003-12, Situation 3</a></li>
+      <li><strong>Apply the federal treatment to each portion.</strong> The qualifying amount is 100% excluded from employee federal gross income and exempt from federal income tax withholding, employer and employee FICA, and employer FUTA. Omit qualified employer relief from Forms W-2 and 1099. Wage replacement and ordinary PTO cash-outs are taxable W-2 wages. Amounts reimbursing already covered costs or paying for luxury or nonessential items fail §139 and are generally taxable W-2 wages when paid as employee compensation. <a href="https://uscode.house.gov/us/usc/119-136/t26/s139/">26 U.S.C. §139(a), (b), (d)</a> · <a href="https://www.irs.gov/pub/irs-drop/rr-03-12.pdf">Rev. Rul. 2003-12 reporting holding</a> · <a href="https://www.irs.gov/irb/2021-11_IRB">IRS Notice 2021-20, Q59</a></li>
+    </ol>
+    <p>The employer can generally deduct the full qualifying payment when it is an ordinary and necessary business expense under §162, subject to applicable deduction rules. Under §139(h), the employee cannot claim a deduction or credit for the same expenditure to the extent covered by excluded relief. <a href="https://uscode.house.gov/us/usc/119-124/t26/s162/">26 U.S.C. §162(a)</a> · <a href="https://www.govinfo.gov/content/pkg/CFR-2024-title26-vol3/xhtml/CFR-2024-title26-vol3-sec1-162-10.html">26 CFR §1.162-10</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="checklist-title">
+    <h2 id="checklist-title">Five-point employer documentation checklist</h2>
+    <ol>
+      <li><strong>Record the event.</strong> Retain the declaration number or other federal authority, incident dates, affected area and employee’s connection to the disaster.</li>
+      <li><strong>Define the program.</strong> Write down eligible expense categories, limits or estimation methods, and who can approve payments.</li>
+      <li><strong>Document the loss and overlap.</strong> Obtain an employee statement covering the expense, disaster connection and duplicate reimbursements. Retain estimates, receipts where available and the basis for the approved amount.</li>
+      <li><strong>Review and code the payment.</strong> Record the approver, date, recipient and amount. Use separate relief and wage codes for qualifying aid and taxable pay, then reconcile disbursements and tax reporting.</li>
+      <li><strong>Reconcile later reimbursements.</strong> Establish a process to update the record when insurance or grant proceeds arrive and have payroll or tax staff review any corrections.</li>
+    </ol>
+    <p class="note">These are recordkeeping practices. The IRS ruling accepted an employer program with reasonable estimates of eligible unreimbursed costs and no requirement for proof of every actual expense. <a href="https://www.irs.gov/pub/irs-drop/rr-03-12.pdf">Rev. Rul. 2003-12</a> · <a href="https://www.irs.gov/pub/irs-news/ir02-141.pdf">IRS release IR-2002-141</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="math-title">
+    <h2 id="math-title">2026 gross-up method and worked examples</h2>
+    <p>The model applies Social Security at 6.2% each for employee and employer on covered wages up to $184,500, and regular Medicare at 1.45% each on all covered wages. It applies the employee-only 0.9% Additional Medicare withholding to this employer’s Medicare wages above $200,000. Final Additional Medicare Tax can differ based on filing status and other earnings. For mixed payments, taxable pay is applied first in both scenarios. The gross-up then solves for extra gross pay minus estimated federal income tax and employee FICA equal to the eligible relief. The employer cost comparison adds employer FICA. It excludes FUTA on the taxable alternative, state and local taxes, other deductions and employer income tax effects. Estimates use unrounded amounts, so displayed components can differ by a cent. <a href="https://www.irs.gov/publications/p15">IRS Publication 15 (2026), §§7 and 9</a> · <a href="https://www.ecfr.gov/current/title-26/section-31.3402(g)-1">26 CFR §31.3402(g)-1, supplemental wages</a></p>
+    <ol>
+      <li><strong>Temporary housing.</strong> $4,000 of qualifying, unreimbursed lodging yields $4,000 of excluded relief. At a 22% federal rate and below both payroll thresholds, $4,000 ÷ (1 − 0.22 − 0.0765) gives a $5,685.86 gross bonus. The bonus would carry $1,250.89 in employee federal income tax and $434.97 in FICA for each side. The employer’s estimated cost is $6,120.82 with the bonus versus $4,000 with relief.</li>
+      <li><strong>Repairs with insurance.</strong> A proposed $5,000 employer payment for $8,000 of qualifying repairs with $5,000 of overlapping aid leaves up to $3,000 excluded. The remaining $2,000 is outside §139 and modeled as taxable pay if disbursed as compensation. This preset crosses the 2026 Social Security wage base on the equal-net bonus.</li>
+      <li><strong>Lost wages.</strong> A $2,500 payment to replace missed shifts remains $2,500 in taxable W-2 wages even after a federal declaration. At a 22% federal rate and below both thresholds, estimated employee federal tax is $550.00 and each side’s FICA is $191.25.</li>
+    </ol>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>Can my employer replace missed wages or cash out PTO tax-free under §139?</summary>
+      <p>No. Employer wage or lost-income replacement and ordinary PTO cash-outs are compensation. Process them as taxable Form W-2 wages under the applicable payroll rules, even when a qualified disaster caused the work interruption.</p>
+    </details>
+    <details>
+      <summary>What if insurance or FEMA covered part of the expense?</summary>
+      <p>Subtract insurance, FEMA assistance and other reimbursements that cover the same expense. For example, $8,000 of eligible repairs with $5,000 of overlapping aid leaves up to $3,000 eligible for §139 if the other requirements are met.</p>
+    </details>
+    <details>
+      <summary>Does qualified relief go on Form W-2 or Form 1099?</summary>
+      <p>Omit the qualifying employer payment from Forms W-2 and 1099. The eligible amount is fully excluded from federal gross income, federal income tax withholding, FICA and FUTA. Report any taxable wage portion on Form W-2.</p>
+    </details>
+    <details>
+      <summary>Can the employer deduct the payment, and does the employee need every receipt?</summary>
+      <p>The employer can generally deduct the full qualifying payment as an ordinary and necessary business expense under §162, subject to applicable deduction rules. In Rev. Rul. 2003-12, the IRS accepted an employer program that reasonably matched payments to eligible unreimbursed expenses without requiring proof of each actual expense. Keep records that support the estimate and approval.</p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="related-title">
+    <h2 id="related-title">Related tools</h2>
+    <div class="links">
+      <a href="/util/us-tax-finance-calculators-2026/">U.S. tax and finance calculators</a>
+      <a href="/util/us-year-end-bonus-tax-withholding-22-percent-vs-37-percent-aggregate-refund-2026-calculator/">Year-end bonus withholding calculator</a>
+      <a href="/util/us-section-127-employer-student-loan-repayment-5250-obbba-permanent-2026-calculator/">Section 127 employer student loan repayment calculator</a>
+    </div>
+  </section>
+</main>
+<footer>Federal payroll estimate · emfls.github.io</footer>
+<script id="checker-script">
+(() => {
+  'use strict';
+
+  const get = id => document.getElementById(id);
+  const form = get('checker-form');
+  const results = get('results');
+  const status = get('status');
+  const comparisonCards = results.querySelectorAll('[data-comparison]');
+  const expenseFields = form.querySelectorAll('[data-expense]');
+  const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const money = value => currency.format(value);
+  const ratePercent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 2 });
+  const socialSecurityBase = 184500;
+  const additionalMedicareThreshold = 200000;
+  const socialSecurityRate = 0.062;
+  const medicareRate = 0.0145;
+  const additionalMedicareRate = 0.009;
+
+  const presets = {
+    housing: { event: 'stafford', purpose: 'living', payment: 4000, expense: 4000, coverage: 0, wages: 60000 },
+    repair: { event: 'stafford', purpose: 'repair', payment: 5000, expense: 8000, coverage: 5000, wages: 180000 },
+    wages: { event: 'stafford', purpose: 'wages', payment: 2500, expense: '', coverage: 0, wages: 60000 }
+  };
+
+  function payroll(gross, rate, socialYtd, medicareYtd) {
+    const socialWages = Math.min(gross, Math.max(0, socialSecurityBase - socialYtd));
+    const additionalWages = Math.max(0, gross - Math.max(0, additionalMedicareThreshold - medicareYtd));
+    const employerFica = socialWages * socialSecurityRate + gross * medicareRate;
+    return {
+      income: gross * rate,
+      employeeFica: employerFica + additionalWages * additionalMedicareRate,
+      employerFica,
+      socialWages,
+      additionalWages
+    };
+  }
+
+  function equalNetBonus(target, rate, socialYtd, medicareYtd) {
+    // The maximum modeled tax rate bounds the gross-up even across both payroll thresholds.
+    let lower = target;
+    let upper = target / (1 - rate - socialSecurityRate - medicareRate - additionalMedicareRate);
+    for (let i = 0; i < 48; i++) {
+      const gross = (lower + upper) / 2;
+      const taxes = payroll(gross, rate, socialYtd, medicareYtd);
+      if (gross - taxes.income - taxes.employeeFica < target) lower = gross;
+      else upper = gross;
+    }
+    return upper;
+  }
+
+  function calculate() {
+    const purpose = get('purpose').value;
+    const expensePayment = purpose === 'living' || purpose === 'repair';
+    for (const field of expenseFields) {
+      field.hidden = !expensePayment;
+      field.querySelector('input').disabled = !expensePayment;
+    }
+    results.hidden = true;
+    if (!purpose) {
+      status.textContent = 'Choose a payment purpose or load a worked example.';
+      return;
+    }
+
+    const invalid = Array.from(form.elements).find(field => field.willValidate && !field.validity.valid);
+    if (invalid) {
+      status.textContent = 'Check ' + invalid.labels[0].textContent.toLowerCase() + '. ' + invalid.validationMessage;
+      return;
+    }
+
+    const event = get('event').value;
+    const payment = get('payment').valueAsNumber;
+    const expense = expensePayment ? get('expense').valueAsNumber : 0;
+    const coverage = expensePayment ? get('coverage').valueAsNumber : 0;
+    const uncovered = Math.max(0, Math.round((expense - coverage) * 100) / 100);
+    if (expensePayment && uncovered > 0 && event !== 'none' && (event === 'unknown' || get('pending').checked)) {
+      status.textContent = 'Eligibility pending. Confirm the §139 disaster and resolve same-expense reimbursement before treating the payment as excluded.';
+      return;
+    }
+
+    const qualified = expensePayment && event !== 'none' ? Math.min(payment, uncovered) : 0;
+    const taxable = Math.round((payment - qualified) * 100) / 100;
+    const rate = get('rate').valueAsNumber / 100;
+    const socialYtd = get('social-ytd').valueAsNumber;
+    const medicareYtd = get('medicare-ytd').valueAsNumber;
+    const taxableTaxes = payroll(taxable, rate, socialYtd, medicareYtd);
+    const steps = [];
+    if (!expensePayment) {
+      steps.push('The selected payment purpose falls outside §139. Treat wage replacement and ordinary PTO cash-outs as W-2 wages, and model other nonqualifying payments as wages when paid as employee compensation.');
+    } else if (event === 'none') {
+      steps.push('The expense requires a qualifying disaster under §139(c). The selected event does not satisfy that requirement.');
+    } else {
+      steps.push(money(expense) + ' of eligible costs less ' + money(coverage) +
+        ' of overlapping coverage leaves ' + money(uncovered) + ' unreimbursed. The exclusion is limited to the lesser of that amount and the proposed payment.');
+    }
+    steps.push('Of the ' + money(payment) + ' proposed payment, ' + money(qualified) + ' is potentially excluded and ' +
+      money(taxable) + ' falls outside §139. The qualified portion incurs no federal income tax withholding, FICA or FUTA.');
+    if (taxable > 0) {
+      steps.push('If the remainder is paid as taxable compensation, estimated federal income tax is ' +
+        money(taxableTaxes.income) + ', employee FICA is ' + money(taxableTaxes.employeeFica) + ', and employer FICA is ' +
+        money(taxableTaxes.employerFica) + '. Apply the applicable W-2 payroll rules.');
+    }
+
+    for (const card of comparisonCards) card.hidden = qualified === 0;
+    if (qualified > 0) {
+      const socialAfterTaxable = socialYtd + taxable;
+      const medicareAfterTaxable = medicareYtd + taxable;
+      const bonus = equalNetBonus(qualified, rate, socialAfterTaxable, medicareAfterTaxable);
+      const bonusTaxes = payroll(bonus, rate, socialAfterTaxable, medicareAfterTaxable);
+      const bonusCost = bonus + bonusTaxes.employerFica;
+      get('gross-bonus').textContent = money(bonus);
+      get('income-saved').textContent = money(bonusTaxes.income);
+      get('employee-saved').textContent = money(bonusTaxes.employeeFica);
+      get('employer-saved').textContent = money(bonusTaxes.employerFica);
+      steps.push('After any taxable remainder, a ' + money(bonus) + ' gross bonus less federal income tax of ' +
+        money(bonusTaxes.income) + ' at ' + ratePercent.format(rate) + ' and employee FICA of ' +
+        money(bonusTaxes.employeeFica) + ' leaves about ' + money(qualified) + ' in take-home pay.');
+      steps.push('Of that bonus, ' + money(bonusTaxes.socialWages) + ' is subject to Social Security, all is subject to regular Medicare, and ' +
+        money(bonusTaxes.additionalWages) + ' is subject to employee Additional Medicare withholding.');
+      steps.push('For the qualifying portion alone, employer cost is ' + money(qualified) + ' as relief or ' +
+        money(bonusCost) + ' as an equal-net bonus including employer FICA. The estimated employer cost difference is ' +
+        money(bonusCost - qualified) + '.');
+    }
+    get('qualified').textContent = money(qualified);
+    get('taxable').textContent = money(taxable);
+    const verdict = qualified === 0 ? 'Outside the §139 exclusion' :
+      taxable > 0 ? 'Part of the payment may qualify' : 'Full payment may qualify';
+    get('verdict').textContent = verdict;
+    get('steps').replaceChildren(...steps.map(step => {
+      const item = document.createElement('li');
+      item.textContent = step;
+      return item;
+    }));
+    results.hidden = false;
+    status.textContent = verdict + '. Potentially excluded ' + money(qualified) + '. Outside §139 ' + money(taxable) + '.';
+  }
+
+  form.addEventListener('input', calculate);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    calculate();
+  });
+  form.addEventListener('reset', () => queueMicrotask(calculate));
+  for (const button of form.querySelectorAll('[data-preset]')) {
+    button.addEventListener('click', () => {
+      const preset = presets[button.dataset.preset];
+      for (const field of ['event', 'purpose', 'payment', 'expense', 'coverage']) get(field).value = preset[field];
+      get('pending').checked = false;
+      get('rate').value = 22;
+      get('social-ytd').value = preset.wages;
+      get('medicare-ytd').value = preset.wages;
+      calculate();
+    });
+  }
+  calculate();
+})();
+</script>
+</body>
+</html>

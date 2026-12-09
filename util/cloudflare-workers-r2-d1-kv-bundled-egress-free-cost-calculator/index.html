@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloudflare Workers, R2, D1 & KV Cost Calculator (2026)</title>
+<meta name="description" content="Estimate monthly Cloudflare Workers Paid ($5), R2 zero-egress storage, D1 and KV bills vs Amazon S3 egress.">
+<link rel="canonical" href="https://emfls.github.io/util/cloudflare-workers-r2-d1-kv-bundled-egress-free-cost-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cloudflare Workers Paid ($5), R2 Zero-Egress Storage, D1 &amp; KV Monthly Bill Calculator">
+<meta property="og:description" content="Estimate one monthly Cloudflare Workers Paid bill across Workers Standard, R2 Standard, D1 and KV. Compare R2 internet egress with an editable Amazon S3 benchmark.">
+<meta property="og:url" content="https://emfls.github.io/util/cloudflare-workers-r2-d1-kv-bundled-egress-free-cost-calculator/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Cloudflare Workers, R2, D1 &amp; KV Cost Calculator">
+<meta name="twitter:description" content="Estimate one monthly Cloudflare Workers Paid bill across Workers Standard, R2 Standard, D1 and KV. Compare R2 internet egress with an editable Amazon S3 benchmark.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { window.dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-QP5Q67GE5B');
+</script>
+<script>
+let adsEnabled = false;
+if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+  const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+  const loopback = hostname === 'localhost' || hostname.endsWith('.localhost') ||
+    /^127(?:\.\d{1,3}){3}$/.test(hostname) || hostname === '[::1]' ||
+    /^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+  if (!loopback) {
+    adsEnabled = true;
+    for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+      const hint = document.createElement('link');
+      hint.rel = 'preconnect';
+      hint.href = origin;
+      hint.crossOrigin = '';
+      document.head.append(hint);
+    }
+    const adScript = document.createElement('script');
+    adScript.async = true;
+    adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+    adScript.crossOrigin = 'anonymous';
+    document.head.append(adScript);
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Cloudflare Workers Paid ($5), R2 Zero-Egress Storage, D1 & KV Monthly Bill Calculator",
+  "url": "https://emfls.github.io/util/cloudflare-workers-r2-d1-kv-bundled-egress-free-cost-calculator/",
+  "description": "Estimate one monthly Cloudflare Workers Paid bill across Workers Standard, R2 Standard, D1 and KV. Compare R2 internet egress with an editable Amazon S3 benchmark.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "EMFLS",
+      "item": "https://emfls.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tools",
+      "item": "https://emfls.github.io/util/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Cloudflare Workers, R2, D1 & KV Cost Calculator",
+      "item": "https://emfls.github.io/util/cloudflare-workers-r2-d1-kv-bundled-egress-free-cost-calculator/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What does the $5 Workers Paid subscription cover?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Workers Standard includes 10 million requests and 30 million CPU milliseconds per month. D1 and KV have their own Paid allowances. R2 Standard applies its separate monthly free tier of 10 GB-month, 1 million Class A operations and 10 million Class B operations."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does R2 charge for internet egress?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "R2 charges $0.00 for direct internet egress. Standard storage and Class A and B operations can still incur charges. The S3 comparison models internet transfer only."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does D1 count rows read?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "D1 bills for scanned rows. A query that scans 5,000 rows and returns one row still counts 5,000 reads. Writes to indexed columns can also add billable index writes."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does one bulk KV call count as one operation?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "KV counts reads, writes and deletes per key, including bulk operations. Listing is metered per list request."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  .tool-shell, footer { word-break: keep-all; overflow-wrap: anywhere; }
+  .tool-shell [hidden] { display: none; }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .grid, .grid > *, .actions > *, .tool-nav > *, .links > *, fieldset, input { min-width: 0; }
+  input { max-width: 100%; }
+  fieldset { margin: 14px 0; padding: 12px; border: 1px solid #d9e0ea; border-radius: 10px; }
+  legend { max-width: 100%; padding: 0 4px; color: #173f8a; font-weight: 800; }
+  small { display: block; margin-top: 4px; color: #526075; }
+  .result { white-space: normal; }
+  .result h3, .result h4 { margin: 0 0 8px; }
+  .estimate-total { display: block; font-size: clamp(1.35rem, 5vw, 2.2rem); font-weight: 800; }
+  .cards { margin: 12px 0; }
+  .cards > div { background: #fff; border: 1px solid #d9e0ea; border-radius: 8px; padding: 10px; }
+  .cards dt { font-weight: 700; }
+  .cards dd { margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+  .cards strong { font-size: 1.12rem; }
+  .rate-editor { margin-top: 16px; }
+  .rate-editor summary { font-weight: 800; cursor: pointer; }
+  .table-scroll { width: 100%; max-width: 100%; overflow-x: auto; }
+  table { width: 100%; min-width: 610px; border-collapse: collapse; background: #fff; }
+  caption { text-align: start; padding: 8px; color: #526075; }
+  th, td { text-align: start; padding: 8px; border-bottom: 1px solid #d9e0ea; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 36px auto; text-align: center; }
+  .ad-label { height: 28px; font: 12px/20px system-ui,sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins { width: 100%; height: 250px; }
+  .takeaways { border-inline-start: 5px solid #60a5fa; }
+  @media (max-width: 650px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>Cloudflare Workers Paid ($5), R2 Zero-Egress Storage, D1 &amp; KV Monthly Bill Calculator</h1>
+    <p>Estimate one account’s monthly Cloudflare bill in USD. Enter Workers, R2 Standard, D1 and KV usage, then compare the same internet transfer volume with an Amazon S3 benchmark.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="calculator-title">
+    <h2 id="calculator-title">Monthly usage and rates</h2>
+    <p>Use account totals for the billing period. Enter counts in millions (15 million requests = 15) and storage in GB-month. Enter 0 for unused meters.</p>
+    <p class="note">Default rates last verified <time datetime="2026-11-29">November 29, 2026</time>. You can edit the USD rates below. Presets replace usage and keep your rate edits.</p>
+    <p class="note">The calculation runs in your browser. It collects zero Cloudflare API tokens and sends no usage inputs to Cloudflare. This page uses site analytics and advertising.</p>
+    <noscript><p>Enable JavaScript for live estimates. The worked examples and pricing sources are available below.</p></noscript>
+    <form id="cost-form" aria-labelledby="calculator-title" autocomplete="off">
+      <p id="preset-label"><strong>Load an example</strong></p>
+      <div class="actions" role="group" aria-labelledby="preset-label">
+        <button class="secondary" type="button" data-preset="starter">Small application</button>
+        <button class="secondary" type="button" data-preset="assets">Public asset library</button>
+        <button class="secondary" type="button" data-preset="busy">High-traffic API</button>
+      </div>
+      <fieldset>
+        <legend>Workers Standard</legend>
+        <div class="grid">
+          <div>
+            <label for="workers-requests">Billable requests (million requests)</label>
+            <input type="number" id="workers-requests" min="0" max="1000000000" step="any" value="8" required aria-describedby="workers-requests-allowance" data-product="workers" data-allowance="10" data-meter="Workers Standard · Billable requests" data-unit="million requests">
+            <small id="workers-requests-allowance">10 million requests included</small>
+          </div>
+          <div>
+            <label for="workers-cpu">CPU time (million CPU ms)</label>
+            <input type="number" id="workers-cpu" min="0" max="1000000000" step="any" value="24" required aria-describedby="workers-cpu-allowance" data-product="workers" data-allowance="30" data-meter="Workers Standard · CPU time" data-unit="million CPU ms">
+            <small id="workers-cpu-allowance">30 million CPU ms included</small>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>R2 Standard</legend>
+        <div class="grid">
+          <div>
+            <label for="r2-storage">Storage (GB-month)</label>
+            <input type="number" id="r2-storage" min="0" max="1000000000" step="any" value="8" required aria-describedby="r2-storage-allowance" data-product="r2" data-allowance="10" data-meter="R2 Standard · Storage" data-unit="GB-month">
+            <small id="r2-storage-allowance">10 GB-month included</small>
+          </div>
+          <div>
+            <label for="r2-a">Class A operations (million operations)</label>
+            <input type="number" id="r2-a" min="0" max="1000000000" step="any" value="0.1" required aria-describedby="r2-a-allowance" data-product="r2" data-allowance="1" data-meter="R2 Standard · Class A operations" data-unit="million operations">
+            <small id="r2-a-allowance">1 million operations included</small>
+          </div>
+          <div>
+            <label for="r2-b">Class B operations (million operations)</label>
+            <input type="number" id="r2-b" min="0" max="1000000000" step="any" value="1" required aria-describedby="r2-b-allowance" data-product="r2" data-allowance="10" data-meter="R2 Standard · Class B operations" data-unit="million operations">
+            <small id="r2-b-allowance">10 million operations included</small>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>D1 Serverless SQLite</legend>
+        <div class="grid">
+          <div>
+            <label for="d1-read">Rows read (million rows)</label>
+            <input type="number" id="d1-read" min="0" max="1000000000" step="any" value="500" required aria-describedby="d1-read-allowance" data-product="d1" data-allowance="25000" data-meter="D1 Serverless SQLite · Rows read" data-unit="million rows">
+            <small id="d1-read-allowance">25,000 million rows included</small>
+          </div>
+          <div>
+            <label for="d1-write">Rows written (million rows)</label>
+            <input type="number" id="d1-write" min="0" max="1000000000" step="any" value="1" required aria-describedby="d1-write-allowance" data-product="d1" data-allowance="50" data-meter="D1 Serverless SQLite · Rows written" data-unit="million rows">
+            <small id="d1-write-allowance">50 million rows included</small>
+          </div>
+          <div>
+            <label for="d1-storage">Storage (GB-month)</label>
+            <input type="number" id="d1-storage" min="0" max="1000000000" step="any" value="1" required aria-describedby="d1-storage-allowance" data-product="d1" data-allowance="5" data-meter="D1 Serverless SQLite · Storage" data-unit="GB-month">
+            <small id="d1-storage-allowance">5 GB-month included</small>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Workers KV</legend>
+        <div class="grid">
+          <div>
+            <label for="kv-read">Keys read (million keys)</label>
+            <input type="number" id="kv-read" min="0" max="1000000000" step="any" value="1" required aria-describedby="kv-read-allowance" data-product="kv" data-allowance="10" data-meter="Workers KV · Keys read" data-unit="million keys">
+            <small id="kv-read-allowance">10 million keys included</small>
+          </div>
+          <div>
+            <label for="kv-write">Keys written (million keys)</label>
+            <input type="number" id="kv-write" min="0" max="1000000000" step="any" value="0.1" required aria-describedby="kv-write-allowance" data-product="kv" data-allowance="1" data-meter="Workers KV · Keys written" data-unit="million keys">
+            <small id="kv-write-allowance">1 million keys included</small>
+          </div>
+          <div>
+            <label for="kv-delete">Keys deleted (million keys)</label>
+            <input type="number" id="kv-delete" min="0" max="1000000000" step="any" value="0.01" required aria-describedby="kv-delete-allowance" data-product="kv" data-allowance="1" data-meter="Workers KV · Keys deleted" data-unit="million keys">
+            <small id="kv-delete-allowance">1 million keys included</small>
+          </div>
+          <div>
+            <label for="kv-list">List requests (million requests)</label>
+            <input type="number" id="kv-list" min="0" max="1000000000" step="any" value="0.01" required aria-describedby="kv-list-allowance" data-product="kv" data-allowance="1" data-meter="Workers KV · List requests" data-unit="million requests">
+            <small id="kv-list-allowance">1 million requests included</small>
+          </div>
+          <div>
+            <label for="kv-storage">Storage (GB-month)</label>
+            <input type="number" id="kv-storage" min="0" max="1000000000" step="any" value="0.2" required aria-describedby="kv-storage-allowance" data-product="kv" data-allowance="1" data-meter="Workers KV · Storage" data-unit="GB-month">
+            <small id="kv-storage-allowance">1 GB-month included</small>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Internet egress comparison</legend>
+        <div class="grid">
+          <div>
+            <label for="egress">Internet downloads (GB)</label>
+            <input type="number" id="egress" min="0" max="1000000000" step="any" value="50" required>
+          </div>
+          <div>
+            <label for="aws-free">Remaining AWS free transfer (GB)</label>
+            <input type="number" id="aws-free" min="0" max="1000000000" step="any" value="100" required aria-describedby="aws-free-help">
+            <small id="aws-free-help">Enter 0 if other AWS services have already used the shared allowance.</small>
+          </div>
+        </div>
+      </fieldset>
+      <details class="rate-editor" id="rate-editor">
+        <summary>Edit unit rates (USD)</summary>
+        <fieldset>
+          <legend>Subscription and internet egress</legend>
+          <div class="grid">
+            <div>
+              <label for="base-rate">Workers Paid base (USD per month)</label>
+              <input type="number" id="base-rate" min="0" max="1000000" step="any" value="5.00" required>
+            </div>
+            <div>
+              <label for="aws-rate">S3 benchmark (USD per GB)</label>
+              <input type="number" id="aws-rate" min="0" max="1000000" step="any" value="0.09" required>
+            </div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Workers Standard rates</legend>
+          <div class="grid">
+            <div>
+              <label for="workers-requests-rate">Billable requests (USD per million requests)</label>
+              <input type="number" id="workers-requests-rate" min="0" max="1000000" step="any" value="0.30" required>
+            </div>
+            <div>
+              <label for="workers-cpu-rate">CPU time (USD per million CPU ms)</label>
+              <input type="number" id="workers-cpu-rate" min="0" max="1000000" step="any" value="0.02" required>
+            </div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>R2 Standard rates</legend>
+          <div class="grid">
+            <div>
+              <label for="r2-storage-rate">Storage (USD per GB-month)</label>
+              <input type="number" id="r2-storage-rate" min="0" max="1000000" step="any" value="0.015" required>
+            </div>
+            <div>
+              <label for="r2-a-rate">Class A operations (USD per million operations)</label>
+              <input type="number" id="r2-a-rate" min="0" max="1000000" step="any" value="4.50" required>
+            </div>
+            <div>
+              <label for="r2-b-rate">Class B operations (USD per million operations)</label>
+              <input type="number" id="r2-b-rate" min="0" max="1000000" step="any" value="0.36" required>
+            </div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>D1 Serverless SQLite rates</legend>
+          <div class="grid">
+            <div>
+              <label for="d1-read-rate">Rows read (USD per million rows)</label>
+              <input type="number" id="d1-read-rate" min="0" max="1000000" step="any" value="0.001" required>
+            </div>
+            <div>
+              <label for="d1-write-rate">Rows written (USD per million rows)</label>
+              <input type="number" id="d1-write-rate" min="0" max="1000000" step="any" value="1.00" required>
+            </div>
+            <div>
+              <label for="d1-storage-rate">Storage (USD per GB-month)</label>
+              <input type="number" id="d1-storage-rate" min="0" max="1000000" step="any" value="0.75" required>
+            </div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Workers KV rates</legend>
+          <div class="grid">
+            <div>
+              <label for="kv-read-rate">Keys read (USD per million keys)</label>
+              <input type="number" id="kv-read-rate" min="0" max="1000000" step="any" value="0.50" required>
+            </div>
+            <div>
+              <label for="kv-write-rate">Keys written (USD per million keys)</label>
+              <input type="number" id="kv-write-rate" min="0" max="1000000" step="any" value="5.00" required>
+            </div>
+            <div>
+              <label for="kv-delete-rate">Keys deleted (USD per million keys)</label>
+              <input type="number" id="kv-delete-rate" min="0" max="1000000" step="any" value="5.00" required>
+            </div>
+            <div>
+              <label for="kv-list-rate">List requests (USD per million requests)</label>
+              <input type="number" id="kv-list-rate" min="0" max="1000000" step="any" value="5.00" required>
+            </div>
+            <div>
+              <label for="kv-storage-rate">Storage (USD per GB-month)</label>
+              <input type="number" id="kv-storage-rate" min="0" max="1000000" step="any" value="0.50" required>
+            </div>
+          </div>
+        </fieldset>
+      </details>
+    </form>
+
+    <p class="note" role="status" id="status"></p>
+    <section class="result" id="results" aria-labelledby="results-title" hidden>
+      <h3 id="results-title">Estimated monthly Cloudflare bill</h3>
+      <strong class="estimate-total" id="total"></strong>
+      <dl class="grid cards">
+        <div><dt>Workers Paid base</dt><dd id="base-total"></dd></div>
+        <div><dt>Workers Standard overages</dt><dd id="workers-total"></dd></div>
+        <div><dt>R2 Standard overages</dt><dd id="r2-total"></dd></div>
+        <div><dt>D1 overages</dt><dd id="d1-total"></dd></div>
+        <div><dt>Workers KV overages</dt><dd id="kv-total"></dd></div>
+      </dl>
+      <h4 id="egress-title">Internet egress only</h4>
+      <dl class="grid cards" aria-labelledby="egress-title">
+        <div><dt>R2 direct internet egress</dt><dd><strong>$0.00</strong> at $0.00/GB</dd></div>
+        <div><dt>AWS S3 benchmark</dt><dd><strong id="aws-total"></strong><br><span id="aws-equation"></span></dd></div>
+      </dl>
+      <p>Estimated egress savings with R2 <strong id="savings"></strong></p>
+
+      <h4 id="breakdown-title">Step-by-step bill breakdown</h4>
+      <ol>
+        <li>Start with the Workers Paid subscription shown above.</li>
+        <li>Subtract each meter’s own allowance and floor the excess at zero. Round positive R2 Standard excess up to the next whole billing unit.</li>
+        <li>Multiply the billable units by each rate. Add the meter charges to the subscription, then round the display to cents.</li>
+      </ol>
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="breakdown-title">
+        <table>
+          <caption>Usage and billable units use the same unit named in each row. Line costs show up to six decimal places.</caption>
+          <thead><tr><th scope="col">Meter</th><th scope="col">Usage</th><th scope="col">Included</th><th scope="col">Billable</th><th scope="col">Rate</th><th scope="col">Cost</th></tr></thead>
+          <tbody id="breakdown"></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Azure Key Vault Management API Retirement Checker &rarr;</a>
+    <a href="/util/loan-payment-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Loan Payment &amp; Amortization Calculator &rarr;</a>
+    <a href="/util/profit-margin-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Profit Margin &amp; Markup Calculator &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel takeaways" aria-labelledby="examples-title">
+    <h2 id="examples-title">Worked monthly estimates</h2>
+    <ul>
+      <li><strong>Small application · $5.00.</strong> With 8 million billable requests and 24 million CPU ms, Workers stays within its included usage. The preset also keeps R2, D1 and KV below their allowances.</li>
+      <li><strong>Public asset library · $19.85.</strong> Of 1,000 GB-month in R2 Standard, 990 are billable at $0.015, which adds $14.85 to the $5.00 subscription. The preset’s Class A and B usage stays within the free tier. At 1,000 GB of downloads with 100 GB of AWS free transfer left, R2 egress is $0.00 and the S3 benchmark is 900 × $0.09 = $81.00.</li>
+      <li><strong>High-traffic API · $24.08.</strong> Workers adds $3.00 for 5 million excess requests and 75 million excess CPU ms. R2 adds $7.08 after rounding 109.2 GB-month, 1.2 million Class A and 12.1 million Class B to 100, 1 and 3 billable units after allowances. D1 and KV each add $4.50. The subtotal before the $5.00 subscription is $19.08.</li>
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="scope-title">
+    <h2 id="scope-title">Billing rules and sources</h2>
+    <ul>
+      <li><strong>Workers.</strong> Enter metered inbound requests and active CPU time in milliseconds. Use measured CPU time and exclude static asset requests that Cloudflare treats as free. The October 30, 2023 changelog introduced Workers Standard. Cloudflare’s pricing documentation records the Bundled-to-Standard migration on March 1, 2024. <a href="https://developers.cloudflare.com/workers/platform/pricing/">Workers pricing</a> · <a href="https://developers.cloudflare.com/workers/platform/changelog/#2023-10-30">Workers release note</a></li>
+      <li><strong>R2.</strong> Use Standard storage and average daily peak storage over Cloudflare’s 30-day billing period. Class A includes PUT and LIST. Class B includes GET and HEAD. Direct internet egress is free, while connected metered services can bill separately. <a href="https://developers.cloudflare.com/r2/pricing/">R2 pricing, operation classes and billing-unit rounding</a></li>
+      <li><strong>D1 and KV.</strong> Use D1 scanned and written row totals across databases, including applicable index writes and storage. For KV, count each key read, written or deleted, and count list requests separately. <a href="https://developers.cloudflare.com/d1/platform/pricing/">D1 pricing</a> · <a href="https://developers.cloudflare.com/kv/platform/pricing/">Workers KV pricing</a></li>
+      <li><strong>AWS.</strong> The editable $0.09/GB benchmark comes from AWS’s Europe (Ireland) example. AWS’s first 100 GB of free monthly internet transfer is shared across eligible services and regions. The simple comparison applies one flat rate after the remaining allowance and excludes pricing tiers, CloudFront and transfer acceleration. AWS identifies reduced transfer rates for eligible EU use cases under Regulation (EU) 2023/2854 (Data Act). <a href="https://aws.amazon.com/s3/pricing/">Amazon S3 pricing and transfer exceptions</a> · <a href="https://eur-lex.europa.eu/eli/reg/2023/2854/oj/eng">EU Data Act</a></li>
+    </ul>
+    <p><strong>Educational estimate only.</strong> Use aggregate figures and keep credentials out of the calculator. Consult your provider’s billing dashboard and contract before making spending or migration decisions. The estimate excludes taxes, discounts, credits, other services, R2 Infrequent Access and extra R2 bucket, D1 database and KV namespace charges. This tool provides no CPA, accounting, tax or legal advice.</p>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details><summary>What does the $5 Workers Paid subscription cover?</summary><p>Workers Standard includes 10 million requests and 30 million CPU milliseconds per month. D1 and KV have their own Paid allowances. R2 Standard applies its separate monthly free tier of 10 GB-month, 1 million Class A operations and 10 million Class B operations.</p></details>
+    <details><summary>Does R2 charge for internet egress?</summary><p>R2 charges $0.00 for direct internet egress. Standard storage and Class A and B operations can still incur charges. The S3 comparison models internet transfer only.</p></details>
+    <details><summary>How does D1 count rows read?</summary><p>D1 bills for scanned rows. A query that scans 5,000 rows and returns one row still counts 5,000 reads. Writes to indexed columns can also add billable index writes.</p></details>
+    <details><summary>Does one bulk KV call count as one operation?</summary><p>KV counts reads, writes and deletes per key, including bulk operations. Listing is metered per list request.</p></details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="related-title">
+    <h2 id="related-title">Related tools</h2>
+    <div class="links">
+      <a href="https://emfls.github.io/util/">All EMFLS tools</a>
+      <a href="https://emfls.github.io/util/percentage-calculator/">Percentage calculator</a>
+      <a href="https://emfls.github.io/util/url-encoder/">URL encoder and decoder</a>
+    </div>
+  </section>
+</main>
+<footer>Cloudflare monthly cost estimate · emfls.github.io</footer>
+
+<script id="calculator-script">
+'use strict';
+
+const form = document.getElementById('cost-form');
+const get = id => document.getElementById(id);
+const meters = [...form.querySelectorAll('[data-product]')];
+const numberFields = [...form.querySelectorAll('input[type="number"]')];
+const tableBody = get('breakdown');
+const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const detailedCurrency = new Intl.NumberFormat('en-US', {
+  style: 'currency', currency: 'USD', maximumFractionDigits: 6
+});
+const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 6 });
+const presets = {
+  starter: {
+    'workers-requests': 8, 'workers-cpu': 24, 'r2-storage': 8, 'r2-a': 0.1, 'r2-b': 1,
+    'd1-read': 500, 'd1-write': 1, 'd1-storage': 1, 'kv-read': 1, 'kv-write': 0.1,
+    'kv-delete': 0.01, 'kv-list': 0.01, 'kv-storage': 0.2, egress: 50
+  },
+  assets: {
+    'workers-requests': 3, 'workers-cpu': 9, 'r2-storage': 1000, 'r2-a': 0.001,
+    'r2-b': 1, egress: 1000
+  },
+  busy: {
+    'workers-requests': 15, 'workers-cpu': 105, 'r2-storage': 109.2, 'r2-a': 1.2,
+    'r2-b': 12.1, 'd1-read': 26000, 'd1-write': 52, 'd1-storage': 7,
+    'kv-read': 12, 'kv-write': 1.2, 'kv-delete': 1.1, 'kv-list': 1.3,
+    'kv-storage': 2, egress: 500
+  }
+};
+
+function billableUnits(usage, allowance, roundUp) {
+  const excess = Math.max(0, usage - allowance);
+  return roundUp ? Math.ceil(excess) : excess;
+}
+
+function breakdownRow(name, values) {
+  const row = document.createElement('tr');
+  const heading = document.createElement('th');
+  heading.scope = 'row';
+  heading.textContent = name;
+  row.append(heading);
+  for (const value of values) {
+    const cell = document.createElement('td');
+    cell.textContent = value;
+    row.append(cell);
+  }
+  return row;
+}
+
+function calculate() {
+  const invalid = numberFields.filter(input => !input.validity.valid);
+  for (const input of numberFields) {
+    input.setAttribute('aria-invalid', String(!input.validity.valid));
+  }
+  if (invalid.length) {
+    const input = invalid[0];
+    const label = input.labels[0].textContent;
+    get('results').hidden = true;
+    get('status').textContent = 'Enter a number from 0 to ' + number.format(Number(input.max)) +
+      ' for ' + label + ' to see the estimate.';
+    return;
+  }
+
+  const base = get('base-rate').valueAsNumber;
+  const totals = { workers: 0, r2: 0, d1: 0, kv: 0 };
+  const rows = document.createDocumentFragment();
+  for (const meter of meters) {
+    const { product, allowance, meter: label, unit } = meter.dataset;
+    const usage = meter.valueAsNumber;
+    const included = Number(allowance);
+    const rate = get(meter.id + '-rate').valueAsNumber;
+    const billable = billableUnits(usage, included, product === 'r2');
+    const cost = billable * rate;
+    totals[product] += cost;
+    rows.append(breakdownRow(label + ' (' + unit + ')', [
+      number.format(usage), number.format(included), number.format(billable),
+      detailedCurrency.format(rate), detailedCurrency.format(cost)
+    ]));
+  }
+  tableBody.replaceChildren(rows);
+
+  const total = Object.values(totals).reduce((sum, cost) => sum + cost, base);
+  get('base-total').textContent = currency.format(base);
+  for (const [product, cost] of Object.entries(totals)) {
+    get(product + '-total').textContent = currency.format(cost);
+  }
+  get('total').textContent = currency.format(total) + ' USD';
+
+  const awsGb = billableUnits(get('egress').valueAsNumber, get('aws-free').valueAsNumber, false);
+  const awsRate = get('aws-rate').valueAsNumber;
+  const awsEstimate = currency.format(awsGb * awsRate);
+  get('aws-total').textContent = awsEstimate;
+  get('aws-equation').textContent = number.format(awsGb) + ' billable GB × ' +
+    detailedCurrency.format(awsRate) + '/GB';
+  get('savings').textContent = awsEstimate + ' per month';
+  get('results').hidden = false;
+  get('status').textContent = 'Monthly Cloudflare estimate ' + currency.format(total) + ' USD.';
+}
+
+form.addEventListener('submit', event => event.preventDefault());
+form.addEventListener('input', calculate);
+for (const button of form.querySelectorAll('[data-preset]')) {
+  button.addEventListener('click', () => {
+    const usage = presets[button.dataset.preset];
+    for (const input of meters) input.value = usage[input.id] ?? 0;
+    get('egress').value = usage.egress;
+    get('aws-free').value = 100;
+    calculate();
+  });
+}
+calculate();
+</script>
+</body>
+</html>
