@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UK 2026/27 Dividend Tax Calculator: £500 Allowance, 10.75% / 35.75% / 39.35% Bands &amp; Personal Allowance Taper</title>
+<meta name="description" content="Estimate 2026/27 UK dividend tax for England, Wales and Northern Ireland. See the £500 allowance, dividend tax bands and £100,000 Personal Allowance taper.">
+<link rel="canonical" href="https://emfls.github.io/util/uk-2026-27-dividend-tax-10-75-35-75-allowance-director-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="UK 2026/27 Dividend Tax Calculator">
+<meta property="og:description" content="Estimate dividend tax at 10.75%, 35.75% and 39.35% and see where your £500 allowance falls.">
+<meta property="og:url" content="https://emfls.github.io/util/uk-2026-27-dividend-tax-10-75-35-75-allowance-director-calculator/">
+<meta name="twitter:card" content="summary">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { window.dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-QP5Q67GE5B');
+</script>
+<script>
+const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+const adsEnabled = hostname !== '' && hostname !== 'localhost' && !hostname.endsWith('.localhost') &&
+  !/^127(?:\.\d{1,3}){3}$/.test(hostname) && hostname !== '[::1]' &&
+  !/^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+if (adsEnabled) {
+  for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+    const hint = document.createElement('link');
+    hint.rel = 'preconnect';
+    hint.href = origin;
+    hint.crossOrigin = '';
+    document.head.append(hint);
+  }
+  const adScript = document.createElement('script');
+  adScript.async = true;
+  adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+  adScript.crossOrigin = 'anonymous';
+  document.head.append(adScript);
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "UK 2026/27 Dividend Tax Calculator",
+  "url": "https://emfls.github.io/util/uk-2026-27-dividend-tax-10-75-35-75-allowance-director-calculator/",
+  "description": "Estimate dividend and total Income Tax for England, Wales and Northern Ireland in 2026/27, with the £500 dividend allowance and Personal Allowance taper.",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": "en-GB",
+  "isAccessibleForFree": true
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "EMFLS", "item": "https://emfls.github.io/"},
+    {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://emfls.github.io/util/"},
+    {"@type": "ListItem", "position": 3, "name": "UK 2026/27 Dividend Tax Calculator", "item": "https://emfls.github.io/util/uk-2026-27-dividend-tax-10-75-35-75-allowance-director-calculator/"}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What are the UK dividend tax rates for 2026/27?",
+      "acceptedAnswer": {"@type": "Answer", "text": "From 6 April 2026 to 5 April 2027, the ordinary rate is 10.75%, the upper rate is 35.75% and the additional rate is 39.35% on dividend slices subject to a positive rate."}
+    },
+    {
+      "@type": "Question",
+      "name": "Does the £500 dividend allowance use tax band space?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Yes. After any Personal Allowance allocated to dividends, up to £500 of dividends is taxed at 0%. That slice still occupies band space and can straddle two bands."}
+    },
+    {
+      "@type": "Question",
+      "name": "When does the £12,570 Personal Allowance taper?",
+      "acceptedAnswer": {"@type": "Answer", "text": "It is reduced by £1 for every full £2 of adjusted net income above £100,000. It is £7,570 at £110,000 and £0 from £125,140. Dividends within the £500 nil-rate slice still count towards adjusted net income."}
+    },
+    {
+      "@type": "Question",
+      "name": "In what order does income fill the bands?",
+      "acceptedAnswer": {"@type": "Answer", "text": "After allocating the Personal Allowance, non-savings income fills the bands first, savings income comes next and dividends sit on top. Savings taxed at 0% still use band space before dividends."}
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; background: #081426; color: #172033;
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+    word-break: keep-all; overflow-wrap: anywhere;
+  }
+  [hidden] { display: none !important; }
+  .tool-shell { width: min(920px, calc(100% - 28px)); min-width: 0; margin: 32px auto; }
+  .tool-nav, .actions { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: baseline; }
+  .tool-nav { margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .hero, .panel {
+    min-width: 0; margin-bottom: 18px; padding: clamp(20px, 4vw, 38px);
+    border-radius: 18px; background: #fff; box-shadow: 0 16px 45px #0003;
+  }
+  .hero { background: linear-gradient(135deg, #173f8a, #2563eb); color: #fff; }
+  .hero h1 { margin: 0 0 12px; font-size: clamp(1.65rem, 4.9vw, 2.55rem); line-height: 1.15; }
+  .hero p { margin: 0; }
+  h2, h3 { line-height: 1.3; }
+  .panel h2 { margin-top: 0; }
+  p:last-child { margin-bottom: 0; }
+  a { color: #174ea6; }
+  .note { color: #526075; font-size: .93rem; }
+  .actions { margin: 8px 0 18px; }
+  .actions button { flex: 1 1 12rem; }
+  button, input {
+    width: 100%; max-width: 100%; min-width: 0; padding: 11px 12px;
+    border-radius: 10px; font: inherit;
+  }
+  button { border: 0; background: #475569; color: #fff; font-weight: 750; cursor: pointer; }
+  button:hover { background: #344256; }
+  input { border: 1px solid #9baac1; color: inherit; }
+  label { display: block; margin-bottom: 5px; font-weight: 700; }
+  :focus-visible { outline: 3px solid #a34b00; outline-offset: 3px; }
+  .fields, .summary { display: grid; gap: 12px; }
+  .fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 10px 0 20px; }
+  .fields > *, .summary > * { min-width: 0; }
+  .card { padding: 12px; background: #f0f5fb; border: 1px solid #d9e0ea; border-radius: 10px; }
+  .card:first-child { background: #eaf3ff; border-color: #9ac2ff; }
+  .card dt { font-weight: 700; }
+  .card dd { margin: 2px 0 0; color: #173f8a; font-weight: 800; font-size: clamp(1.2rem, 4vw, 1.6rem); }
+  dd, td.amount, input { font-variant-numeric: tabular-nums; }
+  .error { color: #9b1c1c; }
+  input[aria-invalid="true"] { border-color: #9b1c1c; }
+  .table-wrap {
+    width: 100%; max-width: 100%; min-width: 0; overflow-x: auto;
+    border: 1px solid #d9e0ea; border-radius: 10px;
+  }
+  table { width: 100%; min-width: 32rem; border-collapse: collapse; }
+  th, td { padding: 9px 12px; text-align: left; vertical-align: top; }
+  thead, tfoot { background: #eaf3ff; }
+  tbody tr + tr { border-top: 1px solid #d9e0ea; }
+  td.amount, th.amount { text-align: right; }
+  .steps, .source-list { padding-inline-start: 1.4rem; }
+  .steps li + li, .source-list li + li { margin-top: 6px; }
+  details { padding: 12px 0; border-top: 1px solid #d9e0ea; }
+  summary { font-weight: 750; cursor: pointer; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 36px auto; text-align: center; }
+  .ad-label { height: 28px; font: 12px/20px system-ui, sans-serif; color: #cbd5e1; }
+  ins.adsbygoogle { display: block; width: 100%; min-height: 250px; }
+  ins.adsbygoogle, div[id^="aswift_"] { max-width: 100% !important; overflow: hidden; }
+  footer { padding: 8px 0 24px; text-align: center; color: #cbd5e1; }
+  @media (max-width: 650px) {
+    .tool-shell { margin-top: 14px; }
+    .fields { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="https://emfls.github.io/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="https://emfls.github.io/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>UK 2026/27 Dividend Tax Calculator: £500 Allowance, 10.75% / 35.75% / 39.35% Bands &amp; Personal Allowance Taper</h1>
+    <p>Estimate your personal tax on dividends for 6 April 2026 to 5 April 2027 in England, Wales or Northern Ireland.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="inputs-title">
+    <h2 id="inputs-title">Enter your annual income</h2>
+    <p id="input-help">Enter annual income in pounds before PAYE or other tax withheld. For trading or rental income, use taxable profit. Leave a field blank for £0.</p>
+    <noscript><p>Enable JavaScript to calculate your estimate. The worked examples below are available without JavaScript.</p></noscript>
+    <form id="tax-form" aria-labelledby="inputs-title" aria-describedby="input-help model-scope" autocomplete="off" hidden>
+      <div class="actions" role="group" aria-label="Load an example">
+        <button type="button" data-preset="director">Owner-director</button>
+        <button type="button" data-preset="mixed">Salary, interest &amp; dividends</button>
+        <button type="button" data-preset="taper">Personal Allowance taper</button>
+      </div>
+      <div class="fields">
+        <div>
+          <label for="non-savings">Non-savings income (£)</label>
+          <input id="non-savings" type="text" inputmode="decimal" maxlength="20" aria-errormessage="input-error" value="12,570" aria-describedby="non-savings-help">
+          <p class="note" id="non-savings-help">Salary, bonuses, pensions and other taxable non-savings income.</p>
+        </div>
+        <div>
+          <label for="savings">Savings income (£)</label>
+          <input id="savings" type="text" inputmode="decimal" maxlength="20" aria-errormessage="input-error" value="0" aria-describedby="savings-help">
+          <p class="note" id="savings-help">Taxable bank and building society interest for the year.</p>
+        </div>
+        <div>
+          <label for="dividends">Dividend income (£)</label>
+          <input id="dividends" type="text" inputmode="decimal" maxlength="20" aria-errormessage="input-error" value="20,500" aria-describedby="dividend-help">
+          <p class="note" id="dividend-help">Total dividends from your company and other taxable shareholdings.</p>
+        </div>
+      </div>
+    </form>
+    <p class="note" id="model-scope">This estimate uses the sum of the three amounts as adjusted net income. Exclude ISA income. Qualifying pension contributions and Gift Aid can change both adjusted net income and the band limits. See <a href="https://www.gov.uk/guidance/adjusted-net-income">HMRC’s adjusted net income guidance</a>.</p>
+    <p class="error" id="input-error" role="alert" hidden></p>
+
+    <section id="results" aria-labelledby="results-title" hidden>
+      <h3 id="results-title">Estimated tax and allowances</h3>
+      <dl class="summary" aria-live="polite" aria-atomic="true">
+        <div class="card"><dt>Dividend tax</dt><dd id="dividend-tax"></dd></div>
+        <div class="card"><dt>Total Income Tax</dt><dd id="total-tax"></dd></div>
+        <div class="card"><dt>Personal Allowance</dt><dd id="personal-allowance"></dd></div>
+        <div class="card"><dt>Dividend allowance used</dt><dd id="allowance-used"></dd></div>
+      </dl>
+      <h3 id="breakdown-title">Calculation breakdown</h3>
+      <ol class="steps">
+        <li id="income-formula"></li>
+        <li id="allowance-formula"></li>
+        <li id="allocation-formula"></li>
+        <li id="savings-formula"></li>
+      </ol>
+      <p class="note">Each tax line multiplies its income slice by the displayed rate and rounds down to the penny. On a narrow screen, scroll the table to see all columns.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="breakdown-title">
+        <table aria-labelledby="breakdown-title">
+          <thead><tr><th scope="col">Income slice</th><th scope="col" class="amount">Amount</th><th scope="col" class="amount">Rate</th><th scope="col" class="amount">Tax</th></tr></thead>
+          <tbody id="tax-lines"></tbody>
+          <tfoot><tr><th scope="row" colspan="3">Total Income Tax</th><td class="amount" id="tax-foot"></td></tr></tfoot>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/uk-stamp-duty-sdlt-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">UK Stamp Duty Land Tax (SDLT) 2026/27 Calculator &rarr;</a>
+    <a href="/util/uk-capital-gains-tax-calculator-2026-27/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">UK Capital Gains Tax (18%/24%) 2026/27 Calculator &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel" aria-labelledby="bands-title">
+    <h2 id="bands-title">How the 2026/27 dividend bands work</h2>
+    <p>Apply the Personal Allowance first. Non-savings income then fills the bands before savings, and dividends sit on top. The calculator allocates the Personal Allowance across those three income sources to minimise combined Income Tax before rounding each band’s tax to the penny. <a href="https://www.legislation.gov.uk/ukpga/2007/3/section/16">Income Tax Act 2007, section 16</a> · <a href="https://www.legislation.gov.uk/ukpga/2007/3/section/25">Section 25</a></p>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="bands-title">
+      <table aria-labelledby="bands-title">
+        <thead><tr><th scope="col">Dividend band</th><th scope="col">Position after Personal Allowance</th><th scope="col" class="amount">Rate</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Ordinary (basic)</th><td>First £37,700 of taxable income</td><td class="amount">10.75%</td></tr>
+          <tr><th scope="row">Upper (higher)</th><td>Above £37,700 through £125,140</td><td class="amount">35.75%</td></tr>
+          <tr><th scope="row">Additional</th><td>Above £125,140</td><td class="amount">39.35%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>With the full £12,570 Personal Allowance, the basic band ends at £50,270 of total income and the higher band begins with the next penny (£50,271 in whole pounds). Above £100,000 of adjusted net income, the allowance tapers and the taxable band limits still apply. At £125,140 the allowance is zero, and additional rate starts above that figure. <a href="https://www.gov.uk/income-tax-rates">GOV.UK Income Tax rates and Personal Allowances</a> · <a href="https://www.legislation.gov.uk/ukpga/2026/11/section/4">Finance Act 2026, section 4</a></p>
+    <p>The first £500 of dividends left after Personal Allowance is a 0% slice. Savings can first use up to £5,000 at the starting rate, reduced pound for pound by taxable non-savings income. Remaining interest can use a £1,000 basic-rate or £500 higher-rate Personal Savings Allowance, with £0 for additional-rate taxpayers. Both types of nil-rate income still fill their bands. <a href="https://www.gov.uk/tax-on-dividends">GOV.UK dividend tax guidance</a> · <a href="https://www.gov.uk/apply-tax-free-interest-on-savings">GOV.UK savings interest guidance</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="examples-title">
+    <h2 id="examples-title">Worked examples</h2>
+    <h3>Owner-director with a £12,570 salary and £20,500 in dividends</h3>
+    <p>The salary uses the entire Personal Allowance. The first £500 of dividends is taxed at 0% and £20,000 at 10.75%. Dividend tax and total Income Tax both come to <strong>£2,150.00</strong>.</p>
+    <h3>£49,000 salary, £1,270 interest and £2,000 in dividends</h3>
+    <p>Allocate £11,300 of the Personal Allowance to salary, £770 to interest and £500 to dividends. The £37,700 of salary left fills the basic band. The remaining £500 of interest takes higher-band space at 0%, followed by £500 of dividends at 0% and £1,000 at 35.75%. Dividend tax is <strong>£357.50</strong> and total Income Tax is £7,897.50. Allocating the full Personal Allowance to salary in this example would produce £7,976.25 of combined tax.</p>
+    <h3>£100,000 salary and £10,000 in dividends</h3>
+    <p>Adjusted net income of £110,000 reduces the Personal Allowance by £5,000 to £7,570. The dividend charge is £9,500 × 35.75%, or <strong>£3,396.25</strong>. The loss of allowance also adds £2,000 of salary tax compared with the same salary alone. Total Income Tax is £32,828.25.</p>
+    <p class="note">The model uses HMRC’s whole-pound taper reduction and rounds tax down to the penny for each band. <a href="https://developer.service.hmrc.gov.uk/guides/tax-logic-service-guide/documentation/ty2627/allowances-and-reliefs.html">HMRC 2026/27 allowances calculation</a> · <a href="https://developer.service.hmrc.gov.uk/guides/tax-logic-service-guide/documentation/ty2627/tax-calculation.html">HMRC 2026/27 tax calculation</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>What are the UK dividend tax rates for 2026/27?</summary>
+      <p>From 6 April 2026 to 5 April 2027, the ordinary rate is 10.75%, the upper rate is 35.75% and the additional rate is 39.35% on dividend slices subject to a positive rate.</p>
+    </details>
+    <details>
+      <summary>Does the £500 dividend allowance use tax band space?</summary>
+      <p>Yes. After any Personal Allowance allocated to dividends, up to £500 of dividends is taxed at 0%. That slice still occupies band space and can straddle two bands.</p>
+    </details>
+    <details>
+      <summary>When does the £12,570 Personal Allowance taper?</summary>
+      <p>It is reduced by £1 for every full £2 of adjusted net income above £100,000. It is £7,570 at £110,000 and £0 from £125,140. Dividends within the £500 nil-rate slice still count towards adjusted net income.</p>
+    </details>
+    <details>
+      <summary>In what order does income fill the bands?</summary>
+      <p>After allocating the Personal Allowance, non-savings income fills the bands first, savings income comes next and dividends sit on top. Savings taxed at 0% still use band space before dividends.</p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="scope-title">
+    <h2 id="scope-title">Scope and limitations</h2>
+    <p>For education and planning only. This estimate is not accounting, CPA, tax or legal advice. It assumes entitlement to the standard Personal Allowance, subject to taper, and covers the three income categories shown. The estimate excludes Scottish non-savings bands, reliefs that change band limits, tax credits, National Insurance, company tax and PAYE already paid. For filing or a distribution decision, check HMRC guidance or consult a qualified UK tax adviser.</p>
+    <p><a href="https://emfls.github.io/util/uk-tax-finance-calculators-2026/">More UK tax and finance calculators</a></p>
+  </section>
+</main>
+<footer>EMFLS · UK Income Tax tools</footer>
+
+<script id="dividend-tax-model">
+'use strict';
+
+// Money is stored as integer pence and rates as basis points.
+const STANDARD_ALLOWANCE = 1_257_000;
+const TAPER_START = 10_000_000;
+const BASIC_LIMIT = 3_770_000;
+const HIGHER_LIMIT = 12_514_000;
+const SAVINGS_STARTING_LIMIT = 500_000;
+const DIVIDEND_ALLOWANCE = 50_000;
+const MAX_AMOUNT = 99_999_999_999;
+const BANDS = [
+  { key: 'basic', name: 'basic band', start: 0, end: BASIC_LIMIT, standard: 2000, dividend: 1075 },
+  { key: 'higher', name: 'higher band', start: BASIC_LIMIT, end: HIGHER_LIMIT, standard: 4000, dividend: 3575 },
+  { key: 'additional', name: 'additional band', start: HIGHER_LIMIT, end: Infinity, standard: 4500, dividend: 3935 }
+];
+
+function parseAmount(value) {
+  const text = value.trim();
+  if (text === '') return 0;
+  const amount = /^£?\s*(\d{1,9}|\d{1,3}(?:,\d{3}){1,2})(?:\.(\d{1,2}))?$/.exec(text);
+  if (!amount) return null;
+  const pounds = Number(amount[1].replaceAll(',', ''));
+  const pennies = Number((amount[2] || '').padEnd(2, '0'));
+  return pounds * 100 + pennies;
+}
+
+function inBand(start, end, band) {
+  return Math.max(0, Math.min(end, band.end) - Math.max(start, band.start));
+}
+
+function savingsOffsets(nonSavingsEnd, savingsEnd, savingsAllowance) {
+  const startingEnd = Math.min(savingsEnd, Math.max(nonSavingsEnd, SAVINGS_STARTING_LIMIT));
+  const nilEnd = Math.min(savingsEnd, startingEnd + savingsAllowance);
+  return { startingEnd, nilEnd };
+}
+
+function bestAllowanceAllocation(nonSavings, savings, dividends, taxableTotal, savingsAllowance) {
+  // x ends the non-savings stack and y ends the savings stack. The dividend
+  // stack ends at taxableTotal, regardless of where the Personal Allowance goes.
+  const minX = Math.max(0, taxableTotal - savings - dividends);
+  const maxX = Math.min(taxableTotal, nonSavings);
+  const minY = Math.max(0, taxableTotal - dividends);
+  const maxY = Math.min(taxableTotal, nonSavings + savings);
+  const xBreaks = new Set([
+    minX, maxX, BASIC_LIMIT, HIGHER_LIMIT, SAVINGS_STARTING_LIMIT,
+    BASIC_LIMIT - savingsAllowance, HIGHER_LIMIT - savingsAllowance
+  ]);
+  const yBreaks = [
+    minY, maxY, BASIC_LIMIT, HIGHER_LIMIT, SAVINGS_STARTING_LIMIT + savingsAllowance,
+    BASIC_LIMIT - DIVIDEND_ALLOWANCE, HIGHER_LIMIT - DIVIDEND_ALLOWANCE,
+    taxableTotal - DIVIDEND_ALLOWANCE
+  ];
+  const gaps = [0, savings, savingsAllowance];
+
+  // Before penny rounding, tax is linear between rate and allowance boundaries.
+  // Check their intersections with each other and with the feasible income limits.
+  for (const y of yBreaks) {
+    for (const gap of gaps) xBreaks.add(y - gap);
+  }
+  let best = { cost: Infinity };
+  for (const x of xBreaks) {
+    if (x < minX || x > maxX) continue;
+    for (const y of [...yBreaks, ...gaps.map(gap => x + gap)]) {
+      if (y < minY || y > maxY || y < x || y - x > savings) continue;
+      const { nilEnd } = savingsOffsets(x, y, savingsAllowance);
+      const dividendStart = Math.min(taxableTotal, y + DIVIDEND_ALLOWANCE);
+      let cost = 0;
+      for (const band of BANDS) {
+        cost += inBand(0, x, band) * band.standard;
+        cost += inBand(nilEnd, y, band) * band.standard;
+        cost += inBand(dividendStart, taxableTotal, band) * band.dividend;
+      }
+      const earlier = x < best.x || (x === best.x && y < best.y);
+      if (cost < best.cost || (cost === best.cost && earlier)) best = { x, y, cost };
+    }
+  }
+  return best;
+}
+
+function calculateDividendTax(nonSavings, savings, dividends) {
+  const amounts = [nonSavings, savings, dividends];
+  if (amounts.some(amount => !Number.isSafeInteger(amount) || amount < 0 || amount > MAX_AMOUNT)) {
+    throw new RangeError('Enter non-negative income in pence within the supported range.');
+  }
+  const adjustedNetIncome = nonSavings + savings + dividends;
+  const taperReduction = Math.min(STANDARD_ALLOWANCE, Math.floor(Math.max(0, adjustedNetIncome - TAPER_START) / 200) * 100);
+  const personalAllowance = STANDARD_ALLOWANCE - taperReduction;
+  const taxableTotal = Math.max(0, adjustedNetIncome - personalAllowance);
+  const savingsAllowance = taxableTotal > HIGHER_LIMIT ? 0 : taxableTotal > BASIC_LIMIT ? 50_000 : 100_000;
+  const { x, y } = bestAllowanceAllocation(nonSavings, savings, dividends, taxableTotal, savingsAllowance);
+  const { startingEnd, nilEnd } = savingsOffsets(x, y, savingsAllowance);
+  const dividendStart = Math.min(taxableTotal, y + DIVIDEND_ALLOWANCE);
+
+  const makeRow = (id, label, amount, rate) => ({
+    id, label, amount, rate, tax: Math.floor(amount * rate / 10_000)
+  });
+  const nonSavingsRows = BANDS.map(band => makeRow(
+    'non-savings-' + band.key, 'Non-savings · ' + band.name,
+    inBand(0, x, band), band.standard
+  ));
+  const savingsRows = [
+    makeRow('savings-starting', 'Savings · starting rate', startingEnd - x, 0),
+    makeRow('savings-psa', 'Savings · Personal Savings Allowance', nilEnd - startingEnd, 0),
+    ...BANDS.map(band => makeRow(
+      'savings-' + band.key, 'Savings · ' + band.name,
+      inBand(nilEnd, y, band), band.standard
+    ))
+  ];
+  const dividendRows = [
+    ...BANDS.map(band => makeRow(
+      'dividend-nil-' + band.key, 'Dividend allowance · ' + band.name,
+      inBand(y, dividendStart, band), 0
+    )),
+    ...BANDS.map(band => makeRow(
+      'dividend-' + band.key, 'Dividends · ' + band.name,
+      inBand(dividendStart, taxableTotal, band), band.dividend
+    ))
+  ];
+  const sumTax = rows => rows.reduce((total, row) => total + row.tax, 0);
+  const savingsTax = sumTax(savingsRows);
+  const dividendTax = sumTax(dividendRows);
+
+  return {
+    adjustedNetIncome, taperReduction, personalAllowance, taxableTotal, savingsAllowance, savingsTax, dividendTax,
+    totalTax: sumTax(nonSavingsRows) + savingsTax + dividendTax,
+    dividendAllowanceUsed: dividendStart - y,
+    allowanceUsed: { nonSavings: nonSavings - x, savings: savings - (y - x), dividends: dividends - (taxableTotal - y) },
+    rows: [...nonSavingsRows, ...savingsRows, ...dividendRows]
+  };
+}
+</script>
+<script id="dividend-tax-ui">
+'use strict';
+
+const get = id => document.getElementById(id);
+const form = get('tax-form');
+const fields = ['non-savings', 'savings', 'dividends'].map(get);
+const names = ['non-savings income', 'savings income', 'dividend income'];
+const presets = {
+  director: ['12,570', '0', '20,500'],
+  mixed: ['49,000', '1,270', '2,000'],
+  taper: ['100,000', '0', '10,000']
+};
+const gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
+const money = pence => gbp.format(pence / 100);
+
+function fillBreakdown(rows) {
+  const fragment = document.createDocumentFragment();
+  for (const row of rows.filter(line => line.amount > 0)) {
+    const tr = document.createElement('tr');
+    const title = document.createElement('th');
+    title.scope = 'row';
+    title.textContent = row.label;
+    tr.append(title);
+    for (const value of [money(row.amount), row.rate / 100 + '%', money(row.tax)]) {
+      const cell = document.createElement('td');
+      cell.className = 'amount';
+      cell.textContent = value;
+      tr.append(cell);
+    }
+    fragment.append(tr);
+  }
+  get('tax-lines').replaceChildren(fragment);
+}
+
+function updateEstimate() {
+  const amounts = fields.map(field => parseAmount(field.value));
+  const invalid = names.filter((_, index) => amounts[index] === null);
+  fields.forEach((field, index) => {
+    field.setAttribute('aria-invalid', String(amounts[index] === null));
+  });
+  const results = get('results');
+  const error = get('input-error');
+  error.hidden = invalid.length === 0;
+  if (invalid.length) {
+    results.hidden = true;
+    error.textContent = 'Enter a valid amount for ' + invalid.join(', ') +
+      '. Use £0 to £999,999,999.99 with up to two decimal places.';
+    return;
+  }
+  error.textContent = '';
+  const estimate = calculateDividendTax(...amounts);
+  const { adjustedNetIncome, taperReduction, personalAllowance, allowanceUsed } = estimate;
+  const allowanceApplied = Math.min(adjustedNetIncome, personalAllowance);
+
+  get('dividend-tax').textContent = money(estimate.dividendTax);
+  get('total-tax').textContent = money(estimate.totalTax);
+  get('personal-allowance').textContent = money(personalAllowance);
+  get('allowance-used').textContent = money(estimate.dividendAllowanceUsed) + ' of £500';
+  get('income-formula').textContent = amounts.map(money).join(' + ') + ' = ' +
+    money(adjustedNetIncome) + ' adjusted net income in this estimate.';
+  const taperExcess = Math.max(0, adjustedNetIncome - TAPER_START);
+  get('allowance-formula').textContent = money(taperExcess) + ' above £100,000 ÷ 2 gives a reduction of ' +
+    money(taperReduction) + ' after rounding down to whole pounds and capping at £12,570. ' +
+    '£12,570.00 − ' + money(taperReduction) + ' = ' + money(personalAllowance) + ' Personal Allowance.';
+  get('allocation-formula').textContent = money(adjustedNetIncome) + ' − ' + money(allowanceApplied) +
+    ' allowance applied = ' + money(estimate.taxableTotal) + ' income in the bands. Allowance used by stream: ' +
+    money(allowanceUsed.nonSavings) + ' non-savings, ' + money(allowanceUsed.savings) +
+    ' savings and ' + money(allowanceUsed.dividends) + ' dividends.';
+  get('savings-formula').textContent = 'Available Personal Savings Allowance: ' +
+    money(estimate.savingsAllowance) + '. The table shows the amount used, along with any starting-rate savings.';
+  get('tax-foot').textContent = money(estimate.totalTax);
+  fillBreakdown(estimate.rows);
+  results.hidden = false;
+}
+
+form.addEventListener('input', updateEstimate);
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  updateEstimate();
+});
+for (const button of form.querySelectorAll('[data-preset]')) {
+  button.addEventListener('click', () => {
+    fields.forEach((field, index) => { field.value = presets[button.dataset.preset][index]; });
+    updateEstimate();
+  });
+}
+form.hidden = false;
+updateEstimate();
+</script>
+</body>
+</html>
