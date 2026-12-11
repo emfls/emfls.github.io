@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>US 2026 Charitable Contribution Calculator: 0.5% AGI Itemizer Floor vs $1,000 / $2,000 Non-Itemizer Deduction</title>
+<meta name="description" content="Compare 2026 federal charitable deductions for Single and Married Filing Jointly returns. Calculate the 0.5% AGI floor, Schedule A limits, and the tax effect of bunching gifts.">
+<link rel="canonical" href="https://emfls.github.io/util/us-2026-charitable-deduction-0-5-percent-agi-floor-non-itemizer-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="US 2026 Charitable Contribution Calculator">
+<meta property="og:description" content="Compare the $1,000 or $2,000 non-itemizer deduction with the 0.5% AGI floor for itemizers and test multi-year gift bunching.">
+<meta property="og:url" content="https://emfls.github.io/util/us-2026-charitable-deduction-0-5-percent-agi-floor-non-itemizer-calculator/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="US 2026 Charitable Contribution Calculator">
+<meta name="twitter:description" content="Compare the standard deduction plus eligible cash gifts with Schedule A and model the same giving budget over several years.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { window.dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-QP5Q67GE5B');
+</script>
+<script>
+const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+const loopback = hostname === 'localhost' || hostname.endsWith('.localhost') ||
+  /^127(?:\.\d{1,3}){3}$/.test(hostname) || hostname === '[::1]' ||
+  /^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+const adsEnabled = Boolean(hostname) && !loopback;
+if (adsEnabled) {
+  for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+    const hint = document.createElement('link');
+    hint.rel = 'preconnect';
+    hint.href = origin;
+    hint.crossOrigin = '';
+    document.head.append(hint);
+  }
+  const adScript = document.createElement('script');
+  adScript.async = true;
+  adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+  adScript.crossOrigin = 'anonymous';
+  document.head.append(adScript);
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "US 2026 Charitable Contribution Calculator: 0.5% AGI Itemizer Floor vs $1,000 / $2,000 Non-Itemizer Deduction",
+  "url": "https://emfls.github.io/util/us-2026-charitable-deduction-0-5-percent-agi-floor-non-itemizer-calculator/",
+  "description": "Compare the 2026 federal non-itemizer charitable deduction, the Schedule A floor and percentage limits, and annual versus bunched giving.",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "EMFLS", "item": "https://emfls.github.io/"},
+    {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://emfls.github.io/util/"},
+    {"@type": "ListItem", "position": 3, "name": "US 2026 Charitable Contribution Calculator", "item": "https://emfls.github.io/util/us-2026-charitable-deduction-0-5-percent-agi-floor-non-itemizer-calculator/"}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How much can non-itemizers deduct in 2026?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Up to $1,000 for Single or $2,000 for Married Filing Jointly in eligible cash gifts, subject to the applicable 60% contribution-base ceiling. This deduction is taken in addition to the standard deduction and does not reduce AGI. Donor-advised fund contributions, gifts to § 509(a)(3) supporting organizations, and noncash gifts are excluded."}
+    },
+    {
+      "@type": "Question",
+      "name": "What happens if my gifts equal the 0.5% floor?",
+      "acceptedAnswer": {"@type": "Answer", "text": "At $100,000 of AGI, the itemizer floor is $500. If $500 is your otherwise allowable total, your 2026 Schedule A charitable deduction is $0. If the otherwise allowable total is $501, the deduction is $1. The floor does not apply to the non-itemizer deduction."}
+    },
+    {
+      "@type": "Question",
+      "name": "How does the 35% top-bracket benefit limit work?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Section 68 reduces otherwise allowable itemized deductions by 2/37 of the smaller of their total or income above the start of the 37% bracket, measured before itemized deductions. The 2026 thresholds for this comparison are $640,600 for Single and $768,700 for Married Filing Jointly. An itemized dollar fully offsetting 37%-bracket income saves 35 cents in this model."}
+    },
+    {
+      "@type": "Question",
+      "name": "When can bunching charitable contributions save tax?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Bunching can help when combining gifts in one year makes itemizing worthwhile. At $180,000 of joint AGI, $27,000 of other itemized deductions, and $6,000 of cash gifts per year, giving $12,000 in year one and $0 in year two saves $418 versus giving annually under constant 2026 rules."}
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  .tool-shell { width: min(920px, calc(100% - 28px)); margin-inline: auto; min-width: 0; }
+  .tool-shell [hidden] { display: none; }
+  .tool-shell :is(.hero, .panel, fieldset, .summary-cards > *, .actions > *, .table-scroll) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .tool-shell :is(.hero, .panel, .actions > *, .tool-nav, th, td) {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .preset-label { margin-bottom: 6px; }
+  .calculator-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .calculator-grid > * { min-width: 0; }
+  .calculator-grid :is(input, select) { width: 100%; min-width: 0; max-width: 100%; }
+  .calculator-grid small { display: block; margin-top: 4px; }
+  fieldset { margin: 18px 0; padding: 12px; border: 1px solid #d9e0ea; border-radius: 10px; }
+  legend { color: #173f8a; font-weight: 800; padding-inline: 4px; }
+  .summary-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .summary-card { margin: 0; padding: 12px; border-radius: 10px; background: #eaf3ff; border: 1px solid #9ac2ff; }
+  .summary-card dt { font-size: .93rem; font-weight: 700; }
+  .summary-card dd { margin: 4px 0 0; font-size: 1.22rem; font-weight: 800; color: #173f8a; }
+  .table-scroll { width: 100%; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; font-weight: 800; margin-bottom: 6px; }
+  th, td { border-bottom: 1px solid #d9e0ea; padding: 8px 10px; text-align: left; vertical-align: top; }
+  thead, tfoot { background: #eaf3ff; }
+  .amount { text-align: right; }
+  .timing-table { min-width: 35rem; }
+  .breakdown { margin-top: 18px; }
+  .breakdown summary { cursor: pointer; font-weight: 800; margin-bottom: 10px; }
+  .emfls-ad-slot { width: min(100%, 520px); min-height: 278px; margin: 36px auto; text-align: center; overflow: hidden; }
+  .ad-label { height: 28px; font: 12px/20px system-ui, sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins { display: block; width: 100%; min-height: 250px; }
+  @media (max-width: 650px) {
+    .calculator-grid, .summary-cards { grid-template-columns: minmax(0, 1fr); }
+    .scenario-table { min-width: 25rem; }
+  }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="https://emfls.github.io/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="https://emfls.github.io/util/">All tools</a>
+    <a href="https://emfls.github.io/util/us-tax-finance-calculators-2026/">US tax calculators</a>
+  </nav>
+
+  <header class="hero">
+    <h1>US 2026 Charitable Contribution Calculator: 0.5% AGI Itemizer Floor vs $1,000 / $2,000 Non-Itemizer Deduction</h1>
+    <p>Compare both deduction paths for Single and Married Filing Jointly, then see how the same giving budget changes estimated federal income tax when you combine gifts in one year.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="calculator-title">
+    <h2 id="calculator-title">Compare your 2026 deductions</h2>
+    <p class="note">Enter annual amounts in US dollars. The estimate assumes ordinary income and the basic standard deduction. Calculator inputs are processed in this page.</p>
+    <noscript><p>Enable JavaScript for the calculator. The rules and worked examples are available below.</p></noscript>
+    <form id="calculator-form" autocomplete="off" novalidate aria-labelledby="calculator-title">
+      <p id="preset-label" class="preset-label"><strong>Load a worked example</strong></p>
+      <div class="actions" role="group" aria-labelledby="preset-label">
+        <button class="secondary" type="button" data-preset="single">Single · $1,250 cash</button>
+        <button class="secondary" type="button" data-preset="joint">Joint · two-year bunching</button>
+        <button class="secondary" type="button" data-preset="high">Top bracket · cash and stock</button>
+      </div>
+      <fieldset>
+        <legend>Return and annual giving</legend>
+        <div class="calculator-grid">
+          <div>
+            <label for="filing">Filing status</label>
+            <select id="filing">
+              <option value="single">Single</option>
+              <option value="joint">Married Filing Jointly</option>
+            </select>
+          </div>
+          <div>
+            <label for="agi">Adjusted gross income</label>
+            <input id="agi" type="number" inputmode="decimal" min="-1000000000" max="1000000000" step="0.01" value="100000" required>
+          </div>
+          <div>
+            <label for="directCash">Cash eligible for both paths</label>
+            <input id="directCash" type="number" inputmode="decimal" min="0" max="1000000000" step="0.01" value="1250" aria-describedby="direct-help">
+            <small class="note" id="direct-help">Qualifying cash paid directly to eligible organizations such as public charities.</small>
+          </div>
+          <div>
+            <label for="itemizerCash">Cash eligible only on Schedule A</label>
+            <input id="itemizerCash" type="number" inputmode="decimal" min="0" max="1000000000" step="0.01" value="0" aria-describedby="cash-help">
+            <small class="note" id="cash-help">Only gifts in the 60% category, such as otherwise deductible cash to a qualifying donor-advised fund or supporting organization.</small>
+          </div>
+          <div>
+            <label for="property">Long-term appreciated property</label>
+            <input id="property" type="number" inputmode="decimal" min="0" max="1000000000" step="0.01" value="0" aria-describedby="property-help">
+            <small class="note" id="property-help">Enter the deductible value before AGI limits, such as the fair market value of eligible long-term stock given to a public charity under the 30% rule.</small>
+          </div>
+          <div>
+            <label for="other">Other Schedule A deductions</label>
+            <input id="other" type="number" inputmode="decimal" min="0" max="1000000000" step="0.01" value="10000" aria-describedby="other-help">
+            <small class="note" id="other-help">Enter non-charitable deductions after their own limits, including any SALT cap, and before the overall § 68 limit.</small>
+          </div>
+          <div>
+            <label for="years">Bunching comparison period</label>
+            <select id="years">
+              <option value="2">2 years</option>
+              <option value="3">3 years</option>
+              <option value="4">4 years</option>
+              <option value="5">5 years</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+    </form>
+
+    <p id="calculation-status" class="note" role="status"></p>
+    <div id="results" hidden>
+      <div class="summary-cards">
+        <dl class="summary-card"><dt>Non-itemizer gift deduction</dt><dd id="standard-gift"></dd></dl>
+        <dl class="summary-card"><dt>Schedule A gifts before § 68</dt><dd id="itemized-gift"></dd></dl>
+        <dl class="summary-card"><dt>Lower estimated federal tax</dt><dd id="lower-tax"></dd></dl>
+      </div>
+
+      <details class="breakdown" open>
+        <summary>Single-year formula breakdown</summary>
+        <div class="table-scroll" role="region" aria-label="Single-year deduction and tax comparison" tabindex="0">
+          <table class="scenario-table">
+            <caption>Standard deduction and Schedule A</caption>
+            <thead><tr><th scope="col">Calculation step</th><th scope="col" class="amount">2026 amount</th></tr></thead>
+            <tbody id="formula-rows"></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/us-2027-federal-income-tax-brackets-33200-standard-deduction-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2027 US Federal Tax Brackets &amp; $33,200 Standard Deduction Calculator &rarr;</a>
+    <a href="/util/us-2027-hsa-4500-9000-hdhp-limit-tax-savings-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2027 US HSA ($4,500/$9,000) &amp; Payroll Tax Savings Calculator &rarr;</a>
+    <a href="/util/us-2027-long-term-capital-gains-0-15-20-niit-tax-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2027 US Long-Term Capital Gains (0%/15%/20%) &amp; NIIT Calculator &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel" aria-labelledby="timing-title">
+    <h2 id="timing-title">Give annually or bunch in year one</h2>
+    <p>Each plan gives the same total. The model uses the same AGI, other Schedule A deductions, and 2026 rules in every year. Each year uses the deduction path with lower estimated regular federal income tax.</p>
+    <div id="timing-results" hidden>
+      <p id="timing-summary"></p>
+      <p id="timing-excess" class="note" hidden></p>
+      <div class="table-scroll" role="region" aria-label="Annual and bunched giving comparison by year" tabindex="0">
+        <table class="timing-table">
+          <caption>Giving and estimated federal tax by year</caption>
+          <thead>
+            <tr><th scope="col">Period</th><th scope="col" class="amount">Annual gifts</th><th scope="col" class="amount">Annual plan tax</th><th scope="col" class="amount">Bunched gifts</th><th scope="col" class="amount">Bunched plan tax</th></tr>
+          </thead>
+          <tbody id="timing-rows"></tbody>
+          <tfoot id="timing-total"></tfoot>
+        </table>
+      </div>
+    </div>
+    <p class="note">The projection excludes gift carryovers and future inflation adjustments. A year with no cash gifts has no § 170(p) deduction.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="rules-title">
+    <h2 id="rules-title">How the 2026 rules work</h2>
+    <ol>
+      <li><strong>Non-itemizers.</strong> Take the smallest of qualifying cash paid during the year, the $1,000 Single or $2,000 joint cap, and the applicable 60% ceiling. Add that amount to the basic standard deduction ($16,100 Single or $32,200 joint). The deduction reduces taxable income after AGI. Gifts to § 509(a)(3) supporting organizations, cash used to establish or maintain a donor-advised fund, and property gifts are excluded from this path. <a href="https://uscode.house.gov/us/usc/t26/s170/">26 U.S.C. § 170(p)</a> · <a href="https://uscode.house.gov/us/usc/t26/s63/">§ 63(b)(4)</a> · <a href="https://www.irs.gov/pub/irs-pdf/p6196.pdf">IRS Publication 6196</a></li>
+      <li><strong>Itemizers.</strong> First determine the amounts otherwise allowable. In the two categories modeled here, § 170(b)(1)(G) cash is limited to 60% of the contribution base. The § 170(b)(1)(C) property ceiling is the smaller of 30% of the contribution base and the positive remainder of 50% of that base after allowed cash in this model. The contribution base generally equals AGI computed without any net operating loss carryback. The tool uses a zero base for nonpositive AGI. <a href="https://uscode.house.gov/us/usc/t26/s170/">26 U.S.C. § 170(b)(1)(A), (C), (G), and (H)</a> · <a href="https://www.irs.gov/publications/p526">IRS Publication 526, Worksheet 2</a></li>
+      <li><strong>Apply the floor once.</strong> Subtract 0.5% of the contribution base from the aggregate otherwise allowable gifts, with a minimum deduction of $0. The statutory floor reduces the modeled 30%-limit capital gain property first, then 60%-limit cash. Amounts above a percentage ceiling can generally carry forward for up to five years. A floor-disallowed amount can join a carryover only when a carryover otherwise arises and the applicable carryover rule covers that amount. <a href="https://uscode.house.gov/us/usc/t26/s170/">26 U.S.C. § 170(b)(1)(I) and (d)(1)(C)</a></li>
+      <li><strong>Apply the overall § 68 limit.</strong> Add eligible Schedule A gifts after the floor to other itemized deductions. Reduce that total by 2/37 of the smaller of the total or the amount by which income before itemized deductions exceeds $640,600 Single or $768,700 joint. These are the 2026 starting points of the 37% bracket. A fully exposed itemized dollar saves 35 cents under the ordinary-income schedule. <a href="https://uscode.house.gov/us/usc/t26/s68/">26 U.S.C. § 68</a> · <a href="https://www.irs.gov/irb/2025-45_IRB">IRS Rev. Proc. 2025-32, §§ 4.01 and 4.14</a> · <a href="https://www.irs.gov/publications/p505">IRS Publication 505, Worksheets 2-5 and 2-6</a></li>
+    </ol>
+    <p>Congress enacted these changes in Public Law 119-21 (OBBBA), with the charitable provisions applying to tax years beginning after December 31, 2025. <a href="https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf">Public Law 119-21, §§ 70111, 70424, and 70425</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="examples-title">
+    <h2 id="examples-title">Worked examples</h2>
+    <ul>
+      <li><strong>Single with $1,250 of cash gifts.</strong> On $100,000 of AGI, the floor is $500 and the Schedule A gift deduction is $750. With $10,000 of other itemized deductions, Schedule A totals $10,750. The standard path totals $17,100 ($16,100 + $1,000) and reduces modeled federal income tax by $220 compared with giving nothing.</li>
+      <li><strong>Joint return with $6,000 of annual gifts.</strong> At $180,000 of AGI and $27,000 of other itemized deductions, annual giving yields $34,200 of deductions in each year on the standard path. Bunching $12,000 yields $38,100 on Schedule A in year one after the $900 floor and $32,200 on the standard path in year two. The $1,900 increase in combined deductions saves $418 at 22%.</li>
+      <li><strong>High-income Single filer.</strong> At $800,000 of AGI, $15,000 of cash (including $5,000 eligible only on Schedule A), $20,000 of eligible stock, and $40,000 of other itemized deductions, the $4,000 floor leaves $31,000 of allowable gifts. Section 68 reduces the $71,000 Schedule A total by $3,837.84 to $67,162.16. The gifts reduce modeled federal tax by $10,850 compared with giving nothing.</li>
+      <li><strong>Ceiling edge cases.</strong> At $100,000 of AGI, a $70,000 cash gift leaves $59,500 after the $60,000 ceiling and $500 floor. With $40,000 in cash and $30,000 of eligible stock, the stock has only $10,000 of room under the combined limitation. The total deduction after the floor is $49,500 before § 68.</li>
+    </ul>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>How much can non-itemizers deduct in 2026?</summary>
+      <p>Up to $1,000 for Single or $2,000 for Married Filing Jointly in eligible cash gifts, subject to the applicable 60% contribution-base ceiling. This deduction is taken in addition to the standard deduction and does not reduce AGI. Donor-advised fund contributions, gifts to § 509(a)(3) supporting organizations, and noncash gifts are excluded.</p>
+    </details>
+    <details>
+      <summary>What happens if my gifts equal the 0.5% floor?</summary>
+      <p>At $100,000 of AGI, the itemizer floor is $500. If $500 is your otherwise allowable total, your 2026 Schedule A charitable deduction is $0. If the otherwise allowable total is $501, the deduction is $1. The floor does not apply to the non-itemizer deduction.</p>
+    </details>
+    <details>
+      <summary>How does the 35% top-bracket benefit limit work?</summary>
+      <p>Section 68 reduces otherwise allowable itemized deductions by 2/37 of the smaller of their total or income above the start of the 37% bracket, measured before itemized deductions. The 2026 thresholds for this comparison are $640,600 for Single and $768,700 for Married Filing Jointly. An itemized dollar fully offsetting 37%-bracket income saves 35 cents in this model.</p>
+    </details>
+    <details>
+      <summary>When can bunching charitable contributions save tax?</summary>
+      <p>Bunching can help when combining gifts in one year makes itemizing worthwhile. At $180,000 of joint AGI, $27,000 of other itemized deductions, and $6,000 of cash gifts per year, giving $12,000 in year one and $0 in year two saves $418 versus giving annually under constant 2026 rules.</p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="scope-title">
+    <h2 id="scope-title">Scope and records</h2>
+    <p><strong>For education and planning only.</strong> This calculator does not provide CPA, tax preparation, or legal advice. It estimates regular federal income tax using the 2026 ordinary rate schedule. It omits credits, AMT, preferential capital gains rates, state taxes, other below-AGI deductions, and standard-deduction adjustments for dependents, age, or blindness. The model covers qualifying 60%-limit cash and 30%-limit long-term property. Gifts with other percentage limits and elections, qualified charitable distributions, property valuation, and existing carryovers require separate analysis.</p>
+    <p>Verify the recipient’s eligibility and keep evidence of payment. Contributions of $250 or more generally require a contemporaneous written acknowledgment. Subtract the value of benefits received and check Form 8283 requirements for noncash gifts. <a href="https://www.irs.gov/taxtopics/tc506">IRS Tax Topic 506</a> · <a href="https://www.irs.gov/charities-non-profits/tax-exempt-organization-search">IRS Tax Exempt Organization Search</a></p>
+  </section>
+</main>
+<footer>2026 US charitable contribution calculator · emfls.github.io</footer>
+
+<script id="calculator-engine">
+'use strict';
+
+const rates = [10, 12, 22, 24, 32, 35, 37];
+const schedules = {
+  single: { standard: 16100, giftCap: 1000, starts: [0, 12400, 50400, 105700, 201775, 256225, 640600] },
+  joint: { standard: 32200, giftCap: 2000, starts: [0, 24800, 100800, 211400, 403550, 512450, 768700] }
+};
+
+function ordinaryTaxCents(taxable, starts) {
+  let taxCents = 0;
+  for (const [index, start] of starts.entries()) {
+    const end = starts[index + 1] ?? Infinity;
+    taxCents += Math.max(0, Math.min(taxable, end) - start) * rates[index];
+  }
+  return Math.round(taxCents);
+}
+
+function calculateYear({ status, agi, directCash, itemizerCash, property, other }) {
+  const schedule = schedules[status];
+  const base = Math.max(0, agi);
+  const cashLimit = base * 3 / 5;
+  const cashGiven = Math.round((directCash + itemizerCash) * 100) / 100;
+  const cashAllowed = Math.min(cashGiven, cashLimit);
+  const propertyLimit = Math.min(base * 3 / 10, Math.max(0, base / 2 - cashAllowed));
+  const propertyAllowed = Math.min(property, propertyLimit);
+  const ceilingExcess = cashGiven - cashAllowed + property - propertyAllowed;
+
+  const floor = base / 200;
+  const propertyFloor = Math.min(propertyAllowed, floor);
+  const cashFloor = Math.min(cashAllowed, floor - propertyFloor);
+  const itemizedGift = (propertyAllowed - propertyFloor) + (cashAllowed - cashFloor);
+  const before68 = other + itemizedGift;
+  const threshold = schedule.starts.at(-1);
+  const excessAboveBracket = Math.max(0, agi - threshold);
+  const reduction68 = Math.min(before68, excessAboveBracket) * 2 / 37;
+  const itemizedTotal = before68 - reduction68;
+
+  const standardGift = Math.min(directCash, schedule.giftCap, cashLimit);
+  const standardTotal = schedule.standard + standardGift;
+  const standardTaxable = Math.max(0, agi - standardTotal);
+  const itemizedTaxable = Math.max(0, agi - itemizedTotal);
+  const standardTax = ordinaryTaxCents(standardTaxable, schedule.starts);
+  const itemizedTax = ordinaryTaxCents(itemizedTaxable, schedule.starts);
+  const route = standardTax === itemizedTax ? 'Tie' :
+    standardTax < itemizedTax ? 'Standard deduction' : 'Schedule A';
+  return {
+    base, cashGiven, cashLimit, cashAllowed, propertyLimit, propertyAllowed, ceilingExcess,
+    floor, propertyFloor, cashFloor, itemizedGift, other, before68, threshold, excessAboveBracket, reduction68, itemizedTotal,
+    standard: schedule.standard, giftCap: schedule.giftCap, standardGift, standardTotal,
+    standardTaxable, itemizedTaxable, standardTax, itemizedTax, route,
+    bestTax: Math.min(standardTax, itemizedTax)
+  };
+}
+
+function compareTiming(input, years) {
+  const annual = calculateYear(input);
+  const withoutGifts = calculateYear({ ...input, directCash: 0, itemizerCash: 0, property: 0 });
+  const scaleGift = amount => Math.round(amount * 100) * years / 100;
+  const bunched = calculateYear({
+    ...input,
+    directCash: scaleGift(input.directCash),
+    itemizerCash: scaleGift(input.itemizerCash),
+    property: scaleGift(input.property)
+  });
+  const annualTax = annual.bestTax * years;
+  const bunchedTax = bunched.bestTax + withoutGifts.bestTax * (years - 1);
+  const annualGifts = Math.round((annual.cashGiven + input.property) * 100);
+  return { annual, bunched, withoutGifts, annualTax, bunchedTax, annualGifts, totalGifts: annualGifts * years };
+}
+</script>
+<script id="calculator-ui">
+'use strict';
+
+const get = id => document.getElementById(id);
+const form = get('calculator-form');
+const fields = ['agi', 'directCash', 'itemizerCash', 'property', 'other'].map(get);
+const presets = {
+  single: { filing: 'single', agi: 100000, directCash: 1250, itemizerCash: 0, property: 0, other: 10000, years: 2 },
+  joint: { filing: 'joint', agi: 180000, directCash: 6000, itemizerCash: 0, property: 0, other: 27000, years: 2 },
+  high: { filing: 'single', agi: 800000, directCash: 10000, itemizerCash: 5000, property: 20000, other: 40000, years: 2 }
+};
+const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const dollars = amount => currency.format(amount);
+const cents = amount => dollars(amount / 100);
+
+function cell(tag, value) {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  return node;
+}
+
+function row(label, ...values) {
+  const tr = document.createElement('tr');
+  const heading = cell('th', label);
+  heading.scope = 'row';
+  tr.append(heading);
+  for (const value of values) {
+    const td = cell('td', value);
+    td.className = 'amount';
+    tr.append(td);
+  }
+  return tr;
+}
+
+function renderTiming(comparison, years) {
+  const { annual, bunched, withoutGifts, annualTax, bunchedTax, annualGifts, totalGifts } = comparison;
+  const delta = annualTax - bunchedTax;
+  let effect = 'Both schedules produce the same estimated federal tax.';
+  if (delta > 0) effect = 'Bunching reduces estimated federal tax by ' + cents(delta) + '.';
+  if (delta < 0) effect = 'Annual giving reduces estimated federal tax by ' + cents(-delta) + '.';
+  get('timing-summary').textContent = 'Total gifts in either plan: ' + cents(totalGifts) + '. ' + effect;
+  const excessNote = get('timing-excess');
+  excessNote.hidden = annual.ceilingExcess <= 0 && bunched.ceilingExcess <= 0;
+  excessNote.textContent = 'A modeled year exceeds a percentage ceiling. Potential carryovers could change the multi-year comparison.';
+  const routeTax = year => cents(year.bestTax) + ' · ' + year.route;
+  const rows = Array.from({ length: years }, (_, index) => {
+    const first = index === 0;
+    return row('Year ' + (index + 1), cents(annualGifts), routeTax(annual), cents(first ? totalGifts : 0),
+      routeTax(first ? bunched : withoutGifts));
+  });
+  get('timing-rows').replaceChildren(...rows);
+  get('timing-total').replaceChildren(row('Total', cents(totalGifts), cents(annualTax), cents(totalGifts), cents(bunchedTax)));
+}
+
+function render() {
+  const status = get('calculation-status');
+  const invalidField = fields.find(field => !field.validity.valid);
+  get('results').hidden = Boolean(invalidField);
+  get('timing-results').hidden = Boolean(invalidField);
+  if (invalidField) {
+    status.textContent = 'Check ' + invalidField.labels[0].textContent.toLowerCase() +
+      '. Use amounts up to $1 billion with no more than two decimal places. Only AGI may be negative.';
+    return;
+  }
+
+  const input = { status: get('filing').value };
+  for (const field of fields) input[field.id] = field.value === '' ? 0 : field.valueAsNumber;
+  const years = Number(get('years').value);
+  const comparison = compareTiming(input, years);
+  const { annual, withoutGifts } = comparison;
+  const savings = withoutGifts.bestTax - annual.bestTax;
+  const route = {
+    Tie: 'Both paths have the same estimated tax.',
+    'Schedule A': 'Itemizing yields the lower estimated tax.',
+    'Standard deduction': 'The standard deduction yields the lower estimated tax.'
+  }[annual.route];
+  status.textContent = route + ' Estimated tax savings from giving: ' + cents(savings) + '.';
+  get('standard-gift').textContent = dollars(annual.standardGift);
+  get('itemized-gift').textContent = dollars(annual.itemizedGift);
+  get('lower-tax').textContent = cents(annual.bestTax);
+
+  get('formula-rows').replaceChildren(
+    row('Contribution base used', dollars(annual.base)),
+    row('Basic standard deduction', dollars(annual.standard)),
+    row('Non-itemizer gift deduction (eligible cash, ' + dollars(annual.giftCap) + ' cap, or 60% ceiling, whichever is lowest)', dollars(annual.standardGift)),
+    row('Standard path deduction total', dollars(annual.standardTotal)),
+    row('Standard path taxable income', dollars(annual.standardTaxable)),
+    row('Standard path estimated tax', cents(annual.standardTax)),
+    row('60% ceiling for itemized cash', dollars(annual.cashLimit)),
+    row('Cash allowed before floor', dollars(annual.cashAllowed)),
+    row('Property ceiling (up to 30%, within remaining 50% room)', dollars(annual.propertyLimit)),
+    row('Property allowed before floor', dollars(annual.propertyAllowed)),
+    row('Gifts above the percentage ceilings', dollars(annual.ceilingExcess)),
+    row('0.5% floor', dollars(annual.floor)),
+    row('Floor used against property', dollars(annual.propertyFloor)),
+    row('Remaining floor used against cash', dollars(annual.cashFloor)),
+    row('Schedule A gift deduction before § 68', dollars(annual.itemizedGift)),
+    row('Other Schedule A deductions', dollars(annual.other)),
+    row('Schedule A subtotal before § 68', dollars(annual.before68)),
+    row('Income above ' + dollars(annual.threshold) + ' before itemizing', dollars(annual.excessAboveBracket)),
+    row('§ 68 reduction (2/37 × smaller of previous two amounts)', dollars(annual.reduction68)),
+    row('Schedule A total after § 68', dollars(annual.itemizedTotal)),
+    row('Schedule A taxable income', dollars(annual.itemizedTaxable)),
+    row('Schedule A estimated tax', cents(annual.itemizedTax))
+  );
+  renderTiming(comparison, years);
+}
+
+form.addEventListener('submit', event => event.preventDefault());
+form.addEventListener('input', render);
+form.addEventListener('change', render);
+for (const button of form.querySelectorAll('[data-preset]')) {
+  button.addEventListener('click', () => {
+    for (const [id, value] of Object.entries(presets[button.dataset.preset])) get(id).value = value;
+    render();
+  });
+}
+render();
+</script>
+</body>
+</html>

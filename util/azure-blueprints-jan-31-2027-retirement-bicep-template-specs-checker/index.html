@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure Blueprints Retirement (January 31, 2027): Template Specs &amp; Deployment Stacks Migration Checker</title>
+<meta name="description" content="Inventory Azure Blueprint artifacts and locks. Check the January 31, 2027 retirement timeline and plan a migration to Deployment Stacks, Template Specs, and Bicep.">
+<link rel="canonical" href="https://emfls.github.io/util/azure-blueprints-jan-31-2027-retirement-bicep-template-specs-checker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Azure Blueprints Retirement (January 31, 2027): Template Specs &amp; Deployment Stacks Migration Checker">
+<meta property="og:description" content="Map Azure Blueprints to Deployment Stacks, Bicep, and Template Specs. Check which export and cutover actions remain before retirement.">
+<meta property="og:url" content="https://emfls.github.io/util/azure-blueprints-jan-31-2027-retirement-bicep-template-specs-checker/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { window.dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-QP5Q67GE5B');
+</script>
+<script>
+const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+const adsEnabled = Boolean(hostname) && hostname !== 'localhost' && !hostname.endsWith('.localhost') &&
+  !/^127(?:\.\d{1,3}){3}$/.test(hostname) && hostname !== '[::1]' &&
+  !/^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+if (adsEnabled) {
+  const adScript = document.createElement('script');
+  adScript.async = true;
+  adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+  adScript.crossOrigin = 'anonymous';
+  document.head.append(adScript);
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Azure Blueprints Retirement (January 31, 2027): Template Specs & Deployment Stacks Migration Checker",
+  "url": "https://emfls.github.io/util/azure-blueprints-jan-31-2027-retirement-bicep-template-specs-checker/",
+  "description": "Inventory Azure Blueprint artifacts and locked assignments, then plan migration before January 31, 2027.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "EMFLS",
+      "item": "https://emfls.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tools",
+      "item": "https://emfls.github.io/util/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Azure Blueprints retirement checker",
+      "item": "https://emfls.github.io/util/azure-blueprints-jan-31-2027-retirement-bicep-template-specs-checker/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "When does Azure Blueprints lose write and read access?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "New definitions and versions stop on July 31, 2026. On October 31, 2026, definition updates and new assignments stop. On December 31, 2026, existing assignments become read-and-delete only. On January 31, 2027, the service retires and Blueprint reads and exports stop."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will retirement delete my Azure resources or remove their protection?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Resources created by Blueprints remain in place. Microsoft removes Blueprint-generated deny assignments at retirement. Check the effective management-plane permissions under the replacement stack before cutover."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does a Template Spec replace a Blueprint assignment?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A Template Spec stores and versions a converted deployment template. A Deployment Stack deploys and manages resources and can apply deny settings. A stack can deploy a Template Spec or a Bicep or ARM template directly."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does a Blueprint definition export include deployed assignments?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Definition export saves the definition and its artifacts. Capture published versions and deployed assignment records separately, including the version used, parameters, resource-group mappings, identity and lock configuration. Complete the archive before January 31, 2027."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: #081426; color: #172033; font: 16px/1.6 system-ui, sans-serif; }
+  .tool-shell { width: min(920px, calc(100% - 28px)); margin: 24px auto; }
+  .tool-shell, .hero, .panel, .grid > *, .actions > *, .summary-grid > *, fieldset, legend, input {
+    min-width: 0;
+  }
+  .tool-shell, footer { word-break: keep-all; overflow-wrap: anywhere; }
+  .tool-shell [hidden] { display: none; }
+  .tool-nav, .actions { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; }
+  .tool-nav { margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-weight: 800; font-size: 1.25rem; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .hero, .panel { margin-bottom: 18px; padding: clamp(16px, 4vw, 38px); border-radius: 18px; background: #fff; }
+  .hero { background: linear-gradient(135deg, #173f8a, #2563eb); color: #fff; }
+  .hero h1 { margin: 0 0 10px; font-size: clamp(1.75rem, 5vw, 2.6rem); line-height: 1.15; }
+  .hero p, .panel > :last-child { margin-bottom: 0; }
+  .hero a { color: inherit; }
+  .panel h2 { margin-top: 0; }
+  .actions { margin: 0 0 1rem; }
+  .actions > button { flex: 1 1 175px; width: 100%; white-space: normal; }
+  button.secondary { border: 0; border-radius: 10px; padding: 10px 12px; background: #475569;
+    color: #fff; font: inherit; font-weight: 750; cursor: pointer; }
+  :where(button, input, a, summary, [tabindex="0"]):focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  fieldset { margin: 16px 0; padding: 12px; border: 1px solid #d9e0ea; border-radius: 10px; }
+  legend { padding: 0 4px; font-weight: 800; color: #173f8a; }
+  .grid, .summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  label { display: block; font-weight: 700; }
+  input[type="number"], input[type="date"] { width: 100%; max-width: 100%; padding: 9px;
+    border: 1px solid #b8c3d5; border-radius: 8px; background: #fff; color: #172033; font: inherit; }
+  input[aria-invalid="true"] { border-color: #9b1c1c; }
+  .date-field { max-width: 280px; }
+  .check-label { display: flex; align-items: start; gap: 8px; margin-top: 14px; }
+  .check-label input { flex: 0 0 auto; width: auto; margin-top: .4em; }
+  .check-label span { min-width: 0; }
+  .note { color: #526075; }
+  .result { margin-top: 12px; white-space: normal; background: #eaf3ff; border: 1px solid #9ac2ff; padding: 12px; }
+  .result h3 { margin-top: 0; }
+  .summary-grid { margin: 0; padding: 0; }
+  .summary-grid > div { background: #fff; border: 1px solid #c8ddfa; border-radius: 10px; padding: 10px; }
+  .summary-grid dt { color: #344563; font-size: .9rem; font-weight: 700; }
+  .summary-grid dd { margin: 0; color: #173f8a; font-size: 1.55rem; line-height: 1.2; font-weight: 800; }
+  .table-scroll, pre { max-width: 100%; min-width: 0; overflow-x: auto; }
+  table { width: 100%; min-width: 0; border-collapse: collapse; table-layout: fixed; }
+  caption { text-align: left; font-weight: 800; margin-bottom: 6px; }
+  th, td { border-bottom: 1px solid #c8ddfa; padding: 6px; text-align: start; vertical-align: top; }
+  thead th:first-child { width: 32%; }
+  #formula-table th:first-child { width: 70%; }
+  code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .9em; }
+  pre { margin: 10px 0; padding: 12px; background: #eef3fa; border-radius: 8px; }
+  pre code { white-space: pre; }
+  .faq details + details { border-top: 1px solid #d9e0ea; }
+  .faq summary { font-weight: 750; cursor: pointer; }
+  .emfls-ad-slot { max-width: 520px; min-height: 278px; margin: 28px auto; text-align: center; }
+  .ad-label { height: 28px; color: #cbd5e1; font-size: .75rem; }
+  .emfls-ad-slot ins, .emfls-ad-slot iframe { max-width: 100% !important; }
+  .emfls-ad-slot ins { width: 100%; height: 250px; overflow: hidden; }
+  .emfls-ad-slot { overflow: hidden; }
+  footer { padding: 8px 14px 30px; text-align: center; color: #cbd5e1; }
+  @media (max-width: 650px) {
+    .tool-shell { margin-top: 14px; }
+    .grid { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="https://emfls.github.io/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="https://emfls.github.io/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>Azure Blueprints Retirement (January 31, 2027): Template Specs &amp; Deployment Stacks Migration Checker</h1>
+    <p>Azure Blueprints (Preview) retires on <strong>January 31, 2027</strong>. Export definitions, versions and assignments before that date. Previously deployed resources remain in place, but Microsoft removes Blueprint-generated deny assignments at retirement. <a href="https://learn.microsoft.com/en-us/azure/governance/blueprints/blueprint-retirement">Microsoft retirement notice</a></p>
+  </header>
+
+  <section class="panel" aria-labelledby="checker-title">
+    <h2 id="checker-title">Check your Blueprint inventory</h2>
+    <p id="count-help">Count artifact entries once per definition version in scope, even if several subscriptions use the same version. Count each deployed Blueprint assignment once under its configured lock mode. Enter <strong>0</strong> for a confirmed absence and leave unverified counts blank. The calculator accepts whole numbers from 0 to 1,000,000 per field.</p>
+    <p class="note">Calculations run in this browser. The form accepts aggregate counts, a date and an inventory confirmation. It collects no tenant IDs, credentials, or exports.</p>
+    <noscript><p>Enable JavaScript to calculate totals and load examples. The migration guidance below is available without JavaScript.</p></noscript>
+
+    <form id="checker-form" autocomplete="off" hidden>
+      <p id="presets-label"><strong>Load an example</strong></p>
+      <div class="actions" role="group" aria-labelledby="presets-label">
+        <button class="secondary" type="button" data-preset="sandbox">Dev sandbox</button>
+        <button class="secondary" type="button" data-preset="production">Production landing zone</button>
+        <button class="secondary" type="button" data-preset="shared">Shared-service subscriptions</button>
+      </div>
+
+      <fieldset aria-describedby="count-help">
+        <legend>Artifacts and Blueprint lock modes</legend>
+        <div class="grid">
+          <div><label for="arm">ARM template artifacts</label><input id="arm" type="number" min="0" max="1000000" step="1" inputmode="numeric" required></div>
+          <div><label for="policy">Policy assignment artifacts</label><input id="policy" type="number" min="0" max="1000000" step="1" inputmode="numeric" required></div>
+          <div><label for="rbac">RBAC role assignment artifacts</label><input id="rbac" type="number" min="0" max="1000000" step="1" inputmode="numeric" required></div>
+          <div><label for="delete-lock">Do Not Delete assignments</label><input id="delete-lock" type="number" min="0" max="1000000" step="1" inputmode="numeric" required></div>
+          <div><label for="read-only">Read Only assignments</label><input id="read-only" type="number" min="0" max="1000000" step="1" inputmode="numeric" required></div>
+        </div>
+      </fieldset>
+      <div class="date-field">
+        <label for="as-of">Assessment date</label>
+        <input id="as-of" type="date" min="0001-01-01" max="9999-12-31" required>
+      </div>
+      <label class="check-label"><input id="reconciled" type="checkbox"><span>I checked definition versions and assignment scopes against the Azure inventory.</span></label>
+    </form>
+
+    <p id="phase" class="note"></p>
+    <p id="status" class="note" role="status"></p>
+    <section class="result" id="results" aria-labelledby="results-title" hidden>
+      <h3 id="results-title">Migration review</h3>
+      <dl class="summary-grid">
+        <div><dt>Artifact reviews</dt><dd id="artifact-total"></dd></div>
+        <div><dt>Locked assignment reviews</dt><dd id="lock-total"></dd></div>
+        <div><dt>Total review items</dt><dd id="review-total"></dd></div>
+        <div><dt>Calendar days to retirement</dt><dd id="days-left"></dd></div>
+      </dl>
+      <p id="review-note"></p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Calculation breakdown">
+        <table id="formula-table">
+          <caption>Itemized calculation</caption>
+          <thead><tr><th scope="col">Input or formula</th><th scope="col">Count</th></tr></thead>
+          <tbody id="breakdown"></tbody>
+        </table>
+      </div>
+      <p class="note">Each entry contributes one review item. An assignment lock can protect many resources. Totals describe this inventory and do not estimate the number of resources, stacks or engineering hours. Days remaining = max(0, January 31, 2027 − assessment date). The calculation uses calendar dates and gives no cutoff hour.</p>
+    </section>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Azure Key Vault Management API Retirement Checker &rarr;</a>
+    <a href="/util/loan-payment-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Loan Payment &amp; Amortization Calculator &rarr;</a>
+    <a href="/util/profit-margin-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Profit Margin &amp; Markup Calculator &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel" aria-labelledby="migration-title">
+    <h2 id="migration-title">Map each Blueprint pattern</h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Blueprint replacement options">
+      <table>
+        <thead><tr><th scope="col">Blueprint pattern</th><th scope="col">Replacement and cutover check</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">ARM template artifact</th><td>Convert to a Bicep module or use an ARM template. Preserve parameters, target scopes and dependencies. Publish a pinned Template Spec version if you need Azure-hosted reuse, then deploy with a stack.</td></tr>
+          <tr><th scope="row">Policy assignment artifact</th><td>Declare <code>Microsoft.Authorization/policyAssignments</code> in ARM or Bicep. Group related definitions in an Azure Policy Initiative where appropriate. Preserve scope, parameters, exclusions and exemptions. For <code>deployIfNotExists</code> or <code>modify</code> remediation, verify the assignment identity and its required roles.</td></tr>
+          <tr><th scope="row">RBAC role assignment artifact</th><td>Declare <code>Microsoft.Authorization/roleAssignments</code> at the intended scope. Match the existing principal, role, scope, conditions and assignment GUID to avoid duplicates. Verify that a replacement managed identity has the necessary grants before cutover.</td></tr>
+          <tr><th scope="row">Blueprint resource protection</th><td>Map <strong>Do Not Delete</strong> to stack <code>denyDelete</code> and <strong>Read Only</strong> to <code>denyWriteAndDelete</code> as starting points. Use <code>none</code> for a deliberately unlocked scope. Compare effective deny assignments, child scopes, excluded actions and excluded principals before cutover.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note"><a href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/migrate-blueprint">Microsoft artifact conversion guide</a> · <a href="https://learn.microsoft.com/en-us/azure/governance/blueprints/migrate-to-template-specs">Template Spec migration</a> · <a href="https://learn.microsoft.com/en-us/azure/governance/policy/concepts/initiative-definition-structure">Policy Initiatives</a> · <a href="https://learn.microsoft.com/en-us/azure/governance/policy/how-to/remediate-resources">Policy remediation</a> · <a href="https://learn.microsoft.com/en-us/azure/role-based-access-control/role-assignments">Azure RBAC assignments</a></p>
+    <p><strong>Test protection and cleanup independently.</strong> Stack deny settings generate management-plane deny assignments. The <code>actionOnUnmanage</code> policy controls what happens to resources the stack stops managing. Start the rehearsal with detach behavior (<code>DetachAll</code> in PowerShell) to retain resources. Review the managed set and data-retention requirements before approving any delete behavior. Check who can change deny settings and what protection remains after detachment.</p>
+    <p>Separately inventory explicit <code>Microsoft.Authorization/locks</code> resources, existing resources and unmanaged child resources. They are outside the two Blueprint lock-mode counts. Inspect actual deny assignments and known stack limitations before assuming the replacement covers the same operations or scopes. <a href="https://learn.microsoft.com/en-us/azure/governance/blueprints/concepts/resource-locking">Blueprint lock scope</a> · <a href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deployment-stacks">Stack deny settings and cleanup</a> · <a href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deployment-stacks-known-issues">Stack known issues</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="export-title">
+    <h2 id="export-title">Export preflight</h2>
+    <ol>
+      <li><strong>Confirm coverage.</strong> Check each in-scope subscription and management group with approved read access. Include management-group definitions that have no deployed assignments. Capture draft definitions in scope, all required published versions and every assignment that references them.</li>
+      <li><strong>Keep separate archives.</strong> Save definitions with artifacts and capture assignment records, including referenced definition version, scope, parameters, resource-group mappings, identities, lock modes and exclusions. Protect export files and keep secure parameter values in the approved secret store.</li>
+      <li><strong>Reconcile before January 31, 2027.</strong> Check for missing scopes, versions, linked templates and resource-group definitions. Reopen the archive, compare it with Azure, and test conversion and rollback in a nonproduction scope. The final Blueprint phase before retirement permits reads and deletes only.</li>
+    </ol>
+    <p>Run the examples in an authorized shell with the appropriate CLI extension or PowerShell module. Set the placeholder variables to local values first. The CLI example looks up a management-group definition and reads assignments from one subscription. For a subscription-scoped definition, use <code>--subscription "$SUBSCRIPTION"</code> in place of <code>--management-group "$GROUP"</code>.</p>
+
+    <details>
+      <summary>Azure CLI export and inventory commands</summary>
+      <pre tabindex="0" aria-label="Azure CLI commands"><code>az blueprint list --management-group "$GROUP" -o json
+az blueprint export --management-group "$GROUP" --name "$BLUEPRINT" --output-path "$EXPORT_DIR"
+az blueprint version list --management-group "$GROUP" --blueprint-name "$BLUEPRINT" -o json
+az blueprint version show --management-group "$GROUP" --blueprint-name "$BLUEPRINT" --version "$VERSION" -o json
+az blueprint version artifact list --management-group "$GROUP" --blueprint-name "$BLUEPRINT" --version "$VERSION" -o json
+az blueprint assignment list --subscription "$SUBSCRIPTION" -o json</code></pre>
+      <p class="note">Save the JSON results separately. Repeat the version reads for each needed published version and check that no result pages were missed. The CLI definition export does not take a version argument. <a href="https://learn.microsoft.com/en-us/cli/azure/blueprint?view=azure-cli-latest">Microsoft Azure CLI reference</a></p>
+    </details>
+    <details>
+      <summary>Azure PowerShell export and assignment commands</summary>
+      <pre tabindex="0" aria-label="Azure PowerShell commands"><code>$bp = Get-AzBlueprint -ManagementGroupId $group -Name $blueprint
+Export-AzBlueprintWithArtifact -Blueprint $bp -Version $version -OutputPath $exportDir
+$assignments = @(Get-AzBlueprintAssignment -SubscriptionId $subscription -ErrorAction Stop)
+ConvertTo-Json -InputObject $assignments -Depth 100 |
+  Set-Content -LiteralPath $assignmentArchive -Encoding utf8</code></pre>
+      <p class="note">Use a separate output directory per version and a separate assignment archive per subscription. <a href="https://learn.microsoft.com/en-us/powershell/module/az.blueprint/export-azblueprintwithartifact?view=azps-15.6.0">Microsoft PowerShell export reference</a> · <a href="https://learn.microsoft.com/en-us/powershell/module/az.blueprint/get-azblueprintassignment?view=azps-16.4.0">Assignment reference</a></p>
+    </details>
+  </section>
+
+  <section class="panel" aria-labelledby="examples-title">
+    <h2 id="examples-title">Worked examples</h2>
+    <ul>
+      <li><strong>Dev sandbox.</strong> 2 ARM + 1 Policy + 1 RBAC = 4 artifact reviews. No locked assignments, so the total stays at <strong>4</strong>. On December 12, 2026, the retirement date is 50 calendar days away.</li>
+      <li><strong>Production landing zone.</strong> 6 ARM + 4 Policy + 3 RBAC = 13 artifact reviews. 3 Do Not Delete + 1 Read Only = 4 locked assignment reviews. Total <strong>17</strong>. December 31, 2026 leaves 31 calendar days and starts the read-and-delete-only phase.</li>
+      <li><strong>Shared-service subscriptions.</strong> 3 ARM + 2 Policy + 5 RBAC = 10 artifact reviews. 2 Read Only assignments add 2 reviews, for a total of <strong>12</strong>. On January 30, 2027, there is one calendar day to the retirement date. Treat any unverified exports or deny settings as urgent.</li>
+    </ul>
+    <p class="note">A locked assignment adds a review even if the associated definition has no counted artifact entries. An assignment with Don't Lock adds no lock review. It still belongs in the export and scope reconciliation.</p>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>When does Azure Blueprints lose write and read access?</summary>
+      <p>New definitions and versions stop on July 31, 2026. On October 31, 2026, definition updates and new assignments stop. On December 31, 2026, existing assignments become read-and-delete only. On January 31, 2027, the service retires and Blueprint reads and exports stop.</p>
+    </details>
+    <details>
+      <summary>Will retirement delete my Azure resources or remove their protection?</summary>
+      <p>Resources created by Blueprints remain in place. Microsoft removes Blueprint-generated deny assignments at retirement. Check the effective management-plane permissions under the replacement stack before cutover.</p>
+    </details>
+    <details>
+      <summary>Does a Template Spec replace a Blueprint assignment?</summary>
+      <p>A Template Spec stores and versions a converted deployment template. A Deployment Stack deploys and manages resources and can apply deny settings. A stack can deploy a Template Spec or a Bicep or ARM template directly.</p>
+    </details>
+    <details>
+      <summary>Does a Blueprint definition export include deployed assignments?</summary>
+      <p>Definition export saves the definition and its artifacts. Capture published versions and deployed assignment records separately, including the version used, parameters, resource-group mappings, identity and lock configuration. Complete the archive before January 31, 2027.</p>
+    </details>
+    <p class="note"><a href="https://learn.microsoft.com/en-us/azure/governance/blueprints/blueprint-retirement-faq">Microsoft retirement FAQ</a></p>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="safety-title">
+    <h2 id="safety-title">Planning and change control</h2>
+    <p>This checker is for educational planning only. It provides no legal, tax, accounting or CPA advice. Validate the export, permissions and stack behavior with your Azure owners before making changes. Follow your organization's change-control and rollback procedures.</p>
+    <p><a href="https://emfls.github.io/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/">Azure Key Vault management API retirement checker</a></p>
+  </section>
+</main>
+<footer>Azure Blueprints migration · EMFLS</footer>
+
+<script id="calculator-engine">
+'use strict';
+
+const retirement = '2027-01-31';
+const dayMs = 86400000;
+const maximumCount = 1000000;
+const inputs = [
+  ['arm', 'ARM template artifacts'],
+  ['policy', 'Policy assignment artifacts'],
+  ['rbac', 'RBAC role assignment artifacts'],
+  ['delete-lock', 'Do Not Delete assignments'],
+  ['read-only', 'Read Only assignments']
+];
+
+const phases = [
+  [retirement, 'retired', 'Azure Blueprints is retired. The API and export tools are unavailable. Use existing archives and check effective permissions.'],
+  ['2026-12-31', 'read-delete', 'Blueprints is read-and-delete only. Verify and archive exports before January 31, 2027.'],
+  ['2026-10-31', 'assignments-update', 'Definition updates and new assignments are disabled. Existing assignments can still be updated until December 31, 2026.'],
+  ['2026-07-31', 'definitions-restricted', 'New definitions and versions are disabled. Inventory existing definitions and assignments.'],
+  ['0001-01-01', 'before-restrictions', 'The phased restrictions start on July 31, 2026.']
+];
+
+const presets = {
+  sandbox: { counts: [2, 1, 1, 0, 0], date: '2026-12-12' },
+  production: { counts: [6, 4, 3, 3, 1], date: '2026-12-31' },
+  shared: { counts: [3, 2, 5, 0, 2], date: '2027-01-30' }
+};
+
+function readCount(raw) {
+  if (typeof raw !== 'string' || !/^[0-9]+$/.test(raw)) return null;
+  const count = Number(raw);
+  return count <= maximumCount ? count : null;
+}
+
+function assessDate(value) {
+  if (typeof value !== 'string' || !/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(value + 'T00:00:00Z');
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) return null;
+
+  const [, phase, message] = phases.find(([start]) => value >= start);
+  return {
+    phase,
+    message,
+    daysRemaining: Math.max(0, (Date.parse(retirement + 'T00:00:00Z') - date.getTime()) / dayMs)
+  };
+}
+
+function calculateInventory(rawCounts) {
+  const counts = inputs.map(([id]) => readCount(rawCounts[id]));
+  if (counts.includes(null)) return null;
+
+  const [arm, policy, rbac, deleteLock, readOnly] = counts;
+  const artifacts = arm + policy + rbac;
+  const lockedAssignments = deleteLock + readOnly;
+  return { counts, artifacts, lockedAssignments, total: artifacts + lockedAssignments };
+}
+</script>
+<script id="calculator-ui">
+'use strict';
+
+const get = id => document.getElementById(id);
+const form = get('checker-form');
+const dateInput = get('as-of');
+const statusLine = get('status');
+const results = get('results');
+const integer = new Intl.NumberFormat('en-US');
+
+function assessmentToday() {
+  const today = new Date();
+  const year = String(today.getFullYear()).padStart(4, '0');
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  return [year, month, day].join('-');
+}
+
+function formulaRow(label, count) {
+  const row = document.createElement('tr');
+  const name = document.createElement('th');
+  const value = document.createElement('td');
+  name.scope = 'row';
+  name.textContent = label;
+  value.textContent = integer.format(count);
+  row.append(name, value);
+  return row;
+}
+
+function render() {
+  const rawCounts = Object.fromEntries(inputs.map(([id]) => [id, get(id).value]));
+  const date = assessDate(dateInput.value);
+  const inventory = calculateInventory(rawCounts);
+  dateInput.setAttribute('aria-invalid', String(!date));
+  get('phase').textContent = date ? date.message : '';
+  for (const [id] of inputs) {
+    const input = get(id);
+    const invalid = input.validity.badInput || (input.value !== '' && readCount(input.value) === null);
+    input.setAttribute('aria-invalid', String(invalid));
+  }
+
+  results.hidden = !date || !inventory;
+  if (!date) {
+    statusLine.textContent = 'Enter a valid assessment date.';
+    return;
+  }
+  if (!inventory) {
+    const [, label] = inputs.find(([id]) => readCount(rawCounts[id]) === null);
+    statusLine.textContent = 'Enter a whole number from 0 to 1,000,000 for ' + label + '.';
+    return;
+  }
+
+  const { counts, artifacts, lockedAssignments, total } = inventory;
+  get('artifact-total').textContent = integer.format(artifacts);
+  get('lock-total').textContent = integer.format(lockedAssignments);
+  get('review-total').textContent = integer.format(total);
+  get('days-left').textContent = integer.format(date.daysRemaining);
+  const reviewText = integer.format(total) + (total === 1 ? ' review item. ' : ' review items. ');
+  const daysText = date.daysRemaining === 1 ? '1 calendar day to retirement.' :
+    integer.format(date.daysRemaining) + ' calendar days to retirement.';
+  statusLine.textContent = reviewText + (date.phase === 'retired' ? 'Azure Blueprints is retired.' : daysText);
+  if (get('reconciled').checked) {
+    get('review-note').textContent = total === 0
+      ? 'No review items in the reconciled scope. Verify which definitions and unlocked assignments still need an archive or migration.'
+      : 'Inventory marked reconciled. Verify the export archive and rehearse the replacement before cutover.';
+  } else {
+    get('review-note').textContent = 'Reconcile the counts with Azure before using these totals for cutover planning.';
+  }
+
+  get('breakdown').replaceChildren(
+    ...inputs.map(([, label], index) => formulaRow(label, counts[index])),
+    formulaRow(counts.slice(0, 3).map(number => integer.format(number)).join(' + ') + ' = artifact reviews', artifacts),
+    formulaRow(counts.slice(3).map(number => integer.format(number)).join(' + ') + ' = locked assignment reviews', lockedAssignments),
+    formulaRow(integer.format(artifacts) + ' + ' + integer.format(lockedAssignments) + ' = total review items', total)
+  );
+}
+
+for (const button of form.querySelectorAll('[data-preset]')) {
+  button.addEventListener('click', () => {
+    const preset = presets[button.dataset.preset];
+    inputs.forEach(([id], index) => { get(id).value = preset.counts[index]; });
+    dateInput.value = preset.date;
+    get('reconciled').checked = false;
+    render();
+  });
+}
+form.addEventListener('input', render);
+form.addEventListener('submit', event => event.preventDefault());
+dateInput.value = assessmentToday();
+form.hidden = false;
+render();
+</script>
+</body>
+</html>
