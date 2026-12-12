@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Cloud Deployment Manager June 30, 2027 Shutdown: Infrastructure Manager &amp; Terraform Readiness Checker</title>
+<meta name="description" content="Plan Google Cloud Deployment Manager V2 migration waves before June 30, 2027. Review Jinja, Python, Runtime Configurator, composite types, IAM, and Terraform import safety.">
+<link rel="canonical" href="https://emfls.github.io/util/gcp-deployment-manager-june-2027-turndown-infra-manager-terraform-checker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Google Cloud Deployment Manager June 30, 2027 Shutdown: Infrastructure Manager &amp; Terraform Readiness Checker">
+<meta property="og:description" content="Turn your live-resource inventory into Terraform import waves and identify gaps before retiring Deployment Manager.">
+<meta property="og:url" content="https://emfls.github.io/util/gcp-deployment-manager-june-2027-turndown-infra-manager-terraform-checker/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Google Cloud Deployment Manager Shutdown Readiness Checker">
+<meta name="twitter:description" content="Plan Terraform import waves and review live-resource handoff before the June 30, 2027 turndown.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-QP5Q67GE5B');
+</script>
+<script>
+const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+const adsEnabled = Boolean(hostname) && hostname !== 'localhost' && !hostname.endsWith('.localhost') &&
+  !/^127(?:\.\d{1,3}){3}$/.test(hostname) && hostname !== '[::1]' &&
+  !/^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+if (adsEnabled) {
+  for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+    const hint = document.createElement('link');
+    hint.rel = 'preconnect';
+    hint.href = origin;
+    hint.crossOrigin = '';
+    document.head.append(hint);
+  }
+  const adScript = document.createElement('script');
+  adScript.async = true;
+  adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+  adScript.crossOrigin = 'anonymous';
+  document.head.append(adScript);
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Google Cloud Deployment Manager June 30, 2027 Shutdown: Infrastructure Manager & Terraform Readiness Checker",
+  "url": "https://emfls.github.io/util/gcp-deployment-manager-june-2027-turndown-infra-manager-terraform-checker/",
+  "description": "Plan Terraform import waves from a reviewed inventory of existing Deployment Manager resources and their migration blockers.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "EMFLS", "item": "https://emfls.github.io/"},
+    {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://emfls.github.io/util/"},
+    {"@type": "ListItem", "position": 3, "name": "Deployment Manager Readiness Checker", "item": "https://emfls.github.io/util/gcp-deployment-manager-june-2027-turndown-infra-manager-terraform-checker/"}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "When do Deployment Manager V2 support and service access end?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Standard support ended on March 31, 2026. New users were blocked starting June 30, 2026, and the maximum support extension ends March 31, 2027. Existing customers retain service access through June 30, 2027 under Google's published schedule."}
+    },
+    {
+      "@type": "Question",
+      "name": "What happens to existing resources after June 30, 2027?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Existing resources continue to operate. Manage them through the relevant Google Cloud product APIs or tools. Deployment Manager and its gcloud deployment-manager commands become unavailable after June 30, 2027."}
+    },
+    {
+      "@type": "Question",
+      "name": "What is the difference between DELETE and ABANDON?",
+      "acceptedAnswer": {"@type": "Answer", "text": "DELETE is the default deployment deletion policy and deletes managed resources. ABANDON removes Deployment Manager's management references and preserves the resources. Use ABANDON only for approved retirement after verifying replacement ownership for every live resource in the deployment."}
+    },
+    {
+      "@type": "Question",
+      "name": "Can Infrastructure Manager use Jinja or Python templates directly?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Infrastructure Manager uses Terraform configuration. Convert or rewrite Deployment Manager YAML and its .jinja or .py templates, then verify the Terraform resource addresses and state against the live inventory."}
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { word-break: keep-all; overflow-wrap: anywhere; }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .panel, .hero, .grid > *, .actions > *, .metrics > *, .table-scroll { min-width: 0; }
+  .tool-shell [hidden] { display: none; }
+  .block { margin-top: 18px; }
+  .note { margin: 4px 0 10px; }
+  .presets { margin-bottom: 18px; }
+  input, select, textarea, button { min-width: 0; max-width: 100%; }
+  textarea { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .result { white-space: normal; }
+  .result h3 { margin-top: 0; }
+  .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+  .metric { background: #fff; border: 1px solid #c6d9ef; border-radius: 10px; padding: 10px; }
+  .metric dt { font-size: .9rem; }
+  .metric dd { color: #173f8a; font-size: 1.2rem; font-weight: 800; margin: 2px 0 0; }
+  .table-scroll { overflow-x: auto; max-width: 100%; margin: 10px 0; }
+  .table-scroll:focus-visible { outline: 3px solid #f59e0b; }
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  th, td { padding: 8px; text-align: left; vertical-align: top; border-bottom: 1px solid #d9e0ea; }
+  th { color: #173f8a; }
+  .warning { border-inline-start: 5px solid #b45309; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; overflow: hidden; margin: 36px auto; text-align: center; }
+  .ad-label { height: 28px; font: 12px/20px system-ui, sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins { display: block; width: 100%; min-height: 250px; }
+  @media (max-width: 650px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="https://emfls.github.io/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="https://emfls.github.io/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>Google Cloud Deployment Manager June 30, 2027 Shutdown: Infrastructure Manager &amp; Terraform Readiness Checker</h1>
+    <p>Group live resources into import waves, identify migration blockers, and verify replacement ownership before retiring Deployment Manager.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="schedule-title">
+    <h2 id="schedule-title">Google Cloud's published schedule</h2>
+    <ul>
+      <li>Standard support ended on <strong>March 31, 2026</strong>.</li>
+      <li>Starting <strong>June 30, 2026</strong>, Google blocked new users from enabling the Deployment Manager V2 API and creating their first deployment.</li>
+      <li>The maximum support extension ends <strong>March 31, 2027</strong>. Google's notice limits ticket exceptions to blockers or Infra Manager migration issues.</li>
+      <li><strong>June 30, 2027</strong> is the last published day of console, CLI, and V2 API access for existing customers. Existing resources continue to operate after turndown and can be managed through their own product APIs and tools.</li>
+    </ul>
+    <p class="note"><a href="https://docs.cloud.google.com/deployment-manager/docs/deprecations">Google Cloud Deployment Manager deprecation notice</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="checker-title">
+    <h2 id="checker-title">Plan your import waves</h2>
+    <noscript><p>Enable JavaScript to calculate waves in this browser.</p></noscript>
+    <form id="checker-form" aria-labelledby="checker-title" autocomplete="off">
+      <div class="actions presets" role="group" aria-label="Load a sample inventory">
+        <button class="secondary" type="button" data-preset="foundation">Foundation migration</button>
+        <button class="secondary" type="button" data-preset="mixed">App with a release waiter</button>
+        <button class="secondary" type="button" data-preset="legacy">Legacy composite deployment</button>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="planning-date">Planning date</label>
+          <input id="planning-date" type="date" min="0001-01-01" max="9999-12-31" required aria-describedby="date-help">
+          <p class="note" id="date-help">Calendar dates only. The calculation uses UTC midnight for date arithmetic.</p>
+        </div>
+        <div>
+          <label for="wave-limit">Maximum live objects per wave</label>
+          <input id="wave-limit" type="text" inputmode="numeric" maxlength="5" value="10" required aria-describedby="wave-help">
+          <p class="note" id="wave-help">Choose a whole number from 1 to 10,000 for your team's rollout capacity.</p>
+        </div>
+        <div class="full">
+          <label for="target">Migration target</label>
+          <select id="target">
+            <option value="infra">Google Cloud Infrastructure Manager</option>
+            <option value="terraform">Terraform CLI with an approved backend</option>
+          </select>
+        </div>
+      </div>
+      <div class="block">
+        <label for="inventory">Sanitized inventory</label>
+        <p class="note" id="inventory-help">Enter one line per group as <code>Label | Live object count | Findings</code>. Use up to 60 uniquely named groups. Count each live object once, including any resources expanded from templates. Omit credentials, state contents, and private IDs.</p>
+        <textarea id="inventory" rows="6" maxlength="24000" required spellcheck="false" aria-describedby="inventory-help finding-help" placeholder="Shared network | 6 | ready&#10;Legacy app | 8 | app.jinja, runtime, iam"></textarea>
+        <p class="note" id="finding-help">Enter unresolved <code>.jinja</code> or <code>.py</code> filenames and use the applicable tags <code>runtime</code>, <code>composite</code>, <code>iam</code>, <code>unmapped</code>, <code>unknown</code>. Use <code>ready</code> alone once the group has no open findings and its live IDs, import support, and target permissions are verified. Keep coupled resources in one group, list groups in dependency order, and hold any group that still depends on a held group.</p>
+      </div>
+      <div class="actions">
+        <button type="submit">Check readiness</button>
+        <button class="secondary" id="clear" type="button">Clear inventory</button>
+      </div>
+    </form>
+    <p id="status" class="note" role="status"></p>
+    <section class="result" id="results" aria-labelledby="results-title" hidden>
+      <h3 id="results-title">Readiness and migration plan</h3>
+      <div id="report"></div>
+    </section>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Azure Key Vault Management API Retirement Checker &rarr;</a>
+    <a href="/util/loan-payment-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Loan Payment &amp; Amortization Calculator &rarr;</a>
+    <a href="/util/profit-margin-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Profit Margin &amp; Markup Calculator &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel warning" aria-labelledby="safety-title">
+    <h2 id="safety-title">Keep live resources under management</h2>
+    <p><strong><code>DELETE</code> is the default deployment deletion policy and can destroy live resources.</strong> <code>ABANDON</code> preserves the resources and removes Deployment Manager's management references. The gcloud flag is <code>--delete-policy=abandon</code>. Treat it as an approved retirement step after handoff of the full deployment. <a href="https://docs.cloud.google.com/sdk/gcloud/reference/deployment-manager/deployments/delete">Google Cloud CLI deletion policy</a></p>
+    <p>Freeze writes from Deployment Manager during handoff. Keep one authoritative Terraform state per object. Verify that the target state and configuration cover every live resource in the original deployment, compare against the live IDs, review a reconciliation plan with zero creates, updates, replacements, or deletes for the imported scope, and run workload health checks. Keep the legacy deployment record while any scope is held. <a href="https://docs.cloud.google.com/deployment-manager/docs/deprecations#convert_your_configurations_and_templates_to_infrastructure_manager">Google Cloud migration order</a> · <a href="https://developer.hashicorp.com/terraform/cli/commands/import">HashiCorp import and address rules</a></p>
+    <p>After turndown, rebuild inventory from saved manifests, Cloud Asset Inventory where supported, and resource-specific APIs. Confirm each object's current ID against its own product API. <a href="https://docs.cloud.google.com/asset-inventory/docs/list-assets">Google Cloud asset listing</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="evidence-title">
+    <h2 id="evidence-title">What to verify for each group</h2>
+    <ul>
+      <li><strong>Jinja2 and Python.</strong> Inventory every imported <code>.jinja</code> and <code>.py</code> file. Compare expanded resources, properties, references, and generated names with the live inventory. DM Convert can help translate supported inputs. Manually reconcile gaps, especially generated resources, actions, and IAM changes. <a href="https://docs.cloud.google.com/deployment-manager/docs/dm-convert">Google Cloud DM Convert guide</a></li>
+      <li><strong>Runtime Configurator.</strong> Identify configs, variables, watchers, and waiters, including producers and consumers outside the template. Migrate the callers and verify timeout, failure, and retry behavior before clearing the group. <a href="https://docs.cloud.google.com/deployment-manager/runtime-configurator/reference/rest">Runtime Configurator API</a></li>
+      <li><strong>Composite types.</strong> Google ended creation and updates of deployments using composite types on February 22, 2022. Expand legacy types into actual resources using saved manifests and source where available, then map those objects to Terraform modules and provider resources. <a href="https://docs.cloud.google.com/deployment-manager/docs/configuration/templates/create-composite-types">Google Cloud composite types</a></li>
+      <li><strong>IAM service accounts.</strong> Review the caller, deployment service account, and workload identities individually. For Infra Manager, verify the caller's Service Account User access, the deployment account's <code>roles/config.agent</code> grant, and the permissions required by the resources and source. Inspect IAM binding scope before importing to preserve unrelated grants. <a href="https://docs.cloud.google.com/infrastructure-manager/docs/configure-service-account">Google Cloud service-account setup</a></li>
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="method-title">
+    <h2 id="method-title">Formula and worked examples</h2>
+    <p>Inventory total equals the sum of live-object counts. Held objects equal the sum of counts from groups with any finding or a count above the wave limit. An object in a group with several findings contributes once to the held total. Queued objects equal inventory total minus held objects.</p>
+    <p>Starting from the first queued group, add its full count to the current wave if the sum stays at or below the limit. Otherwise open the next wave. A group above the limit stays intact on hold. Recheck the grouping or approve a higher cap after reviewing dependencies and rollout capacity.</p>
+    <ul>
+      <li><strong>Foundation.</strong> Three verified groups of 6 total 18 objects. At a cap of 10, two groups would make 12, so the result is 3 waves of 6, with 0 held.</li>
+      <li><strong>App with a release waiter.</strong> Network and logging contribute 6 + 4 = 10 queued objects in 1 wave. A group of 8 has a Jinja template, a runtime waiter, and IAM findings. All 8 are held once, giving 10 queued + 8 held = 18 total.</li>
+      <li><strong>Legacy composite.</strong> The Python-based frontend has 7 objects and the runtime release fixtures have 3. Both groups have open findings, yielding 10 held objects and 0 scheduled waves.</li>
+    </ul>
+    <p class="note">Educational planning only. Obtain production approval and verify current Google Cloud and Terraform documentation before acting. Seek a licensed attorney or CPA for legal, tax, or accounting advice.</p>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>When do Deployment Manager V2 support and service access end?</summary>
+      <p>Standard support ended on March 31, 2026. New users were blocked starting June 30, 2026, and the maximum support extension ends March 31, 2027. Existing customers retain service access through June 30, 2027 under Google's published schedule.</p>
+    </details>
+    <details>
+      <summary>What happens to existing resources after June 30, 2027?</summary>
+      <p>Existing resources continue to operate. Manage them through the relevant Google Cloud product APIs or tools. Deployment Manager and its gcloud deployment-manager commands become unavailable after June 30, 2027.</p>
+    </details>
+    <details>
+      <summary>What is the difference between DELETE and ABANDON?</summary>
+      <p>DELETE is the default deployment deletion policy and deletes managed resources. ABANDON removes Deployment Manager's management references and preserves the resources. Use ABANDON only for approved retirement after verifying replacement ownership for every live resource in the deployment.</p>
+    </details>
+    <details>
+      <summary>Can Infrastructure Manager use Jinja or Python templates directly?</summary>
+      <p>Infrastructure Manager uses Terraform configuration. Convert or rewrite Deployment Manager YAML and its .jinja or .py templates, then verify the Terraform resource addresses and state against the live inventory.</p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="related-title">
+    <h2 id="related-title">Related tool</h2>
+    <div class="links">
+      <a href="https://emfls.github.io/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/">Azure Key Vault management API retirement checker</a>
+    </div>
+  </section>
+</main>
+<footer>Deployment Manager migration planning · emfls.github.io</footer>
+
+<script id="checker-script">
+'use strict';
+
+const lastDay = '2027-06-30';
+const dayMs = 86_400_000;
+const maxCount = 10_000;
+const phaseLabels = {
+  standard: 'Before the standard support cutoff',
+  limited: 'Standard support ended',
+  'existing-only': 'Existing customers only',
+  'extension-ended': 'Support extension ended',
+  'last-day': 'Last published access date',
+  'turned-down': 'Service turned down under the published schedule'
+};
+const findings = {
+  jinja: 'Jinja templates. Review .jinja inputs and expanded resources, then translate their properties and references to HCL.',
+  python: 'Python templates. Review .py generation logic and imports, then translate emitted resources and dependencies to HCL.',
+  runtime: 'Runtime Configurator. Migrate variables, watchers, and waiters and verify callers, timeouts, and failures.',
+  composite: 'Composite types. Recover its expanded resources and map each one to Terraform resources or modules.',
+  iam: 'IAM. Verify caller, deployment account, workload identity, and binding scope.',
+  unmapped: 'Import mapping. Verify provider support and the import ID, or assign an approved alternative owner.',
+  unknown: 'Inventory. Resolve missing evidence, including any dependencies still on hold.',
+  capacity: 'Capacity. Review the dependency group and approve a wave size large enough to keep it intact.'
+};
+const tags = ['runtime', 'composite', 'iam', 'unmapped', 'unknown'];
+
+function scheduleFor(date) {
+  if (!/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(date)) throw new RangeError('Enter a valid planning date.');
+  const time = Date.parse(date);
+  if (!Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== date) {
+    throw new RangeError('Enter a valid planning date.');
+  }
+  const days = (Date.parse(lastDay) - time) / dayMs;
+  if (days < 0) return { days, phase: 'turned-down', dmAvailable: false };
+  if (days === 0) return { days, phase: 'last-day', dmAvailable: true };
+  if (date > '2027-03-31') return { days, phase: 'extension-ended', dmAvailable: true };
+  if (date >= '2026-06-30') return { days, phase: 'existing-only', dmAvailable: true };
+  if (date >= '2026-04-01') return { days, phase: 'limited', dmAvailable: true };
+  return { days, phase: 'standard', dmAvailable: true };
+}
+
+function countOf(value, label) {
+  const text = String(value).trim();
+  const count = Number(text);
+  if (!/^\d{1,5}$/.test(text) || count < 1 || count > maxCount) {
+    throw new RangeError(label + ' must be a whole number from 1 to 10,000.');
+  }
+  return count;
+}
+
+function readGroups(inventory) {
+  if (!inventory.trim()) throw new RangeError('Add at least one group to the inventory.');
+  if (inventory.length > 24000) throw new RangeError('Keep the inventory within 24,000 characters.');
+  const groups = [];
+  const labels = new Set();
+  for (const [index, line] of inventory.split(/\r?\n/).entries()) {
+    if (!line.trim()) continue;
+    if (groups.length >= 60) throw new RangeError('Enter up to 60 groups.');
+    const row = 'Line ' + (index + 1);
+    const fields = line.split('|').map(value => value.trim());
+    const [label, countText, findingText] = fields;
+    if (fields.length !== 3 || !label || label.length > 64 || !findingText) {
+      throw new RangeError(row + ' needs a label of up to 64 characters, a count, and findings.');
+    }
+    const key = label.toLowerCase();
+    if (labels.has(key)) throw new RangeError(row + ' has a duplicate group label.');
+    const count = countOf(countText, row + ' count');
+    const tokens = findingText.split(',').map(token => token.trim());
+    if (tokens.length !== 1 && tokens.some(token => token.toLowerCase() === 'ready')) {
+      throw new RangeError(row + ' uses ready with another finding. The tag ready must stand alone.');
+    }
+    const reasons = new Set();
+    const templates = new Set();
+    for (const token of tokens) {
+      const finding = token.toLowerCase();
+      if (finding === 'ready') continue;
+      if (tags.includes(finding)) {
+        reasons.add(finding);
+        continue;
+      }
+      const type = /^.+\.(jinja|py)$/.exec(finding)?.[1];
+      if (!type) throw new RangeError(row + ' contains an unrecognized finding.');
+      reasons.add(type === 'jinja' ? 'jinja' : 'python');
+      templates.add(token);
+    }
+    labels.add(key);
+    groups.push({ label, count, reasons: [...reasons], templates: [...templates] });
+  }
+  return groups;
+}
+
+function calculatePlan({ date, limit: limitText, inventory, target }) {
+  const schedule = scheduleFor(date);
+  const limit = countOf(limitText, 'Wave limit');
+  if (target !== 'infra' && target !== 'terraform') throw new RangeError('Choose a valid migration target.');
+  const groups = readGroups(inventory);
+  const held = [];
+  const waves = [];
+  let total = 0;
+  let heldCount = 0;
+  let wave;
+  for (const group of groups) {
+    total += group.count;
+    if (group.count > limit) group.reasons.push('capacity');
+    if (group.reasons.length) {
+      held.push(group);
+      heldCount += group.count;
+      continue;
+    }
+    if (!wave || wave.count + group.count > limit) {
+      wave = { count: 0, groups: [] };
+      waves.push(wave);
+    }
+    wave.count += group.count;
+    wave.groups.push(group);
+  }
+  const handoff = !schedule.dmAvailable ? 'service-offline' : heldCount ? 'hold' : 'verify-ownership';
+  return { schedule, target, limit, total, heldCount, ready: total - heldCount, held, waves, handoff };
+}
+
+const presets = {
+  foundation: {
+    limit: '10', target: 'infra',
+    inventory: 'Shared network | 6 | ready\nAudit storage | 6 | ready\nCompute foundation | 6 | ready'
+  },
+  mixed: {
+    limit: '10', target: 'infra',
+    inventory: 'Shared network | 6 | ready\nLogging base | 4 | ready\nApp release | 8 | app.jinja, runtime, iam'
+  },
+  legacy: {
+    limit: '10', target: 'terraform',
+    inventory: 'Legacy frontend | 7 | frontend.py, composite, unmapped\nRelease fixtures | 3 | runtime, iam'
+  }
+};
+
+if (typeof document !== 'undefined') {
+  const get = id => document.getElementById(id);
+  const form = get('checker-form');
+  const date = get('planning-date');
+  const limit = get('wave-limit');
+  const inventory = get('inventory');
+  const target = get('target');
+  const status = get('status');
+  const results = get('results');
+  const report = get('report');
+  date.value = new Date().toISOString().slice(0, 10);
+
+  function element(tag, value, className) {
+    const node = document.createElement(tag);
+    if (value !== undefined) node.textContent = String(value);
+    if (className) node.className = className;
+    return node;
+  }
+
+  function metricList(entries) {
+    const list = element('dl', undefined, 'metrics');
+    for (const [label, value] of entries) {
+      const card = element('div', undefined, 'metric');
+      card.append(element('dt', label), element('dd', value));
+      list.append(card);
+    }
+    return list;
+  }
+
+  function renderHolds(groups) {
+    const wrapper = element('div', undefined, 'table-scroll');
+    wrapper.tabIndex = 0;
+    wrapper.setAttribute('role', 'region');
+    wrapper.setAttribute('aria-label', 'Held groups and next checks');
+    const table = element('table');
+    const head = table.createTHead().insertRow();
+    for (const label of ['Group', 'Objects', 'Checks to close']) {
+      const cell = element('th', label);
+      cell.scope = 'col';
+      head.append(cell);
+    }
+    const body = table.createTBody();
+    for (const group of groups) {
+      const row = body.insertRow();
+      const label = element('th', group.label);
+      label.scope = 'row';
+      const list = element('ul');
+      for (const reason of group.reasons) list.append(element('li', findings[reason]));
+      const checks = element('td');
+      if (group.templates.length) checks.append(element('p', 'Templates · ' + group.templates.join(', '), 'note'));
+      checks.append(list);
+      row.append(label, element('td', group.count), checks);
+    }
+    wrapper.append(table);
+    return wrapper;
+  }
+
+  function renderWaves(plan) {
+    const list = element('ol');
+    for (const wave of plan.waves) {
+      const item = element('li');
+      const names = wave.groups.map(group => group.label + ' (' + group.count + ')').join(', ');
+      item.append(element('strong', wave.count + ' / ' + plan.limit + ' objects'), element('p', names, 'note'));
+      list.append(item);
+    }
+    return list;
+  }
+
+  function renderRoute(plan) {
+    const steps = element('ol');
+    const source = plan.schedule.dmAvailable
+      ? 'Export Deployment Manager manifests and inventories while access remains. Match entries to live IDs, record drift, and freeze legacy writes before handoff.'
+      : 'Rebuild the inventory from saved manifests and current product APIs. Confirm live IDs before staging replacement state.';
+    const infra = [
+      'Use the documented conversion path and reconcile its output to the live IDs. Stage matching HCL and state for the same scope. Include earlier imports in both if waves share an Infra Manager deployment. Confirm provider and Terraform version compatibility.',
+      'For a new target, start with Google’s placeholder deployment workflow. Use gcloud infra-manager deployments lock and gcloud infra-manager deployments import-statefile to obtain a signed upload URI. Upload the scoped state while the deployment is locked.',
+      'Make the matching Terraform source available and verify it against the staged state and live inventory before gcloud infra-manager deployments unlock. A mismatch can cause resource creation or deletion. Recheck with gcloud infra-manager previews create against the target deployment and confirm an empty infrastructure diff.'
+    ];
+    const terraform = [
+      'Configure the approved backend and matching HCL. Verify each provider-specific ID and the unique target address.',
+      'Run terraform import ADDRESS ID for each verified object under your state controls, or review declarative import blocks through the normal plan workflow.',
+      'Run terraform plan after import. Resolve proposed creates, updates, replacements, or destroys before handing over automation.'
+    ];
+    for (const step of [source, ...(plan.target === 'infra' ? infra : terraform)]) steps.append(element('li', step));
+    const reference = element('a', plan.target === 'infra' ? 'Google Cloud state import workflow' : 'HashiCorp import workflow');
+    reference.href = plan.target === 'infra'
+      ? 'https://docs.cloud.google.com/infrastructure-manager/docs/import-resources'
+      : 'https://developer.hashicorp.com/terraform/cli/import';
+    const paragraph = element('p', undefined, 'note');
+    paragraph.append(reference);
+    if (plan.target === 'infra') {
+      const preview = element('a', 'Google Cloud deployment preview');
+      preview.href = 'https://docs.cloud.google.com/infrastructure-manager/docs/preview-deployment';
+      paragraph.append(' · ', preview);
+    }
+    report.append(steps, paragraph);
+  }
+
+  function renderPlan(plan) {
+    const { days, phase } = plan.schedule;
+    const countdown = days === 0 ? '0 days · June 30, 2027' : Math.abs(days) +
+      (Math.abs(days) === 1 ? ' day' : ' days') + (days > 0 ? ' to June 30, 2027' : ' past June 30, 2027');
+    report.replaceChildren(
+      metricList([
+        ['Deployment Manager status', phaseLabels[phase]], ['Calendar offset', countdown],
+        ['Inventoried objects', plan.total], ['Queued for import review', plan.ready],
+        ['Held objects', plan.heldCount], ['Import waves', plan.waves.length]
+      ]),
+      element('p', 'Queued objects = ' + plan.total + ' total − ' + plan.heldCount + ' held = ' + plan.ready +
+        '. Whole groups are packed in inventory order up to ' + plan.limit + ' objects per wave.'),
+      element('h4', 'Import waves')
+    );
+    report.append(plan.waves.length ? renderWaves(plan) : element('p', 'Resolve held groups to queue an import wave.'));
+    if (plan.held.length) report.append(element('h4', 'Held groups'), renderHolds(plan.held));
+    if (plan.waves.length) {
+      report.append(element('h4', plan.target === 'infra' ? 'Infrastructure Manager steps for each wave' : 'Terraform CLI steps for each wave'));
+      renderRoute(plan);
+    }
+    const handoffNotes = {
+      hold: 'Hold legacy retirement. Verify a replacement owner for every object in the full Deployment Manager deployment before considering ABANDON.',
+      'verify-ownership': 'Before any approved ABANDON, verify full deployment coverage, confirm a clean target plan, and complete workload health checks.',
+      'service-offline': 'Deployment Manager retirement commands are unavailable under this schedule. Use the target tool and product APIs to establish and verify ownership.'
+    };
+    report.append(element('h4', 'Legacy handoff'), element('p', handoffNotes[plan.handoff]));
+  }
+
+  function check(showEmpty = false) {
+    results.hidden = true;
+    status.textContent = '';
+    if (!inventory.value.trim() && !showEmpty) {
+      report.replaceChildren();
+      return;
+    }
+    try {
+      const plan = calculatePlan({ date: date.value, limit: limit.value, inventory: inventory.value, target: target.value });
+      renderPlan(plan);
+      results.hidden = false;
+      const waves = plan.waves.length;
+      status.textContent = plan.ready + ' queued · ' + plan.heldCount + ' held · ' + waves +
+        (waves === 1 ? ' wave.' : ' waves.');
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      report.replaceChildren();
+      status.textContent = error.message;
+    }
+  }
+
+  form.addEventListener('input', () => check());
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    check(true);
+  });
+  for (const button of form.querySelectorAll('[data-preset]')) {
+    button.addEventListener('click', () => {
+      const preset = presets[button.dataset.preset];
+      limit.value = preset.limit;
+      target.value = preset.target;
+      inventory.value = preset.inventory;
+      check();
+    });
+  }
+  get('clear').addEventListener('click', () => {
+    inventory.value = '';
+    check();
+    inventory.focus();
+  });
+}
+</script>
+</body>
+</html>

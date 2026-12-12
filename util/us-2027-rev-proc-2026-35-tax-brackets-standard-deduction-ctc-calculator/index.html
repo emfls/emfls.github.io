@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRS 2027 Tax Brackets &amp; Standard Deduction Calculator (Rev. Proc. 2026-35 vs 2026 Comparison)</title>
+<meta name="description" content="Compare 2027 and 2026 federal income tax brackets, standard deductions, Child Tax Credits, marginal and effective rates, and withholding targets.">
+<link rel="canonical" href="https://emfls.github.io/util/us-2027-rev-proc-2026-35-tax-brackets-standard-deduction-ctc-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="IRS 2027 Tax Brackets &amp; Standard Deduction Calculator">
+<meta property="og:description" content="Compare 2027 and 2026 federal ordinary income tax, the Child Tax Credit and estimated withholding.">
+<meta property="og:url" content="https://emfls.github.io/util/us-2027-rev-proc-2026-35-tax-brackets-standard-deduction-ctc-calculator/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="IRS 2027 Tax Brackets &amp; Standard Deduction Calculator">
+<meta name="twitter:description" content="Compare 2027 and 2026 federal income tax and withholding under the IRS rate schedules.">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { window.dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-QP5Q67GE5B');
+</script>
+<script>
+let adsEnabled = false;
+const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+const loopback = !hostname || hostname === 'localhost' || hostname.endsWith('.localhost') ||
+  /^127(?:\.\d{1,3}){3}$/.test(hostname) || hostname === '[::1]' ||
+  /^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+if (!loopback) {
+  adsEnabled = true;
+  for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+    const hint = document.createElement('link');
+    hint.rel = 'preconnect';
+    hint.href = origin;
+    hint.crossOrigin = '';
+    document.head.append(hint);
+  }
+  const adScript = document.createElement('script');
+  adScript.async = true;
+  adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+  adScript.crossOrigin = 'anonymous';
+  document.head.append(adScript);
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "IRS 2027 Tax Brackets & Standard Deduction Calculator (Rev. Proc. 2026-35 vs 2026 Comparison)",
+  "url": "https://emfls.github.io/util/us-2027-rev-proc-2026-35-tax-brackets-standard-deduction-ctc-calculator/",
+  "description": "Compare federal ordinary income tax, the standard deduction, the Child Tax Credit and estimated withholding for 2026 and 2027.",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "EMFLS", "item": "https://emfls.github.io/"},
+    {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://emfls.github.io/util/"},
+    {"@type": "ListItem", "position": 3, "name": "IRS 2027 Tax Brackets & Standard Deduction Calculator", "item": "https://emfls.github.io/util/us-2027-rev-proc-2026-35-tax-brackets-standard-deduction-ctc-calculator/"}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is the 2027 federal standard deduction?",
+      "acceptedAnswer": {"@type": "Answer", "text": "The basic 2027 deduction is $33,200 for joint filers and qualifying surviving spouses, $16,600 for single and married filing separately, and $24,925 for heads of household. In 2026 the corresponding amounts are $32,200, $16,100 and $24,150."}
+    },
+    {
+      "@type": "Question",
+      "name": "When does the 37% federal bracket start in 2027?",
+      "acceptedAnswer": {"@type": "Answer", "text": "The 37% rate applies to taxable income above $793,650 for joint filers and qualifying surviving spouses, $661,375 for single, $661,350 for head of household, and $396,825 for married filing separately. Taxable income exactly at the cutoff is still in the 35% bracket."}
+    },
+    {
+      "@type": "Question",
+      "name": "How much is the Child Tax Credit in 2027?",
+      "acceptedAnswer": {"@type": "Answer", "text": "The 2027 maximum is $2,300 per qualifying child, up from $2,200 in 2026. The combined credit falls by $50 for every $1,000 or part of $1,000 of modified AGI above $400,000 for joint returns and $200,000 for other filers. This calculator applies the credit up to the estimated tax and excludes the refundable Additional Child Tax Credit."}
+    },
+    {
+      "@type": "Question",
+      "name": "How is the federal withholding target per paycheck calculated?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Divide the estimated annual federal income tax after the nonrefundable Child Tax Credit by the number of paychecks in the full year. For example, $9,079 in estimated 2027 tax across 26 paychecks is $349.19 per paycheck. Use the IRS Tax Withholding Estimator for Form W-4 and midyear adjustments."}
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: #081426; color: #172033; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+  .tool-shell { width: min(920px, calc(100% - 28px)); min-width: 0; margin: 32px auto; }
+  .tool-shell [hidden] { display: none; }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .hero, .panel { min-width: 0; padding: clamp(20px, 4vw, 38px); margin-bottom: 18px; background: #fff; border-radius: 18px; box-shadow: 0 16px 45px #0003; }
+  .hero { background: linear-gradient(135deg, #173f8a, #2563eb); color: #fff; }
+  .hero h1 { margin: 0 0 8px; font-size: clamp(1.8rem, 5vw, 2.7rem); line-height: 1.15; }
+  .hero p { max-width: 700px; margin: 0; }
+  .panel h2, .result-card h3 { margin-top: 0; line-height: 1.3; }
+  .panel > :last-child { margin-bottom: 0; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .grid > *, .actions > * { min-width: 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+  .actions > * { flex: 1 1 180px; }
+  label { display: block; font-weight: 700; margin-bottom: 6px; }
+  input, select, button { width: 100%; max-width: 100%; min-width: 0; font: inherit; border-radius: 10px; }
+  input, select { border: 1px solid #b8c3d5; padding: 10px 12px; background: #fff; color: #172033; }
+  button { border: 0; padding: 10px 12px; background: #475569; color: #fff; font-weight: 750; cursor: pointer; }
+  button:hover { background: #334155; }
+  :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  .note { color: #526075; font-size: .93rem; }
+  .field .note { margin: 4px 0 0; }
+  .error { margin-top: 16px; padding: 10px 12px; border: 1px solid #f3a3a3; border-radius: 10px; background: #fff0f0; color: #9b1c1c; }
+  .result { margin-top: 24px; }
+  .result h2 { margin-bottom: 6px; }
+  .change { margin: 0 0 14px; font-weight: 700; color: #173f8a; }
+  .result-card { padding: 14px; border: 1px solid #9ac2ff; border-radius: 10px; background: #eaf3ff; }
+  .result-card h3 { margin-bottom: 8px; }
+  .result-card p { margin: 0 0 8px; }
+  .amount { display: block; font-size: clamp(1.55rem, 4vw, 2rem); line-height: 1.2; }
+  .metrics { margin: 0; }
+  .metrics div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; padding: 6px 0; border-top: 1px solid #c4d9f4; }
+  .metrics dd { margin: 0; font-weight: 700; }
+  .tax-steps { padding-inline-start: 1.4rem; margin-bottom: 14px; }
+  .tax-steps li + li { margin-top: 6px; }
+  .table-scroll { min-width: 0; max-width: 100%; overflow-x: auto; border: 1px solid #d9e0ea; border-radius: 10px; }
+  table { width: 100%; min-width: 26rem; border-collapse: collapse; text-align: left; }
+  caption { background: #f0f5fc; font-weight: 700; padding: 8px 10px; text-align: left; }
+  th, td { padding: 7px 10px; border-top: 1px solid #d9e0ea; }
+  .panel a { color: #174ea6; font-weight: 650; }
+  .faq details { border-top: 1px solid #d9e0ea; padding: 12px 0; }
+  .faq summary { font-weight: 800; cursor: pointer; }
+  .faq details p { margin: 8px 0 0; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-width: 0; min-height: 278px; margin: 36px auto; text-align: center; overflow-x: clip; }
+  .ad-label { height: 28px; color: #cbd5e1; font: 12px/20px system-ui, sans-serif; }
+  .emfls-ad-slot ins { display: block; width: 100%; min-height: 250px; }
+  .emfls-ad-slot ins, .emfls-ad-slot iframe, .emfls-ad-slot div[id^="aswift_"] { max-width: 100% !important; }
+  @media (max-width: 650px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .tool-shell { margin-top: 14px; }
+  }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="https://emfls.github.io/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="https://emfls.github.io/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>IRS 2027 Tax Brackets &amp; Standard Deduction Calculator (Rev. Proc. 2026-35 vs 2026 Comparison)</h1>
+    <p>Compare federal ordinary income tax for 2026 and 2027 using the same income and filing status. See the effect of the standard deduction and Child Tax Credit, then estimate a federal withholding target per paycheck.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="calculator-title">
+    <h2 id="calculator-title">Compare your federal income tax</h2>
+    <noscript><p>Enable JavaScript to run the calculator. The worked examples and IRS sources are available below.</p></noscript>
+    <form id="tax-form" aria-labelledby="calculator-title" autocomplete="off" hidden>
+      <p id="presets-label">Load an example</p>
+      <div class="actions" role="group" aria-labelledby="presets-label">
+        <button type="button" data-preset="single">Single · $85,000</button>
+        <button type="button" data-preset="joint">Joint · $145,000 · 2 children</button>
+        <button type="button" data-preset="household">Head of household · $72,000 · 1 child</button>
+      </div>
+      <div class="grid">
+        <div class="field">
+          <label for="status">Filing status</label>
+          <select id="status" required>
+            <option value="single">Single</option>
+            <option value="mfj">Married filing jointly</option>
+            <option value="hoh">Head of household</option>
+            <option value="mfs">Married filing separately</option>
+            <option value="qss">Qualifying surviving spouse</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="agi">Annual adjusted gross income ($)</label>
+          <input id="agi" type="number" min="-1000000000" max="1000000000" step="0.01" inputmode="decimal" value="85000" required aria-describedby="agi-help">
+          <p class="note" id="agi-help">Enter estimated AGI before the standard deduction. Treat the income as taxable at ordinary rates.</p>
+        </div>
+        <div class="field">
+          <label for="children">CTC-qualifying children</label>
+          <input id="children" type="number" min="0" max="100" step="1" inputmode="numeric" value="0" required aria-describedby="children-help">
+          <p class="note" id="children-help">Count children under 17 at year-end who meet IRS eligibility rules.</p>
+        </div>
+        <div class="field">
+          <label for="magi-addback">CTC modified AGI addbacks ($)</label>
+          <input id="magi-addback" type="number" min="0" max="1000000000" step="0.01" inputmode="decimal" value="0" aria-describedby="magi-help">
+          <p class="note" id="magi-help">Add income excluded under IRC §§ 911, 931 or 933 if applicable. Leave blank or enter 0 if AGI equals CTC modified AGI.</p>
+        </div>
+        <div class="field">
+          <label for="withholding">Planned annual federal withholding ($)</label>
+          <input id="withholding" type="number" min="0" max="1000000000" step="0.01" inputmode="decimal" value="10000" aria-describedby="withholding-help">
+          <p class="note" id="withholding-help">Use the same full-year federal income tax withholding for both columns. Leave blank to skip the gap comparison.</p>
+        </div>
+        <div class="field">
+          <label for="pay-periods">Paychecks in a full year</label>
+          <input id="pay-periods" type="number" min="1" max="366" step="1" inputmode="numeric" value="26" required aria-describedby="periods-help">
+          <p class="note" id="periods-help">Common totals are 12 monthly, 24 twice monthly, 26 biweekly and 52 weekly.</p>
+        </div>
+      </div>
+    </form>
+    <p id="input-error" class="error" role="status" hidden></p>
+
+    <section class="result" id="results" aria-labelledby="results-title" hidden>
+      <h2 id="results-title">Estimated tax and withholding</h2>
+      <p class="change" id="tax-change" role="status" aria-atomic="true"></p>
+      <div class="grid" id="summary-cards"></div>
+      <p class="note">The marginal bracket is the rate on the last taxable dollar. For positive AGI, the effective rate is estimated tax after the nonrefundable credit divided by AGI.</p>
+      <h3>Calculation by year</h3>
+      <div class="grid" id="formula-breakdown"></div>
+      <h3>Ordinary income bracket cutoffs</h3>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Comparison of bracket ceilings">
+        <table>
+          <caption id="bracket-caption"></caption>
+          <thead><tr><th scope="col">Rate</th><th scope="col">2026 taxable income</th><th scope="col">2027 taxable income</th></tr></thead>
+          <tbody id="bracket-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/us-2027-federal-income-tax-brackets-33200-standard-deduction-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2027 US Federal Tax Brackets &amp; $33,200 Standard Deduction Calculator &rarr;</a>
+    <a href="/util/us-2027-hsa-4500-9000-hdhp-limit-tax-savings-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2027 US HSA ($4,500/$9,000) &amp; Payroll Tax Savings Calculator &rarr;</a>
+    <a href="/util/us-2027-long-term-capital-gains-0-15-20-niit-tax-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2027 US Long-Term Capital Gains (0%/15%/20%) &amp; NIIT Calculator &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel" aria-labelledby="examples-title">
+    <h2 id="examples-title">Worked examples</h2>
+    <ul>
+      <li><strong>Single, $85,000 AGI, no qualifying children.</strong> In 2027, $85,000 − $16,600 leaves $68,400 in taxable income. The first $12,800 is taxed at 10%, the next $39,225 at 12% and the last $16,375 at 22%. Estimated tax is $9,589.50 versus $9,870 in 2026. The 2027 marginal bracket is 22% and the effective rate is 11.28%.</li>
+      <li><strong>Joint return, $145,000 AGI, two qualifying children.</strong> In 2027, $111,800 is taxable and the bracket tax is $13,679. Subtracting $4,600 in Child Tax Credit yields $9,079, down from $9,840 in 2026. With $9,500 planned withholding, the model shows $340 short for 2026 and $421 above estimated tax for 2027.</li>
+      <li><strong>Head of household, $72,000 AGI, one qualifying child.</strong> In 2027, $47,075 is taxable. Subtract the $2,300 credit from $5,284 of bracket tax for a $2,984 estimate, compared with $3,188 in 2026. Over 12 paychecks, the 2027 target is $248.67 per check.</li>
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="scope-title">
+    <h2 id="scope-title">Scope and filing considerations</h2>
+    <p>The model uses the basic standard deduction. It excludes itemized deductions, the special deduction for eligible seniors, extra standard deductions for age or blindness, and reduced deductions for dependents. Married taxpayers filing separately generally cannot claim the standard deduction if their spouse itemizes. <a href="https://www.irs.gov/publications/p501">IRS Publication 501</a></p>
+    <p>The Child Tax Credit estimate assumes the children meet IRS age, residency, relationship, support, dependency and identification rules. At $200,001 of credit MAGI on a single return, the $2,300 maximum for one child falls by $50 to $2,250 before the tax-liability limit. The refundable Additional Child Tax Credit, other credits, capital gains rates, state and payroll taxes, and alternative minimum tax are outside this estimate. <a href="https://www.irs.gov/instructions/i1040s8">IRS Schedule 8812 instructions</a></p>
+    <p>The withholding target spreads the modeled annual tax evenly over a full year. A surplus is the amount by which your entry exceeds modeled tax. For midyear changes, multiple jobs and Form W-4, use your current pay stubs and the IRS estimator. <a href="https://www.irs.gov/individuals/tax-withholding-estimator">IRS Tax Withholding Estimator</a></p>
+    <p>The calculator applies the rate schedules directly to taxable income. The tax table and rounding rules for the applicable return can yield a different filed amount. <a href="https://www.irs.gov/instructions/i1040gi">IRS Form 1040 instructions</a></p>
+    <p><strong>Educational estimate only.</strong> This calculator does not provide CPA, tax or legal advice. Use the applicable IRS forms and instructions for filing, and consult a qualified tax professional about your circumstances.</p>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>What is the 2027 federal standard deduction?</summary>
+      <p>The basic 2027 deduction is $33,200 for joint filers and qualifying surviving spouses, $16,600 for single and married filing separately, and $24,925 for heads of household. In 2026 the corresponding amounts are $32,200, $16,100 and $24,150.</p>
+    </details>
+    <details>
+      <summary>When does the 37% federal bracket start in 2027?</summary>
+      <p>The 37% rate applies to taxable income above $793,650 for joint filers and qualifying surviving spouses, $661,375 for single, $661,350 for head of household, and $396,825 for married filing separately. Taxable income exactly at the cutoff is still in the 35% bracket.</p>
+    </details>
+    <details>
+      <summary>How much is the Child Tax Credit in 2027?</summary>
+      <p>The 2027 maximum is $2,300 per qualifying child, up from $2,200 in 2026. The combined credit falls by $50 for every $1,000 or part of $1,000 of modified AGI above $400,000 for joint returns and $200,000 for other filers. This calculator applies the credit up to the estimated tax and excludes the refundable Additional Child Tax Credit.</p>
+    </details>
+    <details>
+      <summary>How is the federal withholding target per paycheck calculated?</summary>
+      <p>Divide the estimated annual federal income tax after the nonrefundable Child Tax Credit by the number of paychecks in the full year. For example, $9,079 in estimated 2027 tax across 26 paychecks is $349.19 per paycheck. Use the IRS Tax Withholding Estimator for Form W-4 and midyear adjustments.</p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="sources-title">
+    <h2 id="sources-title">IRS sources</h2>
+    <ul>
+      <li>2027 rate schedules, Child Tax Credit and standard deduction. <a href="https://www.irs.gov/pub/irs-drop/rp-26-35.pdf">Rev. Proc. 2026-35 §§ 3.01, 3.05 and 3.15</a></li>
+      <li>2026 rate schedules, Child Tax Credit and standard deduction. <a href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf">Rev. Proc. 2025-32 §§ 4.01, 4.05 and 4.15</a></li>
+      <li>Credit phaseout, modified AGI and the tax-liability limit. <a href="https://www.irs.gov/pub/irs-pdf/f1040s8.pdf">IRS Schedule 8812</a></li>
+      <li>Withholding and estimated payments. <a href="https://www.irs.gov/publications/p505">IRS Publication 505</a></li>
+    </ul>
+    <p>Need an annual gross-pay estimate? <a href="https://emfls.github.io/util/hourly-salary-calculator/">EMFLS Hourly Salary Calculator</a></p>
+  </section>
+</main>
+<script id="federal-tax-model">
+'use strict';
+
+const FederalTax = (() => {
+  const rates = [10, 12, 22, 24, 32, 35, 37];
+  // Rev. Proc. 2025-32 §§ 4.01, 4.05, 4.15 and Rev. Proc. 2026-35 §§ 3.01, 3.05, 3.15.
+  const years = {
+    2026: {
+      credit: 2200,
+      statuses: {
+        single: [16100, [12400, 50400, 105700, 201775, 256225, 640600]],
+        mfj: [32200, [24800, 100800, 211400, 403550, 512450, 768700]],
+        hoh: [24150, [17700, 67450, 105700, 201750, 256200, 640600]],
+        mfs: [16100, [12400, 50400, 105700, 201775, 256225, 384350]],
+      },
+    },
+    2027: {
+      credit: 2300,
+      statuses: {
+        single: [16600, [12800, 52025, 109125, 208325, 264550, 661375]],
+        mfj: [33200, [25600, 104050, 218250, 416650, 529100, 793650]],
+        hoh: [24925, [18250, 69650, 109100, 208300, 264550, 661350]],
+        mfs: [16600, [12800, 52025, 109125, 208325, 264550, 396825]],
+      },
+    },
+  };
+
+  function getSchedule(year, status) {
+    if (!Object.hasOwn(years, year)) throw new RangeError('Choose 2026 or 2027.');
+    const data = years[year];
+    const scheduleStatus = status === 'qss' ? 'mfj' : status;
+    if (!Object.hasOwn(data.statuses, scheduleStatus)) throw new RangeError('Choose a filing status.');
+    const [standardDeduction, ceilings] = data.statuses[scheduleStatus];
+    const brackets = rates.map((rate, index) => ({
+      rate,
+      lower: ceilings[index - 1] ?? 0,
+      upper: ceilings[index] ?? null,
+    }));
+    return { standardDeduction, brackets, creditPerChild: data.credit };
+  }
+
+  function moneyToCents(value, label, allowNegative = false) {
+    const limit = 1000000000;
+    const minimum = allowNegative ? -limit : 0;
+    const cents = Math.round(value * 100);
+    if (!Number.isFinite(value) || value < minimum || value > limit || cents / 100 !== value) {
+      const lowerLabel = allowNegative ? '−$1 billion' : '$0';
+      throw new RangeError(label + ' must be ' + lowerLabel + ' to $1 billion, with at most two decimal places.');
+    }
+    return cents;
+  }
+
+  function calculate(year, { status, agi, children, magiAddback, withholding, payPeriods }) {
+    const { standardDeduction, brackets, creditPerChild } = getSchedule(year, status);
+    const agiCents = moneyToCents(agi, 'Adjusted gross income', true);
+    const magiCents = agiCents + moneyToCents(magiAddback, 'CTC modified AGI addbacks');
+    const withholdingCents = withholding === null ? null : moneyToCents(withholding, 'Annual federal withholding');
+    if (!Number.isInteger(children) || children < 0 || children > 100) {
+      throw new RangeError('Enter a whole number of qualifying children from 0 to 100.');
+    }
+    if (!Number.isInteger(payPeriods) || payPeriods < 1 || payPeriods > 366) {
+      throw new RangeError('Enter a whole number of paychecks from 1 to 366.');
+    }
+
+    const taxableCents = Math.max(0, agiCents - standardDeduction * 100);
+    let taxAtHundredthsOfCent = 0;
+    const slices = [];
+    for (const { rate, lower, upper } of brackets) {
+      const topCents = upper === null ? taxableCents : Math.min(taxableCents, upper * 100);
+      const amountCents = topCents - lower * 100;
+      if (amountCents <= 0) break;
+      const sliceTax = amountCents * rate;
+      taxAtHundredthsOfCent += sliceTax;
+      slices.push({ rate, amount: amountCents / 100, tax: Math.round(sliceTax / 100) / 100 });
+    }
+    const taxBeforeCreditCents = Math.round(taxAtHundredthsOfCent / 100);
+    const phaseoutThreshold = status === 'mfj' ? 400000 : 200000;
+    const excessMagiCents = Math.max(0, magiCents - phaseoutThreshold * 100);
+    const creditMaximum = children * creditPerChild;
+    const phaseoutReduction = Math.min(creditMaximum, Math.ceil(excessMagiCents / 100000) * 50);
+    const creditAfterPhaseout = creditMaximum - phaseoutReduction;
+    const creditAppliedCents = Math.min(creditAfterPhaseout * 100, taxBeforeCreditCents);
+    const taxAfterCreditCents = taxBeforeCreditCents - creditAppliedCents;
+    const taxAfterCredit = taxAfterCreditCents / 100;
+
+    return {
+      standardDeduction,
+      taxableIncome: taxableCents / 100,
+      taxBeforeCredit: taxBeforeCreditCents / 100,
+      taxAfterCredit,
+      marginalRate: slices.at(-1)?.rate ?? null,
+      effectiveRate: agi <= 0 ? null : taxAfterCredit / agi * 100,
+      magi: magiCents / 100,
+      creditPerChild,
+      creditMaximum,
+      phaseoutThreshold,
+      phaseoutReduction,
+      creditAfterPhaseout,
+      creditApplied: creditAppliedCents / 100,
+      targetPerPaycheck: Math.round(taxAfterCreditCents / payPeriods) / 100,
+      withholdingGap: withholdingCents === null ? null : (taxAfterCreditCents - withholdingCents) / 100,
+      slices,
+      brackets,
+    };
+  }
+
+  return { calculate };
+})();
+</script>
+<script>
+'use strict';
+
+(() => {
+  const byId = (id) => document.getElementById(id);
+  const form = byId('tax-form');
+  const results = byId('results');
+  const error = byId('input-error');
+  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const wholeDollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+  const presets = {
+    single: { status: 'single', agi: 85000, children: 0, 'magi-addback': 0, withholding: 10000, 'pay-periods': 26 },
+    joint: { status: 'mfj', agi: 145000, children: 2, 'magi-addback': 0, withholding: 9500, 'pay-periods': 26 },
+    household: { status: 'hoh', agi: 72000, children: 1, 'magi-addback': 0, withholding: 3100, 'pay-periods': 12 },
+  };
+
+  function element(tag, content, className) {
+    const node = document.createElement(tag);
+    if (content !== undefined) node.textContent = content;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function inputNumber(id, emptyValue = NaN) {
+    const field = byId(id);
+    if (field.validity.badInput) return NaN;
+    return field.value === '' ? emptyValue : field.valueAsNumber;
+  }
+
+  function describeGap(value) {
+    if (value === null) return '—';
+    if (value === 0) return 'Matches estimate';
+    return money.format(Math.abs(value)) + (value > 0 ? ' short' : ' above estimate');
+  }
+
+  function summaryCard(year, estimate) {
+    const card = element('article', undefined, 'result-card');
+    const amount = element('p', 'Annual tax after CTC');
+    amount.append(element('strong', money.format(estimate.taxAfterCredit), 'amount'));
+    const metrics = element('dl', undefined, 'metrics');
+    const lines = [
+      ['Standard deduction', money.format(estimate.standardDeduction)],
+      ['Taxable income', money.format(estimate.taxableIncome)],
+      ['Marginal bracket', estimate.marginalRate === null ? 'No taxable income' : estimate.marginalRate + '%'],
+      ['Effective rate', estimate.effectiveRate === null ? '—' : estimate.effectiveRate.toFixed(2) + '%'],
+      ['Target per paycheck', money.format(estimate.targetPerPaycheck)],
+      ['Withholding gap', describeGap(estimate.withholdingGap)],
+    ];
+    for (const [label, value] of lines) {
+      const row = element('div');
+      row.append(element('dt', label), element('dd', value));
+      metrics.append(row);
+    }
+    card.append(element('h3', year), amount, metrics);
+    return card;
+  }
+
+  function breakdown(year, estimate, { agi, children, payPeriods }) {
+    const section = element('div');
+    const steps = element('ol', undefined, 'tax-steps');
+    const format = (value) => money.format(value);
+    steps.append(element('li', 'Taxable income = max($0, ' + format(agi) + ' − ' +
+      format(estimate.standardDeduction) + ') = ' + format(estimate.taxableIncome) + '.'));
+
+    const taxStep = element('li', 'Progressive tax before credits = ' + format(estimate.taxBeforeCredit) + '.');
+    if (estimate.slices.length) {
+      const slices = element('ul');
+      for (const { amount, rate, tax } of estimate.slices) {
+        slices.append(element('li', format(amount) + ' × ' + rate + '% = ' + format(tax)));
+      }
+      taxStep.append(slices);
+    }
+    steps.append(taxStep);
+    steps.append(
+      element('li', 'Maximum Child Tax Credit = ' + children + ' × ' + format(estimate.creditPerChild) +
+        ' = ' + format(estimate.creditMaximum) + '.'),
+      element('li', 'CTC after phaseout = ' + format(estimate.creditMaximum) + ' − ' +
+        format(estimate.phaseoutReduction) + ' = ' + format(estimate.creditAfterPhaseout) +
+        '. Credit MAGI is ' + format(estimate.magi) + ' and the phaseout threshold is ' + format(estimate.phaseoutThreshold) + '.'),
+      element('li', 'Tax after CTC = ' + format(estimate.taxBeforeCredit) + ' − ' + format(estimate.creditApplied) +
+        ' = ' + format(estimate.taxAfterCredit) + '. The applied credit is limited to the bracket tax.'),
+      element('li', 'Withholding target = ' + format(estimate.taxAfterCredit) + ' ÷ ' + payPeriods +
+        ' = ' + format(estimate.targetPerPaycheck) + ' per paycheck.')
+    );
+    section.append(element('h4', year), steps);
+    return section;
+  }
+
+  function showBrackets(previous, next, statusLabel) {
+    byId('bracket-caption').textContent = statusLabel;
+    const format = (limit) => wholeDollars.format(limit);
+    const interval = ({ lower, upper }) => {
+      if (upper === null) return 'Over ' + format(lower);
+      if (lower === 0) return 'Up to ' + format(upper);
+      return 'Over ' + format(lower) + ' to ' + format(upper);
+    };
+    const rows = previous.brackets.map((bracket, index) => {
+      const row = element('tr');
+      const rate = element('th', bracket.rate + '%');
+      rate.scope = 'row';
+      row.append(rate, element('td', interval(bracket)), element('td', interval(next.brackets[index])));
+      return row;
+    });
+    byId('bracket-rows').replaceChildren(...rows);
+  }
+
+  function update() {
+    const status = byId('status');
+    const inputs = {
+      status: status.value,
+      agi: inputNumber('agi'),
+      children: inputNumber('children'),
+      magiAddback: inputNumber('magi-addback', 0),
+      withholding: inputNumber('withholding', null),
+      payPeriods: inputNumber('pay-periods'),
+    };
+    let previous;
+    let next;
+    try {
+      previous = FederalTax.calculate(2026, inputs);
+      next = FederalTax.calculate(2027, inputs);
+    } catch (problem) {
+      if (!(problem instanceof RangeError)) throw problem;
+      error.textContent = problem.message;
+      error.hidden = false;
+      results.hidden = true;
+      return;
+    }
+
+    error.hidden = true;
+    byId('summary-cards').replaceChildren(summaryCard(2026, previous), summaryCard(2027, next));
+    byId('formula-breakdown').replaceChildren(breakdown(2026, previous, inputs), breakdown(2027, next, inputs));
+    showBrackets(previous, next, status.selectedOptions[0].textContent);
+    const changeCents = Math.round(next.taxAfterCredit * 100) - Math.round(previous.taxAfterCredit * 100);
+    const change = byId('tax-change');
+    results.hidden = false;
+    change.textContent = changeCents === 0 ? 'Estimated tax is the same in both years.' :
+      'Estimated tax is ' + money.format(Math.abs(changeCents) / 100) + (changeCents < 0 ? ' lower' : ' higher') + ' in 2027.';
+  }
+
+  form.addEventListener('submit', (event) => event.preventDefault());
+  form.addEventListener('input', update);
+  for (const button of form.querySelectorAll('[data-preset]')) {
+    button.addEventListener('click', () => {
+      for (const [id, value] of Object.entries(presets[button.dataset.preset])) byId(id).value = value;
+      update();
+    });
+  }
+  form.hidden = false;
+  update();
+})();
+</script>
+</body>
+</html>
