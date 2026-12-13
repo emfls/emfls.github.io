@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure Front Door (Classic) March 31, 2027 Retirement: Standard vs Premium Tier &amp; WAF Cost Calculator</title>
+<meta name="description" content="Estimate Azure Front Door Standard and Premium costs before the March 31, 2027 Classic retirement. Compare WAF, Private Link, traffic rates and profile limits.">
+<link rel="canonical" href="https://emfls.github.io/util/azure-front-door-classic-march-31-2027-standard-premium-waf-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Azure Front Door Classic Retirement and WAF Cost Calculator">
+<meta property="og:description" content="Compare Standard and Premium monthly costs, WAF features and profile limits before the March 31, 2027 retirement.">
+<meta property="og:url" content="https://emfls.github.io/util/azure-front-door-classic-march-31-2027-standard-premium-waf-calculator/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Azure Front Door Classic Retirement and WAF Cost Calculator">
+<meta name="twitter:description" content="Estimate Standard and Premium costs and check whether your migration needs managed WAF or Private Link.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { window.dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-QP5Q67GE5B');
+</script>
+<script>
+const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+const adsEnabled = Boolean(hostname) && hostname !== 'localhost' && !hostname.endsWith('.localhost') &&
+  !/^127(?:\.\d{1,3}){3}$/.test(hostname) && hostname !== '[::1]' &&
+  !/^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+if (adsEnabled) {
+  for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+    const hint = document.createElement('link');
+    hint.rel = 'preconnect';
+    hint.href = origin;
+    hint.crossOrigin = '';
+    document.head.append(hint);
+  }
+  const adScript = document.createElement('script');
+  adScript.async = true;
+  adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+  adScript.crossOrigin = 'anonymous';
+  document.head.append(adScript);
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Azure Front Door (Classic) March 31, 2027 Retirement: Standard vs Premium Tier & WAF Cost Calculator",
+  "url": "https://emfls.github.io/util/azure-front-door-classic-march-31-2027-standard-premium-waf-calculator/",
+  "description": "Compare monthly Azure Front Door Standard and Premium costs and check migration requirements for routes, domains, managed WAF and Private Link.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "EMFLS", "item": "https://emfls.github.io/"},
+    {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://emfls.github.io/util/"},
+    {"@type": "ListItem", "position": 3, "name": "Azure Front Door Classic Retirement Calculator", "item": "https://emfls.github.io/util/azure-front-door-classic-march-31-2027-standard-premium-waf-calculator/"}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "When does Azure Front Door (Classic) retire?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Microsoft retires Azure Front Door (Classic) on March 31, 2027. Migrate the profile to Standard or Premium before retirement to avoid service disruption."}
+    },
+    {
+      "@type": "Question",
+      "name": "How much do Standard and Premium cost before traffic?",
+      "acceptedAnswer": {"@type": "Answer", "text": "The public monthly base is $35 for Standard and $330 for Premium per profile. Azure bills the base hourly and meters requests and data transfer separately."}
+    },
+    {
+      "@type": "Question",
+      "name": "When does WAF or Private Link require Premium?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Standard supports custom WAF rules. Microsoft-managed Default Rule Set, Bot Manager and Front Door Private Link to supported origins require Premium. Azure Front Door includes these features in Premium with no separate feature fee."}
+    },
+    {
+      "@type": "Question",
+      "name": "When do the limits affect this estimate?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Standard allows up to 100 routes and 100 custom domains per profile. Premium allows up to 200 routes and 500 custom domains. Microsoft lists quote-only pricing above 150 TB of monthly edge-to-client egress or 250 million monthly requests per modeled zone."}
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: #081426; color: #172033; font: 16px/1.6 system-ui, sans-serif; }
+  .tool-shell { width: min(920px, calc(100% - 28px)); min-width: 0; margin: 24px auto; }
+  .tool-shell [hidden] { display: none; }
+  .tool-shell, footer { word-break: keep-all; overflow-wrap: anywhere; }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .hero, .panel { min-width: 0; margin-bottom: 18px; padding: clamp(18px, 4vw, 38px); border-radius: 18px; background: #fff; box-shadow: 0 16px 45px #0003; }
+  .hero { background: linear-gradient(135deg, #173f8a, #2460df); color: #fff; }
+  .hero h1 { margin: 0 0 12px; font-size: clamp(1.65rem, 5vw, 2.6rem); line-height: 1.15; }
+  .hero p, .panel > :last-child { margin-bottom: 0; }
+  .hero a { color: inherit; }
+  .panel h2, .card h3 { margin-top: 0; }
+  .tool-shell a { text-underline-offset: .18em; }
+  .input-grid, .presets, .cards { display: grid; gap: 12px; }
+  .input-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 18px; }
+  .presets, .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .input-grid > *, .presets > *, .cards > *, fieldset { min-width: 0; }
+  .input-grid label { display: block; font-weight: 700; margin-bottom: 4px; }
+  input[type="number"], select, button { width: 100%; min-width: 0; max-width: 100%; font: inherit; border-radius: 10px; }
+  input[type="number"], select { padding: 9px 10px; border: 1px solid #a9b7ca; background: #fff; color: #172033; }
+  button.secondary { border: 0; padding: 9px 12px; background: #334765; color: #fff; font-weight: 700; cursor: pointer; }
+  button.secondary:hover { background: #243958; }
+  fieldset { margin: 0; padding: 10px 12px 12px; border: 1px solid #b8c3d5; border-radius: 10px; }
+  legend { font-weight: 700; padding-inline: 4px; }
+  .requirement { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; font-weight: 500; }
+  .requirement input { width: 16px; height: 16px; margin: 0; flex: 0 0 16px; accent-color: #174ea6; }
+  .note { color: #465772; font-size: .92rem; }
+  .preset-label, .field-note { margin: 0 0 6px; }
+  .field-note { display: block; margin: 4px 0 0; }
+  .card { padding: 12px; border: 1px solid #bfd0e9; border-radius: 12px; background: #f2f7ff; }
+  .card h3, .card p { margin: 0; }
+  .card .amount { font-size: 1.35rem; font-weight: 800; color: #173f8a; font-variant-numeric: tabular-nums; }
+  .card .note { margin-top: 4px; }
+  .calculator-status { margin: 18px 0 12px; }
+  #calculator-status[data-error] { color: #9b1c1c; }
+  .table-scroll { min-width: 0; max-width: 100%; overflow-x: auto; border: 1px solid #bfd0e9; border-radius: 10px; }
+  table { width: 100%; min-width: 25rem; border-collapse: collapse; }
+  th, td { padding: 9px 11px; border-bottom: 1px solid #dbe3ee; text-align: left; vertical-align: top; }
+  thead, tfoot { background: #eaf3ff; }
+  tbody th { width: 46%; }
+  td { font-variant-numeric: tabular-nums; }
+  tfoot th, tfoot td { border-bottom: 0; font-weight: 800; }
+  .table-scroll small { display: block; color: #465772; font-weight: 400; }
+  .faq details { border-top: 1px solid #d9e0ea; padding: 10px 0; }
+  .faq summary { cursor: pointer; font-weight: 700; }
+  .faq details p { margin-bottom: 0; }
+  :is(a, button, input, select, summary, .table-scroll):focus-visible { outline: 3px solid #c76a06; outline-offset: 2px; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 36px auto; overflow: hidden; text-align: center; }
+  .ad-label { height: 28px; color: #cbd5e1; font: 12px/20px system-ui, sans-serif; }
+  .emfls-ad-slot ins { display: block; width: 100%; max-width: 100%; min-height: 250px; }
+  footer { padding: 8px 14px 28px; color: #cbd5e1; text-align: center; }
+  @media (max-width: 640px) {
+    .tool-shell { margin-top: 14px; }
+    .input-grid, .presets, .cards { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="https://emfls.github.io/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="https://emfls.github.io/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>Azure Front Door (Classic) March 31, 2027 Retirement: Standard vs Premium Tier &amp; WAF Cost Calculator</h1>
+    <p>Azure Front Door (Classic) retires on <strong><time datetime="2027-03-31">March 31, 2027</time></strong>. Estimate the monthly cost of a replacement profile and check whether your routes, domains and security requirements fit each tier. <a href="https://learn.microsoft.com/en-us/azure/frontdoor/classic-retirement-faq">Microsoft retirement FAQ</a></p>
+  </header>
+
+  <section class="panel" aria-labelledby="calculator-title">
+    <h2 id="calculator-title">Estimate monthly Front Door costs</h2>
+    <p class="note">USD public list prices for one full-month profile in one billing zone. The serving Front Door edge location determines the usage rates. <a href="https://azure.microsoft.com/en-us/pricing/details/frontdoor/">Microsoft Azure Front Door pricing</a></p>
+    <noscript><p>Enable JavaScript for live estimates. The worked examples below show the same calculations.</p></noscript>
+    <form id="calculator-form" aria-labelledby="calculator-title" autocomplete="off" hidden>
+      <p id="presets-label" class="preset-label"><strong>Load a workload</strong></p>
+      <div class="presets" role="group" aria-labelledby="presets-label">
+        <button class="secondary" type="button" data-preset="publicSite">Public marketing site</button>
+        <button class="secondary" type="button" data-preset="retail">Retail with managed WAF</button>
+        <button class="secondary" type="button" data-preset="privateApi">API with private origins</button>
+      </div>
+      <div class="input-grid">
+        <div>
+          <label for="zone">Azure billing zone</label>
+          <select id="zone" name="zone">
+            <option value="1">1 · North America</option>
+            <option value="2">2 · Asia Pacific (including Japan)</option>
+            <option value="3">3 · South America</option>
+            <option value="4">4 · Australia</option>
+            <option value="5">5 · India</option>
+            <option value="6">6 · Europe</option>
+            <option value="7">7 · Middle East and Africa</option>
+            <option value="8">8 · Korea</option>
+            <option value="9">9 · US Gov</option>
+          </select>
+        </div>
+        <div>
+          <label for="routes">Routes (routing rules)</label>
+          <input id="routes" name="routes" type="number" inputmode="numeric" value="4" min="0" step="1" required>
+        </div>
+        <div>
+          <label for="domains">Custom domains</label>
+          <input id="domains" name="domains" type="number" inputmode="numeric" value="2" min="0" step="1" required>
+        </div>
+        <div>
+          <label for="egress-tb">Edge-to-client egress (TB/month)</label>
+          <input id="egress-tb" name="egressTb" type="number" inputmode="decimal" value="0.5" min="0" step="any" aria-describedby="egress-help" required>
+          <small id="egress-help" class="field-note note">This estimate converts 1 TB to 1,024 GB.</small>
+        </div>
+        <div>
+          <label for="request-units">HTTP requests (10M units/month)</label>
+          <input id="request-units" name="requestUnits" type="number" inputmode="decimal" value="1" min="0" step="any" aria-describedby="request-help" required>
+          <small id="request-help" class="field-note note">Enter 1 for 10 million or 0.5 for 5 million.</small>
+        </div>
+        <div>
+          <label for="origin-gb">Edge-to-origin transfer (GB/month)</label>
+          <input id="origin-gb" name="originGb" type="number" inputmode="decimal" value="20" min="0" step="any" aria-describedby="origin-help" required>
+          <small id="origin-help" class="field-note note">Bytes forwarded to origins. Enter 0 if none are expected.</small>
+        </div>
+      </div>
+      <fieldset>
+        <legend>Security requirements</legend>
+        <label class="requirement"><input id="managed-waf" name="managedWaf" type="checkbox"> Microsoft-managed WAF or Bot Manager</label>
+        <label class="requirement"><input id="private-link" name="privateLink" type="checkbox"> Private Link to origins</label>
+      </fieldset>
+    </form>
+    <p id="calculator-status" class="calculator-status" role="status" hidden></p>
+    <section id="calculator-results" aria-label="Monthly cost comparison" hidden>
+      <div class="cards">
+        <article class="card">
+          <h3>Standard</h3>
+          <p class="amount" id="standard-total"></p>
+          <p class="note" id="standard-fit"></p>
+        </article>
+        <article class="card">
+          <h3>Premium</h3>
+          <p class="amount" id="premium-total"></p>
+          <p class="note" id="premium-fit"></p>
+        </article>
+        <article class="card">
+          <h3>Premium difference</h3>
+          <p class="amount" id="tier-delta"></p>
+          <p class="note">Premium minus Standard, with identical traffic.</p>
+        </article>
+      </div>
+      <h3 id="breakdown-title">Itemized monthly estimate</h3>
+      <div class="table-scroll" role="region" aria-labelledby="breakdown-title" tabindex="0">
+        <table aria-labelledby="breakdown-title">
+          <thead><tr><th scope="col">Charge and calculation</th><th scope="col">Standard</th><th scope="col">Premium</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Profile base <small>One full month</small></th><td>$35.00</td><td>$330.00</td></tr>
+            <tr><th scope="row">Client egress, first 10 TB <small id="egress-formula-0"></small></th><td id="standard-egress-0"></td><td id="premium-egress-0"></td></tr>
+            <tr><th scope="row">Client egress, next 40 TB <small id="egress-formula-1"></small></th><td id="standard-egress-1"></td><td id="premium-egress-1"></td></tr>
+            <tr><th scope="row">Client egress, next 100 TB <small id="egress-formula-2"></small></th><td id="standard-egress-2"></td><td id="premium-egress-2"></td></tr>
+            <tr><th scope="row">Edge-to-origin transfer <small id="origin-formula"></small></th><td id="standard-origin"></td><td id="premium-origin"></td></tr>
+            <tr><th scope="row">HTTP requests <small id="request-formula"></small></th><td><span id="standard-requests"></span><small id="standard-request-rate"></small></td><td><span id="premium-requests"></span><small id="premium-request-rate"></small></td></tr>
+            <tr><th scope="row">Route, domain and feature charges <small>Within the tier's limits and feature set</small></th><td>Included</td><td>Included</td></tr>
+            <tr id="quote-subtotal-row" hidden><th scope="row">Published-price subtotal <small>Excludes the quote-only portion</small></th><td id="standard-subtotal"></td><td id="premium-subtotal"></td></tr>
+          </tbody>
+          <tfoot><tr><th scope="row">Monthly total</th><td id="standard-table-total"></td><td id="premium-table-total"></td></tr></tfoot>
+        </table>
+      </div>
+      <p class="note">The rates apply progressively by egress band. Values are rounded for display after calculation. An ineligible tier’s dollar figure is a price comparison only.</p>
+    </section>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Azure Key Vault Management API Retirement Checker &rarr;</a>
+    <a href="/util/loan-payment-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Loan Payment &amp; Amortization Calculator &rarr;</a>
+    <a href="/util/profit-margin-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Profit Margin &amp; Markup Calculator &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel" aria-labelledby="examples-title">
+    <h2 id="examples-title">Worked monthly estimates</h2>
+    <ul>
+      <li><strong>Public marketing site, North America.</strong> Four routes, two custom domains, 0.5 TB of client egress, 10 million requests and 20 GB to origins. With custom WAF, Standard is <strong>$86.90</strong> and Premium is <strong>$387.90</strong>. Standard adds $35.00 base, $42.50 client egress, $9.00 requests and $0.40 origin transfer.</li>
+      <li><strong>Retail with managed WAF, Europe.</strong> Twenty-four routes, eight custom domains, 12 TB of client egress, 80 million requests and 300 GB to origins. The first 10 TB cost $849.92 and the next 2 TB cost $135.17. Premium is <strong>$1,441.09</strong>, including $120.00 for requests and $6.00 for transfer to origins. The Standard price comparison is $1,098.09. Managed WAF requires Premium.</li>
+      <li><strong>API with private origins, Korea.</strong> Thirty-six routes, five custom domains, 4 TB of client egress, 30 million requests and 120 GB to origins. Premium is <strong>$994.94</strong> ($330.00 base + $573.44 client egress + $72.30 requests + $19.20 origin transfer). The Standard price comparison is $681.94. Private Link requires Premium.</li>
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="limits-title">
+    <h2 id="limits-title">Check your Classic migration</h2>
+    <p><strong>WAF and origin access.</strong> Standard includes custom WAF rules such as rate limits. Premium adds Microsoft’s managed Default Rule Set (DRS), built on the OWASP Core Rule Set, and the separate Bot Manager rule set. Premium also supports Private Link from Front Door to eligible origins. Confirm origin type and region, approve the connection, and verify origin reachability. Review WAF logs and tune exclusions before switching a managed policy from detection to prevention. <a href="https://learn.microsoft.com/en-us/azure/frontdoor/secure-front-door">Microsoft Front Door security guidance</a> · <a href="https://learn.microsoft.com/en-us/azure/frontdoor/private-link">Microsoft Private Link requirements</a></p>
+    <p><strong>Route and domain limits.</strong> Standard supports up to 100 routes and 100 custom domains per profile. Premium supports up to 200 routes and 500 custom domains. Both tiers have a 5,000 composite route limit. For each route, add HTTP domains × HTTP paths and HTTPS domains × HTTPS paths, then sum all routes. Zero custom domains is valid with the default Front Door endpoint. Confirm any migrated Classic endpoint alias that counts as a custom domain. <a href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits#azure-front-door-standard-and-premium-service-limits">Microsoft service quotas</a> · <a href="https://learn.microsoft.com/en-us/azure/frontdoor/front-door-routing-limits">Microsoft routing limits</a> · <a href="https://learn.microsoft.com/en-us/azure/frontdoor/migration-faq">Microsoft migration FAQ</a></p>
+    <p><strong>Cutover.</strong> Run Microsoft’s migration compatibility check, inventory WAF policies and certificates, and plan DNS validation and endpoint cutover. Verify routes, TLS, origin health and WAF enforcement on the migrated profile. <a href="https://learn.microsoft.com/en-us/azure/frontdoor/migrate-tier">Microsoft Classic tier migration guide</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="scope-title">
+    <h2 id="scope-title">Estimate scope and billing boundaries</h2>
+    <p>At 150 TB of monthly client egress and 250 million monthly requests, the last published bands still apply. Above either threshold the calculator shows a subtotal for the priced portion and requests a Microsoft quote for the remainder. For traffic spread across billing zones, estimate usage by zone and apply the base once per profile. Profiles incur an hourly base fee even with zero traffic. Leaving the route count at zero models a predeployment profile. <a href="https://azure.microsoft.com/en-us/pricing/details/frontdoor/">Microsoft public prices</a> · <a href="https://learn.microsoft.com/en-us/azure/frontdoor/billing">Microsoft billing meters</a></p>
+    <p>For education and engineering planning only. Consult a CPA or legal professional for accounting, tax or legal advice, and have your security team validate the deployment. It covers Front Door charges for the entered usage. Budget separately for applicable taxes, origin hosting, DNS, logging, support and migration labor. Confirm negotiated rates in your Azure agreement and use current usage meters for procurement. <a href="https://azure.microsoft.com/en-us/pricing/calculator/">Microsoft Azure Pricing Calculator</a></p>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>When does Azure Front Door (Classic) retire?</summary>
+      <p>Microsoft retires Azure Front Door (Classic) on March 31, 2027. Migrate the profile to Standard or Premium before retirement to avoid service disruption.</p>
+    </details>
+    <details>
+      <summary>How much do Standard and Premium cost before traffic?</summary>
+      <p>The public monthly base is $35 for Standard and $330 for Premium per profile. Azure bills the base hourly and meters requests and data transfer separately.</p>
+    </details>
+    <details>
+      <summary>When does WAF or Private Link require Premium?</summary>
+      <p>Standard supports custom WAF rules. Microsoft-managed Default Rule Set, Bot Manager and Front Door Private Link to supported origins require Premium. Azure Front Door includes these features in Premium with no separate feature fee.</p>
+    </details>
+    <details>
+      <summary>When do the limits affect this estimate?</summary>
+      <p>Standard allows up to 100 routes and 100 custom domains per profile. Premium allows up to 200 routes and 500 custom domains. Microsoft lists quote-only pricing above 150 TB of monthly edge-to-client egress or 250 million monthly requests per modeled zone.</p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="related-title">
+    <h2 id="related-title">Related tool</h2>
+    <p><a href="https://emfls.github.io/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/">Azure Key Vault API Retirement Checker</a></p>
+  </section>
+</main>
+<footer>Azure Front Door migration planning · emfls.github.io</footer>
+
+<script id="cost-model">
+'use strict';
+
+const GB_PER_TB = 1024;
+const EGRESS_BAND_WIDTHS_TB = [10, 40, 100];
+const MAX_PUBLISHED_EGRESS_TB = 150;
+const MAX_PUBLISHED_REQUEST_UNITS = 25;
+const BLOCKS_PER_REQUEST_UNIT = 1000;
+const TIERS = {
+  standard: { base: 35, routes: 100, domains: 100 },
+  premium: { base: 330, routes: 200, domains: 500 }
+};
+
+// USD list rates from Microsoft Azure Front Door pricing. Egress and origin rates are per GB.
+const ZONE_RATES = {
+  '1': { egress: [0.083, 0.066, 0.057], origin: 0.02, standard: 0.009, premium: 0.015 },
+  '2': { egress: [0.115, 0.098, 0.089], origin: 0.06, standard: 0.0108, premium: 0.0168 },
+  '3': { egress: [0.11, 0.083, 0.075], origin: 0.125, standard: 0.0199, premium: 0.0259 },
+  '4': { egress: [0.112, 0.094, 0.085], origin: 0.08, standard: 0.0113, premium: 0.0173 },
+  '5': { egress: [0.109, 0.085, 0.083], origin: 0.16, standard: 0.0108, premium: 0.0168 },
+  '6': { egress: [0.083, 0.066, 0.057], origin: 0.02, standard: 0.009, premium: 0.015 },
+  '7': { egress: [0.11, 0.083, 0.075], origin: 0.06, standard: 0.0108, premium: 0.0168 },
+  '8': { egress: [0.14, 0.133, 0.093], origin: 0.16, standard: 0.0181, premium: 0.0241 },
+  '9': { egress: [0.104, 0.082, 0.071], origin: 0.025, standard: 0.0113, premium: 0.0188 }
+};
+
+function requireNonnegative(value, label, whole = false) {
+  if (!Number.isFinite(value) || value < 0 || (whole && !Number.isSafeInteger(value))) {
+    throw new RangeError(`${label} must be a non-negative ${whole ? 'whole number' : 'number'}.`);
+  }
+}
+
+function calculateCosts({ zone, routes, domains, egressTb, requestUnits, originGb, privateLink, managedWaf }) {
+  if (!Object.hasOwn(ZONE_RATES, zone)) throw new RangeError('Select a valid Azure billing zone.');
+  requireNonnegative(routes, 'Routes', true);
+  requireNonnegative(domains, 'Custom domains', true);
+  requireNonnegative(egressTb, 'Client egress');
+  requireNonnegative(requestUnits, 'HTTP requests');
+  requireNonnegative(originGb, 'Edge-to-origin transfer');
+  if (typeof privateLink !== 'boolean') throw new RangeError('Set the Private Link requirement.');
+  if (typeof managedWaf !== 'boolean') throw new RangeError('Set the managed WAF requirement.');
+
+  const rates = ZONE_RATES[zone];
+  let remainingTb = egressTb;
+  const egressBands = EGRESS_BAND_WIDTHS_TB.map((width, index) => {
+    const bandTb = Math.min(remainingTb, width);
+    remainingTb -= bandTb;
+    const gb = bandTb * GB_PER_TB;
+    const rate = rates.egress[index];
+    return { gb, rate, cost: gb * rate };
+  });
+  const egressCost = egressBands.reduce((total, band) => total + band.cost, 0);
+  const originCost = originGb * rates.origin;
+  const requestBlocks = Math.min(requestUnits, MAX_PUBLISHED_REQUEST_UNITS) * BLOCKS_PER_REQUEST_UNIT;
+  const egressNeedsQuote = egressTb > MAX_PUBLISHED_EGRESS_TB;
+  const requestsNeedQuote = requestUnits > MAX_PUBLISHED_REQUEST_UNITS;
+  const needsQuote = egressNeedsQuote || requestsNeedQuote;
+
+  function estimateTier(name) {
+    const limits = TIERS[name];
+    const blockers = [];
+    if (routes > limits.routes) blockers.push(`more than ${limits.routes} routes`);
+    if (domains > limits.domains) blockers.push(`more than ${limits.domains} custom domains`);
+    if (name === 'standard' && managedWaf) blockers.push('managed WAF or Bot Manager required');
+    if (name === 'standard' && privateLink) blockers.push('Private Link required');
+    const requestRate = rates[name];
+    const requestCost = requestBlocks * requestRate;
+    const subtotal = limits.base + egressCost + originCost + requestCost;
+    return { requestRate, requestCost, subtotal, total: needsQuote ? null : subtotal,
+      eligible: blockers.length === 0, blockers };
+  }
+
+  const standard = estimateTier('standard');
+  const premium = estimateTier('premium');
+  const delta = needsQuote ? null : TIERS.premium.base - TIERS.standard.base +
+    premium.requestCost - standard.requestCost;
+  return { standard, premium, delta, egressBands, egressCost, egressNeedsQuote, requestsNeedQuote,
+    requestBlocks, originCost, originRate: rates.origin };
+}
+</script>
+<script id="calculator-ui">
+'use strict';
+
+const get = id => document.getElementById(id);
+const form = get('calculator-form');
+const results = get('calculator-results');
+const statusLine = get('calculator-status');
+const fields = {
+  zone: get('zone'), routes: get('routes'), domains: get('domains'), egressTb: get('egress-tb'),
+  requestUnits: get('request-units'), originGb: get('origin-gb'), privateLink: get('private-link'),
+  managedWaf: get('managed-waf')
+};
+const presets = {
+  publicSite: { zone: '1', routes: 4, domains: 2, egressTb: 0.5, requestUnits: 1, originGb: 20, privateLink: false, managedWaf: false },
+  retail: { zone: '6', routes: 24, domains: 8, egressTb: 12, requestUnits: 8, originGb: 300, privateLink: false, managedWaf: true },
+  privateApi: { zone: '8', routes: 36, domains: 5, egressTb: 4, requestUnits: 3, originGb: 120, privateLink: true, managedWaf: false }
+};
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const rateUsd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 4 });
+const quantity = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 12 });
+const asTotal = amount => amount === null ? 'Quote required' : usd.format(amount);
+const setText = (id, value) => { get(id).textContent = value; };
+
+function readInputs() {
+  return Object.fromEntries(Object.entries(fields).map(([key, field]) => {
+    if (field.type === 'checkbox') return [key, field.checked];
+    if (field.type === 'number') return [key, field.valueAsNumber];
+    return [key, field.value];
+  }));
+}
+
+function updateEstimate() {
+  const input = readInputs();
+  let result;
+  try {
+    result = calculateCosts(input);
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    results.hidden = true;
+    statusLine.setAttribute('data-error', '');
+    statusLine.textContent = error.message;
+    return;
+  }
+
+  const quoteReasons = [];
+  if (result.egressNeedsQuote) quoteReasons.push('client egress above 150 TB');
+  if (result.requestsNeedQuote) quoteReasons.push('requests above 250 million');
+  const needsQuote = quoteReasons.length > 0;
+  let fit = 'Both tiers meet the entered tier checks.';
+  if (!result.premium.eligible) fit = 'The entered counts exceed both tiers’ single-profile limits.';
+  else if (!result.standard.eligible) fit = 'Premium meets the entered tier checks.';
+  const pricingSummary = needsQuote ? `Get a Microsoft quote for ${quoteReasons.join(' and ')}.` :
+    `Standard ${asTotal(result.standard.total)} and Premium ${asTotal(result.premium.total)} per month.`;
+
+  statusLine.removeAttribute('data-error');
+  statusLine.textContent = `${fit} ${pricingSummary}${input.routes === 0 ? ' Add a route before serving traffic.' : ''}`;
+  for (const name of ['standard', 'premium']) {
+    const tier = result[name];
+    setText(`${name}-total`, asTotal(tier.total));
+    setText(`${name}-table-total`, asTotal(tier.total));
+    setText(`${name}-fit`, tier.eligible ? 'Meets entered tier checks' : `Ineligible because of ${tier.blockers.join(', ')}.`);
+    setText(`${name}-origin`, usd.format(result.originCost));
+    setText(`${name}-requests`, usd.format(tier.requestCost));
+    setText(`${name}-request-rate`, `${rateUsd.format(tier.requestRate)} per 10,000`);
+    setText(`${name}-subtotal`, usd.format(tier.subtotal));
+  }
+  setText('tier-delta', asTotal(result.delta));
+  for (const [index, band] of result.egressBands.entries()) {
+    setText(`egress-formula-${index}`, `${quantity.format(band.gb)} GB × ${rateUsd.format(band.rate)}/GB`);
+    setText(`standard-egress-${index}`, usd.format(band.cost));
+    setText(`premium-egress-${index}`, usd.format(band.cost));
+  }
+  setText('origin-formula', `${quantity.format(input.originGb)} GB × ${rateUsd.format(result.originRate)}/GB`);
+  setText('request-formula', `${quantity.format(result.requestBlocks)} × 10,000-request units at the tier rate`);
+  get('quote-subtotal-row').hidden = !needsQuote;
+  results.hidden = false;
+}
+
+form.addEventListener('input', updateEstimate);
+form.addEventListener('submit', event => { event.preventDefault(); updateEstimate(); });
+for (const button of form.querySelectorAll('[data-preset]')) {
+  button.addEventListener('click', () => {
+    for (const [key, value] of Object.entries(presets[button.dataset.preset])) {
+      const field = fields[key];
+      if (field.type === 'checkbox') field.checked = value;
+      else field.value = String(value);
+    }
+    updateEstimate();
+  });
+}
+form.hidden = false;
+statusLine.hidden = false;
+updateEstimate();
+</script>
+</body>
+</html>

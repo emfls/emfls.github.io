@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+<link rel="preconnect" href="https://googleads.g.doubleclick.net" crossorigin>
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<title>빔프로젝터 투사거리(m) × 투사비율(Throw Ratio) 화면 인치(16:9) &amp; 천장 브라켓 간격 계산기</title>
+<meta name="description" content="방 가로·세로에서 본체 깊이와 케이블 여유를 빼고, 투사비율로 16:9 화면 인치와 가로·세로 길이, 천장 브라켓 중심 위치를 계산하세요.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0d1117">
+<link rel="canonical" href="https://emfls.github.io/kor/util/kr-beam-projector-throw-ratio-screen-inch-room-distance-calculator/">
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<meta property="og:type" content="website">
+<meta property="og:title" content="빔프로젝터 투사거리(m) × 투사비율(Throw Ratio) 화면 인치(16:9) &amp; 천장 브라켓 간격 계산기">
+<meta property="og:description" content="방 가로·세로에서 본체 깊이와 케이블 여유를 빼고, 투사비율로 16:9 화면 인치와 가로·세로 길이, 천장 브라켓 중심 위치를 계산하세요.">
+<meta property="og:url" content="https://emfls.github.io/kor/util/kr-beam-projector-throw-ratio-screen-inch-room-distance-calculator/">
+<meta property="og:site_name" content="emfls">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="빔프로젝터 투사거리(m) × 투사비율(Throw Ratio) 화면 인치(16:9) &amp; 천장 브라켓 간격 계산기">
+<meta name="twitter:description" content="방 가로·세로에서 본체 깊이와 케이블 여유를 빼고, 투사비율로 16:9 화면 인치와 가로·세로 길이, 천장 브라켓 중심 위치를 계산하세요.">
+<meta name="twitter:url" content="https://emfls.github.io/kor/util/kr-beam-projector-throw-ratio-screen-inch-room-distance-calculator/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "빔프로젝터 투사거리(m) × 투사비율(Throw Ratio) 화면 인치(16:9) & 천장 브라켓 간격 계산기",
+      "description": "방 가로·세로에서 본체 깊이와 케이블 여유를 빼고, 투사비율로 16:9 화면 인치와 가로·세로 길이, 천장 브라켓 중심 위치를 계산하세요.",
+      "url": "https://emfls.github.io/kor/util/kr-beam-projector-throw-ratio-screen-inch-room-distance-calculator/",
+      "inLanguage": "ko-KR",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://emfls.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "한국어 도구",
+          "item": "https://emfls.github.io/kor/util/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "빔프로젝터 계산기",
+          "item": "https://emfls.github.io/kor/util/kr-beam-projector-throw-ratio-screen-inch-room-distance-calculator/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "투사비율이 1.5이고 렌즈가 3 m 떨어져 있으면 몇 인치인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "렌즈에서 스크린까지 300 cm라면 화면 가로는 300 ÷ 1.5 = 200 cm입니다. 16:9 화면의 세로는 112.5 cm, 대각선은 약 90.3인치입니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "100인치 화면에는 투사거리가 얼마나 필요한가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "16:9 100인치 화면은 가로 약 221.4 cm, 세로 약 124.5 cm입니다. 투사비율이 1.2~1.5라면 렌즈에서 스크린까지 약 265.7~332.1 cm가 필요합니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "본체 깊이와 케이블 여유는 왜 빼나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "렌즈 뒤로 본체와 플러그가 들어갈 자리가 필요합니다. 예를 들어 360 cm에서 본체 깊이 30 cm와 케이블 여유 12 cm를 빼면 렌즈를 스크린에서 318 cm까지 띄울 수 있습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "렌즈를 스크린에서 300 cm 띄우면 브라켓 중심은 어디에 오나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "브라켓 중심이 렌즈보다 12 cm 뒤라면 스크린에서 312 cm 떨어진 곳입니다. 스크린에서 뒷벽까지 360 cm인 경우 브라켓 중심에서 뒷벽까지는 48 cm입니다."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-QP5Q67GE5B');</script>
+<script>
+if (!['127.0.0.1', 'localhost', ''].includes(location.hostname)) {
+  const adScript = document.createElement('script');
+  adScript.async = true;
+  adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+  adScript.crossOrigin = 'anonymous';
+  document.head.append(adScript);
+}
+</script>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0d1117;
+  --surface: #161b22;
+  --card: #1c2430;
+  --border: #394459;
+  --text: #e6edf3;
+  --muted: #b2becc;
+  --accent: #92ccff;
+  --heading: #d8cbff;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  line-height: 1.65;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.skip { position: absolute; top: 4px; left: 4px; z-index: 2; padding: 8px 12px; background: var(--bg); }
+.skip:not(:focus) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.site-header { background: linear-gradient(90deg, #4146ab, #6157a9); border-bottom: 1px solid #6c65b4; }
+.header-inner, .shell { width: 100%; max-width: 900px; min-width: 0; margin-inline: auto; padding-inline: 18px; }
+.header-inner { padding-block: 12px; }
+.brand { color: #fff; font-size: 1.14rem; font-weight: 800; text-decoration: none; }
+.shell { padding-bottom: 44px; }
+.breadcrumb { color: var(--muted); font-size: .85rem; padding-block: 12px; }
+.hero {
+  min-width: 0;
+  border: 1px solid #4f6287;
+  border-radius: 18px;
+  padding: 34px 30px;
+  background: linear-gradient(135deg, #14233d, #1d3457 65%, #302754);
+}
+h1 { font-size: clamp(1.55rem, 4vw, 2.25rem); line-height: 1.35; letter-spacing: -.03em; margin: 0 0 12px; }
+h2 { font-size: 1.25rem; line-height: 1.4; color: var(--heading); margin: 0 0 12px; }
+h3 { font-size: 1.04rem; color: #c9e0ff; line-height: 1.45; margin: 18px 0 6px; }
+p { margin: 0 0 12px; }
+p:last-child { margin-bottom: 0; }
+.deck { max-width: 62ch; color: #dbe6f5; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+.panel, .ad-panel { min-width: 0; max-width: 100%; border: 1px solid var(--border); border-radius: 13px; background: var(--surface); }
+.panel { padding: 22px 24px; }
+.hint { color: var(--muted); font-size: .88rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.actions button {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 1px solid #5874a0;
+  border-radius: 8px;
+  background: #223a58;
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.actions button:hover { background: #2a4a70; }
+fieldset { min-width: 0; padding: 0; border: 0; margin: 0 0 15px; }
+fieldset:last-of-type { margin-bottom: 0; }
+legend { padding: 0; margin-bottom: 7px; font-size: 1rem; font-weight: 700; color: #c9e0ff; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+.field { min-width: 0; }
+.field label { display: block; font-size: .91rem; font-weight: 650; margin-bottom: 4px; }
+.field input, .field select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 7px 10px;
+  border: 1px solid #5c6c88;
+  border-radius: 8px;
+  background: #101a2a;
+  color: var(--text);
+  font: inherit;
+}
+.field :is(input, select)[aria-invalid="true"] { border-color: #ffa198; }
+.field small { display: block; margin-top: 4px; color: var(--muted); font-size: .82rem; }
+.error { color: #ffa198; margin-top: 12px; }
+.error:empty, .announcement:empty { margin: 0; }
+.results { margin-top: 19px; padding-top: 15px; border-top: 1px solid var(--border); }
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin: 0 0 12px;
+}
+.result-grid > div { min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--card); }
+.result-grid > div:first-child { background: #272a49; border-color: #60679a; }
+.result-grid dt { font-size: .83rem; color: var(--muted); }
+.result-grid dd { margin: 3px 0 0; color: var(--heading); font-size: 1.15rem; font-weight: 780; }
+.result-grid small { display: block; color: var(--text); font-size: .82rem; font-weight: 500; }
+.announcement { margin: 0 0 8px; font-weight: 650; }
+.details-table { min-width: 0; max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+.scroll-hint { display: none; }
+table { width: 100%; min-width: 28rem; border-collapse: collapse; font-size: .89rem; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+thead th { color: #ddd3ff; background: #232d41; }
+tbody tr:last-child > * { border-bottom: 0; }
+.steps { margin: 0 0 12px; padding: 12px 14px 12px 32px; background: var(--card); border-radius: 9px; }
+.steps li + li { margin-top: 7px; }
+.notice { padding: 11px 13px; border-left: 4px solid #63bc9f; border-radius: 5px; background: #122e2b; color: #dbefe7; }
+.ad-panel { padding: 9px 12px; overflow: hidden; }
+.ad-label { display: block; margin-bottom: 4px; color: var(--muted); font-size: .77rem; }
+.adsbygoogle, div[id^="aswift_"] { max-width: 100% !important; overflow: hidden; }
+.site-footer { padding: 18px 0 0; color: var(--muted); text-align: center; font-size: .8rem; }
+@media (max-width: 650px) {
+  .header-inner, .shell { padding-inline: 12px; }
+  .hero, .panel { padding: 17px 15px; }
+  .result-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .scroll-hint { display: block; margin-bottom: 5px; }
+}
+@media (min-width: 375px) and (max-width: 650px) {
+  .screen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .screen-grid > div:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 420px) {
+  .fields { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-header">
+  <div class="header-inner"><a class="brand" href="https://emfls.github.io/" aria-label="emfls 홈">emfls</a></div>
+</header>
+<main class="shell" id="main">
+  <nav class="breadcrumb" aria-label="현재 위치"><a href="https://emfls.github.io/kor/util/">한국어 도구</a> › <span aria-current="page">빔프로젝터 계산기</span></nav>
+  <article>
+    <header class="hero">
+      <h1>빔프로젝터 투사거리(m) × 투사비율(Throw Ratio) 화면 인치(16:9) &amp; 천장 브라켓 간격 계산기</h1>
+      <p class="deck">설치할 자리에 프로젝터를 두면 화면이 몇 인치 나올까요? 방을 가로로 쓸 때와 세로로 쓸 때를 비교하고, 원하는 화면 크기에 맞춰 렌즈와 천장 브라켓 위치를 잡아 보세요.</p>
+    </header>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="calculator">
+        <h2 id="calculator">방 치수와 투사비율 입력</h2>
+        <p class="hint">예시를 누르면 입력칸이 한꺼번에 채워집니다. 설명서에 투사비율이 하나만 적혀 있으면 두 칸에 같은 수를 넣으세요.</p>
+        <div class="actions" role="group" aria-label="설치 예시">
+          <button type="button" data-preset="standard">일반 줌 1.2~1.5</button>
+          <button type="button" data-preset="short">단초점 줌 0.60~0.80</button>
+          <button type="button" data-preset="ultra">초단초점 0.25</button>
+        </div>
+        <form id="projection-form" novalidate>
+          <fieldset>
+            <legend>방 치수</legend>
+            <p id="measure-help" class="hint">스크린 면에서 프로젝터 뒤쪽 벽이나 장애물까지, 빛이 나아가는 방향과 평행하게 재세요. 가구나 선반 때문에 설치 자리가 좁으면 실제로 쓸 수 있는 길이를 넣습니다.</p>
+            <div class="fields">
+              <div class="field">
+                <label for="room-width">방 가로 방향 거리 (cm)</label>
+                <input id="room-width" type="number" value="360" min="0" step="any" inputmode="decimal" required aria-describedby="measure-help">
+              </div>
+              <div class="field">
+                <label for="room-depth">방 세로 방향 거리 (cm)</label>
+                <input id="room-depth" type="number" value="300" min="0" step="any" inputmode="decimal" required aria-describedby="measure-help">
+              </div>
+              <div class="field">
+                <label for="body-depth">렌즈부터 본체 뒤까지 (cm)</label>
+                <input id="body-depth" type="number" value="30" min="0" step="any" inputmode="decimal" required aria-describedby="body-help">
+                <small id="body-help">렌즈가 본체 맨 앞에 있으면 제품의 본체 깊이를 넣으세요.</small>
+              </div>
+              <div class="field">
+                <label for="cable-clearance">본체 뒤 케이블 여유 (cm)</label>
+                <input id="cable-clearance" type="number" value="12" min="10" max="15" step="any" inputmode="decimal" required aria-describedby="cable-help">
+                <small id="cable-help">10~15 cm에서 고르면 본체 깊이와 함께 자동으로 뺍니다.</small>
+              </div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>제품 투사비율</legend>
+            <div class="fields">
+              <div class="field">
+                <label for="ratio-min">최소 투사비율</label>
+                <input id="ratio-min" type="number" value="1.2" min="0" step="any" inputmode="decimal" required>
+              </div>
+              <div class="field">
+                <label for="ratio-max">최대 투사비율</label>
+                <input id="ratio-max" type="number" value="1.5" min="0" step="any" inputmode="decimal" required>
+              </div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>화면과 브라켓 위치</legend>
+            <div class="fields">
+              <div class="field">
+                <label for="install-axis">설치 방향</label>
+                <select id="install-axis">
+                  <option value="width">방 가로 방향</option>
+                  <option value="depth">방 세로 방향</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="target-size">목표 화면 (인치, 선택)</label>
+                <input id="target-size" type="number" value="100" min="0" step="any" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="bracket-offset">렌즈부터 브라켓 중심까지 (cm, 선택)</label>
+                <input id="bracket-offset" type="number" step="any" aria-describedby="bracket-help">
+                <small id="bracket-help">빛이 나아가는 방향과 평행하게 재세요. 중심이 렌즈보다 뒷벽 쪽이면 양수, 스크린 쪽이면 음수를 넣으세요.</small>
+              </div>
+            </div>
+          </fieldset>
+        </form>
+        <p id="form-error" class="error" role="status"></p>
+        <noscript><p class="notice">계산 결과를 보려면 자바스크립트를 켜 주세요.</p></noscript>
+
+        <div class="results" id="results" hidden>
+          <h3>선택한 방향의 투사거리와 화면 크기</h3>
+          <p class="announcement" id="result-status" role="status"></p>
+          <div id="screen-results" hidden>
+            <dl class="result-grid screen-grid">
+              <div>
+                <dt>최대 렌즈 거리</dt>
+                <dd><span id="lens-metres"></span><small id="lens-centimetres"></small></dd>
+              </div>
+              <div>
+                <dt>가장 작은 16:9 화면</dt>
+                <dd><span id="min-inches"></span><small id="min-dimensions"></small></dd>
+              </div>
+              <div>
+                <dt>가장 큰 16:9 화면</dt>
+                <dd><span id="max-inches"></span><small id="max-dimensions"></small></dd>
+              </div>
+            </dl>
+            <p class="hint">렌즈를 뒤로 끝까지 물린 자리에서 줌을 조절했을 때의 범위입니다. 렌즈를 스크린 쪽으로 옮기면 더 작은 화면도 나올 수 있습니다.</p>
+            <div id="target-results" hidden>
+              <h3>목표 화면에 맞는 설치 구간</h3>
+              <p class="hint" id="target-required"></p>
+              <dl class="result-grid">
+                <div><dt>스크린에서 렌즈까지</dt><dd id="target-lens"></dd></div>
+                <div><dt>스크린에서 브라켓 중심까지</dt><dd id="target-bracket"></dd></div>
+                <div><dt>브라켓 중심에서 설치 뒤쪽까지</dt><dd id="target-rear"></dd></div>
+              </dl>
+            </div>
+          </div>
+
+          <h3>방 가로·세로 결과 비교</h3>
+          <p class="hint scroll-hint">표를 옆으로 밀면 나머지 결과가 보입니다.</p>
+          <div class="details-table" role="region" aria-label="방 가로·세로 결과 표" tabindex="0">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">설치 방향</th>
+                  <th scope="col">최대 렌즈 거리</th>
+                  <th scope="col">가장 작은 화면</th>
+                  <th scope="col">가장 큰 화면</th>
+                </tr>
+              </thead>
+              <tbody id="room-comparison"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <aside class="ad-panel" aria-label="광고">
+        <span class="ad-label">광고</span>
+        <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="관련 계산기 바로가기" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #30363d;border-inline-start:4px solid #2563eb;border-radius:12px;background:#161b22;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#e6edf3;margin:0 0 3px;line-height:1.4;">이어서 바로 계산해보기</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#9ba9b8;line-height:1.45;">방금 확인한 결과와 함께 많이 비교하는 관련 계산기입니다.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/kor/util/kr-2027-salary-take-home-pension-10pct-4-insurance-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2027 연봉 실수령액 &amp; 4대보험(국민연금 10%) 계산기 &rarr;</a>
+    <a href="/kor/util/kr-credit-card-debit-cash-receipt-year-end-25pct-deduction-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">연말정산 신용·체크카드·현금영수증 25% 소득공제 계산기 &rarr;</a>
+    <a href="/kor/util/kr-comprehensive-real-estate-tax-jongbuse-2026-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2026 종합부동산세(종부세) &amp; 분납 계산기 &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+      <section class="panel" aria-labelledby="formulas">
+        <h2 id="formulas">투사거리와 화면 크기를 구하는 법</h2>
+        <ol class="steps">
+          <li><strong>최대 렌즈 거리</strong> = 스크린에서 설치 뒤쪽까지 잰 길이 − 렌즈에서 본체 뒤까지의 깊이 − 케이블 여유</li>
+          <li><strong>화면 가로</strong> = 렌즈 거리 ÷ 투사비율. 같은 거리에서는 투사비율이 클수록 화면이 작아집니다.</li>
+          <li><strong>화면 세로</strong> = 가로 × 9 ÷ 16. 두 변을 제곱해 더한 뒤 제곱근을 구하면 대각선(cm)이 나옵니다. 2.54로 나누면 인치입니다.</li>
+          <li><strong>목표 화면의 렌즈 거리</strong> = 목표 화면 가로 × 투사비율. 줌으로 맞출 수 있는 거리 가운데 방에 들어오는 구간을 표시합니다.</li>
+          <li><strong>스크린에서 브라켓 중심까지</strong> = 렌즈 거리 + 렌즈와 브라켓 중심 사이의 거리(방향에 따라 양수 또는 음수).</li>
+        </ol>
+        <p id="worked-example" class="hint" hidden></p>
+      </section>
+
+      <section class="panel" aria-labelledby="installation">
+        <h2 id="installation">설치 전에 확인할 것</h2>
+        <p>계산값은 설치 자리를 가늠할 때 쓰세요. 제품 설명서에서 투사거리 기준점과 초점이 맞는 거리, 지원 화면 크기를 확인하세요. 특히 초단초점 모델은 설명서의 거리 도면을 먼저 보세요.</p>
+        <p>화면이 들어갈 벽의 가로·세로와 스크린 테두리도 따로 재세요. 플러그가 길거나 통풍구가 뒷면에 있으면 설명서에서 필요한 여유를 확인하세요. 15 cm를 넘는 여유가 필요하면 케이블 여유에 15 cm를 넣고, 초과분은 방 치수에서 빼세요. 브라켓 중심에서 실제 뒷벽까지의 거리는 계산값에 그 초과분을 더하면 됩니다.</p>
+        <p class="notice">브라켓 결과는 천장에 표시할 중심 위치를 가늠하는 데 쓰세요. 나사 구멍 간격은 브라켓 설명서에서 확인하고, 천장이 하중을 견딜 수 있는지 설치 전문가에게 확인하세요. 구멍을 뚫기 전에 스크린 위치, 렌즈 높이, 천장 안 배선도 확인하세요.</p>
+      </section>
+
+      <aside class="ad-panel" aria-label="광고">
+        <span class="ad-label">광고</span>
+        <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      </aside>
+
+      <section class="panel" aria-labelledby="faq">
+        <h2 id="faq">자주 묻는 질문</h2>
+        <h3>투사비율이 1.5이고 렌즈가 3 m 떨어져 있으면 몇 인치인가요?</h3>
+        <p>렌즈에서 스크린까지 300 cm라면 화면 가로는 300 ÷ 1.5 = 200 cm입니다. 16:9 화면의 세로는 112.5 cm, 대각선은 약 90.3인치입니다.</p>
+        <h3>100인치 화면에는 투사거리가 얼마나 필요한가요?</h3>
+        <p>16:9 100인치 화면은 가로 약 221.4 cm, 세로 약 124.5 cm입니다. 투사비율이 1.2~1.5라면 렌즈에서 스크린까지 약 265.7~332.1 cm가 필요합니다.</p>
+        <h3>본체 깊이와 케이블 여유는 왜 빼나요?</h3>
+        <p>렌즈 뒤로 본체와 플러그가 들어갈 자리가 필요합니다. 예를 들어 360 cm에서 본체 깊이 30 cm와 케이블 여유 12 cm를 빼면 렌즈를 스크린에서 318 cm까지 띄울 수 있습니다.</p>
+        <h3>렌즈를 스크린에서 300 cm 띄우면 브라켓 중심은 어디에 오나요?</h3>
+        <p>브라켓 중심이 렌즈보다 12 cm 뒤라면 스크린에서 312 cm 떨어진 곳입니다. 스크린에서 뒷벽까지 360 cm인 경우 브라켓 중심에서 뒷벽까지는 48 cm입니다.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="related-tools">
+        <h2 id="related-tools">관련 계산기</h2>
+        <a href="https://emfls.github.io/kor/util/kr-monitor-arm-vesa-weight-curved-torque-compatibility-checker/">모니터암 VESA·하중 호환 판정기</a>
+      </section>
+    </div>
+  </article>
+  <footer class="site-footer">© 2026 emfls</footer>
+</main>
+
+<script id="projection-engine">
+const DIAGONAL_PER_WIDTH = Math.hypot(16, 9) / 16;
+const CM_PER_INCH = 2.54;
+
+function screenAtDistance(distanceCm, ratio) {
+  const widthCm = distanceCm / ratio;
+  const heightCm = widthCm * (9 / 16);
+  const inches = widthCm * (DIAGONAL_PER_WIDTH / CM_PER_INCH);
+  return { widthCm, heightCm, inches };
+}
+
+function positiveNumber(value) {
+  return Number.isFinite(value) && value > 0;
+}
+
+function calculateProjection({
+  roomCm, bodyCm, clearanceCm, ratioMin, ratioMax,
+  targetInches = null, bracketOffsetCm = null,
+}) {
+  const positiveFields = { roomCm, bodyCm, clearanceCm, ratioMin, ratioMax };
+  for (const [field, value] of Object.entries(positiveFields)) {
+    if (!positiveNumber(value)) return { error: field };
+  }
+  if (clearanceCm < 10 || clearanceCm > 15) return { error: 'clearanceCm' };
+  if (ratioMin > ratioMax) return { error: 'ratioOrder' };
+  if (targetInches !== null && !positiveNumber(targetInches)) return { error: 'targetInches' };
+  if (bracketOffsetCm !== null && !Number.isFinite(bracketOffsetCm)) return { error: 'bracketOffsetCm' };
+
+  const remainingCm = roomCm - bodyCm - clearanceCm;
+  // Decimal measurements can leave a floating-point residue when the space is exactly filled.
+  const distanceTolerance = Number.EPSILON * Math.max(roomCm, bodyCm, clearanceCm);
+  const availableCm = Math.abs(remainingCm) <= distanceTolerance ? 0 : remainingCm;
+  if (availableCm <= 0) return { availableCm, screens: null, target: null };
+
+  const screens = {
+    min: screenAtDistance(availableCm, ratioMax),
+    max: screenAtDistance(availableCm, ratioMin),
+  };
+  if (![...Object.values(screens.min), ...Object.values(screens.max)].every(positiveNumber)) {
+    return { error: 'geometry' };
+  }
+
+  const result = { availableCm, screens, target: null };
+  if (targetInches === null) return result;
+
+  const targetWidthCm = targetInches * (CM_PER_INCH / DIAGONAL_PER_WIDTH);
+  const requiredCm = { min: targetWidthCm * ratioMin, max: targetWidthCm * ratioMax };
+  if (!positiveNumber(requiredCm.min) || !positiveNumber(requiredCm.max)) return { error: 'geometry' };
+
+  const target = { requiredCm, lensCm: null, bracketCm: null };
+  result.target = target;
+  // A round trip from centimetres to inches may move the boundary a few floating-point units.
+  const tolerance = 8 * Number.EPSILON * Math.max(availableCm, requiredCm.min);
+  if (requiredCm.min - availableCm > tolerance) return result;
+
+  const farthestCm = Math.min(requiredCm.max, availableCm);
+  const nearestCm = Math.min(requiredCm.min, farthestCm);
+  target.lensCm = { min: nearestCm, max: farthestCm };
+  if (bracketOffsetCm === null) return result;
+
+  const bracketMin = Math.max(0, nearestCm + bracketOffsetCm);
+  const bracketMax = Math.min(roomCm, farthestCm + bracketOffsetCm);
+  if (bracketMin <= bracketMax && bracketMax > 0 && bracketMin < roomCm) {
+    target.bracketCm = { min: bracketMin, max: bracketMax };
+  }
+  return result;
+}
+</script>
+<script id="projection-interface">
+(() => {
+  'use strict';
+
+  const byId = (id) => document.getElementById(id);
+  const form = byId('projection-form');
+  const rooms = { width: byId('room-width'), depth: byId('room-depth') };
+  const fields = {
+    bodyCm: byId('body-depth'),
+    clearanceCm: byId('cable-clearance'),
+    ratioMin: byId('ratio-min'),
+    ratioMax: byId('ratio-max'),
+    targetInches: byId('target-size'),
+    bracketOffsetCm: byId('bracket-offset'),
+  };
+  const axis = byId('install-axis');
+  const direction = { width: '방 가로 방향', depth: '방 세로 방향' };
+  const presets = {
+    standard: { width: 360, depth: 300, bodyCm: 30, clearanceCm: 12, ratioMin: 1.2, ratioMax: 1.5, targetInches: 100, bracketOffsetCm: 12 },
+    short: { width: 210, depth: 270, bodyCm: 28, clearanceCm: 12, ratioMin: 0.6, ratioMax: 0.8, targetInches: 100, bracketOffsetCm: 11 },
+    ultra: { width: 106, depth: 290, bodyCm: 40, clearanceCm: 10, ratioMin: 0.25, ratioMax: 0.25, targetInches: 100, bracketOffsetCm: '' },
+  };
+  const errors = {
+    roomCm: '방 가로와 세로 거리에 각각 0보다 큰 수를 넣으세요.',
+    bodyCm: '렌즈에서 본체 뒤까지의 거리는 0보다 커야 합니다.',
+    clearanceCm: '케이블 여유는 10~15 cm로 넣으세요.',
+    ratioMin: '최소 투사비율은 0보다 커야 합니다.',
+    ratioMax: '최대 투사비율은 0보다 커야 합니다.',
+    ratioOrder: '최대 투사비율은 최소 투사비율과 같거나 커야 합니다.',
+    targetInches: '목표 화면은 0보다 큰 수를 넣거나 비워 두세요.',
+    bracketOffsetCm: '브라켓 중심 거리는 숫자를 넣거나 비워 두세요.',
+    geometry: '계산할 수 있는 범위를 벗어났습니다. 입력한 숫자와 단위를 확인하세요.',
+  };
+  const ordinary = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 1 });
+  const precise = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 3 });
+  const setText = (id, value) => { byId(id).textContent = value; };
+
+  function number(value, precision = 1) {
+    const step = precision === 3 ? 0.001 : 0.1;
+    if (value > 0 && value < step) return '<' + step;
+    return (precision === 3 ? precise : ordinary).format(value);
+  }
+
+  function range({ min, max }, unit) {
+    const first = number(min);
+    const last = number(max);
+    return (first === last ? first : first + '~' + last) + unit;
+  }
+
+  function dimensions({ widthCm, heightCm }) {
+    return number(widthCm) + ' × ' + number(heightCm) + ' cm';
+  }
+
+  function sizeLabel({ inches }) {
+    return number(inches) + '인치';
+  }
+
+  function comparisonRow(key, result) {
+    const row = document.createElement('tr');
+    const label = document.createElement('th');
+    label.scope = 'row';
+    label.textContent = direction[key];
+    row.append(label);
+    const values = result.screens
+      ? [
+          number(result.availableCm) + ' cm',
+          sizeLabel(result.screens.min) + ' · ' + dimensions(result.screens.min),
+          sizeLabel(result.screens.max) + ' · ' + dimensions(result.screens.max),
+        ]
+      : ['설치 거리 부족', '–', '–'];
+    for (const value of values) {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      row.append(cell);
+    }
+    return row;
+  }
+
+  function renderTarget(target, roomCm, offset) {
+    byId('target-results').hidden = target === null;
+    if (target === null) return;
+
+    setText('target-required', '제품 투사비율로 계산한 렌즈 거리 ' + range(target.requiredCm, ' cm'));
+    const { lensCm, bracketCm } = target;
+    setText('target-lens', lensCm ? range(lensCm, ' cm') : '확보한 거리 부족');
+    let bracketLabel = '렌즈 거리 부족';
+    if (lensCm) {
+      bracketLabel = offset === null ? '중심 거리 입력' : '중심이 실내 범위 밖';
+    }
+    setText('target-bracket', bracketCm ? range(bracketCm, ' cm') : bracketLabel);
+    setText('target-rear', bracketCm
+      ? range({ min: roomCm - bracketCm.max, max: roomCm - bracketCm.min }, ' cm')
+      : '–');
+  }
+
+  function readField(field, optional) {
+    return optional && field.value === '' && !field.validity.badInput ? null : field.valueAsNumber;
+  }
+
+  function render() {
+    for (const field of [...Object.values(rooms), ...Object.values(fields)]) {
+      field.removeAttribute('aria-invalid');
+    }
+    const values = {};
+    for (const [key, field] of Object.entries(fields)) {
+      values[key] = readField(field, key === 'targetInches' || key === 'bracketOffsetCm');
+    }
+    const roomValues = { width: rooms.width.valueAsNumber, depth: rooms.depth.valueAsNumber };
+    const projections = Object.fromEntries(Object.entries(roomValues).map(([key, roomCm]) => [
+      key, calculateProjection({ ...values, roomCm }),
+    ]));
+    const errorEntry = Object.entries(projections).find(([, result]) => result.error);
+    byId('results').hidden = Boolean(errorEntry);
+    byId('worked-example').hidden = true;
+    if (errorEntry) {
+      const [key, result] = errorEntry;
+      const field = result.error === 'roomCm' ? rooms[key]
+        : result.error === 'ratioOrder' ? fields.ratioMax
+        : fields[result.error];
+      if (field) field.setAttribute('aria-invalid', 'true');
+      setText('form-error', errors[result.error]);
+      return;
+    }
+    setText('form-error', '');
+
+    byId('room-comparison').replaceChildren(
+      ...Object.entries(projections).map(([key, result]) => comparisonRow(key, result)),
+    );
+    const current = projections[axis.value];
+    byId('screen-results').hidden = current.screens === null;
+    if (!current.screens) {
+      setText('result-status', direction[axis.value] + '으로는 본체와 케이블을 두고 나면 투사할 거리가 남지 않습니다.');
+      return;
+    }
+
+    const { availableCm, screens, target } = current;
+    setText('result-status', direction[axis.value] + ' · ' +
+      range({ min: screens.min.inches, max: screens.max.inches }, '인치'));
+    setText('lens-metres', number(availableCm / 100, 3) + ' m');
+    setText('lens-centimetres', number(availableCm) + ' cm');
+    setText('min-inches', sizeLabel(screens.min));
+    setText('min-dimensions', dimensions(screens.min));
+    setText('max-inches', sizeLabel(screens.max));
+    setText('max-dimensions', dimensions(screens.max));
+    renderTarget(target, roomValues[axis.value], values.bracketOffsetCm);
+
+    const measurements = [roomValues[axis.value], values.bodyCm, values.clearanceCm];
+    const equals = [...measurements, availableCm].every(Number.isInteger) ? ' = ' : ' ≈ ';
+    setText('worked-example', direction[axis.value] + '의 렌즈 거리 계산 · ' +
+      measurements.map((value) => number(value, 3)).join(' − ') + equals + number(availableCm, 3) + ' cm');
+    byId('worked-example').hidden = false;
+  }
+
+  form.addEventListener('submit', (event) => event.preventDefault());
+  form.addEventListener('input', render);
+  for (const button of document.querySelectorAll('[data-preset]')) {
+    button.addEventListener('click', () => {
+      const preset = presets[button.dataset.preset];
+      for (const [key, field] of Object.entries({ ...rooms, ...fields })) {
+        field.value = preset[key];
+      }
+      axis.value = 'width';
+      render();
+    });
+  }
+  render();
+})();
+</script>
+<script>
+if (!['127.0.0.1', 'localhost', ''].includes(location.hostname)) {
+  for (const slot of document.querySelectorAll('.adsbygoogle')) {
+    if (slot.clientWidth > 0) (window.adsbygoogle = window.adsbygoogle || []).push({});
+  }
+}
+</script>
+</body>
+</html>
