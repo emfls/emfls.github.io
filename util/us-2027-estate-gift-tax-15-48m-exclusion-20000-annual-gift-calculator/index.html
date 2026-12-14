@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>US 2027 Estate &amp; Gift Tax Exemption Calculator ($15.48M Basic Exclusion &amp; $20,000 Annual Gift Split)</title>
+<meta name="description" content="Calculate 2027 federal taxable gifts by recipient, compare the $20,000 and $40,000 annual exclusions, and estimate estate tax using the $15.48 million basic exclusion and elected DSUE.">
+<link rel="canonical" href="https://emfls.github.io/util/us-2027-estate-gift-tax-15-48m-exclusion-20000-annual-gift-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="US 2027 Estate &amp; Gift Tax Exemption Calculator">
+<meta property="og:description" content="Model the $20,000 annual gift exclusion, valid spouse gift splitting, and estate tax with the $15.48 million basic exclusion and elected DSUE.">
+<meta property="og:url" content="https://emfls.github.io/util/us-2027-estate-gift-tax-15-48m-exclusion-20000-annual-gift-calculator/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="US 2027 Estate &amp; Gift Tax Exemption Calculator">
+<meta name="twitter:description" content="Check annual gifts per recipient and estimate federal estate tax under the 2027 exclusions.">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { window.dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-QP5Q67GE5B');
+</script>
+<script>
+let adsEnabled = false;
+if (!['127.0.0.1', 'localhost', ''].includes(location.hostname)) {
+  const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+  const loopback = hostname === 'localhost' || hostname.endsWith('.localhost') ||
+    /^127(?:\.\d{1,3}){3}$/.test(hostname) || hostname === '[::1]' ||
+    /^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+  if (!loopback) {
+    adsEnabled = true;
+    for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+      const hint = document.createElement('link');
+      hint.rel = 'preconnect';
+      hint.href = origin;
+      hint.crossOrigin = '';
+      document.head.append(hint);
+    }
+    const adScript = document.createElement('script');
+    adScript.async = true;
+    adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+    adScript.crossOrigin = 'anonymous';
+    document.head.append(adScript);
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "US 2027 Estate & Gift Tax Exemption Calculator",
+  "url": "https://emfls.github.io/util/us-2027-estate-gift-tax-15-48m-exclusion-20000-annual-gift-calculator/",
+  "description": "Estimate taxable gifts by recipient and federal estate tax using the 2027 basic exclusion, annual exclusion, and elected DSUE.",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "EMFLS", "item": "https://emfls.github.io/"},
+    {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://emfls.github.io/util/"},
+    {"@type": "ListItem", "position": 3, "name": "US 2027 Estate & Gift Tax Exemption Calculator", "item": "https://emfls.github.io/util/us-2027-estate-gift-tax-15-48m-exclusion-20000-annual-gift-calculator/"}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What are the 2027 federal estate and gift tax exclusions?",
+      "acceptedAnswer": {"@type": "Answer", "text": "The basic exclusion is $15,480,000 per person. The annual exclusion is $20,000 per donor, per recipient, for qualifying present-interest gifts made during calendar year 2027."}
+    },
+    {
+      "@type": "Question",
+      "name": "How does spouse gift splitting affect the $20,000 annual exclusion?",
+      "acceptedAnswer": {"@type": "Answer", "text": "With eligible spouses’ consent under IRC § 2513, each spouse is treated as making half of each eligible third-party gift. The two $20,000 exclusions can cover up to $40,000 per recipient. Follow the Form 709 instructions for consent and filing."}
+    },
+    {
+      "@type": "Question",
+      "name": "When can the applicable exclusion reach $30,960,000?",
+      "acceptedAnswer": {"@type": "Answer", "text": "A surviving spouse with a $15,480,000 basic exclusion and $15,480,000 of elected deceased spousal unused exclusion (DSUE) has a $30,960,000 applicable exclusion before accounting for taxable gifts. The deceased spouse’s executor elects portability on Form 706, and the DSUE depends on that spouse’s unused exclusion."}
+    },
+    {
+      "@type": "Question",
+      "name": "How does the 40% federal estate tax rate apply?",
+      "acceptedAnswer": {"@type": "Answer", "text": "IRC § 2001(c) sets a 40% marginal rate above $1,000,000 on the unified tax schedule. With the 2027 basic exclusion and no gift-tax adjustment or other credits, a taxable estate of $16,480,000 and no adjusted taxable gifts produces an estimated $400,000 of federal estate tax."}
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #081426;
+    color: #172033;
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .tool-shell { width: min(920px, calc(100% - 28px)); min-width: 0; margin: 32px auto; }
+  .tool-nav, .actions { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+  .tool-nav { margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .hero, .panel { min-width: 0; padding: clamp(20px, 4vw, 38px); border-radius: 18px; margin-bottom: 18px; background: #fff; }
+  .hero { color: #fff; background: linear-gradient(135deg, #173f8a, #2563eb); }
+  .hero h1 { margin: 0 0 8px; font-size: clamp(1.8rem, 5vw, 2.7rem); line-height: 1.15; }
+  .hero p { margin: 0; max-width: 700px; }
+  h2 { margin: 0 0 12px; line-height: 1.25; }
+  h3 { margin: 18px 0 6px; line-height: 1.3; font-size: 1.06rem; }
+  p { margin: 0 0 12px; }
+  .panel > :last-child { margin-bottom: 0; }
+  a { color: #174ea6; }
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible,
+  summary:focus-visible, .table-scroll:focus-visible { outline: 3px solid #c25704; outline-offset: 2px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .grid > *, .actions > * { min-width: 0; }
+  label { display: block; font-weight: 700; margin-bottom: 5px; }
+  input[type="text"], textarea, button { width: 100%; min-width: 0; max-width: 100%; font: inherit; border-radius: 10px; }
+  input[type="text"], textarea { padding: 10px 12px; border: 1px solid #b8c3d5; color: #172033; background: #fff; }
+  textarea { resize: vertical; display: block; }
+  button { padding: 10px 12px; color: #fff; background: #475569; border: 0; font-weight: 700; cursor: pointer; }
+  button:hover { background: #334155; }
+  .actions { gap: 10px; }
+  .actions button { flex: 1 1 170px; }
+  .check { display: flex; align-items: baseline; gap: 8px; margin-top: 12px; }
+  .check input { flex: 0 0 auto; margin: 0; }
+  .note { color: #526075; font-size: .93rem; }
+  .grid .note { margin: 5px 0 0; }
+  .error { margin-top: 12px; padding: 10px 12px; background: #fff0f0; color: #9b1c1c; border-radius: 10px; }
+  [aria-invalid="true"] { border-color: #b91c1c !important; }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 16px 0 0; }
+  .cards > div { min-width: 0; background: #eaf3ff; border: 1px solid #9ac2ff; border-radius: 10px; padding: 12px; }
+  .cards dt { color: #193974; font-size: .9rem; }
+  .cards dd { margin: 3px 0 0; font-size: 1.2rem; font-weight: 800; line-height: 1.3; }
+  .table-scroll { width: 100%; min-width: 0; max-width: 100%; overflow-x: auto; border: 1px solid #d9e0ea; border-radius: 10px; }
+  table { width: 100%; min-width: 26rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid #d9e0ea; text-align: start; }
+  thead { color: #193974; background: #f1f5fb; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  .numeric { text-align: end; white-space: nowrap; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  .faq details { border-top: 1px solid #d9e0ea; padding: 10px 0; }
+  .faq summary { font-weight: 700; cursor: pointer; }
+  .faq details p { margin: 8px 0 0; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-width: 0; min-height: 278px; margin: 36px auto; overflow: hidden; text-align: center; }
+  .ad-label { height: 28px; font: 12px/20px system-ui, sans-serif; color: #cbd5e1; }
+  ins.adsbygoogle, div[id^="aswift_"] { max-width: 100% !important; overflow: hidden; }
+  .emfls-ad-slot ins { width: 100%; min-height: 250px; }
+  footer { padding: 8px 14px 30px; color: #cbd5e1; text-align: center; }
+  @media (max-width: 650px) {
+    .tool-shell { margin-top: 14px; }
+    .grid, .cards { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="https://emfls.github.io/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="https://emfls.github.io/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>US 2027 Estate &amp; Gift Tax Exemption Calculator ($15.48M Basic Exclusion &amp; $20,000 Annual Gift Split)</h1>
+    <p>Check how much of each 2027 gift exceeds the annual exclusion. Estimate federal estate tax for a 2027 death using the $15,480,000 basic exclusion and any elected portability amount.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="presets-title">
+    <h2 id="presets-title">Load a worked example</h2>
+    <noscript><p>Enable JavaScript to calculate results. The worked examples below include the arithmetic.</p></noscript>
+    <div class="actions" id="presets" role="group" aria-labelledby="presets-title" hidden>
+      <button type="button" data-preset="single" aria-pressed="true">One donor, two children</button>
+      <button type="button" data-preset="split" aria-pressed="false">Spouses split gifts</button>
+      <button type="button" data-preset="portability" aria-pressed="false">Survivor with full DSUE</button>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="gift-title">
+    <h2 id="gift-title">2027 annual gift exclusion</h2>
+    <p>Each donor can exclude up to <strong>$20,000 per recipient</strong> in qualifying present-interest gifts. With valid gift splitting, two spouses can exclude up to <strong>$40,000 per recipient</strong>. <a href="https://www.irs.gov/pub/irs-drop/rp-26-35.pdf">IRS Rev. Proc. 2026-35 § 3.46</a> · <a href="https://uscode.house.gov/us/usc/119-136/t26/s2513/">IRC § 2513</a></p>
+    <form id="gift-form" autocomplete="off" hidden>
+      <label for="gift-amounts">Total 2027 gift to each recipient (USD)</label>
+      <p class="note" id="gift-help">Enter one whole-dollar total per recipient, one per line, up to 100 recipients. Combine multiple gifts to the same person. Enter one donor’s amounts when calculating without gift splitting, or the spouses’ combined amounts when splitting. Use third-party present-interest gifts only.</p>
+      <textarea id="gift-amounts" rows="3" aria-describedby="gift-help gift-error" spellcheck="false">12000
+30000</textarea>
+      <label class="check" for="gift-split"><input id="gift-split" type="checkbox"> <span>Apply eligible spouse gift splitting with both spouses’ consent</span></label>
+    </form>
+    <p class="error" id="gift-error" role="status" hidden></p>
+    <p class="sr-only" id="gift-announcement" role="status"></p>
+    <div id="gift-results" hidden>
+      <dl class="cards">
+        <div><dt>Annual exclusion per recipient</dt><dd id="annual-limit"></dd></div>
+        <div><dt>Taxable gifts after annual exclusion</dt><dd id="taxable-gifts"></dd></div>
+        <div><dt>Taxable amount per donor</dt><dd id="taxable-per-donor"></dd></div>
+      </dl>
+      <h3 id="gift-breakdown-title">Gift calculation by recipient</h3>
+      <p>Annual exclusion used = the smaller of the gift and the per-recipient limit. Taxable gift = gift minus annual exclusion used. With splitting, each spouse accounts for half of the taxable gift.</p>
+      <div class="table-scroll" role="region" aria-labelledby="gift-breakdown-title" tabindex="0">
+        <table aria-labelledby="gift-breakdown-title">
+          <thead><tr><th scope="col">Recipient</th><th scope="col" class="numeric">Gift</th><th scope="col" class="numeric">Excluded</th><th scope="col" class="numeric">Taxable</th></tr></thead>
+          <tbody id="gift-rows"></tbody>
+          <tfoot><tr><th scope="row">Total</th><td class="numeric" id="gross-gifts"></td><td class="numeric" id="annual-excluded"></td><td class="numeric" id="taxable-total"></td></tr></tfoot>
+        </table>
+      </div>
+      <p class="note">Taxable gifts can use lifetime exclusion even when no gift tax is payable. Check Form 709 for reporting and consent requirements. <a href="https://www.irs.gov/instructions/i709">IRS Form 709 instructions</a></p>
+    </div>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/us-2027-federal-income-tax-brackets-33200-standard-deduction-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2027 US Federal Tax Brackets &amp; $33,200 Standard Deduction Calculator &rarr;</a>
+    <a href="/util/us-2027-hsa-4500-9000-hdhp-limit-tax-savings-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2027 US HSA ($4,500/$9,000) &amp; Payroll Tax Savings Calculator &rarr;</a>
+    <a href="/util/us-2027-long-term-capital-gains-0-15-20-niit-tax-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2027 US Long-Term Capital Gains (0%/15%/20%) &amp; NIIT Calculator &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel" aria-labelledby="estate-title">
+    <h2 id="estate-title">2027 federal estate tax estimate</h2>
+    <p>Enter amounts for one decedent in whole US dollars. The $15,480,000 basic exclusion applies to 2027 deaths. Enter the elected DSUE for the decedent as a surviving spouse, if applicable. <a href="https://www.irs.gov/pub/irs-drop/rp-26-35.pdf">IRS Rev. Proc. 2026-35 § 3.44</a> · <a href="https://uscode.house.gov/us/usc/119-136/t26/s2010/">IRC § 2010(c)</a></p>
+    <form id="estate-form" autocomplete="off" hidden>
+      <div class="grid">
+        <div>
+          <label for="estate-value">Taxable estate before exclusion</label>
+          <input id="estate-value" type="text" inputmode="numeric" value="16000000" aria-describedby="estate-value-help estate-error">
+          <p class="note" id="estate-value-help">Use the estate after allowable deductions, including any applicable marital and charitable deductions.</p>
+        </div>
+        <div>
+          <label for="adjusted-gifts">Adjusted taxable lifetime gifts</label>
+          <input id="adjusted-gifts" type="text" inputmode="numeric" value="480000" aria-describedby="adjusted-gifts-help estate-error">
+          <p class="note" id="adjusted-gifts-help">Use Form 706’s adjusted amount for post-1976 gifts. Exclude gifts already included in the gross estate. If you add the 2027 result above, use the decedent’s share of taxable gifts when applicable.</p>
+        </div>
+        <div>
+          <label for="dsue">Elected DSUE</label>
+          <input id="dsue" type="text" inputmode="numeric" value="0" aria-describedby="dsue-help estate-error">
+          <p class="note" id="dsue-help">Use the DSUE from the last deceased spouse’s Form 706 applicable to this computation, up to $15,480,000 in this model. Include the portion already used by gifts in the adjusted gift total. Enter 0 if no DSUE applies.</p>
+        </div>
+        <div>
+          <label for="gift-tax-payable">Prior gift tax payable adjustment</label>
+          <input id="gift-tax-payable" type="text" inputmode="numeric" value="0" aria-describedby="gift-tax-payable-help estate-error">
+          <p class="note" id="gift-tax-payable-help">Use the computed IRC § 2001(b)(2) amount from Form 706’s line 7 worksheet. Enter 0 for a scenario with no such adjustment.</p>
+        </div>
+      </div>
+    </form>
+    <p class="error" id="estate-error" role="status" hidden></p>
+    <p class="sr-only" id="estate-announcement" role="status"></p>
+    <div id="estate-results" hidden>
+      <dl class="cards">
+        <div><dt>Applicable exclusion</dt><dd id="applicable-exclusion"></dd></div>
+        <div><dt>Above applicable exclusion</dt><dd id="excess"></dd></div>
+        <div><dt>Estimated federal estate tax</dt><dd id="estate-tax"></dd></div>
+      </dl>
+      <h3 id="estate-breakdown-title">Estate tax formula</h3>
+      <div class="table-scroll" role="region" aria-labelledby="estate-breakdown-title" tabindex="0">
+        <table aria-labelledby="estate-breakdown-title">
+          <thead><tr><th scope="col">Step</th><th scope="col" class="numeric">Amount</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Taxable estate + adjusted taxable lifetime gifts</th><td class="numeric" id="combined-base"></td></tr>
+            <tr><th scope="row">$15,480,000 basic exclusion + elected DSUE</th><td class="numeric" id="combined-exclusion"></td></tr>
+            <tr><th scope="row">Tax base above exclusion × 40%</th><td class="numeric" id="tax-before-adjustment"></td></tr>
+            <tr><th scope="row">Less prior gift tax payable adjustment</th><td class="numeric" id="tax-adjustment"></td></tr>
+            <tr><th scope="row">Estimated federal estate tax, floored at $0</th><td class="numeric" id="tax-total"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">When the combined tax base exceeds the applicable exclusion, both amounts are in the 40% band. Subtracting the unified credit cancels the lower brackets in this estimate. The prior gift tax adjustment then reduces the result. <a href="https://uscode.house.gov/us/usc/119-136/t26/s2001/">IRC § 2001(b)–(c)</a> · <a href="https://www.irs.gov/instructions/i706">IRS Form 706 instructions</a></p>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="examples-title">
+    <h2 id="examples-title">Worked examples</h2>
+    <h3>One donor, two children</h3>
+    <p>Gifts of $12,000 and $30,000 use $32,000 of annual exclusions and leave $10,000 of taxable gifts. A $16,000,000 taxable estate plus $480,000 of adjusted taxable lifetime gifts gives a $16,480,000 tax base. The $1,000,000 above the basic exclusion produces $400,000 of estimated tax with no prior gift tax adjustment.</p>
+    <h3>Spouses split gifts</h3>
+    <p>Combined gifts of $50,000 and $30,000 to two recipients use $70,000 of annual exclusions and leave $10,000 of taxable gifts, or $5,000 per spouse. The second recipient’s $10,000 of unused annual exclusion cannot offset the first recipient’s excess.</p>
+    <h3>Survivor with full DSUE</h3>
+    <p>The first spouse’s executor elects portability of the full $15,480,000 unused exclusion. A surviving spouse who dies in 2027 has a $30,960,000 applicable exclusion in this example. With a $32,000,000 taxable estate, $500,000 of adjusted taxable gifts and no prior gift tax adjustment, the estimate is ($32,500,000 − $30,960,000) × 40% = $616,000.</p>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="scope-title">
+    <h2 id="scope-title">Eligibility and calculation limits</h2>
+    <ul>
+      <li>Gift splitting generally applies to all eligible third-party gifts made by either spouse in the calendar year while married. Both spouses must consent and meet the statutory conditions. The Form 709 instructions describe when each spouse must file and when an exception permits one return. <a href="https://uscode.house.gov/us/usc/119-136/t26/s2513/">IRC § 2513</a> · <a href="https://www.irs.gov/instructions/i709">IRS Form 709 instructions</a></li>
+      <li>Future interests generally receive no annual exclusion. Qualifying tuition and medical payments made directly to the institution or provider follow a separate exclusion. Gifts to a noncitizen spouse have separate rules, including a $201,000 limit in 2027 for qualifying gifts. <a href="https://uscode.house.gov/us/usc/119-136/t26/s2503/">IRC § 2503</a> · <a href="https://www.irs.gov/pub/irs-drop/rp-26-35.pdf">IRS Rev. Proc. 2026-35 § 3.46(2)</a></li>
+      <li>Portability depends on a Form 706 election by the deceased spouse’s executor and the actual unused exclusion. This model handles one elected DSUE amount and assumes the ordinary 2027 unified credit. The IRS instructions address prior use of DSUE, multiple deceased spouses and late elections. <a href="https://www.irs.gov/instructions/i706">IRS Form 706 instructions</a></li>
+    </ul>
+    <p><strong>Educational estimate only.</strong> This tool provides general information for US citizens and residents. Consult a qualified CPA or estate-planning attorney for tax, legal or filing advice. The estimate excludes state estate and inheritance taxes, generation-skipping transfer tax, special valuation rules and other estate-tax credits or adjustments.</p>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>What are the 2027 federal estate and gift tax exclusions?</summary>
+      <p>The basic exclusion is $15,480,000 per person. The annual exclusion is $20,000 per donor, per recipient, for qualifying present-interest gifts made during calendar year 2027.</p>
+    </details>
+    <details>
+      <summary>How does spouse gift splitting affect the $20,000 annual exclusion?</summary>
+      <p>With eligible spouses’ consent under IRC § 2513, each spouse is treated as making half of each eligible third-party gift. The two $20,000 exclusions can cover up to $40,000 per recipient. Follow the Form 709 instructions for consent and filing.</p>
+    </details>
+    <details>
+      <summary>When can the applicable exclusion reach $30,960,000?</summary>
+      <p>A surviving spouse with a $15,480,000 basic exclusion and $15,480,000 of elected deceased spousal unused exclusion (DSUE) has a $30,960,000 applicable exclusion before accounting for taxable gifts. The deceased spouse’s executor elects portability on Form 706, and the DSUE depends on that spouse’s unused exclusion.</p>
+    </details>
+    <details>
+      <summary>How does the 40% federal estate tax rate apply?</summary>
+      <p>IRC § 2001(c) sets a 40% marginal rate above $1,000,000 on the unified tax schedule. With the 2027 basic exclusion and no gift-tax adjustment or other credits, a taxable estate of $16,480,000 and no adjusted taxable gifts produces an estimated $400,000 of federal estate tax.</p>
+    </details>
+  </section>
+
+  <section class="panel" aria-labelledby="related-title">
+    <h2 id="related-title">Related calculator</h2>
+    <a href="https://emfls.github.io/util/us-federal-estate-gift-tax-exemption-2026-calculator/">2026 US federal estate and gift tax exemption calculator</a>
+  </section>
+</main>
+<footer>US federal estate and gift tax · emfls.github.io</footer>
+
+<script id="estate-gift-tax-model">
+'use strict';
+
+const annualGiftExclusion = 20_000;
+const basicExclusion = 15_480_000;
+const estateRateCentsPerDollar = 40;
+const maxDollars = 999_999_999_999;
+const maxRecipients = 100;
+
+function parseWholeDollars(value, max = maxDollars) {
+  const trimmed = value.trim();
+  if (!/^\$?(?:\d{1,12}|\d{1,3}(?:,\d{3}){1,3})$/.test(trimmed)) return null;
+  const amount = Number(trimmed.replace(/[$,]/g, ''));
+  return amount <= max ? amount : null;
+}
+
+function parseGiftLines(value) {
+  const amounts = [];
+  for (const [index, line] of value.split(/\r\n|\r|\n/).entries()) {
+    if (!line.trim()) continue;
+    if (amounts.length === maxRecipients) return { error: 'Enter up to 100 recipients.' };
+    const amount = parseWholeDollars(line);
+    if (amount === null) {
+      return { error: 'Enter a whole-dollar amount from $0 to $999,999,999,999 on line ' + (index + 1) + '.' };
+    }
+    amounts.push(amount);
+  }
+  return { amounts };
+}
+
+function calculateGifts(amounts, split) {
+  const donorCount = split ? 2 : 1;
+  const annualPerDonee = annualGiftExclusion * donorCount;
+  let grossGifts = 0;
+  let annualExcluded = 0;
+  const rows = amounts.map(gift => {
+    const excluded = Math.min(gift, annualPerDonee);
+    grossGifts += gift;
+    annualExcluded += excluded;
+    return { gift, excluded, taxable: gift - excluded };
+  });
+  const taxableGifts = grossGifts - annualExcluded;
+  return { annualPerDonee, grossGifts, annualExcluded, taxableGifts, taxablePerDonor: taxableGifts / donorCount, rows };
+}
+
+function calculateEstate(taxableEstate, adjustedGifts, dsue, giftTaxPayable) {
+  const taxBase = taxableEstate + adjustedGifts;
+  const applicableExclusion = basicExclusion + dsue;
+  const excess = Math.max(0, taxBase - applicableExclusion);
+  // Whole-dollar inputs keep the marginal calculation exact in cents.
+  const preAdjustmentTaxCents = excess * estateRateCentsPerDollar;
+  const estateTaxCents = Math.max(0, preAdjustmentTaxCents - giftTaxPayable * 100);
+  return { taxBase, applicableExclusion, excess, preAdjustmentTaxCents, estateTaxCents };
+}
+</script>
+<script id="estate-gift-tax-ui">
+'use strict';
+
+const get = id => document.getElementById(id);
+const wholeUSD = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const centUSD = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const usd = amount => (Number.isInteger(amount) ? wholeUSD : centUSD).format(amount);
+const display = (id, amount) => { get(id).textContent = usd(amount); };
+const giftInput = get('gift-amounts');
+const splitInput = get('gift-split');
+const estateFields = ['estate-value', 'adjusted-gifts', 'dsue', 'gift-tax-payable'].map(get);
+const estateLabels = ['Taxable estate', 'Adjusted taxable lifetime gifts', 'Elected DSUE', 'Prior gift tax payable adjustment'];
+const presetButtons = Array.from(get('presets').querySelectorAll('[data-preset]'));
+
+const presets = {
+  single: { gifts: '12000\n30000', split: false, estate: [16_000_000, 480_000, 0, 0] },
+  split: { gifts: '50000\n30000', split: true, estate: [12_000_000, 0, 0, 0] },
+  portability: { gifts: '', split: false, estate: [32_000_000, 500_000, 15_480_000, 0] }
+};
+
+function setError(section, message) {
+  get(section + '-error').textContent = message;
+  get(section + '-error').hidden = !message;
+  get(section + '-results').hidden = Boolean(message);
+  if (message) get(section + '-announcement').textContent = '';
+}
+
+function makeGiftRow(label, amounts) {
+  const row = document.createElement('tr');
+  const heading = document.createElement('th');
+  heading.scope = 'row';
+  heading.textContent = label;
+  row.append(heading);
+  for (const amount of amounts) {
+    const cell = document.createElement('td');
+    cell.className = 'numeric';
+    cell.textContent = usd(amount);
+    row.append(cell);
+  }
+  return row;
+}
+
+function renderGifts() {
+  const { amounts, error = '' } = parseGiftLines(giftInput.value);
+  giftInput.setAttribute('aria-invalid', String(Boolean(error)));
+  setError('gift', error);
+  if (error) return;
+
+  const result = calculateGifts(amounts, splitInput.checked);
+  display('annual-limit', result.annualPerDonee);
+  display('taxable-gifts', result.taxableGifts);
+  display('taxable-per-donor', result.taxablePerDonor);
+  display('gross-gifts', result.grossGifts);
+  display('annual-excluded', result.annualExcluded);
+  display('taxable-total', result.taxableGifts);
+  const rows = result.rows.map(({ gift, excluded, taxable }, index) =>
+    makeGiftRow('Recipient ' + (index + 1), [gift, excluded, taxable]));
+  get('gift-rows').replaceChildren(...(rows.length ? rows : [makeGiftRow('No gifts entered', [0, 0, 0])]));
+  get('gift-announcement').textContent = usd(result.taxableGifts) + ' in taxable gifts, ' +
+    usd(result.taxablePerDonor) + ' per donor.';
+}
+
+function renderEstate() {
+  const errors = [];
+  const amounts = estateFields.map((field, index) => {
+    const max = field.id === 'dsue' ? basicExclusion : maxDollars;
+    const amount = parseWholeDollars(field.value, max);
+    field.setAttribute('aria-invalid', String(amount === null));
+    if (amount === null) errors.push(estateLabels[index] + ' must be a whole-dollar amount from $0 to ' + usd(max) + '.');
+    return amount;
+  });
+  setError('estate', errors.join(' '));
+  if (errors.length) return;
+
+  const result = calculateEstate(...amounts);
+  display('applicable-exclusion', result.applicableExclusion);
+  display('excess', result.excess);
+  display('estate-tax', result.estateTaxCents / 100);
+  display('combined-base', result.taxBase);
+  display('combined-exclusion', result.applicableExclusion);
+  display('tax-before-adjustment', result.preAdjustmentTaxCents / 100);
+  display('tax-adjustment', amounts[3]);
+  display('tax-total', result.estateTaxCents / 100);
+  get('estate-announcement').textContent = 'Estimated federal estate tax is ' + usd(result.estateTaxCents / 100) + '.';
+}
+
+function setActivePreset(activeButton) {
+  for (const button of presetButtons) {
+    button.setAttribute('aria-pressed', String(button === activeButton));
+  }
+}
+
+for (const button of presetButtons) {
+  button.addEventListener('click', () => {
+    const preset = presets[button.dataset.preset];
+    giftInput.value = preset.gifts;
+    splitInput.checked = preset.split;
+    estateFields.forEach((field, index) => { field.value = String(preset.estate[index]); });
+    setActivePreset(button);
+    renderGifts();
+    renderEstate();
+  });
+}
+
+for (const [id, render] of [['gift-form', renderGifts], ['estate-form', renderEstate]]) {
+  const form = get(id);
+  form.addEventListener('input', () => {
+    setActivePreset(null);
+    render();
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    render();
+  });
+  form.hidden = false;
+  render();
+}
+get('presets').hidden = false;
+</script>
+</body>
+</html>
