@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Azure Cloud Services (Extended Support) March 31, 2027 Retirement: App Service, AKS &amp; VMSS Migration Checker</title>
+  <meta name="description" content="Check a Cloud Services (extended support) migration before March 31, 2027. Compare App Service, AKS, VMSS, Service Fabric and Container Apps, and flag VIP and certificate work.">
+  <link rel="canonical" href="https://emfls.github.io/util/azure-cloud-services-extended-support-march-2027-retirement-checker/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Azure Cloud Services (Extended Support) Retirement Migration Checker">
+  <meta property="og:description" content="Compare migration candidates and calculate cutover headroom before the March 31, 2027 retirement.">
+  <meta property="og:url" content="https://emfls.github.io/util/azure-cloud-services-extended-support-march-2027-retirement-checker/">
+  <meta name="twitter:card" content="summary">
+  <meta name="google-adsense-account" content="ca-pub-8830524482034754">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { window.dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-QP5Q67GE5B');
+  </script>
+  <script>
+    const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+    const adsEnabled = Boolean(hostname) && hostname !== 'localhost' &&
+      !hostname.endsWith('.localhost') && !/^127(?:\.\d{1,3}){3}$/.test(hostname) &&
+      hostname !== '[::1]' && !/^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+    if (adsEnabled) {
+      for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+        const hint = document.createElement('link');
+        hint.rel = 'preconnect';
+        hint.href = origin;
+        hint.crossOrigin = '';
+        document.head.append(hint);
+      }
+      const adScript = document.createElement('script');
+      adScript.async = true;
+      adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+      adScript.crossOrigin = 'anonymous';
+      document.head.append(adScript);
+    }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Azure Cloud Services (Extended Support) March 31, 2027 Retirement: App Service, AKS & VMSS Migration Checker",
+    "url": "https://emfls.github.io/util/azure-cloud-services-extended-support-march-2027-retirement-checker/",
+    "description": "Screen Azure Cloud Services (extended support) migration candidates and calculate calendar days to retirement and planned cutover headroom.",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "EMFLS", "item": "https://emfls.github.io/"},
+      {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://emfls.github.io/util/"},
+      {"@type": "ListItem", "position": 3, "name": "Azure Cloud Services Retirement Checker", "item": "https://emfls.github.io/util/azure-cloud-services-extended-support-march-2027-retirement-checker/"}
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "When does Azure Cloud Services (extended support) retire?",
+        "acceptedAnswer": {"@type": "Answer", "text": "Microsoft deprecated Cloud Services (extended support) on March 31, 2025 and set full retirement for March 31, 2027. In this checker, a March 30, 2027 cutover leaves 1 calendar day before retirement. A March 31 cutover leaves 0 days of headroom."}
+      },
+      {
+        "@type": "Question",
+        "name": "Can I deploy the .cspkg and .cscfg files to the replacement service?",
+        "acceptedAnswer": {"@type": "Answer", "text": "No. Use the .cspkg package, .cscfg configuration and .csdef definition to inventory the deployment. Repackage the application and translate its role lifecycle, startup tasks and configuration into the target platform's deployment model."}
+      },
+      {
+        "@type": "Question",
+        "name": "Can I keep the exact static public IP address?",
+        "acceptedAnswer": {"@type": "Answer", "text": "Possibly. Check the public IP resource, allocation, SKU, region, association and supported detach or upgrade path before committing to the same address. Test the target frontend and plan for DNS, allowlist and rollback changes if the existing address cannot move."}
+      },
+      {
+        "@type": "Question",
+        "name": "Does using Key Vault mean TLS will work after cutover?",
+        "acceptedAnswer": {"@type": "Answer", "text": "The target still needs its own certificate import or retrieval configuration, the correct identity and permissions, and any required TLS binding. Test the private key and chain, hostname or client authentication, and certificate rotation on the replacement platform."}
+      }
+    ]
+  }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: #081426; color: #172033; font: 16px/1.6 system-ui, sans-serif; }
+    .tool-shell { width: min(920px, calc(100% - 28px)); min-width: 0; margin: 32px auto; }
+    .tool-nav, .actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; }
+    .tool-nav { margin-bottom: 14px; }
+    .tool-nav a { color: #e2e8f0; }
+    .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+    .tool-nav .logo span { color: #60a5fa; }
+    .hero, .panel { min-width: 0; margin-bottom: 18px; padding: clamp(18px, 4vw, 36px);
+      border-radius: 18px; background: #fff; box-shadow: 0 16px 45px #0003; }
+    .hero { background: linear-gradient(135deg, #173f8a, #2563eb); color: #fff; }
+    .hero h1 { margin: 0 0 10px; font-size: clamp(1.7rem, 5vw, 2.65rem); line-height: 1.16; }
+    .hero p, .panel > :last-child { margin-bottom: 0; }
+    h2, h3, h4 { margin: 0 0 8px; line-height: 1.25; }
+    p { margin: 0 0 12px; }
+    a { color: #174ea6; }
+    code { font-size: .92em; }
+    body, button { word-break: keep-all; overflow-wrap: anywhere; }
+    fieldset, .grid > *, .summary-cards > *, .actions > * { min-width: 0; }
+    [hidden] { display: none !important; }
+    fieldset { margin: 16px 0; padding: 12px; border: 1px solid #d9e0ea; border-radius: 10px; }
+    legend { padding-inline: 4px; color: #173f8a; font-weight: 800; }
+    .grid, .summary-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .summary-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 12px 0; }
+    .field label { display: block; margin-bottom: 4px; font-weight: 700; }
+    input, select, button { width: 100%; max-width: 100%; min-width: 0; border-radius: 10px; font: inherit; }
+    input, select { padding: 9px; border: 1px solid #9baec7; background: #fff; color: #172033; }
+    button { min-height: 44px; padding: 8px 12px; border: 0; background: #475569; color: #fff; font-weight: 700; cursor: pointer; }
+    button:hover { background: #334155; }
+    #check-button { background: #2563eb; }
+    #check-button:hover { background: #1d4ed8; }
+    :focus-visible { outline: 3px solid #b45309; outline-offset: 2px; }
+    .tool-nav :focus-visible { outline-color: #fbbf24; }
+    .actions > * { flex: 1 1 180px; }
+    .note, .source { color: #475569; font-size: .94rem; }
+    .error { margin-top: 12px; color: #9b1c1c; font-weight: 700; }
+    .result { margin-top: 16px; padding: 14px; border: 1px solid #9ac2ff; border-radius: 10px; background: #eaf3ff; }
+    .summary-cards div { padding: 10px; border: 1px solid #b8cbea; border-radius: 8px; background: #fff; }
+    .summary-cards dt { color: #475569; font-size: .88rem; }
+    .summary-cards dd { margin: 4px 0 0; color: #173f8a; font-weight: 800; line-height: 1.3; }
+    .summary-cards dd.attention { color: #92400e; }
+    .result ul { margin: 6px 0 14px; padding-inline-start: 20px; }
+    .result ul:last-child { margin-bottom: 0; }
+    li + li { margin-top: 6px; }
+    .table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; }
+    table { width: 100%; min-width: 35rem; border-collapse: collapse; }
+    caption { padding: 0 0 8px; text-align: left; }
+    th, td { padding: 10px; border-bottom: 1px solid #d9e0ea; text-align: left; vertical-align: top; }
+    thead th { background: #eaf3ff; }
+    .faq details { border-top: 1px solid #d9e0ea; padding: 12px 0; }
+    .faq details:last-child { padding-bottom: 0; }
+    .faq details p { margin: 8px 0 0; }
+    .faq summary { font-weight: 700; cursor: pointer; }
+    .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 28px auto;
+      overflow: hidden; text-align: center; }
+    .ad-label { height: 28px; color: #cbd5e1; font: 12px/20px system-ui, sans-serif; }
+    .adsbygoogle { display: block; width: 100%; max-width: 100%; min-height: 250px; overflow: hidden; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden;
+      clip-path: inset(50%); white-space: nowrap; }
+    footer { padding: 4px 14px 28px; color: #cbd5e1; text-align: center; }
+    @media (max-width: 650px) {
+      .tool-shell { margin-top: 14px; }
+      .grid, .summary-cards { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <main class="tool-shell">
+    <nav class="tool-nav" aria-label="Site navigation">
+      <a class="logo" href="https://emfls.github.io/" aria-label="EMFLS home">emfls<span>.</span></a>
+      <a href="https://emfls.github.io/util/">All tools</a>
+    </nav>
+    <header class="hero">
+      <h1>Azure Cloud Services (Extended Support) March 31, 2027 Retirement: App Service, AKS &amp; VMSS Migration Checker</h1>
+      <p>Screen a CSES deployment for a replacement and calculate how many calendar days your planned cutover leaves before Microsoft's retirement date.</p>
+    </header>
+
+    <section class="panel" aria-labelledby="checker-title">
+      <h2 id="checker-title">Check a deployment</h2>
+      <p>Count distinct <code>WebRole</code> and <code>WorkerRole</code> definitions in <code>.csdef</code>. Check the <code>.cscfg</code> for settings, certificates and reserved IPs, and inspect the code and startup scripts packaged in <code>.cspkg</code>. Run each tier separately if its dependencies differ.</p>
+      <p class="source"><a href="https://learn.microsoft.com/en-us/azure/cloud-services-extended-support/cloud-services-model-and-package">Microsoft Learn service model and package</a></p>
+      <noscript><p>Enable JavaScript for interactive results. The worked examples and Microsoft references are available below.</p></noscript>
+      <form id="migration-form" autocomplete="off" novalidate>
+        <p id="preset-label"><strong>Load a worked example</strong></p>
+        <div class="actions" role="group" aria-labelledby="preset-label">
+          <button type="button" data-preset="web">Customer portal</button>
+          <button type="button" data-preset="legacy">Legacy billing service</button>
+          <button type="button" data-preset="queue">Containerized queue workers</button>
+        </div>
+        <fieldset>
+          <legend>Role inventory</legend>
+          <div class="grid">
+            <div class="field">
+              <label for="webRoles">Web Role definitions</label>
+              <input id="webRoles" name="webRoles" type="number" inputmode="numeric" min="0" max="999" step="1" value="1" required>
+            </div>
+            <div class="field">
+              <label for="workerRoles">Worker Role definitions</label>
+              <input id="workerRoles" name="workerRoles" type="number" inputmode="numeric" min="0" max="999" step="1" value="0" required>
+            </div>
+            <div class="field">
+              <label for="startup">Startup tasks</label>
+              <select id="startup" name="startup">
+                <option value="unknown">Unknown</option>
+                <option value="none">None</option>
+                <option value="app">Application-scoped setup</option>
+                <option value="machine">Machine-level changes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="dependencies">Custom registry or COM</label>
+              <select id="dependencies" name="dependencies">
+                <option value="unknown">Unknown</option>
+                <option value="none">None</option>
+                <option value="contained">Proven in Windows image</option>
+                <option value="host">Requires Windows host</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="runtime">Target packaging</label>
+              <select id="runtime" name="runtime">
+                <option value="unknown">Unknown</option>
+                <option value="native">Native app, no tested image</option>
+                <option value="linux">Tested Linux x86-64 image</option>
+                <option value="windows">Tested Windows image</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="platform">Platform requirement</label>
+              <select id="platform" name="platform">
+                <option value="standard">No specific platform</option>
+                <option value="kubernetes">Requires Kubernetes</option>
+                <option value="fabric">Planned Service Fabric port</option>
+              </select>
+            </div>
+          </div>
+          <p class="note">Treat persistent registry writes, host COM registration, drivers and machine-wide IIS changes as machine dependencies. Choose a tested image only if the workload and its startup behavior have been validated in that image.</p>
+        </fieldset>
+        <fieldset>
+          <legend>Networking and certificates</legend>
+          <div class="grid">
+            <div class="field">
+              <label for="vip">Public virtual IP (VIP)</label>
+              <select id="vip" name="vip">
+                <option value="unknown">Unknown</option>
+                <option value="none">No public VIP</option>
+                <option value="replace">Can change the IP</option>
+                <option value="exact">Must keep the exact IP</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="certificates">Key Vault certificate use</label>
+              <select id="certificates" name="certificates">
+                <option value="unknown">Unknown</option>
+                <option value="none">None</option>
+                <option value="tls">Inbound TLS binding</option>
+                <option value="app">Application or client auth</option>
+                <option value="both">TLS and application use</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Cutover schedule</legend>
+          <div class="grid">
+            <div class="field">
+              <label for="reviewDate">Review date</label>
+              <input id="reviewDate" name="reviewDate" type="date" min="0001-01-01" max="9999-12-31" required>
+            </div>
+            <div class="field">
+              <label for="cutoverDate">Planned cutover date (optional)</label>
+              <input id="cutoverDate" name="cutoverDate" type="date" min="0001-01-01" max="9999-12-31">
+            </div>
+          </div>
+        </fieldset>
+        <button id="check-button" type="submit">Check migration</button>
+      </form>
+      <p id="status" class="sr-only" role="status" aria-atomic="true"></p>
+      <p id="error" class="error" hidden></p>
+      <section id="result" class="result" aria-labelledby="result-title" hidden>
+        <h3 id="result-title">Migration assessment</h3>
+        <dl class="summary-cards">
+          <div><dt>Compute candidate to validate</dt><dd id="candidate"></dd></div>
+          <div><dt>Calendar days to retirement</dt><dd id="days-to-retirement"></dd></div>
+          <div><dt>Planned cutover headroom</dt><dd id="cutover-headroom"></dd></div>
+          <div><dt>Dependency checks to resolve</dt><dd id="dependency-count"></dd></div>
+        </dl>
+        <p id="candidate-detail"></p>
+        <ul id="route-notes" hidden></ul>
+        <h4>Calculation breakdown</h4>
+        <ul id="formulas"></ul>
+        <h4>Dependency checks</h4>
+        <ul id="dependencies-list"></ul>
+      </section>
+    </section>
+
+    <aside class="emfls-ad-slot" aria-label="Advertisement" hidden>
+      <div class="ad-label">Advertisement</div>
+      <ins class="adsbygoogle" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>if (adsEnabled) { document.currentScript.parentElement.hidden = false; (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+    </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Azure Key Vault Management API Retirement Checker &rarr;</a>
+    <a href="/util/loan-payment-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Loan Payment &amp; Amortization Calculator &rarr;</a>
+    <a href="/util/profit-margin-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Profit Margin &amp; Markup Calculator &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+    <section class="panel" aria-labelledby="deadline-title">
+      <h2 id="deadline-title">Retirement date and scheduling rules</h2>
+      <p>Microsoft deprecated Cloud Services (extended support) on <strong>March 31, 2025</strong> and set full retirement for <strong>March 31, 2027</strong>. This is the ARM-based Cloud Services deployment model. Microsoft's retirement FAQ says it cannot grant extensions. Plan a tested cutover and reserve time to roll back before the retirement date.</p>
+      <p>The checker subtracts calendar dates using UTC midnight to avoid daylight-saving shifts. A cutover on March 30, 2027 leaves 1 day before retirement. March 31 leaves 0 days, and April 1 is 1 day late. Those are date comparisons, with no assumed Azure shutdown hour or guaranteed rollback window.</p>
+      <p class="source"><a href="https://learn.microsoft.com/en-us/azure/cloud-services-extended-support/overview">Microsoft Learn retirement date</a> · <a href="https://learn.microsoft.com/en-us/azure/service-fabric/service-fabric-cloud-services-migration-faq">Microsoft Learn retirement FAQ</a></p>
+    </section>
+
+    <section class="panel" aria-labelledby="examples-title">
+      <h2 id="examples-title">Worked examples</h2>
+      <div class="table-scroll" role="region" aria-label="Worked migration examples" tabindex="0">
+        <table>
+          <caption>Each row uses the dates and role definitions in its preset.</caption>
+          <thead>
+            <tr><th scope="col">Deployment</th><th scope="col">Date calculation</th><th scope="col">Candidate and open checks</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Customer portal</th>
+              <td>2 Web + 0 Worker = 2. December 16, 2026 to March 31, 2027 is 105 days. A March 1 cutover leaves 30 days.</td>
+              <td>Azure App Service. 2 checks for the replacement VIP and Key Vault TLS binding.</td>
+            </tr>
+            <tr>
+              <th scope="row">Legacy billing service</th>
+              <td>1 Web + 2 Worker = 3. January 15 to March 31, 2027 is 75 days. A March 31 cutover leaves 0 days.</td>
+              <td>Virtual Machine Scale Sets. 4 checks for privileged startup, host COM, retaining the exact VIP and certificate use.</td>
+            </tr>
+            <tr>
+              <th scope="row">Containerized queue workers</th>
+              <td>0 Web + 3 Worker = 3. February 28 to March 31, 2027 is 31 days. A March 15 cutover leaves 16 days.</td>
+              <td>Azure Container Apps. 2 checks for application startup and Key Vault client authentication.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="routes-title">
+      <h2 id="routes-title">How to validate the migration candidate</h2>
+      <ul>
+        <li><strong>Azure App Service.</strong> Start here for compatible web-only workloads without machine-level changes. Validate the web runtime, IIS or container requirements, and startup behavior. The Windows app sandbox restricts host registry access. <a href="https://learn.microsoft.com/en-us/azure/app-service/operating-system-functionality">Microsoft Learn App Service OS capabilities</a></li>
+        <li><strong>Virtual Machine Scale Sets (VMSS).</strong> Start here when guest OS control is required or a Worker Role still needs a VM-based deployment. Install machine prerequisites through a tested image, VM Application or extension. Replace <code>RoleEntryPoint</code> lifecycle behavior with explicit process supervision, instance health checks and graceful shutdown. <a href="https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-deploy-app">Microsoft Learn VMSS application deployment</a></li>
+        <li><strong>Azure Service Fabric Managed Clusters.</strong> Evaluate this route when the team plans a native Service Fabric port. Map Web Roles to services, Worker Role loops to an appropriate service execution model, and startup to Service Fabric setup code. Verify service state and failover. Microsoft's CSES migration guide calls out a Managed Cluster container limitation. <a href="https://learn.microsoft.com/en-us/azure/service-fabric/cloud-services-to-service-fabric-migration-guide">Microsoft Learn Service Fabric migration guide</a></li>
+        <li><strong>Azure Container Apps.</strong> Use a validated Linux x86-64 image and migrate app setup to a startup command or init container where supported. A continuously running queue consumer can run as an app. A finite event-triggered workload can run as a job. Check message retries and idempotency. <a href="https://learn.microsoft.com/en-us/azure/container-apps/containers">Microsoft Learn container requirements</a> · <a href="https://learn.microsoft.com/en-us/azure/container-apps/jobs">Container Apps jobs</a></li>
+        <li><strong>Azure Kubernetes Service (AKS).</strong> Evaluate AKS when Kubernetes is a real requirement and a compatible image is tested. Windows containers need a supported Windows user node pool alongside a Linux system node pool. Test OS and image compatibility, health probes, ingress and workload identity. <a href="https://learn.microsoft.com/en-us/azure/aks/node-images">Microsoft Learn AKS node images</a></li>
+      </ul>
+      <p><strong>Static VIP.</strong> Compare the actual inbound address and its ARM resource with what partners allowlist. Confirm whether the source permits detachment, whether Basic-to-Standard upgrade applies and whether the target frontend accepts the resource's region, SKU and zone configuration. Rehearse DNS, probes, allowlist updates and rollback before releasing an address. Verify egress allowlists separately. <a href="https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/public-ip-basic-upgrade-guidance">Microsoft Learn Basic public IP upgrade and CSES exception</a></p>
+      <p><strong>Key Vault certificates.</strong> Inventory TLS termination and application or client-auth use separately. Confirm the new certificate consumer, vault permissions and reachability, exportability and private key requirements, and the renewal path. For App Service TLS, verify the PKCS#12 import and custom-domain binding. App code that needs the key has separate loading requirements. <a href="https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-certificate">Microsoft Learn App Service certificate import</a> · <a href="https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-certificate-in-code">Load certificates in app code</a></p>
+    </section>
+
+    <section class="panel faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details>
+        <summary>When does Azure Cloud Services (extended support) retire?</summary>
+        <p>Microsoft deprecated Cloud Services (extended support) on March 31, 2025 and set full retirement for March 31, 2027. In this checker, a March 30, 2027 cutover leaves 1 calendar day before retirement. A March 31 cutover leaves 0 days of headroom.</p>
+      </details>
+      <details>
+        <summary>Can I deploy the .cspkg and .cscfg files to the replacement service?</summary>
+        <p>No. Use the .cspkg package, .cscfg configuration and .csdef definition to inventory the deployment. Repackage the application and translate its role lifecycle, startup tasks and configuration into the target platform's deployment model.</p>
+      </details>
+      <details>
+        <summary>Can I keep the exact static public IP address?</summary>
+        <p>Possibly. Check the public IP resource, allocation, SKU, region, association and supported detach or upgrade path before committing to the same address. Test the target frontend and plan for DNS, allowlist and rollback changes if the existing address cannot move.</p>
+      </details>
+      <details>
+        <summary>Does using Key Vault mean TLS will work after cutover?</summary>
+        <p>The target still needs its own certificate import or retrieval configuration, the correct identity and permissions, and any required TLS binding. Test the private key and chain, hostname or client authentication, and certificate rotation on the replacement platform.</p>
+      </details>
+    </section>
+
+    <aside class="emfls-ad-slot" aria-label="Advertisement" hidden>
+      <div class="ad-label">Advertisement</div>
+      <ins class="adsbygoogle" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>if (adsEnabled) { document.currentScript.parentElement.hidden = false; (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+    </aside>
+
+    <section class="panel" aria-labelledby="scope-title">
+      <h2 id="scope-title">Before changing production</h2>
+      <p>This educational checker provides preliminary engineering guidance only and does not provide legal, tax, accounting or CPA advice. Confirm service availability, compatibility, quotas, IP handling and certificate permissions with Microsoft and your Azure owners. Test health checks, scaling, state recovery and rollback in a representative environment before cutover. The checker uses only the form values for its assessment.</p>
+      <p><a href="https://emfls.github.io/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/">Related EMFLS tool for Key Vault management API retirement</a></p>
+    </section>
+  </main>
+  <footer>Azure migration planning · EMFLS</footer>
+
+  <script id="checker-logic">
+    'use strict';
+
+    const retirementDate = '2027-03-31';
+    const millisecondsPerDay = 86400000;
+    const presets = {
+      web: {
+        webRoles: '2', workerRoles: '0', startup: 'none', dependencies: 'none',
+        runtime: 'native', platform: 'standard', vip: 'replace', certificates: 'tls',
+        reviewDate: '2026-12-16', cutoverDate: '2027-03-01'
+      },
+      legacy: {
+        webRoles: '1', workerRoles: '2', startup: 'machine', dependencies: 'host',
+        runtime: 'native', platform: 'standard', vip: 'exact', certificates: 'both',
+        reviewDate: '2027-01-15', cutoverDate: '2027-03-31'
+      },
+      queue: {
+        webRoles: '0', workerRoles: '3', startup: 'app', dependencies: 'none',
+        runtime: 'linux', platform: 'standard', vip: 'none', certificates: 'app',
+        reviewDate: '2027-02-28', cutoverDate: '2027-03-15'
+      }
+    };
+
+    const dependencyRules = {
+      startup: {
+        label: 'Startup tasks',
+        none: 'No startup task was reported.',
+        app: 'Port application-scoped setup to the target startup or deployment process. Test order, retries and failure handling.',
+        machine: 'Move privileged setup to a tested VM image or bootstrapping process and verify every scaled-out instance.',
+        unknown: 'Inspect startup commands, privileges and sequencing in .csdef and the deployment scripts.'
+      },
+      dependencies: {
+        label: 'Registry and COM',
+        none: 'No custom registry or COM dependency was reported.',
+        contained: 'Revalidate registration, runtime bitness and COM activation under the target container identity.',
+        host: 'Reproduce Windows host registry and COM prerequisites on a supported guest OS. Check registration scope, bitness and service identity.',
+        unknown: 'Inventory registry writes, COM registration and other host changes. Distinguish machine changes from container-local settings.'
+      },
+      vip: {
+        label: 'Public VIP',
+        none: 'No public VIP was reported. Confirm private connectivity and any egress allowlists separately.',
+        replace: 'Plan the new frontend, DNS and allowlist changes. Test health probes, TLS and rollback.',
+        exact: 'Verify supported ways to detach or upgrade the original IP resource and attach it to a compatible frontend. Retaining the address is a cutover gate. Do not delete it to test reuse.',
+        unknown: 'Identify the public IP resource, address, allocation, SKU and association. Confirm whether partners require the exact address.'
+      },
+      certificates: {
+        label: 'Key Vault certificates',
+        none: 'No Key Vault certificate use was reported.',
+        tls: 'Validate target TLS import or retrieval, vault access, certificate chain, hostname binding and rotation.',
+        app: 'Validate the runtime identity, vault access, private key availability, client or application authentication and rotation.',
+        both: 'Test inbound TLS and application certificate loading independently, including vault permissions, private keys, bindings and rotation.',
+        unknown: 'Inventory Key Vault certificate references and determine whether each is used in TLS termination or application code.'
+      }
+    };
+
+    const routingFields = {
+      runtime: ['unknown', 'native', 'linux', 'windows'],
+      platform: ['standard', 'kubernetes', 'fabric']
+    };
+
+    function calendarDay(value) {
+      if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000-')) return null;
+      const timestamp = Date.parse(value + 'T00:00:00Z');
+      if (!Number.isFinite(timestamp) || new Date(timestamp).toISOString().slice(0, 10) !== value) return null;
+      return timestamp / millisecondsPerDay;
+    }
+
+    function selectCandidate(input, workerRoles) {
+      const { startup, dependencies, runtime, platform } = input;
+      if (startup === 'machine' || dependencies === 'host') return 'vmss';
+      if ([startup, dependencies, runtime].includes('unknown')) return null;
+      if (platform === 'kubernetes' && runtime !== 'native') return 'aks';
+      if (platform === 'fabric' && runtime === 'native') return 'fabric';
+      if (runtime === 'linux') return 'containerApps';
+      return workerRoles > 0 ? 'vmss' : 'appService';
+    }
+
+    function evaluateMigration(input) {
+      const counts = [input.webRoles, input.workerRoles];
+      if (!counts.every(value => typeof value === 'string' && /^\d{1,3}$/.test(value))) {
+        return { error: 'Enter both role counts as whole numbers from 0 to 999.' };
+      }
+      const [webRoles, workerRoles] = counts.map(Number);
+      const totalRoles = webRoles + workerRoles;
+      if (totalRoles === 0) return { error: 'Enter at least one Web Role or Worker Role.' };
+
+      const reviewDay = calendarDay(input.reviewDate);
+      if (reviewDay === null) return { error: 'Enter a valid review date.' };
+      const cutoverDay = input.cutoverDate === '' ? null : calendarDay(input.cutoverDate);
+      if (input.cutoverDate !== '' && cutoverDay === null) return { error: 'Enter a valid cutover date or leave it blank.' };
+      if (cutoverDay !== null && cutoverDay < reviewDay) return { error: 'The cutover date cannot precede the review date.' };
+
+      const knownDependencies = Object.entries(dependencyRules).every(([key, rule]) =>
+        input[key] !== 'label' && Object.hasOwn(rule, input[key]));
+      const knownRouting = Object.entries(routingFields).every(([key, allowed]) => allowed.includes(input[key]));
+      if (!knownDependencies || !knownRouting) return { error: 'Choose a listed option for each inventory field.' };
+      if (input.dependencies === 'contained' && input.runtime !== 'windows') {
+        return { error: 'Choose a tested Windows container image for container-scoped registry or COM.' };
+      }
+
+      const candidate = selectCandidate(input, workerRoles);
+      const routeNotes = [];
+      if (!candidate) routeNotes.push('Confirm startup, host dependencies and packaging before choosing a compute platform.');
+      if (candidate && input.platform === 'kubernetes' && candidate !== 'aks') {
+        routeNotes.push('The Kubernetes requirement remains open. The indicated candidate is a fallback while host changes or image compatibility are resolved.');
+      }
+      if (candidate && input.platform === 'fabric' && candidate !== 'fabric') {
+        routeNotes.push('The Service Fabric port remains open. Recheck machine requirements and validate a native service deployment before choosing a Managed Cluster.');
+      }
+      if (webRoles > 0 && workerRoles > 0) {
+        routeNotes.push('This result covers a mixed workload. Check web and worker tiers independently before deciding whether they should share a target.');
+      }
+
+      const checks = Object.entries(dependencyRules).map(([key, rule]) => ({
+        key, label: rule.label, open: input[key] !== 'none', detail: rule[input[key]]
+      }));
+      const retirementDay = calendarDay(retirementDate);
+      const daysToRetirement = retirementDay - reviewDay;
+      const retirementStatus = daysToRetirement > 0 ? 'before' : daysToRetirement < 0 ? 'after' : 'retirement-day';
+      const cutoverHeadroom = cutoverDay === null ? null : retirementDay - cutoverDay;
+      return {
+        webRoles, workerRoles, totalRoles, daysToRetirement, retirementStatus, cutoverHeadroom,
+        candidate, routeNotes, checks, dependencyCount: checks.filter(check => check.open).length
+      };
+    }
+  </script>
+  <script id="checker-ui">
+    'use strict';
+
+    const get = id => document.getElementById(id);
+    const form = get('migration-form');
+    const formFields = Object.keys(presets.web);
+    const candidates = {
+      appService: ['Azure App Service', 'Validate the web runtime, startup behavior and HTTP routing on the chosen plan. For a Windows image, test the supported base image and application behavior in the target environment.'],
+      vmss: ['Azure Virtual Machine Scale Sets', 'Use a supported guest image and replace role lifecycle hooks with supervised services, health probes and a reproducible install. Validate load balancing and scaling for each tier.'],
+      fabric: ['Azure Service Fabric Managed Clusters', 'Port role entry points to native Service Fabric services. Test setup, service discovery, failover and state handling.'],
+      containerApps: ['Azure Container Apps', 'Deploy the validated Linux x86-64 image. Choose an app for a persistent listener or consumer, or a job for finite work. Test scaling and retry behavior.'],
+      aks: ['Azure Kubernetes Service (AKS)', 'Validate node OS and image compatibility, ingress and workload identity. Use a supported Windows user pool for Windows images and retain a Linux system pool.']
+    };
+
+    function setList(id, entries) {
+      const items = entries.map(text => {
+        const item = document.createElement('li');
+        item.textContent = text;
+        return item;
+      });
+      get(id).replaceChildren(...items);
+    }
+
+    function describeHeadroom(days) {
+      if (days === 0) return '0 days · retirement date';
+      const count = Math.abs(days);
+      return count + (count === 1 ? ' day ' : ' days ') + (days > 0 ? 'before' : 'after');
+    }
+
+    function updateResults() {
+      const input = Object.fromEntries(formFields.map(name => [name, form.elements.namedItem(name).value]));
+      const cutoverField = form.elements.namedItem('cutoverDate');
+      const outcome = cutoverField.validity.badInput
+        ? { error: 'Enter a valid cutover date or leave it blank.' }
+        : evaluateMigration(input);
+      get('error').hidden = !outcome.error;
+      get('error').textContent = outcome.error || '';
+      get('result').hidden = Boolean(outcome.error);
+      if (outcome.error) {
+        get('status').textContent = outcome.error;
+        return;
+      }
+
+      const [candidate, detail] = candidates[outcome.candidate] ||
+        ['Inventory required', 'A compute recommendation depends on resolving the missing inventory.'];
+      const { daysToRetirement, retirementStatus, cutoverHeadroom, checks, dependencyCount } = outcome;
+      const daysLabel = describeHeadroom(daysToRetirement);
+
+      get('candidate').textContent = candidate;
+      get('candidate-detail').textContent = detail;
+      get('days-to-retirement').textContent = daysLabel;
+      get('days-to-retirement').classList.toggle('attention', retirementStatus !== 'before');
+      const cutoverLabel = cutoverHeadroom === null ? 'No date entered' : describeHeadroom(cutoverHeadroom);
+      get('cutover-headroom').textContent = cutoverLabel;
+      get('cutover-headroom').classList.toggle('attention', cutoverHeadroom !== null && cutoverHeadroom <= 0);
+      get('dependency-count').textContent = dependencyCount + ' of ' + checks.length;
+      get('route-notes').hidden = outcome.routeNotes.length === 0;
+      setList('route-notes', outcome.routeNotes);
+
+      let cutoverFormula = 'Cutover headroom = retirement date − cutover date. Enter a cutover date to calculate it.';
+      if (cutoverHeadroom !== null) {
+        const timing = cutoverHeadroom > 0 ? 'before retirement' :
+          cutoverHeadroom === 0 ? 'on the retirement date, with zero headroom' : 'after retirement';
+        cutoverFormula = 'Cutover headroom = ' + retirementDate + ' − ' + input.cutoverDate +
+          ' = ' + cutoverHeadroom + ' calendar day' + (Math.abs(cutoverHeadroom) === 1 ? '' : 's') + ' (' + timing + ').';
+      }
+      setList('formulas', [
+        'Role definitions = ' + outcome.webRoles + ' Web + ' + outcome.workerRoles + ' Worker = ' + outcome.totalRoles + '. Counts describe definitions, independent of instance counts.',
+        'Days to retirement = ' + retirementDate + ' − ' + input.reviewDate + ' = ' + daysToRetirement + ' calendar day' + (Math.abs(daysToRetirement) === 1 ? '.' : 's.'),
+        cutoverFormula,
+        'Checks to resolve = ' + checks.map(check => (check.open ? '1' : '0') + ' (' + check.label.toLowerCase() + ')').join(' + ') +
+          ' = ' + dependencyCount + '. A value of 1 marks a reported dependency or an unanswered check.'
+      ]);
+      setList('dependencies-list', checks.map(check => check.label + ' — ' + check.detail));
+
+      const scheduleStatus = cutoverHeadroom === null ? '' : ' Planned cutover: ' + cutoverLabel + '.';
+      get('status').textContent = candidate + '. ' + daysLabel + '. ' + dependencyCount + ' of ' + checks.length +
+        ' dependency checks to resolve.' + scheduleStatus;
+    }
+
+    const today = new Date();
+    get('reviewDate').value = [
+      String(today.getFullYear()).padStart(4, '0'),
+      String(today.getMonth() + 1).padStart(2, '0'),
+      String(today.getDate()).padStart(2, '0')
+    ].join('-');
+    form.addEventListener('input', updateResults);
+    form.addEventListener('change', updateResults);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      updateResults();
+    });
+
+    for (const button of form.querySelectorAll('[data-preset]')) {
+      button.addEventListener('click', () => {
+        for (const [name, value] of Object.entries(presets[button.dataset.preset])) {
+          form.elements.namedItem(name).value = value;
+        }
+        updateResults();
+      });
+    }
+    updateResults();
+  </script>
+</body>
+</html>

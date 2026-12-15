@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>US S-Corp Reasonable Salary vs Distribution Calculator: Payroll Tax Savings vs IRC §199A QBI Deduction Trade-Off</title>
+<meta name="description" content="Compare S-corporation officer wages, K-1 income, payroll taxes, and the IRC §199A QBI deduction using 2026 or 2027 federal tax rules.">
+<link rel="canonical" href="https://emfls.github.io/util/us-scorp-reasonable-compensation-qbi-199a-payroll-tax-tradeoff-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="US S-Corp Reasonable Salary vs Distribution Calculator: Payroll Tax Savings vs IRC §199A QBI Deduction Trade-Off">
+<meta property="og:description" content="Compare S-corporation officer wages, K-1 income, payroll taxes, and the IRC §199A QBI deduction using 2026 or 2027 federal tax rules.">
+<meta property="og:url" content="https://emfls.github.io/util/us-scorp-reasonable-compensation-qbi-199a-payroll-tax-tradeoff-calculator/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="US S-Corp Reasonable Salary vs Distribution Calculator: Payroll Tax Savings vs IRC §199A QBI Deduction Trade-Off">
+<meta name="twitter:description" content="Compare S-corporation officer wages, K-1 income, payroll taxes, and the IRC §199A QBI deduction using 2026 or 2027 federal tax rules.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-QP5Q67GE5B')</script>
+<script>
+const adsEnabled = location.hostname.replace(/\.$/, '').toLowerCase() === 'emfls.github.io';
+if (adsEnabled) {
+  const adScript = document.createElement('script');
+  adScript.async = true;
+  adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+  adScript.crossOrigin = 'anonymous';
+  document.head.append(adScript);
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "US S-Corp Reasonable Salary vs Distribution Calculator: Payroll Tax Savings vs IRC §199A QBI Deduction Trade-Off",
+  "url": "https://emfls.github.io/util/us-scorp-reasonable-compensation-qbi-199a-payroll-tax-tradeoff-calculator/",
+  "description": "Compare S-corporation officer wages, K-1 income, payroll taxes, and the IRC §199A QBI deduction using 2026 or 2027 federal tax rules.",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "EMFLS",
+      "item": "https://emfls.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tools",
+      "item": "https://emfls.github.io/util/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "S-Corp Salary vs Distribution Calculator",
+      "item": "https://emfls.github.io/util/us-scorp-reasonable-compensation-qbi-199a-payroll-tax-tradeoff-calculator/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What Social Security and Medicare rates apply to S-corp wages?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Employer and employee each pay 6.2% Social Security up to $184,500 in 2026 or $192,300 in 2027, and 1.45% Medicare on all covered wages. The employee alone owes another 0.9% above $250,000 on a joint return, $125,000 if married filing separately, or $200,000 for other filers."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "When do the §199A W-2 wage and property limits apply?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "In 2026 the phase-in starts above $403,500 for joint filers, $201,775 for married filing separately, and $201,750 for other filers. In 2027 those amounts are $416,600, $208,325, and $208,300. The phase-in spans $150,000 for joint filers and $75,000 for other filers."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does the minimum QBI deduction work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A taxpayer with at least $1,000 of active qualified business income in 2026 can qualify for a $400 minimum deduction. The 2027 amounts are $1,030 and $415. Active means material participation, and SSTB eligibility rules still apply."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the lowest modeled tax establish reasonable officer compensation?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The IRS bases reasonable compensation on the services performed and facts such as duties, time devoted to the business, and comparable pay. Enter a salary range supported by those facts. The calculator evaluates costs within that range."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: #081426; color: #172033; font: 16px/1.6 system-ui, sans-serif; }
+  .tool-shell { width: min(920px, calc(100% - 28px)); margin: 24px auto; min-width: 0; }
+  .tool-shell [hidden] { display: none; }
+  .tool-nav, .actions { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+  .tool-nav { align-items: baseline; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .logo span { color: #60a5fa; }
+  .hero, .panel { min-width: 0; background: #fff; padding: clamp(16px, 4vw, 34px); border-radius: 18px; margin: 0 0 18px; }
+  .hero, .panel, .tool-nav, footer { word-break: keep-all; overflow-wrap: anywhere; }
+  .hero { background: linear-gradient(135deg, #173f8a, #2563eb); color: #fff; }
+  .hero h1 { margin: 0 0 12px; font-size: clamp(1.55rem, 4.9vw, 2.55rem); line-height: 1.15; }
+  .hero p { margin: 0; }
+  .hero .tool-year { color: #dbeafe; font-size: .92rem; font-weight: 700; margin-bottom: 9px; }
+  .panel h2, .panel h3 { line-height: 1.3; }
+  .panel h2 { margin-top: 0; }
+  .panel a { color: #174ea6; }
+  .actions > button { flex: 1 1 168px; min-width: 0; width: auto; padding: 9px 12px; }
+  .actions > button[aria-pressed="true"] { background: #173f8a; color: #fff; }
+  .grid, .cards { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid > *, .cards > *, fieldset, details { min-width: 0; }
+  label { display: block; font-weight: 700; margin-bottom: 6px; }
+  input:not([type="checkbox"]), select, button { max-width: 100%; min-width: 0; font: inherit; }
+  input:not([type="checkbox"]), select { width: 100%; border: 1px solid #b8c3d5; border-radius: 10px; padding: 9px 10px; background: #fff; color: #172033; }
+  button.secondary { border: 0; border-radius: 10px; background: #475569; color: #fff; font-weight: 750; cursor: pointer; }
+  :focus-visible { outline: 3px solid #ca6702; outline-offset: 2px; }
+  label:has(input[type="checkbox"]) { display: flex; align-items: flex-start; gap: 8px; }
+  input[type="checkbox"] { flex: 0 0 16px; width: 16px; height: 16px; margin: 5px 0 0; }
+  .form-options { margin-top: 16px; }
+  .note { color: #526075; font-size: .93rem; margin: 6px 0 12px; }
+  .error { border: 1px solid #f3a3a3; background: #fff0f0; border-radius: 10px; color: #9b1c1c; padding: 10px; }
+  summary { color: #173f8a; font-weight: 750; cursor: pointer; }
+  fieldset { margin: 12px 0 0; padding: 10px; border: 1px solid #d9e0ea; border-radius: 10px; }
+  legend { padding-inline: 4px; font-size: .92rem; font-weight: 750; }
+  .result-block { margin-top: 20px; padding-top: 16px; border-top: 1px solid #d9e0ea; }
+  .cards { margin: 0 0 14px; }
+  .card { border: 1px solid #c2d8f4; border-radius: 12px; background: #f2f7ff; padding: 10px 13px; }
+  .card dt { font-size: .9rem; font-weight: 750; color: #263d60; }
+  .card dd { color: #143668; font-weight: 800; font-size: clamp(1.15rem, 4.4vw, 1.52rem); line-height: 1.25; margin: 4px 0; font-variant-numeric: tabular-nums; }
+  .card dd.note { color: #526075; font-size: .93rem; font-weight: 400; line-height: 1.5; margin: 4px 0 0; }
+  .table-scroll { display: block; min-width: 0; max-width: 100%; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  caption { padding: 8px; text-align: left; color: #526075; }
+  th, td { padding: 7px 9px; text-align: start; border-bottom: 1px solid #d9e0ea; vertical-align: top; }
+  thead { color: #1c385f; background: #edf4ff; }
+  .breakdown td { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .breakdown th:first-child { width: 48%; }
+  .examples td + td { font-variant-numeric: tabular-nums; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 30px auto; text-align: center; }
+  .emfls-ad-slot[hidden] { display: none; }
+  .ad-label { height: 28px; font: 12px/20px system-ui,sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins { width: 100%; height: 250px; max-width: 100%; overflow: hidden; }
+  .source-list { padding-inline-start: 1.35rem; }
+  footer { color: #cbd5e1; text-align: center; padding: 8px 14px 30px; }
+  @media (max-width: 650px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 410px) {
+    .tool-shell { margin-top: 14px; }
+    .cards { grid-template-columns: minmax(0, 1fr); }
+    th, td { padding: 6px; }
+  }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="https://emfls.github.io/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="https://emfls.github.io/util/">All tools</a>
+  </nav>
+  <header class="hero">
+    <p class="tool-year">U.S. federal tax years 2026 and 2027</p>
+    <h1>US S-Corp Reasonable Salary vs Distribution Calculator: Payroll Tax Savings vs IRC §199A QBI Deduction Trade-Off</h1>
+    <p>Compare officer W-2 wages with the profit left on Schedule K-1. See how the salary changes payroll taxes, the §199A deduction, and your combined tax within a compensation range you set.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="inputs-title">
+    <h2 id="inputs-title">Compare officer salaries</h2>
+    <noscript><p>Enable JavaScript to run the calculator. The worked examples below are available without it.</p></noscript>
+    <p id="preset-label"><strong>Load an example</strong></p>
+    <div class="actions" role="group" aria-labelledby="preset-label">
+      <button class="secondary" type="button" data-preset="local" aria-pressed="true">Local distributor</button>
+      <button class="secondary" type="button" data-preset="manufacturer" aria-pressed="false">Contract manufacturer</button>
+      <button class="secondary" type="button" data-preset="consulting" aria-pressed="false">Consulting SSTB in phase-out</button>
+    </div>
+    <form id="salary-form" class="form-options" aria-labelledby="inputs-title" autocomplete="off" novalidate>
+      <div class="grid">
+        <div><label for="year">Tax year</label><select id="year" name="year"><option>2026</option><option>2027</option></select></div>
+        <div><label for="filing">Filing status</label><select id="filing" name="filing"><option value="single">Single</option><option value="joint">Married filing jointly</option><option value="separate">Married filing separately</option><option value="head">Head of household</option><option value="surviving">Qualifying surviving spouse</option></select></div>
+        <div><label for="profit">Profit before officer pay and payroll costs ($)</label><input id="profit" name="profit" type="number" min="0" max="100000000" step="1" value="160000" required aria-describedby="profit-help"><p class="note" id="profit-help">After all other business expenses, including other employees’ payroll.</p></div>
+        <div><label for="salary">Current officer salary ($)</label><input id="salary" name="salary" type="number" min="1" max="1000000" step="1" value="85000" required></div>
+        <div><label for="low">Defensible salary floor ($)</label><input id="low" name="low" type="number" min="1" max="1000000" step="1" value="75000" required aria-describedby="range-help"></div>
+        <div><label for="high">Salary ceiling to test ($)</label><input id="high" name="high" type="number" min="1" max="1000000" step="1" value="110000" required aria-describedby="range-help"></div>
+        <div><label for="business">§199A business type</label><select id="business" name="business"><option value="nonSstb">Qualified business other than an SSTB</option><option value="sstb">Specified service trade or business (SSTB)</option></select></div>
+        <div><label for="active"><input id="active" name="active" type="checkbox" checked> I materially participate in this business</label></div>
+      </div>
+      <p class="note" id="range-help">Enter whole-dollar salaries from $1 to $1,000,000. Use duties, hours, and comparable pay to set the floor. The calculator checks every fundable dollar in the range.</p>
+      <details>
+        <summary>Other income, qualified wages, and payroll costs</summary>
+        <fieldset>
+          <legend>Individual tax return</legend>
+          <div class="grid">
+            <div><label for="otherIncome">Other ordinary income ($)</label><input id="otherIncome" name="otherIncome" type="number" min="0" max="100000000" step="1" value="0" required aria-describedby="other-income-help"><p class="note" id="other-income-help">Include taxable wages from other jobs and, on a joint return, the spouse’s ordinary income. Exclude amounts in the gains field.</p></div>
+            <div><label for="gains">Preferential net capital gain and qualified dividends ($)</label><input id="gains" name="gains" type="number" min="0" max="100000000" step="1" value="0" required aria-describedby="gains-help"><p class="note" id="gains-help">Enter the combined amount eligible for the 0%, 15%, or 20% rates.</p></div>
+            <div><label for="deduction">Fixed deductions before §199A ($)</label><input id="deduction" name="deduction" type="number" min="0" max="100000000" step="1" placeholder="Use basic standard deduction" aria-describedby="deduction-help"><p class="note" id="deduction-help">Leave blank to use the basic standard deduction for the year and filing status. Enter 0 if no deduction applies.</p></div>
+            <div><label for="otherMedicare">Other Medicare wages on this return ($)</label><input id="otherMedicare" name="otherMedicare" type="number" min="0" max="100000000" step="1" value="0" required aria-describedby="medicare-help"><p class="note" id="medicare-help">Use the other Box 5 amounts, including your spouse’s on a joint return. This field sets the surtax threshold calculation.</p></div>
+            <div><label for="otherSocial">Officer’s Social Security wages at other employers ($)</label><input id="otherSocial" name="otherSocial" type="number" min="0" max="100000000" step="1" value="0" required aria-describedby="social-help"><p class="note" id="social-help">Use the officer’s other Box 3 amounts for the eligible excess withholding credit. Enter the related Medicare wages separately above.</p></div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>§199A wage and property limits</legend>
+          <div class="grid">
+            <div><label for="otherWages">Other qualified business W-2 wages ($)</label><input id="otherWages" name="otherWages" type="number" min="0" max="100000000" step="1" value="0" required aria-describedby="other-wages-help"><p class="note" id="other-wages-help">Enter the other wages allocable to this business for §199A. Officer wages are added automatically.</p></div>
+            <div><label for="ubia">UBIA of qualified property ($)</label><input id="ubia" name="ubia" type="number" min="0" max="100000000" step="1" value="0" required aria-describedby="ubia-help"><p class="note" id="ubia-help">Use unadjusted basis immediately after acquisition from the S-corp’s §199A reporting.</p></div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Incremental employer payroll costs</legend>
+          <div class="grid">
+            <div><label for="futaRate">Effective FUTA rate (%)</label><input id="futaRate" name="futaRate" type="number" min="0" max="6" step="0.0001" value="0.6" required aria-describedby="futa-help"><p class="note" id="futa-help">0.6% assumes the full state credit. Use your applicable net rate, including any credit reduction.</p></div>
+            <div><label for="sutaRate">Employer SUTA rate (%)</label><input id="sutaRate" name="sutaRate" type="number" min="0" max="100" step="0.0001" value="2.7" required></div>
+            <div><label for="sutaBase">State unemployment wage base ($)</label><input id="sutaBase" name="sutaBase" type="number" min="0" max="100000000" step="1" value="10000" required></div>
+            <div><label for="fixedFees">Fixed annual payroll fees ($)</label><input id="fixedFees" name="fixedFees" type="number" min="0" max="100000000" step="1" value="600" required></div>
+            <div><label for="feeRate">Payroll fees as a share of wages (%)</label><input id="feeRate" name="feeRate" type="number" min="0" max="100" step="0.0001" value="0" required></div>
+          </div>
+          <p class="note">Use the state’s officer coverage rules and your employer rate and wage base. The presets use illustrative SUTA and fee inputs.</p>
+        </fieldset>
+      </details>
+    </form>
+    <p class="error" id="input-error" role="alert" hidden></p>
+
+    <section class="result-block" id="results" aria-labelledby="results-title" hidden>
+      <h2 id="results-title">Annual results</h2>
+      <dl class="cards">
+        <div class="card"><dt>Current federal + payroll tax</dt><dd id="current-tax">—</dd><dd class="note" id="current-wages"></dd></div>
+        <div class="card"><dt>Current §199A deduction</dt><dd id="current-qbi">—</dd><dd class="note" id="current-k1"></dd></div>
+        <div class="card"><dt>Salary with lowest tax</dt><dd id="best-tax-wage">—</dd><dd class="note" id="best-tax-detail"></dd></div>
+        <div class="card"><dt>Salary with lowest tax + fees</dt><dd id="best-cost-wage">—</dd><dd class="note" id="best-cost-detail"></dd></div>
+      </dl>
+      <p class="note" id="search-status" role="status"></p>
+      <details open>
+        <summary>Itemized tax and payroll breakdown</summary>
+        <div class="table-scroll" role="region" aria-label="Tax breakdown table" tabindex="0">
+          <table class="breakdown">
+            <caption>Annual amounts at the current salary and the salary with the lowest modeled tax.</caption>
+            <thead><tr><th scope="col">Item</th><th scope="col">Current</th><th scope="col">Lowest tax</th></tr></thead>
+            <tbody id="breakdown"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/us-2027-federal-income-tax-brackets-33200-standard-deduction-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2027 US Federal Tax Brackets &amp; $33,200 Standard Deduction Calculator &rarr;</a>
+    <a href="/util/us-2027-hsa-4500-9000-hdhp-limit-tax-savings-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2027 US HSA ($4,500/$9,000) &amp; Payroll Tax Savings Calculator &rarr;</a>
+    <a href="/util/us-2027-long-term-capital-gains-0-15-20-niit-tax-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2027 US Long-Term Capital Gains (0%/15%/20%) &amp; NIIT Calculator &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel" aria-labelledby="examples-title">
+    <h2 id="examples-title">Worked salary comparisons</h2>
+    <p>These examples use 2026 single filing, the $16,100 basic standard deduction, $42 FUTA, $270 SUTA, and $600 fixed payroll fees. Each example assumes zero other §199A wages, zero UBIA, and no other income.</p>
+    <div class="table-scroll" role="region" aria-label="Worked salary examples" tabindex="0">
+      <table class="examples">
+        <caption>Federal income tax plus payroll taxes, before adding payroll fees to the total.</caption>
+        <thead><tr><th scope="col">Scenario</th><th scope="col">Current salary and tax</th><th scope="col">Lowest-tax salary and tax</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Local distributor</th><td>$85,000 salary<br>$35,427.42 tax</td><td>$75,000 salary<br>$33,564.30 tax</td></tr>
+          <tr><th scope="row">Contract manufacturer</th><td>$85,000 salary<br>$116,481.18 tax</td><td>$125,566 salary<br>$114,502.57 tax</td></tr>
+          <tr><th scope="row">Consulting SSTB</th><td>$130,000 salary<br>$66,788.13 tax</td><td>$105,000 salary<br>$62,809.74 tax</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Below the threshold.</strong> On $160,000 pre-officer profit, an $85,000 salary leaves $67,585.50 on Schedule K-1 after $7,414.50 of employer payroll costs and fees. The §199A deduction is $13,517.10. At $75,000, the deduction grows to $15,670.10 and combined tax falls by $1,863.12.</p>
+    <p><strong>When the wage cap binds.</strong> On $450,000 pre-officer profit, a manufacturer that outsources production and leases its equipment has no other qualified wages or UBIA in this example. Its deduction at $85,000 is capped at $42,500. At $125,566, the $62,783.00 wage cap is just below 20% of remaining QBI ($62,783.24). The next dollar of salary lifts the cap but shrinks QBI enough to make the 20% figure bind. The resulting income tax and payroll tax changes put the whole-dollar minimum at $125,566.</p>
+    <p><strong>Within an SSTB phase-out.</strong> On $260,000 pre-officer profit, a $130,000 salary produces $233,043.00 of taxable income before §199A. An applicable percentage of 58.28% scales the business’s QBI, wages, and UBIA before the wage-limit phase-in. The resulting deduction is $13,886.35.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="formula-title">
+    <h2 id="formula-title">How the calculation works</h2>
+    <ol>
+      <li><strong>Payroll taxes.</strong> Social Security is 6.2% per side up to the annual wage base. Medicare is 1.45% per side without a wage cap. Combined FICA is 15.3% before the Social Security cap and any surtax. Above the cap it is 2.9%, rising to 3.8% when the additional 0.9% employee Medicare tax also applies. A filing-status surtax threshold can be reached before the Social Security cap. Additional Medicare in the results is the increase from adding officer wages to the other Medicare wages on the return. The eligible excess Social Security credit reduces only the employee’s net tax. <a href="https://www.irs.gov/publications/p15">IRS Publication 15</a>, <a href="https://www.irs.gov/taxtopics/tc560">IRS Topic 560</a>, <a href="https://www.irs.gov/taxtopics/tc608">IRS Topic 608</a>, <a href="https://www.ssa.gov/oact/COLA/cbbdet.html">SSA wage base determination</a>.</li>
+      <li><strong>Employer expenses and K-1.</strong> Subtract officer gross wages, employer FICA, FUTA, SUTA, and payroll fees from pre-officer profit. The remainder is modeled as ordinary K-1 income and QBI. FUTA applies to the first $7,000 of covered wages at 6.0% before credit. A full 5.4 percentage-point credit leaves 0.6%. Cash distributions and stock basis are separate from taxable K-1 income. <a href="https://www.irs.gov/publications/p15">IRS Publication 15</a>, <a href="https://www.irs.gov/businesses/small-businesses-self-employed/s-corporation-stock-and-debt-basis">IRS stock and debt basis guidance</a>.</li>
+      <li><strong>Individual income and §199A.</strong> Add salary, K-1 income, other ordinary income, and the entered gains. Subtract the selected deductions to get taxable income before §199A. The business calculation starts with 20% of eligible QBI. The wage and property limit is the greater of 50% of qualified wages or 25% of qualified wages plus 2.5% of qualified UBIA. The phase-in fraction is taxable income above the threshold divided by the filing status’s phase-in width, bounded between 0 and 1. Multiply any excess over the wage and property limit by that fraction and subtract it from the tentative deduction. For an SSTB, first scale QBI, wages, and UBIA by one minus that fraction. At the top of the band, the full cap applies and an SSTB contributes zero eligible QBI. <a href="https://uscode.house.gov/us/usc/119-120/t26/s199A/">26 U.S.C. §199A(b)–(e)</a>, <a href="https://www.irs.gov/forms-pubs/about-form-8995-a">IRS Form 8995-A and instructions</a>.</li>
+      <li><strong>Return-level deduction and tax.</strong> The regular deduction is limited to 20% of the difference between taxable income before §199A and the entered preferential net capital gain and qualified dividends. An eligible taxpayer can use the statutory active-business minimum when it is higher. The calculator applies the progressive federal rate schedule and stacks the entered preferential gains above ordinary taxable income. It adds both sides of incremental officer payroll tax and compares salaries with and without the payroll fee itself in the cost total. <a href="https://uscode.house.gov/us/usc/119-120/t26/s199A/">26 U.S.C. §199A(a), (i)</a>, <a href="https://www.irs.gov/irb/2025-45_IRB">IRS Rev. Proc. 2025-32</a>, <a href="https://www.irs.gov/irb/2026-48_irb">IRS Rev. Proc. 2026-35</a>.</li>
+    </ol>
+    <h3>Scope and reasonable compensation</h3>
+    <p><strong>Educational planning only.</strong> This is not tax, CPA, payroll, or legal advice. Have a qualified professional review compensation, employment tax, and §199A eligibility. Document services, hours, responsibilities, the sources of gross receipts, and comparable pay before using a salary range. The IRS can reclassify distributions as wages to the extent they represent reasonable compensation for services. <a href="https://www.irs.gov/businesses/small-businesses-self-employed/s-corporation-compensation-and-medical-insurance-issues">IRS guidance on S-corporation compensation</a>.</p>
+    <p>The model assumes one wholly owned operating S corporation, one officer wage, one qualified business, and matching income-tax, Medicare, and §199A officer wages before caps. Employer payroll expenses are fully deductible. It excludes K-1 losses, carryforwards, multiple-business aggregation, REIT/PTP rules, retirement and health-benefit wage adjustments, credits other than the modeled Social Security credit, AMT, NIIT, state income tax, state employee payroll charges, separate capital gains rate categories, and wage-dependent personal deduction adjustments. The model uses annual rate schedules before paycheck or IRS tax-table rounding and rounds displayed amounts to cents.</p>
+    <p>The search stops before officer wages and employer costs exceed modeled profit. A zero K-1 creates no QBI deduction for this business. If two salaries give the same computed cost, the lower salary is shown. A salary outside the entered range can be used as the current comparison.</p>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>What Social Security and Medicare rates apply to S-corp wages?</summary>
+      <p>Employer and employee each pay 6.2% Social Security up to $184,500 in 2026 or $192,300 in 2027, and 1.45% Medicare on all covered wages. The employee alone owes another 0.9% above $250,000 on a joint return, $125,000 if married filing separately, or $200,000 for other filers.</p>
+    </details>
+    <details>
+      <summary>When do the §199A W-2 wage and property limits apply?</summary>
+      <p>In 2026 the phase-in starts above $403,500 for joint filers, $201,775 for married filing separately, and $201,750 for other filers. In 2027 those amounts are $416,600, $208,325, and $208,300. The phase-in spans $150,000 for joint filers and $75,000 for other filers.</p>
+    </details>
+    <details>
+      <summary>How does the minimum QBI deduction work?</summary>
+      <p>A taxpayer with at least $1,000 of active qualified business income in 2026 can qualify for a $400 minimum deduction. The 2027 amounts are $1,030 and $415. Active means material participation, and SSTB eligibility rules still apply.</p>
+    </details>
+    <details>
+      <summary>Does the lowest modeled tax establish reasonable officer compensation?</summary>
+      <p>The IRS bases reasonable compensation on the services performed and facts such as duties, time devoted to the business, and comparable pay. Enter a salary range supported by those facts. The calculator evaluates costs within that range.</p>
+    </details>
+    <p><a href="https://emfls.github.io/util/us-qbi-section-199a-deduction-calculator/">EMFLS Section 199A QBI deduction calculator</a></p>
+  </section>
+</main>
+<footer>EMFLS · U.S. tax calculators</footer>
+
+<script id="scorp-model">
+'use strict';
+
+const ScorpModel = (() => {
+  const rates = [0.10, 0.12, 0.22, 0.24, 0.32, 0.35, 0.37];
+  const years = {
+    '2026': {
+      socialBase: 184500, minimumQbi: 1000, minimumDeduction: 400,
+      filing: {
+        single: { threshold: 201750, standard: 16100, brackets: [12400, 50400, 105700, 201775, 256225, 640600], gainsLimits: [49450, 545500] },
+        joint: { threshold: 403500, standard: 32200, brackets: [24800, 100800, 211400, 403550, 512450, 768700], gainsLimits: [98900, 613700] },
+        separate: { threshold: 201775, standard: 16100, brackets: [12400, 50400, 105700, 201775, 256225, 384350], gainsLimits: [49450, 306850] },
+        head: { threshold: 201750, standard: 24150, brackets: [17700, 67450, 105700, 201750, 256200, 640600], gainsLimits: [66200, 579600] }
+      }
+    },
+    '2027': {
+      socialBase: 192300, minimumQbi: 1030, minimumDeduction: 415,
+      filing: {
+        single: { threshold: 208300, standard: 16600, brackets: [12800, 52025, 109125, 208325, 264550, 661375], gainsLimits: [51050, 563200] },
+        joint: { threshold: 416600, standard: 33200, brackets: [25600, 104050, 218250, 416650, 529100, 793650], gainsLimits: [102100, 633600] },
+        separate: { threshold: 208325, standard: 16600, brackets: [12800, 52025, 109125, 208325, 264550, 396825], gainsLimits: [51050, 316800] },
+        head: { threshold: 208300, standard: 24925, brackets: [18250, 69650, 109100, 208300, 264550, 661350], gainsLimits: [68350, 598400] }
+      }
+    }
+  };
+
+  const socialRate = 0.062;
+  const medicareRate = 0.0145;
+  const futaBase = 7000;
+  const maximumSalary = 1000000;
+  const maximumAmount = 100000000;
+  const moneyLabels = {
+    profit: 'Profit', salary: 'Current salary', low: 'Salary floor', high: 'Salary ceiling',
+    otherIncome: 'Other ordinary income', gains: 'Preferential gains', deduction: 'Fixed deductions',
+    otherMedicare: 'Other Medicare wages', otherSocial: 'Other Social Security wages',
+    otherWages: 'Other qualified W-2 wages', ubia: 'UBIA', sutaBase: 'SUTA wage base', fixedFees: 'Fixed payroll fees'
+  };
+  const rateLabels = { futaRate: 'FUTA rate', sutaRate: 'SUTA rate', feeRate: 'Payroll fee rate' };
+
+  function employerPayroll(model, wage) {
+    const employerSocial = Math.min(wage, model.socialBase) * socialRate;
+    const employerMedicare = wage * medicareRate;
+    const futa = Math.min(wage, futaBase) * model.futaRate;
+    const suta = Math.min(wage, model.sutaBase) * model.sutaRate;
+    const fees = model.fixedFees + wage * model.feeRate;
+    const employerCosts = employerSocial + employerMedicare + futa + suta + fees;
+    return { employerSocial, employerMedicare, futa, suta, fees, employerCosts };
+  }
+
+  function prepare(inputs) {
+    const { year, filing, business, active } = inputs;
+    if (!Object.hasOwn(years, year)) throw new RangeError('Choose a supported tax year.');
+    const statutory = years[year];
+    if (filing !== 'surviving' && !Object.hasOwn(statutory.filing, filing)) throw new RangeError('Choose a filing status.');
+    if (!['sstb', 'nonSstb'].includes(business)) throw new RangeError('Choose a §199A business type.');
+    const taxSchedule = statutory.filing[filing === 'surviving' ? 'joint' : filing];
+    const threshold = filing === 'surviving' ? statutory.filing.single.threshold : taxSchedule.threshold;
+    const money = {};
+    for (const [key, label] of Object.entries(moneyLabels)) {
+      const value = key === 'deduction' && inputs[key] === null ? taxSchedule.standard : inputs[key];
+      const isSalary = ['salary', 'low', 'high'].includes(key);
+      const minimum = isSalary ? 1 : 0;
+      const maximum = isSalary ? maximumSalary : maximumAmount;
+      if (!Number.isSafeInteger(value) || value < minimum || value > maximum) {
+        throw new RangeError(`${label} must be a whole-dollar amount from $${minimum} to $${maximum.toLocaleString('en-US')}.`);
+      }
+      money[key] = value;
+    }
+    const payrollRates = {};
+    for (const [key, label] of Object.entries(rateLabels)) {
+      const maximum = key === 'futaRate' ? 6 : 100;
+      const value = inputs[key];
+      if (!Number.isFinite(value) || value < 0 || value > maximum) {
+        throw new RangeError(`${label} must be from 0% to ${maximum}%.`);
+      }
+      payrollRates[key] = value / 100;
+    }
+    if (money.low > money.high) throw new RangeError('Salary ceiling must be at least the salary floor.');
+    const additionalThreshold = filing === 'joint' ? 250000 : filing === 'separate' ? 125000 : 200000;
+    const model = {
+      ...money, ...payrollRates, ...taxSchedule, threshold, year, active, sstb: business === 'sstb',
+      requestedHigh: money.high, phaseRange: filing === 'joint' ? 150000 : 75000,
+      socialBase: statutory.socialBase, minimumQbi: statutory.minimumQbi, minimumDeduction: statutory.minimumDeduction,
+      employeeSocialRoom: Math.max(0, statutory.socialBase - money.otherSocial),
+      additionalRoom: Math.max(0, additionalThreshold - money.otherMedicare)
+    };
+    const funded = wage => wage + employerPayroll(model, wage).employerCosts <= model.profit;
+    if (!funded(model.salary)) throw new RangeError('Profit must fund the current salary and its employer payroll costs.');
+    if (!funded(model.low)) throw new RangeError('Profit must fund at least the salary floor and its employer payroll costs.');
+    // Gross wages plus nonnegative employer costs are monotone in wages.
+    let first = model.low;
+    let last = model.high;
+    while (first < last) {
+      const middle = Math.ceil((first + last) / 2);
+      if (funded(middle)) first = middle;
+      else last = middle - 1;
+    }
+    model.high = first;
+    return model;
+  }
+
+  function qbiDeduction(model, k1, preQbi, wages, details = true) {
+    const phase = Math.max(0, Math.min(1, (preQbi - model.threshold) / model.phaseRange));
+    const fraction = model.sstb ? 1 - phase : 1;
+    const eligibleQbi = Math.max(0, k1) * fraction;
+    const eligibleWages = wages * fraction;
+    const eligibleUbia = model.ubia * fraction;
+    const tentative = 0.2 * eligibleQbi;
+    const wageLimit = Math.max(0.5 * eligibleWages, 0.25 * eligibleWages + 0.025 * eligibleUbia);
+    const excess = Math.max(0, tentative - wageLimit);
+    const phaseReduction = phase * excess;
+    const businessDeduction = Math.min(tentative, wageLimit) + (1 - phase) * excess;
+    const incomeCap = 0.2 * Math.max(0, preQbi - model.gains);
+    const minimum = model.active && eligibleQbi >= model.minimumQbi ? model.minimumDeduction : 0;
+    const deduction = Math.max(Math.min(businessDeduction, incomeCap), minimum);
+    if (!details) return deduction;
+    return { phase, fraction, eligibleQbi, eligibleWages, eligibleUbia, tentative, wageLimit, phaseReduction, businessDeduction, incomeCap, minimum, deduction };
+  }
+
+  function ordinaryTax(taxable, brackets) {
+    let tax = 0;
+    let floor = 0;
+    for (let i = 0; i < rates.length; i++) {
+      const ceiling = brackets[i] ?? Infinity;
+      tax += (Math.min(taxable, ceiling) - floor) * rates[i];
+      if (taxable <= ceiling) break;
+      floor = ceiling;
+    }
+    return tax;
+  }
+
+  function regularTax(model, taxable) {
+    if (model.gains === 0) return ordinaryTax(taxable, model.brackets);
+    const ordinary = Math.max(0, taxable - model.gains);
+    const [zeroLimit, fifteenLimit] = model.gainsLimits;
+    const fifteen = Math.max(0, Math.min(taxable, fifteenLimit) - Math.max(ordinary, zeroLimit));
+    const twenty = Math.max(0, taxable - Math.max(ordinary, fifteenLimit));
+    const preferential = ordinaryTax(ordinary, model.brackets) + fifteen * 0.15 + twenty * 0.20;
+    return Math.min(preferential, ordinaryTax(taxable, model.brackets));
+  }
+
+  function evaluate(model, wage, details = true) {
+    const employer = employerPayroll(model, wage);
+    const { employerSocial, employerMedicare, futa, suta, fees, employerCosts } = employer;
+    const employeeSocial = employerSocial;
+    const employeeMedicare = employerMedicare;
+    const netEmployeeSocial = Math.min(wage, model.employeeSocialRoom) * socialRate;
+    const socialCredit = employeeSocial - netEmployeeSocial;
+    const additionalMedicare = Math.max(0, wage - model.additionalRoom) * 0.009;
+    const k1 = model.profit - (wage + employerCosts);
+    const preQbi = Math.max(0, wage + k1 + model.otherIncome + model.gains - model.deduction);
+    const qualifiedWages = wage + model.otherWages;
+    const qbi = qbiDeduction(model, k1, preQbi, qualifiedWages, details);
+    const taxable = Math.max(0, preQbi - (details ? qbi.deduction : qbi));
+    const incomeTax = regularTax(model, taxable);
+    const netPayrollTax = employerSocial + netEmployeeSocial + employerMedicare + employeeMedicare + additionalMedicare + futa + suta;
+    const combinedTax = incomeTax + netPayrollTax;
+    if (!details) return combinedTax;
+    return {
+      wage, ...employer, employeeSocial, employeeMedicare, socialCredit, additionalMedicare,
+      k1, preQbi, qualifiedWages, qbi, taxable, incomeTax, netPayrollTax, combinedTax, totalCost: combinedTax + fees
+    };
+  }
+
+  function scan(model, start, end, best = { tax: Infinity, cost: Infinity, taxWage: null, costWage: null }) {
+    for (let wage = start; wage <= end; wage++) {
+      const tax = evaluate(model, wage, false);
+      const cost = tax + (model.fixedFees + wage * model.feeRate);
+      if (tax < best.tax) {
+        best.tax = tax;
+        best.taxWage = wage;
+      }
+      if (cost < best.cost) {
+        best.cost = cost;
+        best.costWage = wage;
+      }
+    }
+    return best;
+  }
+
+  return { prepare, evaluate, scan, qbiDeduction, regularTax };
+})();
+</script>
+<script id="scorp-ui">
+'use strict';
+
+const form = document.getElementById('salary-form');
+const results = document.getElementById('results');
+const error = document.getElementById('input-error');
+const rows = document.getElementById('breakdown');
+const presets = [...document.querySelectorAll('[data-preset]')];
+const currencyFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const currency = {
+  format(value) {
+    // Remove binary floating-point noise before rounding half cents for display.
+    return currencyFormat.format(Number(value.toPrecision(15)));
+  }
+};
+const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 2 });
+const common = {
+  year: '2026', filing: 'single', business: 'nonSstb', active: true,
+  otherIncome: 0, gains: 0, deduction: '', otherMedicare: 0, otherSocial: 0,
+  otherWages: 0, ubia: 0, futaRate: 0.6, sutaRate: 2.7, sutaBase: 10000, fixedFees: 600, feeRate: 0
+};
+const examples = {
+  local: { profit: 160000, salary: 85000, low: 75000, high: 110000 },
+  manufacturer: { profit: 450000, salary: 85000, low: 70000, high: 150000 },
+  consulting: { profit: 260000, salary: 130000, low: 105000, high: 165000, business: 'sstb' }
+};
+
+const breakdownItems = [
+  ['Officer W-2 salary', r => r.wage],
+  ['Employer Social Security', r => r.employerSocial],
+  ['Employer Medicare', r => r.employerMedicare],
+  ['FUTA', r => r.futa],
+  ['SUTA', r => r.suta],
+  ['Payroll fees', r => r.fees],
+  ['Total employer costs besides wages', r => r.employerCosts],
+  ['K-1 income before §199A', r => r.k1],
+  ['Taxable income before §199A', r => r.preQbi],
+  ['Wage-limit phase-in', r => r.qbi.phase, percent],
+  ['Eligible share of QBI, wages, and UBIA', r => r.qbi.fraction, percent],
+  ['Eligible QBI', r => r.qbi.eligibleQbi],
+  ['Eligible §199A wages', r => r.qbi.eligibleWages],
+  ['Eligible §199A property basis (UBIA)', r => r.qbi.eligibleUbia],
+  ['20% of eligible QBI', r => r.qbi.tentative],
+  ['W-2 and UBIA limit at full phase-in', r => r.qbi.wageLimit],
+  ['Phased wage-limit reduction', r => r.qbi.phaseReduction],
+  ['20% × (taxable income before §199A − preferential gains)', r => r.qbi.incomeCap],
+  ['Active-business minimum when eligible', r => r.qbi.minimum],
+  ['Final §199A deduction', r => r.qbi.deduction],
+  ['Taxable income after §199A', r => r.taxable],
+  ['Federal income tax before credits', r => r.incomeTax],
+  ['Employee Social Security before excess credit', r => r.employeeSocial],
+  ['Employee excess Social Security credit', r => r.socialCredit],
+  ['Employee Medicare', r => r.employeeMedicare],
+  ['Incremental Additional Medicare tax', r => r.additionalMedicare],
+  ['Employer + net employee payroll tax', r => r.netPayrollTax],
+  ['Federal + payroll tax', r => r.combinedTax],
+  ['Total tax + payroll fees', r => r.totalCost]
+];
+const cells = breakdownItems.map(([label]) => {
+  const row = document.createElement('tr');
+  const heading = document.createElement('th');
+  const current = document.createElement('td');
+  const best = document.createElement('td');
+  heading.scope = 'row';
+  heading.textContent = label;
+  row.append(heading, current, best);
+  rows.append(row);
+  return { current, best };
+});
+
+function show(id, text) {
+  document.getElementById(id).textContent = text;
+}
+
+function formatBreakdown(current, best) {
+  for (const [index, [, get, formatter = currency]] of breakdownItems.entries()) {
+    cells[index].current.textContent = formatter.format(get(current));
+    cells[index].best.textContent = best ? formatter.format(get(best)) : '—';
+  }
+}
+
+function readInputs() {
+  const inputs = {};
+  for (const field of form.elements) {
+    if (!field.name) continue;
+    if (field.type === 'number') {
+      inputs[field.name] = field.name === 'deduction' && field.value === '' && !field.validity.badInput
+        ? null : field.valueAsNumber;
+    } else {
+      inputs[field.name] = field.type === 'checkbox' ? field.checked : field.value;
+    }
+  }
+  return inputs;
+}
+
+function difference(best, current) {
+  const change = best - current;
+  const formatted = currency.format(Math.abs(change));
+  if (formatted === currency.format(0)) return 'same as current';
+  return `${formatted} ${change < 0 ? 'less' : 'more'} than current`;
+}
+
+let pending;
+function update() {
+  clearTimeout(pending);
+  let model;
+  try {
+    model = ScorpModel.prepare(readInputs());
+  } catch (failure) {
+    error.textContent = failure.message;
+    error.hidden = false;
+    results.hidden = true;
+    return;
+  }
+  error.hidden = true;
+  const current = ScorpModel.evaluate(model, model.salary);
+  show('current-tax', currency.format(current.combinedTax));
+  show('current-wages', `At ${dollars.format(current.wage)} of officer wages`);
+  show('current-qbi', currency.format(current.qbi.deduction));
+  show('current-k1', `${currency.format(current.k1)} of K-1 income`);
+  show('best-tax-wage', '—');
+  show('best-cost-wage', '—');
+  show('best-tax-detail', '');
+  show('best-cost-detail', '');
+  show('search-status', 'Checking salaries in the fundable range…');
+  formatBreakdown(current, null);
+  results.hidden = false;
+
+  let next = model.low;
+  let best;
+  // Yield between chunks so typing stays responsive during a wide search.
+  function searchChunk() {
+    const end = Math.min(next + 19999, model.high);
+    best = ScorpModel.scan(model, next, end, best);
+    next = end + 1;
+    if (next <= model.high) {
+      pending = setTimeout(searchChunk, 0);
+      return;
+    }
+    show('best-tax-wage', dollars.format(best.taxWage));
+    show('best-tax-detail', `${currency.format(best.tax)} tax · ${difference(best.tax, current.combinedTax)}`);
+    show('best-cost-wage', dollars.format(best.costWage));
+    show('best-cost-detail', `${currency.format(best.cost)} total · ${difference(best.cost, current.totalCost)}`);
+    const range = `${dollars.format(model.low)} to ${dollars.format(model.high)}`;
+    const reason = model.high < model.requestedHigh ? ' Profit limits the highest fundable salary.' : '';
+    show('search-status', `Checked every whole-dollar salary from ${range}.${reason}`);
+    formatBreakdown(current, ScorpModel.evaluate(model, best.taxWage));
+  }
+  pending = setTimeout(searchChunk, 0);
+}
+
+function selectPreset(name) {
+  for (const button of presets) button.setAttribute('aria-pressed', String(button.dataset.preset === name));
+}
+for (const button of presets) {
+  button.addEventListener('click', () => {
+    const name = button.dataset.preset;
+    for (const [key, value] of Object.entries({ ...common, ...examples[name] })) {
+      const field = form.elements.namedItem(key);
+      if (field.type === 'checkbox') field.checked = value;
+      else field.value = value;
+    }
+    selectPreset(name);
+    update();
+  });
+}
+form.addEventListener('input', () => {
+  selectPreset(null);
+  update();
+});
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  update();
+});
+update();
+</script>
+</body>
+</html>
