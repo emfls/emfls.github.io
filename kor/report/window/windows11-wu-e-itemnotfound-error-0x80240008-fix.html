@@ -165,7 +165,40 @@
                 background-color: #106ebe;
             }
         </style>
-    </head>
+    <style id="w14-mobile-guard">*{box-sizing:border-box}body{max-width:100%;overflow-x:hidden}.container,h1,h2,h3,p,li,code,.info,.warning,.success,.step,.checklist-content{overflow-wrap:anywhere;word-break:break-word;max-width:100%}.code-block,pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}table{display:block!important;overflow-x:auto!important;max-width:100%!important}@media(max-width:650px){body{padding:12px!important}.container{padding:16px!important}h1{font-size:1.45rem!important}h2{font-size:1.2rem!important}.checklist-item{padding:16px!important}.checklist-number{top:14px!important;left:14px!important}.checklist-content{margin-left:0!important;padding-top:46px!important}th,td{padding:8px 6px!important;font-size:.86rem!important}}.adsbygoogle,div[id^="aswift_"],iframe[id^="aswift_"]{max-width:100%!important;overflow:hidden!important;}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "0x80240008 (WU_E_ITEMNOTFOUND) 오류에서 시스템 시간 동기화가 왜 중요한가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "시스템 날짜·시간이 맞지 않으면 Windows Update 서버와의 인증·동기화가 실패해 카탈로그 항목을 찾지 못합니다. 설정 → 날짜 및 시간에서 지금 동기화를 누르거나 명령 프롬프트에서 w32tm /unregister, /register, /config /manualpeerlist:\"time.windows.com,0x1\" /syncfromflags:manual /reliable:yes, w32tm /resync /force를 실행합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "업데이트 캐시 완전 재설정과 서버 재연결은 어떤 순서로 진행하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "wuauserv·cryptSvc·bits·msiserver·dosvc·appidsvc를 중지한 뒤 SoftwareDistribution, catroot2, WindowsUpdate.log, DeliveryOptimization\\Cache를 삭제하고 폴더를 재생성합니다. 이후 wuapi.dll·wuaueng.dll 등을 regsvr32로 재등록하고 wuauclt /resetauthorization, /detectnow, /updatenow 및 usoclient startscan을 실행합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "캐시를 초기화해도 특정 업데이트가 계속 0x80240008로 실패하면 어떻게 설치하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "실패하는 업데이트의 KB 번호를 Microsoft Update 카탈로그에서 검색해 시스템 아키텍처에 맞는 파일을 수동 설치하거나 Windows 11 Update Assistant를 실행합니다. PowerShell에서는 Install-Module PSWindowsUpdate 후 Get-WindowsUpdate, Install-WindowsUpdate -AcceptAll -AutoReboot로 설치할 수 있습니다."
+      }
+    }
+  ]
+}
+</script>
+</head>
     <body>
         <div class="container">
             <h1>Windows 11 0x80240008 WU_E_ITEMNOTFOUND 해결 가이드</h1>
@@ -173,7 +206,7 @@
             <div class="warning">
                 <strong>⚠️ 주의사항:</strong> 이 오류는 Windows Update 시스템에서 요청된 업데이트 항목을 찾을 수 없을 때
                 발생하는 오류입니다. 업데이트 카탈로그 불일치나 파일 참조 실패가 주요 원인입니다.
-            </div>
+            </div><aside aria-label="광고" style="margin:18px auto 18px;max-width:100%;text-align:center;"><div style="font-size:11px;color:#64748b;margin-bottom:4px;letter-spacing:.04em;">광고</div><ins class="adsbygoogle" style="display:block;max-width:100%;" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins><script>if(!["127.0.0.1","localhost",""].includes(location.hostname)){(adsbygoogle=window.adsbygoogle||[]).push({});}</script></aside>
 
             <h2>🔍 오류 개요</h2>
             <div class="info">
@@ -750,7 +783,7 @@
                 </table>
             </div>
 
-            <footer
+            <section id="faq" style="margin-top:24px;"><h2>❓ 자주 묻는 질문 (FAQ)</h2><details open style="margin:10px 0;padding:12px 14px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;"><summary style="font-weight:600;cursor:pointer;color:#0f172a;">0x80240008 (WU_E_ITEMNOTFOUND) 오류에서 시스템 시간 동기화가 왜 중요한가요?</summary><p style="margin:8px 0 0;color:#334155;line-height:1.6;">시스템 날짜·시간이 맞지 않으면 Windows Update 서버와의 인증·동기화가 실패해 카탈로그 항목을 찾지 못합니다. 설정 → 날짜 및 시간에서 지금 동기화를 누르거나 명령 프롬프트에서 w32tm /unregister, /register, /config /manualpeerlist:"time.windows.com,0x1" /syncfromflags:manual /reliable:yes, w32tm /resync /force를 실행합니다.</p></details><details style="margin:10px 0;padding:12px 14px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;"><summary style="font-weight:600;cursor:pointer;color:#0f172a;">업데이트 캐시 완전 재설정과 서버 재연결은 어떤 순서로 진행하나요?</summary><p style="margin:8px 0 0;color:#334155;line-height:1.6;">wuauserv·cryptSvc·bits·msiserver·dosvc·appidsvc를 중지한 뒤 SoftwareDistribution, catroot2, WindowsUpdate.log, DeliveryOptimization\Cache를 삭제하고 폴더를 재생성합니다. 이후 wuapi.dll·wuaueng.dll 등을 regsvr32로 재등록하고 wuauclt /resetauthorization, /detectnow, /updatenow 및 usoclient startscan을 실행합니다.</p></details><details style="margin:10px 0;padding:12px 14px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;"><summary style="font-weight:600;cursor:pointer;color:#0f172a;">캐시를 초기화해도 특정 업데이트가 계속 0x80240008로 실패하면 어떻게 설치하나요?</summary><p style="margin:8px 0 0;color:#334155;line-height:1.6;">실패하는 업데이트의 KB 번호를 Microsoft Update 카탈로그에서 검색해 시스템 아키텍처에 맞는 파일을 수동 설치하거나 Windows 11 Update Assistant를 실행합니다. PowerShell에서는 Install-Module PSWindowsUpdate 후 Get-WindowsUpdate, Install-WindowsUpdate -AcceptAll -AutoReboot로 설치할 수 있습니다.</p></details></section><aside aria-label="광고" style="margin:18px auto 18px;max-width:100%;text-align:center;"><div style="font-size:11px;color:#64748b;margin-bottom:4px;letter-spacing:.04em;">광고</div><ins class="adsbygoogle" style="display:block;max-width:100%;" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205" data-ad-format="auto" data-full-width-responsive="true"></ins><script>if(!["127.0.0.1","localhost",""].includes(location.hostname)){(adsbygoogle=window.adsbygoogle||[]).push({});}</script></aside><footer
                 style="
                     text-align: center;
                     margin-top: 50px;

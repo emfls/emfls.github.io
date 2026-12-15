@@ -180,7 +180,40 @@
             .container, h1, h2, h3, p, li, strong, a, code, pre, .code-block { overflow-wrap: anywhere; word-break: break-word; max-width: 100%; }
             .code-block, pre { white-space: pre-wrap; }
         </style>
-    </head>
+    <style id="w14-mobile-guard">*{box-sizing:border-box}body{max-width:100%;overflow-x:hidden}.container,h1,h2,h3,p,li,code,.info,.warning,.success,.step,.checklist-content{overflow-wrap:anywhere;word-break:break-word;max-width:100%}.code-block,pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}table{display:block!important;overflow-x:auto!important;max-width:100%!important}@media(max-width:650px){body{padding:12px!important}.container{padding:16px!important}h1{font-size:1.45rem!important}h2{font-size:1.2rem!important}.checklist-item{padding:16px!important}.checklist-number{top:14px!important;left:14px!important}.checklist-content{margin-left:0!important;padding-top:46px!important}th,td{padding:8px 6px!important;font-size:.86rem!important}}.adsbygoogle,div[id^="aswift_"],iframe[id^="aswift_"]{max-width:100%!important;overflow:hidden!important;}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "0x8024002C (WU_E_BIN_SOURCE_ABSENT) 오류에서 DISM으로 바이너리 소스를 어떻게 복구하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "관리자 권한 명령 프롬프트에서 DISM /Online /Cleanup-Image /CheckHealth와 ScanHealth로 상태를 확인한 뒤 DISM /Online /Cleanup-Image /RestoreHealth를 실행합니다. 온라인 복구가 되지 않으면 Windows 설치 미디어나 WinSxS를 지정해 /Source:D:\\sources\\install.wim:1 /LimitAccess 또는 /Source:C:\\Windows\\WinSxS /LimitAccess 옵션으로 복구합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "SFC 검사 결과 확인과 Windows Update 캐시 재설정은 어떻게 하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "sfc /scannow 및 wuaueng.dll·wuapi.dll·wups.dll 개별 sfc /scanfile을 실행하고 findstr /c:\"[SR]\" %windir%\\Logs\\CBS\\CBS.log로 상세 로그를 확인합니다. 이후 wuauserv, cryptSvc, bits, msiserver 등 관련 서비스를 중지한 뒤 SoftwareDistribution과 catroot2를 삭제하고 서비스를 재시작해 wuauclt /resetauthorization /detectnow를 실행합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "디스크 공간과 네트워크 점검이 0x8024002C 해결에 왜 필요한가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "디스크 공간 부족(최소 20GB 이상 확보 권장)이나 네트워크 끊김이 다운로드 파일 손실·누락을 유발합니다. fsutil volume diskfree C:와 cleanmgr /sagerun:1로 공간을 확보하고, ping/nslookup windowsupdate.microsoft.com 확인 후 ipconfig /flushdns, netsh winsock reset, netsh int ip reset, netsh winhttp reset proxy로 네트워크를 재설정합니다."
+      }
+    }
+  ]
+}
+</script>
+</head>
     <body>
         <div class="container">
             <h1>Windows 0x8024002C WU_E_BIN_SOURCE_ABSENT 오류 해결 가이드</h1>
@@ -189,7 +222,7 @@
                 <strong>⚠️ 주의사항:</strong> 이 오류는 Windows Update 과정에서 바이너리 소스가 누락되었을 때 발생하는
                 문제입니다. 업데이트 파일 손상, 소스 경로 문제, 또는 시스템 구성 요소 누락이 원인일 수 있으므로 신중하게
                 해결 방법을 적용하시기 바랍니다.
-            </div>
+            </div><aside aria-label="광고" style="margin:18px auto 18px;max-width:100%;text-align:center;"><div style="font-size:11px;color:#64748b;margin-bottom:4px;letter-spacing:.04em;">광고</div><ins class="adsbygoogle" style="display:block;max-width:100%;" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins><script>if(!["127.0.0.1","localhost",""].includes(location.hostname)){(adsbygoogle=window.adsbygoogle||[]).push({});}</script></aside>
 
             <h2>🔍 오류 개요</h2>
             <div class="info">
@@ -876,7 +909,7 @@
                 </ul>
             </div>
 
-            <footer
+            <section id="faq" style="margin-top:24px;"><h2>❓ 자주 묻는 질문 (FAQ)</h2><details open style="margin:10px 0;padding:12px 14px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;"><summary style="font-weight:600;cursor:pointer;color:#0f172a;">0x8024002C (WU_E_BIN_SOURCE_ABSENT) 오류에서 DISM으로 바이너리 소스를 어떻게 복구하나요?</summary><p style="margin:8px 0 0;color:#334155;line-height:1.6;">관리자 권한 명령 프롬프트에서 DISM /Online /Cleanup-Image /CheckHealth와 ScanHealth로 상태를 확인한 뒤 DISM /Online /Cleanup-Image /RestoreHealth를 실행합니다. 온라인 복구가 되지 않으면 Windows 설치 미디어나 WinSxS를 지정해 /Source:D:\sources\install.wim:1 /LimitAccess 또는 /Source:C:\Windows\WinSxS /LimitAccess 옵션으로 복구합니다.</p></details><details style="margin:10px 0;padding:12px 14px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;"><summary style="font-weight:600;cursor:pointer;color:#0f172a;">SFC 검사 결과 확인과 Windows Update 캐시 재설정은 어떻게 하나요?</summary><p style="margin:8px 0 0;color:#334155;line-height:1.6;">sfc /scannow 및 wuaueng.dll·wuapi.dll·wups.dll 개별 sfc /scanfile을 실행하고 findstr /c:"[SR]" %windir%\Logs\CBS\CBS.log로 상세 로그를 확인합니다. 이후 wuauserv, cryptSvc, bits, msiserver 등 관련 서비스를 중지한 뒤 SoftwareDistribution과 catroot2를 삭제하고 서비스를 재시작해 wuauclt /resetauthorization /detectnow를 실행합니다.</p></details><details style="margin:10px 0;padding:12px 14px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;"><summary style="font-weight:600;cursor:pointer;color:#0f172a;">디스크 공간과 네트워크 점검이 0x8024002C 해결에 왜 필요한가요?</summary><p style="margin:8px 0 0;color:#334155;line-height:1.6;">디스크 공간 부족(최소 20GB 이상 확보 권장)이나 네트워크 끊김이 다운로드 파일 손실·누락을 유발합니다. fsutil volume diskfree C:와 cleanmgr /sagerun:1로 공간을 확보하고, ping/nslookup windowsupdate.microsoft.com 확인 후 ipconfig /flushdns, netsh winsock reset, netsh int ip reset, netsh winhttp reset proxy로 네트워크를 재설정합니다.</p></details></section><aside aria-label="광고" style="margin:18px auto 18px;max-width:100%;text-align:center;"><div style="font-size:11px;color:#64748b;margin-bottom:4px;letter-spacing:.04em;">광고</div><ins class="adsbygoogle" style="display:block;max-width:100%;" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205" data-ad-format="auto" data-full-width-responsive="true"></ins><script>if(!["127.0.0.1","localhost",""].includes(location.hostname)){(adsbygoogle=window.adsbygoogle||[]).push({});}</script></aside><footer
                 style="
                     text-align: center;
                     margin-top: 50px;
