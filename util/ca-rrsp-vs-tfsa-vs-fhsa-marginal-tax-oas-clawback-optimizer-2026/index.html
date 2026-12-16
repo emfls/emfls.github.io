@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canada RRSP vs TFSA vs FHSA Contribution Optimizer: Current vs Retirement Marginal Rate &amp; OAS Recovery Tax</title>
+<meta name="description" content="Compare after-tax RRSP, TFSA and FHSA balances on the same pre-tax budget using Canadian contribution room, marginal rates and the OAS recovery tax.">
+<link rel="canonical" href="https://emfls.github.io/util/ca-rrsp-vs-tfsa-vs-fhsa-marginal-tax-oas-clawback-optimizer-2026/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Canada RRSP vs TFSA vs FHSA Contribution Optimizer">
+<meta property="og:description" content="Compare the same pre-tax budget across Canadian registered accounts and see how OAS recovery affects an RRSP withdrawal.">
+<meta property="og:url" content="https://emfls.github.io/util/ca-rrsp-vs-tfsa-vs-fhsa-marginal-tax-oas-clawback-optimizer-2026/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Canada RRSP vs TFSA vs FHSA Contribution Optimizer">
+<meta name="twitter:description" content="Model Canadian contribution room, current and retirement tax rates, and incremental OAS recovery.">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { window.dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-QP5Q67GE5B');
+</script>
+<script>
+const adHostname = location.hostname.replace(/\.$/, '').toLowerCase();
+const adsEnabled = Boolean(adHostname) && adHostname !== 'localhost' &&
+  !adHostname.endsWith('.localhost') && !/^127(?:\.\d{1,3}){3}$/.test(adHostname) &&
+  adHostname !== '[::1]' && !/^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(adHostname);
+if (adsEnabled) {
+  const adScript = document.createElement('script');
+  adScript.async = true;
+  adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+  adScript.crossOrigin = 'anonymous';
+  document.head.append(adScript);
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Canada RRSP vs TFSA vs FHSA Contribution Optimizer: Current vs Retirement Marginal Rate & OAS Recovery Tax",
+  "url": "https://emfls.github.io/util/ca-rrsp-vs-tfsa-vs-fhsa-marginal-tax-oas-clawback-optimizer-2026/",
+  "description": "Compare the after-tax value of the same pre-tax budget in a Canadian RRSP, TFSA and FHSA.",
+  "inLanguage": "en-CA",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "EMFLS", "item": "https://emfls.github.io/"},
+    {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://emfls.github.io/util/"},
+    {"@type": "ListItem", "position": 3, "name": "Canada RRSP vs TFSA vs FHSA Contribution Optimizer", "item": "https://emfls.github.io/util/ca-rrsp-vs-tfsa-vs-fhsa-marginal-tax-oas-clawback-optimizer-2026/"}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How much can I contribute to an FHSA?",
+      "acceptedAnswer": {"@type": "Answer", "text": "The standard FHSA room is $8,000 in the year you open your first account, with a $40,000 lifetime limit. Up to $8,000 of unused participation room may carry forward. Eligible cash contributions can be deductible, and qualifying home withdrawals are tax-free. A direct RRSP-to-FHSA transfer uses FHSA room and gives no new deduction."}
+    },
+    {
+      "@type": "Question",
+      "name": "What are the 2026 and 2027 TFSA limits?",
+      "acceptedAnswer": {"@type": "Answer", "text": "The annual TFSA dollar limit is $7,000 for 2026 and $7,500 for 2027. Unused personal room can carry forward, and withdrawals generally return as room on January 1 of the next year. Contributions use after-tax money. TFSA earnings and withdrawals are generally tax-free and do not affect OAS or GIS."}
+    },
+    {
+      "@type": "Question",
+      "name": "When does an RRSP withdrawal trigger OAS recovery?",
+      "acceptedAnswer": {"@type": "Answer", "text": "OAS recovery is 15% of income above $95,323 for 2026 or $97,801 for 2027, capped at the applicable OAS pension. An ordinary RRSP withdrawal adds to income. Its incremental recovery is the repayment with the withdrawal minus the repayment without it."}
+    },
+    {
+      "@type": "Question",
+      "name": "When do RRSP and TFSA results tie?",
+      "acceptedAnswer": {"@type": "Answer", "text": "They tie when the same pre-tax budget fits both accounts, growth is identical, both marginal income-tax rates are equal, and the RRSP withdrawal causes no additional OAS recovery or other benefit loss. For example, a $1,000 pre-tax budget at 30% now and at withdrawal yields $700 in either account with no growth."}
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: #081426; color: #172033; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .tool-shell { width: min(920px, calc(100% - 28px)); min-width: 0; margin: 28px auto; }
+  .tool-shell, footer { word-break: keep-all; overflow-wrap: anywhere; }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .logo span { color: #60a5fa; }
+  .hero, .panel { min-width: 0; margin-bottom: 18px; padding: clamp(16px, 4vw, 36px); border-radius: 18px; background: #fff; }
+  .hero { background: linear-gradient(135deg, #173f8a, #225cce); color: #fff; }
+  h1 { font-size: clamp(1.65rem, 5vw, 2.7rem); line-height: 1.16; }
+  h2 { font-size: clamp(1.25rem, 3vw, 1.55rem); line-height: 1.3; }
+  h3 { font-size: 1rem; }
+  h1, h2, h3, p { margin: 0 0 10px; }
+  .hero p, .panel > :last-child { margin-bottom: 0; }
+  .note { color: #526075; font-size: .925rem; }
+  .grid, .cards, .actions { display: grid; gap: 12px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cards, .actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid > *, .cards > *, .actions > *, fieldset, details { min-width: 0; }
+  fieldset { margin: 16px 0 0; padding: 12px; border: 1px solid #d9e0ea; border-radius: 10px; }
+  legend { max-width: 100%; padding-inline: 4px; color: #173f8a; font-weight: 800; }
+  label { display: block; margin-bottom: 4px; font-weight: 700; }
+  input, select, button { width: 100%; min-width: 0; max-width: 100%; padding: 9px 10px; border-radius: 8px; font: inherit; }
+  input, select { border: 1px solid #aab8cc; background: #fff; color: #172033; }
+  button { border: 1px solid #bfd1ee; color: #17458b; background: #edf4ff; font-weight: 750; cursor: pointer; }
+  button[aria-pressed="true"] { border-color: #245bb0; color: #fff; background: #17458b; }
+  :focus-visible { outline: 3px solid #b45309; outline-offset: 2px; }
+  [aria-invalid="true"] { border-color: #b91c1c; }
+  .status { margin-top: 16px; padding: 10px 12px; border-radius: 8px; background: #eaf3ff; color: #173f8a; font-weight: 700; }
+  .status.error { background: #fff0f0; color: #9b1c1c; }
+  .card { padding: 12px; border: 1px solid #d9e0ea; border-radius: 10px; background: #f8fafc; }
+  .card.leader { border-color: #2563eb; background: #edf4ff; }
+  .card h3, .card p { margin-bottom: 4px; }
+  .amount { display: block; font-size: clamp(1.22rem, 3vw, 1.55rem); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .model-context { margin: 12px 0; }
+  .table-scroll { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
+  table { width: 100%; min-width: 560px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; padding-bottom: 6px; font-weight: 700; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid #d9e0ea; text-align: right; }
+  th:first-child { text-align: left; }
+  thead, tfoot { background: #edf4ff; }
+  p + .grid, .grid + .note { margin-top: 8px; }
+  ol, ul { margin: 0 0 12px; padding-inline-start: 1.4rem; }
+  li + li { margin-top: 6px; }
+  .faq details { padding: 10px 0; border-top: 1px solid #d9e0ea; }
+  .faq details:last-child { padding-bottom: 0; }
+  .faq p { margin: 6px 0 0; }
+  summary { font-weight: 750; cursor: pointer; }
+  .panel a { color: #174ea6; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 24px auto; overflow: hidden; text-align: center; }
+  .ad-label { height: 28px; font: 12px/20px system-ui, sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins { display: block; width: 100%; max-width: 100%; min-height: 250px; }
+  footer { padding: 0 14px 26px; color: #cbd5e1; text-align: center; }
+  @media (max-width: 650px) {
+    .tool-shell { margin-top: 14px; }
+    .grid, .cards, .actions { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="https://emfls.github.io/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="https://emfls.github.io/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>Canada RRSP vs TFSA vs FHSA Contribution Optimizer: Current vs Retirement Marginal Rate &amp; OAS Recovery Tax</h1>
+    <p>See how much of the same pre-tax budget you can keep after growth, income tax and Old Age Security (OAS) recovery. Enter your available room to see which accounts can take the full budget.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="calculator-title">
+    <h2 id="calculator-title">Compare a single contribution</h2>
+    <noscript><p>Enable JavaScript to calculate your results. The worked examples and rules below are available without it.</p></noscript>
+    <form id="optimizer" autocomplete="off" novalidate hidden>
+      <div class="actions" role="group" aria-label="Load a preset">
+        <button type="button" data-preset="home" aria-pressed="true">First-home saver</button>
+        <button type="button" data-preset="retirement" aria-pressed="false">Lower retirement tax rate</button>
+        <button type="button" data-preset="oas" aria-pressed="false">Crossing the OAS threshold</button>
+      </div>
+      <fieldset>
+        <legend>Budget and tax rates</legend>
+        <div class="grid">
+          <div>
+            <label for="budget">Pre-tax budget (CAD)</label>
+            <input id="budget" type="number" min="0" max="1000000" step="0.01" value="8000" required>
+          </div>
+          <div>
+            <label for="years">Years invested</label>
+            <input id="years" type="number" min="0" max="60" step="1" value="5" required>
+          </div>
+          <div>
+            <label for="annualReturn">Annual return after fees (%)</label>
+            <input id="annualReturn" type="number" min="-100" max="30" step="0.01" value="5" required>
+          </div>
+          <div>
+            <label for="currentRate">Current marginal income-tax rate (%)</label>
+            <input id="currentRate" type="number" min="0" max="100" step="0.01" value="30" aria-describedby="rate-help" required>
+          </div>
+          <div>
+            <label for="retirementRate">Marginal income-tax rate at withdrawal (%)</label>
+            <input id="retirementRate" type="number" min="0" max="100" step="0.01" value="25" aria-describedby="rate-help" required>
+          </div>
+        </div>
+        <p id="rate-help" class="note">Use combined federal and provincial or territorial income-tax rates. The model adds OAS recovery separately.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Contribution room and FHSA use</legend>
+        <div class="grid">
+          <div>
+            <label for="contributionYear">Contribution year</label>
+            <select id="contributionYear"><option value="2026">2026</option><option value="2027">2027</option></select>
+          </div>
+          <div>
+            <label for="rrspRoom">Available deductible RRSP room (CAD)</label>
+            <input id="rrspRoom" type="number" min="0" max="1000000" step="0.01" value="12000" aria-describedby="room-help" required>
+          </div>
+          <div>
+            <label for="tfsaRoom">Available TFSA room (CAD, optional)</label>
+            <input id="tfsaRoom" type="number" min="0" max="1000000" step="0.01" placeholder="7000" aria-describedby="room-help">
+          </div>
+          <div>
+            <label for="fhsaMode">FHSA exit</label>
+            <select id="fhsaMode" aria-describedby="fhsa-help">
+              <option value="home">Qualifying first-home withdrawal</option>
+              <option value="taxable">Taxable exit</option>
+              <option value="unavailable">FHSA unavailable</option>
+            </select>
+          </div>
+        </div>
+        <p id="room-help" class="note">A blank TFSA field assumes the selected year's standard annual amount. Use your actual remaining TFSA and RRSP room after other contributions.</p>
+        <p id="fhsa-help" class="note">Choose an FHSA exit only if you can make a deductible cash contribution. For a qualifying withdrawal, confirm your FHSA closing deadline. A taxable exit can be an ordinary FHSA withdrawal or a later withdrawal after an eligible direct transfer to an RRSP or RRIF.</p>
+        <fieldset id="fhsa-fields">
+          <legend>FHSA room already used</legend>
+          <div class="grid">
+            <div>
+              <label for="fhsaCarry">Eligible carryforward (CAD)</label>
+              <input id="fhsaCarry" type="number" min="0" max="8000" step="0.01" value="0" required>
+            </div>
+            <div>
+              <label for="fhsaPrior">Contributions and transfers in prior years (CAD)</label>
+              <input id="fhsaPrior" type="number" min="0" max="1000000" step="0.01" value="0" required>
+            </div>
+            <div>
+              <label for="fhsaThisYear">Contributions and transfers so far this year (CAD)</label>
+              <input id="fhsaThisYear" type="number" min="0" max="1000000" step="0.01" value="0" required>
+            </div>
+          </div>
+          <p class="note">Enter $0 carryforward in the year you open your first FHSA. Include past direct RRSP-to-FHSA transfers in room used.</p>
+        </fieldset>
+      </fieldset>
+
+      <fieldset>
+        <legend>Old Age Security recovery</legend>
+        <div class="grid">
+          <div>
+            <label for="oasYear">OAS income-year benchmark</label>
+            <select id="oasYear" aria-describedby="oas-help"><option value="2026">2026 · $95,323</option><option value="2027">2027 · $97,801</option></select>
+          </div>
+          <div>
+            <label for="retirementIncome">Income before this withdrawal (CAD)</label>
+            <input id="retirementIncome" type="number" min="-1000000" max="10000000" step="0.01" value="60000" aria-describedby="oas-help" required>
+          </div>
+          <div>
+            <label for="oasPension">Gross annual OAS before recovery (CAD)</label>
+            <input id="oasPension" type="number" min="0" max="1000000" step="0.01" value="0" aria-describedby="oas-help" required>
+          </div>
+        </div>
+        <p id="oas-help" class="note">Use adjusted net world income for the person withdrawing, including their gross OAS and other taxable withdrawals. Enter $0 pension if they receive no OAS. The benchmark stays fixed over your projection.</p>
+      </fieldset>
+    </form>
+
+    <p id="status" class="status" role="status" aria-atomic="true" hidden></p>
+    <section id="results" aria-label="Comparison results" hidden>
+      <div id="cards" class="cards"></div>
+      <p id="model-context" class="model-context note"></p>
+      <p class="note">The table values only the amount invested in each account. Any pre-tax budget left over is shown separately.</p>
+      <div class="table-scroll" role="region" aria-label="Scrollable calculation table" tabindex="0">
+        <table>
+          <caption>Contribution and withdrawal breakdown (CAD)</caption>
+          <thead><tr><th scope="col">Calculation step</th><th scope="col">FHSA</th><th scope="col">RRSP</th><th scope="col">TFSA</th></tr></thead>
+          <tbody id="breakdown"></tbody>
+          <tfoot id="after-tax"></tfoot>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="formula-title">
+    <h2 id="formula-title">How the calculation works</h2>
+    <ol>
+      <li><strong>Start with the same gross budget.</strong> A deductible RRSP or FHSA contribution invests the pre-tax amount up to available room. The contribution's estimated tax saving equals the deposit times the current marginal rate. That saving is already reflected in funding the gross deposit. TFSA funding equals the gross budget times one minus the current rate, capped at personal TFSA room.</li>
+      <li><strong>Compound the amount deposited.</strong> Gross balance equals the deposit times (1 + annual return)<sup>years</sup>. The calculator uses one contribution, one return assumption and one withdrawal date for all accounts.</li>
+      <li><strong>Calculate extra OAS recovery on taxable withdrawals.</strong> Multiply income above the selected threshold by 15%, capped at gross annual OAS. Calculate the repayment with and without the taxable withdrawal. The difference is the extra recovery attributable to the withdrawal.</li>
+      <li><strong>Apply ordinary income tax.</strong> Multiply the taxable withdrawal less its extra OAS recovery by the withdrawal marginal rate. This accounts for the deduction for the recovery tax. Subtract both ordinary income tax and extra recovery from the gross balance. Use a taxable withdrawal of $0 for a TFSA or qualifying FHSA withdrawal.</li>
+    </ol>
+    <p class="note">OAS tax year and benefit withholding run on different calendars. For example, 2026 income informs withholding from July 2027 through June 2028. <a href="https://www.canada.ca/en/services/benefits/publicpensions/old-age-security/recovery-tax.html">Service Canada OAS thresholds and repayment</a> · <a href="https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-180.2.html">Income Tax Act, section 180.2</a> · <a href="https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-60.html">Income Tax Act, paragraph 60(w)</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="examples-title">
+    <h2 id="examples-title">Worked examples</h2>
+    <ul>
+      <li><strong>First-home saver.</strong> With $8,000 pre-tax, a 30% current rate, a 25% withdrawal rate and five years at 5%, an eligible FHSA returns <strong>$10,210.25</strong>. An RRSP returns $7,657.69 after tax with zero extra OAS recovery. The TFSA starts at $5,600 and returns $7,147.18.</li>
+      <li><strong>Lower retirement tax rate.</strong> With $10,000 pre-tax, a 43% current rate, a 25% withdrawal rate and 20 years at 5%, the RRSP returns <strong>$19,899.73</strong> against $15,123.80 in the TFSA. With $55,000 of baseline income, the $26,532.98 RRSP withdrawal stays below the 2026 OAS threshold.</li>
+      <li><strong>Crossing the OAS threshold.</strong> Take a $10,000 RRSP withdrawal with $94,000 of baseline income, $8,900 of gross OAS and a 32% withdrawal rate. With the 2026 threshold of $95,323, extra recovery is ($104,000 − $95,323) × 15% = <strong>$1,301.55</strong>. Ordinary tax is $2,783.50 after the recovery deduction. The RRSP leaves <strong>$5,914.95</strong> versus $6,500 in a TFSA funded at a 35% current rate, assuming zero growth.</li>
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="limits-title">
+    <h2 id="limits-title">Limits and eligibility to check</h2>
+    <ul>
+      <li><strong>FHSA.</strong> Standard remaining room here is the smaller of $8,000 plus eligible carryforward and $40,000 less prior contributions and transfers, reduced by current-year contributions and transfers. This estimate assumes ordinary deductible cash contributions before your first qualifying withdrawal and omits excess amounts and re-participation adjustments. The deadline is December 31 of the earliest year in which the 15th anniversary of opening occurs, you turn 71, or the year after your first qualifying withdrawal. A direct FHSA-to-RRSP/RRIF transfer generally defers tax without consuming RRSP deduction room. The eventual ordinary withdrawal is taxable. <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account/contributing-your-fhsa.html">CRA FHSA participation room and closing deadline</a> · <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account/withdrawals-transfers-out-your-fhsas.html">CRA withdrawal and transfer rules</a></li>
+      <li><strong>RRSP.</strong> The national dollar limit for new room is $33,810 in 2026 and $35,390 in 2027. Your personal deduction limit also depends on prior-year earned income, pension adjustments and unused deduction room. Ordinary RRSP withdrawals are taxable. Withholding is a prepayment of income tax. <a href="https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html">CRA registered plan dollar limits</a> · <a href="https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4040/rrsps-other-registered-plans-retirement.html">CRA RRSP guide</a></li>
+      <li><strong>TFSA.</strong> The new annual amount is $7,000 for 2026 and $7,500 for 2027. Reconcile actual room against all your accounts and transactions. <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html">CRA indexation table</a> · <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/what.html">CRA TFSA tax and benefit treatment</a></li>
+      <li><strong>OAS and GIS.</strong> Use your own annual OAS amount, especially for partial or deferred pensions and age-75 increases. At the full 2026 pension, published upper recovery thresholds are $155,320 for ages 65–74 and $161,320 for ages 75 and over. The model derives your cap from the pension you enter. A taxable withdrawal can also reduce Guaranteed Income Supplement (GIS). The calculator quantifies OAS recovery only. <a href="https://www.canada.ca/en/employment-social-development/programs/pensions/pension/statistics/2026-quarterly-october-december.html">Service Canada quarterly pension figures</a></li>
+    </ul>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>How much can I contribute to an FHSA?</summary>
+      <p>The standard FHSA room is $8,000 in the year you open your first account, with a $40,000 lifetime limit. Up to $8,000 of unused participation room may carry forward. Eligible cash contributions can be deductible, and qualifying home withdrawals are tax-free. A direct RRSP-to-FHSA transfer uses FHSA room and gives no new deduction.</p>
+    </details>
+    <details>
+      <summary>What are the 2026 and 2027 TFSA limits?</summary>
+      <p>The annual TFSA dollar limit is $7,000 for 2026 and $7,500 for 2027. Unused personal room can carry forward, and withdrawals generally return as room on January 1 of the next year. Contributions use after-tax money. TFSA earnings and withdrawals are generally tax-free and do not affect OAS or GIS.</p>
+    </details>
+    <details>
+      <summary>When does an RRSP withdrawal trigger OAS recovery?</summary>
+      <p>OAS recovery is 15% of income above $95,323 for 2026 or $97,801 for 2027, capped at the applicable OAS pension. An ordinary RRSP withdrawal adds to income. Its incremental recovery is the repayment with the withdrawal minus the repayment without it.</p>
+    </details>
+    <details>
+      <summary>When do RRSP and TFSA results tie?</summary>
+      <p>They tie when the same pre-tax budget fits both accounts, growth is identical, both marginal income-tax rates are equal, and the RRSP withdrawal causes no additional OAS recovery or other benefit loss. For example, a $1,000 pre-tax budget at 30% now and at withdrawal yields $700 in either account with no growth.</p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="scope-title">
+    <h2 id="scope-title">Scope and assumptions</h2>
+    <p>For education only. This calculator does not provide CPA, tax, legal or investment advice. Confirm contribution room and eligibility with CRA and discuss filing or withdrawal decisions with a Canadian CPA or tax professional.</p>
+    <p class="note">The projection assumes Canadian residency, a same-year deduction at the stated rate, and a single ordinary withdrawal at a flat marginal rate. It excludes bracket changes, GIS and credit changes, employer matching, the Home Buyers' Plan, inflation and future changes to the rules. All currency values are nominal CAD. Calculator inputs are processed in your browser. Analytics and ads may receive ordinary usage and device information.</p>
+    <p><a href="https://emfls.github.io/util/compound-interest/">Explore the compound interest calculator</a></p>
+  </section>
+</main>
+<footer>Canadian registered savings · EMFLS</footer>
+
+<script id="optimizer-model">
+'use strict';
+
+const statutoryYears = {
+  2026: { tfsaAnnual: 7000, oasThreshold: 95323 },
+  2027: { tfsaAnnual: 7500, oasThreshold: 97801 }
+};
+
+function compareAccounts(input) {
+  const { budget, years, retirementIncome, oasPension, fhsaMode } = input;
+  const currentRate = input.currentRate / 100;
+  const retirementRate = input.retirementRate / 100;
+  const growth = (1 + input.annualReturn / 100) ** years;
+  const { tfsaAnnual } = statutoryYears[input.contributionYear];
+  const { oasThreshold } = statutoryYears[input.oasYear];
+  const fhsaRoom = Math.max(0, Math.min(8000 + input.fhsaCarry, 40000 - input.fhsaPrior) - input.fhsaThisYear);
+  const recovery = income => Math.min(oasPension, Math.max(0, income - oasThreshold) * 0.15);
+  const oasBefore = recovery(retirementIncome);
+
+  function project(room, deductible, taxable, restriction) {
+    const entryRate = deductible ? 0 : currentRate;
+    const wanted = budget * (1 - entryRate);
+    const contribution = Math.min(wanted, room);
+    const preTaxUnused = wanted - contribution > 1e-8 ? budget - contribution / (1 - entryRate) : 0;
+    const gross = contribution * growth;
+    const taxableWithdrawal = taxable ? gross : 0;
+    const oasAfter = recovery(retirementIncome + taxableWithdrawal);
+    const oasLoss = oasAfter - oasBefore;
+    const incomeTax = (taxableWithdrawal - oasLoss) * retirementRate;
+    let status = restriction || 'full';
+    if (!restriction) {
+      if (budget === 0) status = 'zeroBudget';
+      else if (preTaxUnused > 0) status = contribution > 0 ? 'partial' : 'noRoom';
+    }
+
+    return {
+      room, contribution, preTaxUnused, gross, taxableWithdrawal, oasAfter, oasLoss, incomeTax, status,
+      upfrontTax: (budget - preTaxUnused) * entryRate,
+      taxSaving: deductible ? contribution * currentRate : 0,
+      terminal: Math.max(0, gross - incomeTax - oasLoss)
+    };
+  }
+
+  let fhsaRestriction;
+  if (fhsaMode === 'unavailable') fhsaRestriction = 'unavailable';
+  if (fhsaMode === 'home' && years > 15) fhsaRestriction = 'outsidePeriod';
+  const rows = {
+    FHSA: project(fhsaRestriction ? 0 : fhsaRoom, true, fhsaMode === 'taxable', fhsaRestriction),
+    RRSP: project(input.rrspRoom, true, true),
+    TFSA: project(input.tfsaRoom ?? tfsaAnnual, false, false)
+  };
+  const eligible = Object.keys(rows).filter(account => rows[account].status === 'full');
+  const terminalCents = account => Math.round(rows[account].terminal * 100);
+  const best = Math.max(...eligible.map(terminalCents));
+  const leaders = eligible.filter(account => terminalCents(account) === best);
+
+  return { rows, leaders, growth, tfsaAnnual, oasThreshold, oasBefore };
+}
+</script>
+<script id="optimizer-interface">
+'use strict';
+
+const form = document.getElementById('optimizer');
+const fields = [...form.querySelectorAll('input, select')];
+const presets = [...form.querySelectorAll('[data-preset]')];
+const fhsaFields = document.getElementById('fhsa-fields');
+const status = document.getElementById('status');
+const results = document.getElementById('results');
+const cards = document.getElementById('cards');
+const breakdown = document.getElementById('breakdown');
+const total = document.getElementById('after-tax');
+const context = document.getElementById('model-context');
+const money = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' });
+const wholeMoney = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 });
+const growthFormat = new Intl.NumberFormat('en-CA', { maximumFractionDigits: 4 });
+const scenarios = {
+  home: {
+    budget: 8000, years: 5, annualReturn: 5, currentRate: 30, retirementRate: 25,
+    contributionYear: '2026', oasYear: '2026', retirementIncome: 60000, oasPension: 0,
+    rrspRoom: 12000, tfsaRoom: '', fhsaMode: 'home', fhsaCarry: 0, fhsaPrior: 0, fhsaThisYear: 0
+  },
+  retirement: {
+    budget: 10000, years: 20, annualReturn: 5, currentRate: 43, retirementRate: 25,
+    contributionYear: '2026', oasYear: '2026', retirementIncome: 55000, oasPension: 8700,
+    rrspRoom: 20000, tfsaRoom: '', fhsaMode: 'unavailable', fhsaCarry: 0, fhsaPrior: 0, fhsaThisYear: 0
+  },
+  oas: {
+    budget: 10000, years: 1, annualReturn: 0, currentRate: 35, retirementRate: 32,
+    contributionYear: '2026', oasYear: '2026', retirementIncome: 94000, oasPension: 8900,
+    rrspRoom: 20000, tfsaRoom: '', fhsaMode: 'unavailable', fhsaCarry: 0, fhsaPrior: 0, fhsaThisYear: 0
+  }
+};
+
+function addText(parent, tag, value, className) {
+  const element = document.createElement(tag);
+  element.textContent = value;
+  if (className) element.className = className;
+  parent.append(element);
+  return element;
+}
+
+function tableRow(parent, label, values) {
+  const tr = document.createElement('tr');
+  addText(tr, 'th', label).scope = 'row';
+  for (const value of values) addText(tr, 'td', value);
+  parent.append(tr);
+}
+
+function isRestricted(row) {
+  return row.status === 'unavailable' || row.status === 'outsidePeriod';
+}
+
+function cardNote(row) {
+  switch (row.status) {
+    case 'unavailable': return 'FHSA excluded by your selection.';
+    case 'outsidePeriod': return 'The selected horizon exceeds the 15-year FHSA window.';
+    case 'noRoom': return 'No available contribution room.';
+    case 'zeroBudget': return 'Enter a pre-tax budget to compare accounts.';
+    case 'partial': return `Partial budget · ${money.format(row.preTaxUnused)} left pre-tax`;
+    default: return row.contribution === 0
+      ? 'No cash available after current income tax.'
+      : `${money.format(row.contribution)} invested`;
+  }
+}
+
+function render() {
+  const getField = id => document.getElementById(id);
+  const fhsaUnavailable = getField('fhsaMode').value === 'unavailable';
+  fhsaFields.disabled = fhsaUnavailable;
+  fhsaFields.hidden = fhsaUnavailable;
+  const contributionYear = getField('contributionYear').value;
+  getField('tfsaRoom').placeholder = String(statutoryYears[contributionYear].tfsaAnnual);
+
+  let invalidField;
+  for (const field of fields) {
+    const invalid = field.willValidate && !field.validity.valid;
+    if (invalid) {
+      field.setAttribute('aria-invalid', 'true');
+      invalidField ||= field;
+    } else {
+      field.removeAttribute('aria-invalid');
+    }
+  }
+  status.hidden = false;
+  status.classList.toggle('error', Boolean(invalidField));
+  results.hidden = Boolean(invalidField);
+  if (invalidField) {
+    status.textContent = `${invalidField.labels[0].textContent}. ${invalidField.validationMessage}`;
+    return;
+  }
+
+  const input = {};
+  for (const field of fields) {
+    input[field.id] = field.type === 'number'
+      ? (field.value === '' ? null : field.valueAsNumber)
+      : field.value;
+  }
+  const { rows, leaders, growth, tfsaAnnual, oasThreshold, oasBefore } = compareAccounts(input);
+  const accounts = Object.keys(rows);
+  if (leaders.length) {
+    const label = leaders.length > 1 ? 'Tied at the highest full-budget value' : 'Highest full-budget value';
+    status.textContent = `${label} · ${leaders.join(' and ')} · ${money.format(rows[leaders[0]].terminal)}.`;
+  } else {
+    status.textContent = input.budget
+      ? 'No account can use the full pre-tax budget under these inputs.'
+      : 'Enter a pre-tax budget to compare accounts.';
+  }
+
+  context.textContent = `Growth factor ${growthFormat.format(growth)}× · ${input.contributionYear} TFSA annual amount ${wholeMoney.format(tfsaAnnual)} · ${input.oasYear} OAS threshold ${wholeMoney.format(oasThreshold)} · OAS recovery before withdrawal ${money.format(oasBefore)}.`;
+
+  cards.replaceChildren();
+  for (const account of accounts) {
+    const row = rows[account];
+    const card = document.createElement('article');
+    card.className = leaders.includes(account) ? 'card leader' : 'card';
+    addText(card, 'h3', account);
+    addText(card, 'p', isRestricted(row) ? '—' : money.format(row.terminal), 'amount');
+    addText(card, 'p', cardNote(row), 'note');
+    cards.append(card);
+  }
+
+  const steps = [
+    ['Available contribution room', 'room'],
+    ['Contribution invested', 'contribution'],
+    ['Current income tax paid on allocated budget', 'upfrontTax'],
+    ['Current tax saving already reflected in contribution', 'taxSaving'],
+    ['Unused pre-tax budget', 'preTaxUnused'],
+    ['Gross balance at withdrawal', 'gross'],
+    ['Taxable withdrawal', 'taxableWithdrawal'],
+    ['Total OAS recovery after withdrawal', 'oasAfter'],
+    ['Extra OAS recovery due to withdrawal', 'oasLoss'],
+    ['Ordinary income tax after recovery deduction', 'incomeTax']
+  ];
+  const amounts = key => accounts.map(account => {
+    const row = rows[account];
+    return isRestricted(row) ? '—' : money.format(row[key]);
+  });
+  breakdown.replaceChildren();
+  for (const [label, key] of steps) tableRow(breakdown, label, amounts(key));
+  total.replaceChildren();
+  tableRow(total, 'After-tax value at withdrawal', amounts('terminal'));
+}
+
+for (const preset of presets) {
+  preset.addEventListener('click', () => {
+    const scenario = scenarios[preset.dataset.preset];
+    for (const field of fields) field.value = scenario[field.id];
+    for (const button of presets) button.setAttribute('aria-pressed', String(button === preset));
+    render();
+  });
+}
+form.addEventListener('input', () => {
+  for (const preset of presets) preset.setAttribute('aria-pressed', 'false');
+  render();
+});
+form.addEventListener('submit', event => event.preventDefault());
+form.hidden = false;
+render();
+</script>
+</body>
+</html>

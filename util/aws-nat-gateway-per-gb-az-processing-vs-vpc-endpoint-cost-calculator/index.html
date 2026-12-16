@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Managed NAT Gateway ($0.045/hr + $0.045/GB) vs S3/DynamoDB Gateway &amp; Interface VPC Endpoint Cost Calculator</title>
+<meta name="description" content="Compare monthly AWS NAT and VPC endpoint costs in US East (Ohio). Model billed AZ-hours, cross-AZ transfer, free S3 and DynamoDB routes, and PrivateLink tiers.">
+<link rel="canonical" href="https://emfls.github.io/util/aws-nat-gateway-per-gb-az-processing-vs-vpc-endpoint-cost-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AWS NAT Gateway vs VPC Endpoint Cost Calculator">
+<meta property="og:description" content="Compare monthly AWS NAT and VPC endpoint costs in US East (Ohio). Model billed AZ-hours, cross-AZ transfer, free S3 and DynamoDB routes, and PrivateLink tiers.">
+<meta property="og:url" content="https://emfls.github.io/util/aws-nat-gateway-per-gb-az-processing-vs-vpc-endpoint-cost-calculator/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="AWS NAT Gateway vs VPC Endpoint Cost Calculator">
+<meta name="twitter:description" content="Compare monthly AWS NAT and VPC endpoint costs in US East (Ohio). Model billed AZ-hours, cross-AZ transfer, free S3 and DynamoDB routes, and PrivateLink tiers.">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { window.dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-QP5Q67GE5B');
+</script>
+<script>
+let adsEnabled = false;
+const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+const loopback = !hostname || hostname === 'localhost' || hostname.endsWith('.localhost') ||
+  /^127(?:\.\d{1,3}){3}$/.test(hostname) || hostname === '[::1]' ||
+  /^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+if (!loopback) {
+  adsEnabled = true;
+  for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+    const hint = document.createElement('link');
+    hint.rel = 'preconnect';
+    hint.href = origin;
+    hint.crossOrigin = '';
+    document.head.append(hint);
+  }
+  const adScript = document.createElement('script');
+  adScript.async = true;
+  adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+  adScript.crossOrigin = 'anonymous';
+  document.head.append(adScript);
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "AWS Managed NAT Gateway ($0.045/hr + $0.045/GB) vs S3/DynamoDB Gateway & Interface VPC Endpoint Cost Calculator",
+  "url": "https://emfls.github.io/util/aws-nat-gateway-per-gb-az-processing-vs-vpc-endpoint-cost-calculator/",
+  "description": "Compare monthly AWS NAT and VPC endpoint costs in US East (Ohio). Model billed AZ-hours, cross-AZ transfer, free S3 and DynamoDB routes, and PrivateLink tiers.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "EMFLS",
+      "item": "https://emfls.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tools",
+      "item": "https://emfls.github.io/util/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "AWS NAT Gateway vs VPC Endpoint Cost Calculator",
+      "item": "https://emfls.github.io/util/aws-nat-gateway-per-gb-az-processing-vs-vpc-endpoint-cost-calculator/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How much does an AWS managed NAT gateway cost in Ohio?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The US East (Ohio) rate is $0.045 per provisioned zonal gateway-hour or regional NAT AZ-hour, plus $0.045 per GB processed. One unit provisioned for 730 hours costs $32.85 before processing and transfer. AWS bills partial NAT gateway-hours as full hours."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do S3 and DynamoDB gateway endpoints have hourly or processing fees?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "S3 and DynamoDB gateway endpoints have $0 in endpoint hourly and processing charges. Moving 2,600 GB of eligible same-Region traffic off NAT avoids $117.00 in NAT processing at $0.045/GB. A retained NAT gateway still incurs its hourly charge."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does an interface VPC endpoint cost per AZ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "In Ohio, an interface endpoint costs $0.01 per provisioned endpoint AZ-hour. Four endpoints across two AZs for 730 hours cost $58.40 before processing. Regional processing tiers are $0.01/GB for the first 1 PB, $0.006/GB for the next 4 PB, and $0.004/GB above 5 PB."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How should I enter cross-AZ NAT transfer?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Sum the GB billed on the workload-to-NAT hop in each scenario. At $0.01 per billed GB, 1,200 GB crossing once with both sides billed is 2,400 billed GB and costs $24.00. Enter zero for a same-AZ NAT hop. Same-Region access through an interface VPC endpoint has no inter-AZ transfer fee for that access."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: #081426;
+    color: #172033;
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .tool-shell { width: min(920px, calc(100% - 28px)); min-width: 0; margin: 32px auto; }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .logo span { color: #60a5fa; }
+  .hero, .panel {
+    min-width: 0;
+    margin-bottom: 18px;
+    padding: clamp(20px, 4vw, 38px);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 16px 45px #0003;
+  }
+  .hero { color: #fff; background: linear-gradient(135deg, #173f8a, #2563eb); }
+  h1 { margin: 0 0 10px; font-size: clamp(1.7rem, 5vw, 2.7rem); line-height: 1.15; }
+  h2 { margin: 0 0 10px; font-size: 1.45rem; line-height: 1.3; }
+  h3 { margin: 1.25rem 0 .35rem; font-size: 1.08rem; }
+  p { margin: 0 0 .8rem; }
+  .hero p, .panel > :last-child, details > :last-child { margin-bottom: 0; }
+  a { color: #174ea6; }
+  :focus-visible { outline: 3px solid #c46a09; outline-offset: 2px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+  .actions > * { flex: 1 1 180px; min-width: 0; }
+  input, button { width: 100%; min-width: 0; max-width: 100%; font: inherit; border-radius: 10px; }
+  button {
+    border: 1px solid #c4d5f4;
+    padding: 10px 12px;
+    background: #eaf3ff;
+    color: #173f8a;
+    font-weight: 750;
+    cursor: pointer;
+  }
+  button:hover, button[aria-pressed="true"] { background: #173f8a; color: #fff; }
+  fieldset { min-width: 0; margin: 0 0 16px; padding: 12px; border: 1px solid #d9e0ea; border-radius: 10px; }
+  legend { max-width: 100%; padding-inline: 4px; color: #173f8a; font-weight: 800; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid > *, .summary > * { min-width: 0; }
+  label { display: block; margin-bottom: 5px; font-weight: 700; }
+  input { display: block; border: 1px solid #aebdd2; padding: 8px 10px; color: #172033; background: #fff; }
+  .note { color: #475569; font-size: .94rem; }
+  summary { font-weight: 750; cursor: pointer; }
+  .advanced { margin-bottom: 16px; }
+  .advanced > p { margin-top: 8px; }
+  .advanced input { max-width: 20rem; }
+  .error { margin-top: 16px; padding: 10px 12px; color: #881b1b; background: #fff0f0; border-radius: 10px; }
+  .error:empty { display: none; }
+  .estimate { margin-top: 22px; padding-top: 18px; border-top: 1px solid #d9e0ea; }
+  .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 10px; }
+  .summary > div { padding: 11px 12px; background: #f3f6fb; border: 1px solid #d9e4f3; border-radius: 12px; }
+  .summary > .savings { color: #173f8a; background: #eaf3ff; border-color: #b2cff6; }
+  .summary dt { font-size: .92rem; font-weight: 700; }
+  .summary dd { margin: 4px 0 0; font-size: clamp(1.2rem, 3vw, 1.65rem); font-weight: 800; line-height: 1.25; }
+  .table-scroll { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; border: 1px solid #d9e0ea; border-radius: 10px; }
+  table { width: 100%; min-width: 37rem; border-collapse: collapse; font-size: .9rem; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid #d9e0ea; text-align: start; vertical-align: top; }
+  thead, tfoot { background: #f3f6fb; }
+  tfoot td { font-weight: 750; }
+  tfoot > tr:last-child > * { border-bottom: 0; }
+  .formula { display: block; margin-top: 3px; color: #475569; }
+  .faq details { border-top: 1px solid #d9e0ea; padding: 12px 0; }
+  .faq p { margin-top: 6px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  .links a { font-weight: 700; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 30px auto; text-align: center; overflow: hidden; }
+  .ad-label { height: 28px; font: 12px/20px system-ui, sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins, .emfls-ad-slot iframe, div[id^="aswift_"] { max-width: 100% !important; }
+  .emfls-ad-slot ins { display: block; width: 100%; min-height: 250px; }
+  footer { color: #cbd5e1; text-align: center; padding: 8px 14px 30px; }
+  @media (max-width: 600px) {
+    .tool-shell { margin-top: 14px; }
+    .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .summary > .savings { grid-column: 1 / -1; }
+  }
+  @media (max-width: 480px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="https://emfls.github.io/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="https://emfls.github.io/util/">All tools</a>
+  </nav>
+  <header class="hero">
+    <h1>AWS Managed NAT Gateway ($0.045/hr + $0.045/GB) vs S3/DynamoDB Gateway &amp; Interface VPC Endpoint Cost Calculator</h1>
+    <p>Estimate the monthly cost of keeping AWS service traffic on NAT or moving eligible traffic to VPC endpoints. The rates are in USD for US East (Ohio), <code>us-east-2</code>.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="calculator-title">
+    <h2 id="calculator-title">Compare monthly costs</h2>
+    <noscript><p>Enable JavaScript to calculate your costs. The worked examples and AWS pricing sources are available below.</p></noscript>
+    <form id="calculator-form" autocomplete="off" novalidate hidden>
+      <p id="preset-label"><strong>Load an example</strong></p>
+      <div class="actions" role="group" aria-labelledby="preset-label">
+        <button type="button" data-preset="storage" aria-pressed="false">S3-heavy workload</button>
+        <button type="button" data-preset="containers" aria-pressed="false">Two-AZ containers</button>
+        <button type="button" data-preset="lowTraffic" aria-pressed="false">Low-traffic services</button>
+      </div>
+
+      <fieldset aria-describedby="hours-help">
+        <legend>Provisioned hours</legend>
+        <p class="note" id="hours-help">Sum billed hours across zonal NAT gateways, active regional NAT AZs, or interface endpoint placements. Two placements for a 730-hour month total 1,460 hours. Round partial hours up per billed resource or AZ before summing.</p>
+        <div class="grid">
+          <div>
+            <label for="natBeforeHours">NAT hours before</label>
+            <input id="natBeforeHours" name="natBeforeHours" type="number" min="0" step="1" required>
+          </div>
+          <div>
+            <label for="natAfterHours">NAT hours after</label>
+            <input id="natAfterHours" name="natAfterHours" type="number" min="0" step="1" required>
+          </div>
+          <div>
+            <label for="interfaceHours">Interface endpoint AZ-hours after</label>
+            <input id="interfaceHours" name="interfaceHours" type="number" min="0" step="1" required>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset aria-describedby="traffic-help">
+        <legend>Monthly traffic</legend>
+        <p class="note" id="traffic-help">Include request and response bytes once and assign each GB to one field. Before the change, all listed traffic goes through NAT. After the change, S3 and DynamoDB use gateway endpoints, the next three services use interface endpoints, and the remaining traffic uses NAT.</p>
+        <div class="grid">
+          <div>
+            <label for="s3Gb">S3 gateway traffic (GB)</label>
+            <input id="s3Gb" name="s3Gb" type="number" min="0" step="any" required>
+          </div>
+          <div>
+            <label for="dynamoGb">DynamoDB gateway traffic (GB)</label>
+            <input id="dynamoGb" name="dynamoGb" type="number" min="0" step="any" required>
+          </div>
+          <div>
+            <label for="ecrGb">ECR interface traffic (GB)</label>
+            <input id="ecrGb" name="ecrGb" type="number" min="0" step="any" required>
+          </div>
+          <div>
+            <label for="cloudWatchGb">CloudWatch interface traffic (GB)</label>
+            <input id="cloudWatchGb" name="cloudWatchGb" type="number" min="0" step="any" required>
+          </div>
+          <div>
+            <label for="secretsGb">Secrets Manager interface traffic (GB)</label>
+            <input id="secretsGb" name="secretsGb" type="number" min="0" step="any" required>
+          </div>
+          <div>
+            <label for="remainingGb">Traffic staying on NAT (GB)</label>
+            <input id="remainingGb" name="remainingGb" type="number" min="0" step="any" required>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset aria-describedby="cross-help">
+        <legend>Cross-AZ NAT transfer</legend>
+        <p class="note" id="cross-help">Count billed GB on the workload-to-NAT hop. If 100 physical GB crosses once and both sides are billed, enter 200 GB. With a same-AZ NAT path, enter 0. Use billed usage when available.</p>
+        <div class="grid">
+          <div>
+            <label for="crossBeforeGb">Billed cross-AZ GB before</label>
+            <input id="crossBeforeGb" name="crossBeforeGb" type="number" min="0" step="any" required>
+          </div>
+          <div>
+            <label for="crossAfterGb">Billed cross-AZ GB after</label>
+            <input id="crossAfterGb" name="crossAfterGb" type="number" min="0" step="any" required>
+          </div>
+        </div>
+      </fieldset>
+
+      <details class="advanced">
+        <summary>Adjust for other regional PrivateLink traffic</summary>
+        <p class="note" id="tier-help">Enter unchanged interface endpoint usage in the same regional billing pool. It fills the pricing tiers first so the estimate charges the marginal rate for the traffic you move.</p>
+        <label for="backgroundInterfaceGb">Other interface traffic (GB)</label>
+        <input id="backgroundInterfaceGb" name="backgroundInterfaceGb" type="number" min="0" step="any" required aria-describedby="tier-help">
+      </details>
+    </form>
+
+    <p id="calculator-error" class="error" role="status"></p>
+    <section class="estimate" id="estimate" aria-labelledby="estimate-title" hidden>
+      <h3 id="estimate-title">Monthly estimate</h3>
+      <dl class="summary" aria-live="polite" aria-atomic="true">
+        <div><dt>Before · NAT</dt><dd id="before-cost"></dd></div>
+        <div><dt>After · endpoints and NAT</dt><dd id="after-cost"></dd></div>
+        <div class="savings"><dt>Monthly savings</dt><dd id="savings"></dd></div>
+      </dl>
+      <p class="note">Savings = before minus after. A negative value means the endpoint plan costs more. Totals use unrounded line items.</p>
+      <h3 id="breakdown-title">Itemized breakdown</h3>
+      <div class="table-scroll" role="region" aria-labelledby="breakdown-title" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Charge</th><th scope="col">Before (USD)</th><th scope="col">After (USD)</th></tr></thead>
+          <tbody id="cost-rows"></tbody>
+          <tfoot><tr><th scope="row">Total</th><td id="before-total"></td><td id="after-total"></td></tr></tfoot>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Azure Key Vault Management API Retirement Checker &rarr;</a>
+    <a href="/util/loan-payment-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Loan Payment &amp; Amortization Calculator &rarr;</a>
+    <a href="/util/profit-margin-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Profit Margin &amp; Markup Calculator &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel" aria-labelledby="rates-title">
+    <h2 id="rates-title">AWS rates used in this estimate</h2>
+    <ul>
+      <li><strong>Managed NAT.</strong> $0.045 per zonal gateway-hour or per active regional NAT AZ-hour, plus $0.045 per GB processed. An idle provisioned gateway still accrues hours. One billed unit running 730 hours costs $32.85 before traffic. <a href="https://aws.amazon.com/vpc/pricing/">Amazon VPC pricing</a></li>
+      <li><strong>S3 and DynamoDB gateway endpoints.</strong> AWS charges $0 per endpoint hour and $0 per GB for eligible same-Region gateway endpoint traffic. Associate the endpoint with each workload route table that needs the route. S3 and DynamoDB service charges still apply. <a href="https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html">AWS gateway endpoint routing</a></li>
+      <li><strong>Interface endpoints.</strong> The Ohio price is $0.01 per provisioned endpoint AZ-hour. AWS applies regional aggregate data tiers of $0.01/GB through 1 PB (1,048,576 billed GB), $0.006/GB for the next 4 PB, and $0.004/GB above 5 PB (5,242,880 billed GB). <a href="https://aws.amazon.com/privatelink/pricing/">AWS PrivateLink pricing</a> · <a href="https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/current/us-east-2/index.json">Ohio AWS price list (JSON)</a></li>
+      <li><strong>Cross-AZ transfer.</strong> A workload that sends traffic through NAT in another AZ can incur $0.01 per billed GB on each charged side of the hop. Same-AZ NAT routing avoids this line item. Regional NAT can temporarily use another AZ while expanding into a new zone. Same-Region access via a PrivateLink interface endpoint has no inter-AZ transfer fee for that access. <a href="https://aws.amazon.com/ec2/pricing/on-demand/#Data_Transfer">EC2 data transfer pricing</a> · <a href="https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html">Regional NAT behavior</a> · <a href="https://aws.amazon.com/about-aws/whats-new/2022/04/aws-data-transfer-price-reduction-privatelink-transit-gateway-client-vpn-services/">PrivateLink inter-AZ pricing</a></li>
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="examples-title">
+    <h2 id="examples-title">Worked monthly examples</h2>
+    <h3>S3-heavy workload · save $117.00</h3>
+    <p>Two NAT gateways run for 730 hours each, costing $65.70 before and after the change. Of 2,800 GB on NAT, move 2,500 GB of S3 traffic and 100 GB of DynamoDB traffic to free gateway endpoints. The NAT processing charge falls from $126.00 to $9.00. With zero cross-AZ transfer, the total falls from $191.70 to $74.70.</p>
+    <h3>Two-AZ containers · save $25.10</h3>
+    <p>One shared NAT costs $32.85 per month. Before the change, 2,700 GB costs $121.50 to process and 2,400 billed cross-AZ GB adds $24.00, for $178.35. Move 800 GB to gateway endpoints and 900 GB to interface endpoints. Four interface endpoints across two AZs cost $58.40 in hours plus $9.00 in processing. The remaining 1,000 GB through NAT costs $45.00 to process and 800 billed cross-AZ GB adds $8.00. The total falls to $153.25.</p>
+    <h3>Low-traffic services · spend $57.63 more</h3>
+    <p>A retained NAT costs $32.85 per month. Before the change, 60 GB adds $2.70 and the total is $35.55. After the change, 7 GB uses gateway endpoints, 13 GB uses interface endpoints, and 40 GB stays on NAT. NAT processing costs $1.80, and four interface endpoints across two AZs cost $58.40 plus $0.13 in processing. With zero cross-AZ transfer, the total rises to $93.18.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="routing-title">
+    <h2 id="routing-title">Check routes before removing NAT</h2>
+    <p><strong>Count endpoint services and AZs separately.</strong> A typical private ECR setup uses <code>ecr.api</code> and <code>ecr.dkr</code>, plus an S3 gateway endpoint for image layers. Count eligible layer bytes under S3 and ECR API or registry traffic under ECR. CloudWatch Logs (<code>logs</code>) and CloudWatch metrics (<code>monitoring</code>) have separate endpoints. Secrets Manager uses its own endpoint. The container examples count ECR API, ECR Docker Registry, Logs and Secrets Manager. <a href="https://docs.aws.amazon.com/AmazonECR/latest/userguide/vpc-endpoints.html">Amazon ECR endpoints</a> · <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/cloudwatch-logs-and-interface-VPC.html">CloudWatch Logs endpoint</a> · <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch-and-interface-VPC.html">CloudWatch metrics endpoint</a> · <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/vpc-endpoint-overview.html">Secrets Manager endpoint</a></p>
+    <p><strong>Check the traffic that remains.</strong> The first ECR pull through a pull-through cache rule can require internet egress. Include traffic that still needs NAT in the remaining traffic field. Test route tables, private DNS, endpoint policies and security groups from each workload subnet. Set NAT hours to zero only if the gateways can be removed and all remaining NAT traffic is zero. <a href="https://docs.aws.amazon.com/AmazonECR/latest/userguide/vpc-endpoints.html">ECR pull-through cache considerations</a> · <a href="https://docs.aws.amazon.com/vpc/latest/privatelink/interface-endpoints.html">Interface endpoint configuration</a></p>
+    <p class="note"><strong>Educational estimate.</strong> Use these modeled same-Region charges for engineering education and planning. This calculator provides no CPA, tax, accounting, or legal advice. The totals exclude public IPv4 addresses, internet and inter-Region data transfer, Transit Gateway, service charges, credits and taxes. Validate your Region, route behavior and billed usage before making production or budget decisions. <a href="https://aws.amazon.com/vpc/pricing/">AWS VPC pricing and public IPv4 charges</a> · <a href="https://repost.aws/knowledge-center/vpc-reduce-nat-gateway-transfer-costs">AWS guidance on checking NAT charges</a></p>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>How much does an AWS managed NAT gateway cost in Ohio?</summary>
+      <p>The US East (Ohio) rate is $0.045 per provisioned zonal gateway-hour or regional NAT AZ-hour, plus $0.045 per GB processed. One unit provisioned for 730 hours costs $32.85 before processing and transfer. AWS bills partial NAT gateway-hours as full hours.</p>
+    </details>
+    <details>
+      <summary>Do S3 and DynamoDB gateway endpoints have hourly or processing fees?</summary>
+      <p>S3 and DynamoDB gateway endpoints have $0 in endpoint hourly and processing charges. Moving 2,600 GB of eligible same-Region traffic off NAT avoids $117.00 in NAT processing at $0.045/GB. A retained NAT gateway still incurs its hourly charge.</p>
+    </details>
+    <details>
+      <summary>What does an interface VPC endpoint cost per AZ?</summary>
+      <p>In Ohio, an interface endpoint costs $0.01 per provisioned endpoint AZ-hour. Four endpoints across two AZs for 730 hours cost $58.40 before processing. Regional processing tiers are $0.01/GB for the first 1 PB, $0.006/GB for the next 4 PB, and $0.004/GB above 5 PB.</p>
+    </details>
+    <details>
+      <summary>How should I enter cross-AZ NAT transfer?</summary>
+      <p>Sum the GB billed on the workload-to-NAT hop in each scenario. At $0.01 per billed GB, 1,200 GB crossing once with both sides billed is 2,400 billed GB and costs $24.00. Enter zero for a same-AZ NAT hop. Same-Region access through an interface VPC endpoint has no inter-AZ transfer fee for that access.</p>
+    </details>
+  </section>
+
+  <section class="panel" aria-labelledby="related-title">
+    <h2 id="related-title">Related tool</h2>
+    <div class="links"><a href="https://emfls.github.io/util/data-storage-converter/">Data Storage Converter</a></div>
+  </section>
+</main>
+<footer>AWS networking cost calculator · emfls.github.io</footer>
+
+<script id="cost-model">
+'use strict';
+
+const rates = Object.freeze({ natHour: 0.045, natGb: 0.045, crossAzGb: 0.01, interfaceHour: 0.01, gateway: 0 });
+const hourFields = {
+  natBeforeHours: 'NAT hours before', natAfterHours: 'NAT hours after',
+  interfaceHours: 'Interface endpoint AZ-hours after',
+};
+const trafficFields = {
+  s3Gb: 'S3 gateway traffic', dynamoGb: 'DynamoDB gateway traffic',
+  ecrGb: 'ECR interface traffic', cloudWatchGb: 'CloudWatch interface traffic',
+  secretsGb: 'Secrets Manager interface traffic', remainingGb: 'Traffic staying on NAT',
+  crossBeforeGb: 'Billed cross-AZ GB before', crossAfterGb: 'Billed cross-AZ GB after',
+  backgroundInterfaceGb: 'Other interface traffic',
+};
+const maxTrafficGb = 1e12;
+
+const presets = {
+  storage: {
+    natBeforeHours: 1460, natAfterHours: 1460, interfaceHours: 0,
+    s3Gb: 2500, dynamoGb: 100, ecrGb: 0, cloudWatchGb: 0, secretsGb: 0,
+    remainingGb: 200, crossBeforeGb: 0, crossAfterGb: 0, backgroundInterfaceGb: 0,
+  },
+  containers: {
+    natBeforeHours: 730, natAfterHours: 730, interfaceHours: 5840,
+    s3Gb: 750, dynamoGb: 50, ecrGb: 90, cloudWatchGb: 800, secretsGb: 10,
+    remainingGb: 1000, crossBeforeGb: 2400, crossAfterGb: 800, backgroundInterfaceGb: 0,
+  },
+  lowTraffic: {
+    natBeforeHours: 730, natAfterHours: 730, interfaceHours: 5840,
+    s3Gb: 5, dynamoGb: 2, ecrGb: 3, cloudWatchGb: 8, secretsGb: 2,
+    remainingGb: 40, crossBeforeGb: 0, crossAfterGb: 0, backgroundInterfaceGb: 0,
+  },
+};
+
+function charge(quantity, unit, rate) {
+  return { quantity, unit, rate };
+}
+
+function totalCharge(terms) {
+  return terms.reduce((total, { quantity, rate }) => total + quantity * rate, 0);
+}
+
+function interfaceProcessing(gb, backgroundGb) {
+  const firstLimit = 1_048_576;
+  const secondLimit = 5_242_880;
+  const firstGb = Math.min(gb, Math.max(0, firstLimit - backgroundGb));
+  const secondGb = Math.min(gb - firstGb, Math.max(0, secondLimit - Math.max(backgroundGb, firstLimit)));
+  return [
+    charge(firstGb, 'GB', 0.01),
+    charge(secondGb, 'GB', 0.006),
+    charge(gb - firstGb - secondGb, 'GB', 0.004),
+  ];
+}
+
+function calculateCosts(input) {
+  for (const [field, label] of Object.entries(hourFields)) {
+    if (!Number.isSafeInteger(input[field]) || input[field] < 0) {
+      throw new RangeError(label + ' requires a whole number of billed hours of 0 or more.');
+    }
+  }
+  for (const [field, label] of Object.entries(trafficFields)) {
+    if (!Number.isFinite(input[field]) || input[field] < 0 || input[field] > maxTrafficGb) {
+      throw new RangeError(label + ' requires a number between 0 and 1,000,000,000,000 GB.');
+    }
+  }
+
+  const {
+    natBeforeHours, natAfterHours, interfaceHours, s3Gb, dynamoGb, ecrGb, cloudWatchGb,
+    secretsGb, remainingGb, crossBeforeGb, crossAfterGb, backgroundInterfaceGb,
+  } = input;
+  const gatewayGb = s3Gb + dynamoGb;
+  const interfaceGb = ecrGb + cloudWatchGb + secretsGb;
+  const natGb = gatewayGb + interfaceGb + remainingGb;
+
+  if (natGb > 0 && natBeforeHours === 0) {
+    throw new RangeError('Enter billed NAT hours before for the baseline traffic.');
+  }
+  if (remainingGb > 0 && natAfterHours === 0) {
+    throw new RangeError('Enter billed NAT hours after or set traffic staying on NAT to 0.');
+  }
+  if (interfaceGb > 0 && interfaceHours === 0) {
+    throw new RangeError('Enter interface endpoint AZ-hours after for the interface traffic.');
+  }
+  for (const [scenario, billedGb, processedGb] of [
+    ['before', crossBeforeGb, natGb], ['after', crossAfterGb, remainingGb],
+  ]) {
+    const maximumGb = 2 * processedGb;
+    const tolerance = maximumGb * Number.EPSILON * 4;
+    if (billedGb > maximumGb + tolerance) {
+      throw new RangeError('Billed cross-AZ GB ' + scenario + ' can be at most twice the NAT GB for that scenario.');
+    }
+  }
+
+  const rows = [
+    { label: 'NAT provisioned hours',
+      before: [charge(natBeforeHours, 'hours', rates.natHour)],
+      after: [charge(natAfterHours, 'hours', rates.natHour)] },
+    { label: 'NAT data processing',
+      before: [charge(natGb, 'GB', rates.natGb)],
+      after: [charge(remainingGb, 'GB', rates.natGb)] },
+    { label: 'Cross-AZ NAT transfer',
+      before: [charge(crossBeforeGb, 'billed GB', rates.crossAzGb)],
+      after: [charge(crossAfterGb, 'billed GB', rates.crossAzGb)] },
+    { label: 'S3 and DynamoDB gateway endpoints',
+      before: [], after: [charge(gatewayGb, 'GB', rates.gateway)] },
+    { label: 'Interface endpoint AZ-hours',
+      before: [], after: [charge(interfaceHours, 'AZ-hours', rates.interfaceHour)] },
+    { label: 'Interface endpoint data processing',
+      before: [], after: interfaceProcessing(interfaceGb, backgroundInterfaceGb) },
+  ];
+  const before = rows.reduce((total, row) => total + totalCharge(row.before), 0);
+  const after = rows.reduce((total, row) => total + totalCharge(row.after), 0);
+  return { rows, before, after, savings: before - after };
+}
+</script>
+
+<script id="calculator-ui">
+'use strict';
+
+const get = id => document.getElementById(id);
+const form = get('calculator-form');
+const fields = Object.keys({ ...hourFields, ...trafficFields });
+const buttons = Array.from(form.querySelectorAll('[data-preset]'));
+const estimate = get('estimate');
+const errorMessage = get('calculator-error');
+const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 4 });
+const quantityFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 });
+
+function displayMoney(value) {
+  return money.format(Math.abs(value) < 0.00005 ? 0 : value);
+}
+
+function costCell(terms) {
+  const td = document.createElement('td');
+  td.textContent = displayMoney(totalCharge(terms));
+  if (terms.length > 0) {
+    const activeTerms = terms.filter(term => term.quantity > 0);
+    const formula = document.createElement('span');
+    formula.className = 'formula';
+    formula.textContent = (activeTerms.length > 0 ? activeTerms : terms.slice(0, 1))
+      .map(({ quantity, unit, rate }) => quantityFormat.format(quantity) + ' ' + unit + ' × ' + money.format(rate))
+      .join(' + ');
+    td.append(formula);
+  }
+  return td;
+}
+
+function updateEstimate() {
+  let result;
+  try {
+    const input = Object.fromEntries(fields.map(field => [field, form.elements.namedItem(field).valueAsNumber]));
+    result = calculateCosts(input);
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    estimate.hidden = true;
+    errorMessage.textContent = error.message;
+    return;
+  }
+
+  const { rows, before, after, savings } = result;
+  const renderedRows = rows.map(({ label, before: beforeTerms, after: afterTerms }) => {
+    const tr = document.createElement('tr');
+    const th = document.createElement('th');
+    th.scope = 'row';
+    th.textContent = label;
+    tr.append(th, costCell(beforeTerms), costCell(afterTerms));
+    return tr;
+  });
+  get('cost-rows').replaceChildren(...renderedRows);
+  get('before-cost').textContent = get('before-total').textContent = displayMoney(before);
+  get('after-cost').textContent = get('after-total').textContent = displayMoney(after);
+  get('savings').textContent = displayMoney(savings);
+  errorMessage.textContent = '';
+  estimate.hidden = false;
+}
+
+function loadPreset(name) {
+  for (const [field, value] of Object.entries(presets[name])) {
+    form.elements.namedItem(field).value = String(value);
+  }
+  for (const button of buttons) {
+    button.setAttribute('aria-pressed', String(button.dataset.preset === name));
+  }
+  updateEstimate();
+}
+
+for (const button of buttons) {
+  button.addEventListener('click', () => loadPreset(button.dataset.preset));
+}
+form.addEventListener('input', () => {
+  for (const button of buttons) button.setAttribute('aria-pressed', 'false');
+  updateEstimate();
+});
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  updateEstimate();
+});
+loadPreset('storage');
+form.hidden = false;
+</script>
+</body>
+</html>

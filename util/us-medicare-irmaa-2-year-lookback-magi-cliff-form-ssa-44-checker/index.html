@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medicare IRMAA Surcharge Cliff Calculator (2-Year MAGI Lookback &amp; Form SSA-44 Life-Changing Event Checker)</title>
+<meta name="description" content="Calculate 2027 and 2026 Medicare Part B and Part D IRMAA, find the next MAGI cliff before a Roth conversion or capital gain, and screen eight SSA-44 life-changing events.">
+<link rel="canonical" href="https://emfls.github.io/util/us-medicare-irmaa-2-year-lookback-magi-cliff-form-ssa-44-checker/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EMFLS">
+<meta property="og:title" content="Medicare IRMAA Surcharge Cliff Calculator">
+<meta property="og:description" content="See the annual Part B and Part D cost of crossing a Medicare MAGI cliff and screen for an SSA-44 reassessment.">
+<meta property="og:url" content="https://emfls.github.io/util/us-medicare-irmaa-2-year-lookback-magi-cliff-form-ssa-44-checker/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Medicare IRMAA Surcharge Cliff Calculator">
+<meta name="twitter:description" content="Check the 2027 and 2026 Medicare IRMAA tiers and screen eight SSA-44 life-changing events.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { window.dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-QP5Q67GE5B');
+</script>
+<script>
+const adHost = location.hostname.replace(/\.$/, '').toLowerCase();
+const adsEnabled = Boolean(adHost) && adHost !== 'localhost' && !adHost.endsWith('.localhost') &&
+  !/^127(?:\.\d{1,3}){3}$/.test(adHost) && adHost !== '[::1]' &&
+  !/^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(adHost);
+if (adsEnabled) {
+  for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+    const hint = document.createElement('link');
+    hint.rel = 'preconnect';
+    hint.href = origin;
+    hint.crossOrigin = '';
+    document.head.append(hint);
+  }
+  const adScript = document.createElement('script');
+  adScript.async = true;
+  adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+  adScript.crossOrigin = 'anonymous';
+  document.head.append(adScript);
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Medicare IRMAA Surcharge Cliff Calculator (2-Year MAGI Lookback & Form SSA-44 Life-Changing Event Checker)",
+      "url": "https://emfls.github.io/util/us-medicare-irmaa-2-year-lookback-magi-cliff-form-ssa-44-checker/",
+      "description": "Compare 2026 and 2027 Medicare income-related surcharges and screen eight SSA-44 life-changing events.",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "EMFLS", "item": "https://emfls.github.io/"},
+        {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://emfls.github.io/util/"},
+        {"@type": "ListItem", "position": 3, "name": "Medicare IRMAA Surcharge Cliff Calculator", "item": "https://emfls.github.io/util/us-medicare-irmaa-2-year-lookback-magi-cliff-form-ssa-44-checker/"}
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What tax year does Medicare use for 2027 IRMAA?",
+          "acceptedAnswer": {"@type": "Answer", "text": "SSA generally uses 2025 tax information for 2027 premiums. SSA may use 2024 information when the newer data are unavailable. Use the tax year shown on your notice when checking an actual determination."}
+        },
+        {
+          "@type": "Question",
+          "name": "How do I calculate IRMAA MAGI?",
+          "acceptedAnswer": {"@type": "Answer", "text": "Add federal adjusted gross income from Form 1040 line 11 (11a or 11b on the 2025 form) and tax-exempt interest from line 2a. That interest includes tax-exempt municipal bond interest. Add only the taxable conversion amount or net taxable gain missing from your AGI estimate."}
+        },
+        {
+          "@type": "Question",
+          "name": "How much does the first 2027 joint IRMAA cliff cost?",
+          "acceptedAnswer": {"@type": "Answer", "text": "Joint MAGI of $224,000 has no IRMAA. At $224,001, each enrollee pays $83.70 per month for Part B IRMAA and $15.40 for Part D IRMAA if enrolled in both. That is $1,189.20 per person or $2,378.40 for two spouses over 12 months."}
+        },
+        {
+          "@type": "Question",
+          "name": "Does a one-time capital gain or Roth conversion qualify for Form SSA-44?",
+          "acceptedAnswer": {"@type": "Answer", "text": "A capital gain or Roth conversion alone falls outside the eight Form SSA-44 events. A listed event, such as retirement that stops work, may support a new determination if more recent tax information reduces or eliminates IRMAA and SSA accepts the supporting evidence."}
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: #081426; color: #172033; font: 16px/1.6 system-ui, sans-serif; }
+  .tool-shell { width: min(920px, calc(100% - 28px)); min-width: 0; margin: 28px auto; }
+  .tool-shell [hidden] { display: none; }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .hero, .panel { min-width: 0; border-radius: 18px; padding: clamp(20px, 4vw, 36px); margin-bottom: 18px; background: #fff; box-shadow: 0 16px 45px #0003; }
+  .hero { background: linear-gradient(135deg, #173f8a, #2563eb); color: #fff; }
+  .hero h1 { font-size: clamp(1.65rem, 4.8vw, 2.5rem); line-height: 1.15; margin: 0 0 12px; }
+  .hero p { margin: 0; max-width: 680px; }
+  .tool-shell, footer { word-break: keep-all; overflow-wrap: anywhere; }
+  .panel h2 { margin: 0 0 10px; line-height: 1.25; }
+  .panel h3 { line-height: 1.3; }
+  a { color: #174ea6; }
+  .grid, .cards { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid > *, .cards > *, fieldset, label, input, select, button, .result { min-width: 0; }
+  fieldset { margin: 16px 0; padding: 12px; border: 1px solid #d9e0ea; border-radius: 10px; }
+  legend { padding-inline: 4px; font-weight: 800; color: #173f8a; }
+  label { display: block; font-weight: 700; margin-bottom: 6px; }
+  input, select, button { width: 100%; max-width: 100%; padding: 10px; border-radius: 10px; font: inherit; color: inherit; }
+  input, select { border: 1px solid #a6b4c7; background: #fff; }
+  button { border: 0; background: #334e74; color: #fff; font-weight: 750; cursor: pointer; }
+  button:hover { background: #24416a; }
+  :focus-visible { outline: 3px solid #b45309; outline-offset: 2px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  .actions > * { flex: 1 1 150px; }
+  .note { color: #43536b; font-size: .93rem; }
+  .control-help { display: block; margin-top: 6px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 14px 0; }
+  .card, .result { padding: 12px; border: 1px solid #c4d9f8; border-radius: 10px; background: #eff6ff; }
+  .result { margin-top: 12px; white-space: normal; }
+  .card h3 { margin: 0; font-size: .94rem; }
+  .card strong { display: block; margin: 5px 0; color: #173f8a; font-size: 1.35rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .card p, .result p { margin: 6px 0 0; }
+  .error { padding: 10px; background: #fff0f0; border: 1px solid #f3a3a3; color: #9b1c1c; }
+  .table-scroll { display: block; width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
+  table { width: 100%; min-width: 27rem; border-collapse: collapse; text-align: left; }
+  caption { text-align: left; font-weight: 750; margin: 0 0 8px; }
+  th, td { padding: 8px; border-bottom: 1px solid #d9e0ea; font-variant-numeric: tabular-nums; }
+  thead th { background: #eef2f7; }
+  tr[aria-current="true"] { background: #e0edff; }
+  .faq details { border-top: 1px solid #d9e0ea; padding: 12px 0; }
+  .faq summary { font-weight: 750; cursor: pointer; }
+  .faq details p { margin: 6px 0; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 28px auto; text-align: center; }
+  .ad-label { height: 28px; color: #cbd5e1; font: 12px/20px system-ui, sans-serif; }
+  .emfls-ad-slot ins { display: block; width: 100%; max-width: 100%; min-height: 250px; overflow: hidden; }
+  footer { padding: 8px 14px 30px; text-align: center; color: #cbd5e1; }
+  @media (max-width: 650px) {
+    .tool-shell { margin-top: 14px; }
+    .grid, .cards { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="https://emfls.github.io/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="https://emfls.github.io/util/">All tools</a>
+  </nav>
+  <header class="hero">
+    <h1>Medicare IRMAA Surcharge Cliff Calculator (2-Year MAGI Lookback &amp; Form SSA-44 Life-Changing Event Checker)</h1>
+    <p>See how a Roth conversion or capital gain would change your Part B and Part D income-related monthly adjustment amount (IRMAA). Check how many dollars you can add before the next tier and whether a life-changing event could lower your surcharge.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="calculator-title">
+    <h2 id="calculator-title">Calculate your Medicare surcharge</h2>
+    <p>Choose the year you pay Medicare premiums. The 2027 schedule generally uses your 2025 tax return. The 2026 schedule generally uses your 2024 return.</p>
+    <noscript><p>Enable JavaScript to calculate your surcharge. The worked examples and official sources are available below.</p></noscript>
+    <p id="presets-label"><strong>Load a worked example</strong> · The calculator starts with the joint Roth conversion.</p>
+    <div class="actions" role="group" aria-labelledby="presets-label">
+      <button type="button" data-preset="roth">Joint Roth conversion</button>
+      <button type="button" data-preset="gain">Joint capital gain</button>
+      <button type="button" data-preset="retirement">Retirement and SSA-44</button>
+    </div>
+    <form id="irmaa-form" autocomplete="off">
+      <fieldset>
+        <legend>Premium year and tax return</legend>
+        <div class="grid">
+          <div>
+            <label for="premium-year">Medicare premium year</label>
+            <select id="premium-year">
+              <option value="2027">2027</option>
+              <option value="2026">2026</option>
+            </select>
+          </div>
+          <div>
+            <label for="lookback">Tax year used for the comparison</label>
+            <select id="lookback">
+              <option value="2">2025 · standard two-year lookback</option>
+              <option value="3">2024 · SSA used three-year-old data</option>
+            </select>
+          </div>
+          <div>
+            <label for="filing-status">Filing status for the tax year used</label>
+            <select id="filing-status">
+              <option value="joint">Married filing jointly</option>
+              <option value="individual">Single, head of household, or qualifying surviving spouse</option>
+              <option value="separateTogether">Married filing separately · lived together at any time</option>
+              <option value="separateApart">Married filing separately · lived apart all year</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Income in whole US dollars</legend>
+        <div class="grid">
+          <div>
+            <label for="agi">Federal adjusted gross income</label>
+            <input id="agi" type="text" inputmode="decimal" maxlength="18" value="201000" aria-describedby="agi-help">
+            <small class="note control-help" id="agi-help">Form 1040 line 11 (11a or 11b on the 2025 form). Leave out any hypothetical amount you enter below.</small>
+          </div>
+          <div>
+            <label for="interest">Tax-exempt interest</label>
+            <input id="interest" type="text" inputmode="numeric" maxlength="17" value="3000" aria-describedby="interest-help">
+            <small class="note control-help" id="interest-help">Form 1040 line 2a. Include tax-exempt municipal bond interest. Blank counts as zero.</small>
+          </div>
+          <div>
+            <label for="added-income">Added taxable conversion or net gain</label>
+            <input id="added-income" type="text" inputmode="numeric" maxlength="17" value="20000" aria-describedby="added-help">
+            <small class="note control-help" id="added-help">Enter the increase in AGI from the taxable portion of a conversion or a net taxable capital gain. Blank counts as zero.</small>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Coverage for the full premium year</legend>
+        <div class="grid">
+          <div>
+            <label for="part-b-count">People with full Part B</label>
+            <select id="part-b-count">
+              <option value="0">0</option>
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+            </select>
+          </div>
+          <div>
+            <label for="part-d-count">People with Part D</label>
+            <select id="part-d-count">
+              <option value="0">0</option>
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+            </select>
+          </div>
+        </div>
+        <p class="note">Count each part separately. Joint filers can include both spouses. For a separate return, run the calculator once per beneficiary.</p>
+      </fieldset>
+    </form>
+    <p id="calc-status" class="visually-hidden" role="status"></p>
+    <section id="calc-results" aria-label="Calculated Medicare surcharges" hidden>
+      <div class="cards">
+        <article class="card">
+          <h3>MAGI with added income</h3>
+          <strong id="result-magi"></strong>
+          <p id="result-tier"></p>
+        </article>
+        <article class="card">
+          <h3>Annual Part B + D IRMAA</h3>
+          <strong id="result-annual"></strong>
+          <p id="result-delta"></p>
+        </article>
+        <article class="card">
+          <h3>Room before the next tier</h3>
+          <strong id="result-room"></strong>
+          <p id="result-cliff"></p>
+        </article>
+      </div>
+      <h3>Calculation breakdown</h3>
+      <ol id="breakdown"></ol>
+      <div class="table-scroll" role="region" tabindex="0" aria-labelledby="tier-table-caption">
+        <table>
+          <caption id="tier-table-caption">Monthly IRMAA by filing status</caption>
+          <thead>
+            <tr><th scope="col">Tier</th><th scope="col">MAGI range</th><th scope="col">Part B per person</th><th scope="col">Part D per person</th></tr>
+          </thead>
+          <tbody id="tier-table"></tbody>
+        </table>
+      </div>
+      <p class="note">Surcharge figures exclude the standard Part B premium, the Part D plan premium and any late-enrollment penalty. For partial-year enrollment, multiply the applicable monthly surcharge by each beneficiary’s covered months.</p>
+    </section>
+    <p class="note"><a href="https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles">CMS 2027 premium and IRMAA tables</a> · <a href="https://www.cms.gov/newsroom/fact-sheets/2026-medicare-parts-b-premiums-deductibles">CMS 2026 premium and IRMAA tables</a></p>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/us-2027-federal-income-tax-brackets-33200-standard-deduction-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2027 US Federal Tax Brackets &amp; $33,200 Standard Deduction Calculator &rarr;</a>
+    <a href="/util/us-2027-hsa-4500-9000-hdhp-limit-tax-savings-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2027 US HSA ($4,500/$9,000) &amp; Payroll Tax Savings Calculator &rarr;</a>
+    <a href="/util/us-2027-long-term-capital-gains-0-15-20-niit-tax-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2027 US Long-Term Capital Gains (0%/15%/20%) &amp; NIIT Calculator &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel" aria-labelledby="ssa-title">
+    <h2 id="ssa-title">Check a Form SSA-44 life-changing event</h2>
+    <p>Use the tax year, filing status and income behind your SSA notice in the calculator above. This screen compares that baseline with your proposed replacement tax year. Enter the actual AGI used for the notice, including any conversion or gain already on that return.</p>
+    <form id="ssa-form" autocomplete="off">
+      <fieldset>
+        <legend>Event and effect</legend>
+        <label for="event">Life-changing event</label>
+        <select id="event" aria-describedby="event-guide">
+          <option value="">Select an event</option>
+          <option value="marriage">Marriage</option>
+          <option value="divorce">Divorce or annulment</option>
+          <option value="spouseDeath">Death of your spouse</option>
+          <option value="workStop">Work stoppage</option>
+          <option value="workReduction">Work reduction</option>
+          <option value="propertyLoss">Loss of income-producing property</option>
+          <option value="pensionLoss">Loss of pension income</option>
+          <option value="settlement">Employer settlement payment</option>
+          <option value="other">Other income change</option>
+        </select>
+        <p id="event-guide" class="note">Select an event to see the qualifying circumstances and examples of evidence.</p>
+        <div class="grid" id="event-fields" hidden>
+          <div>
+            <label for="event-year">Year the event occurred or is expected</label>
+            <input id="event-year" type="text" inputmode="numeric" maxlength="4" placeholder="YYYY">
+          </div>
+          <div>
+            <label for="event-cause">Do the circumstances above apply, and did the event cause the income or filing-status change?</label>
+            <select id="event-cause">
+              <option value="">Select an answer</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>More recent tax information</legend>
+        <div class="grid">
+          <div>
+            <label for="replacement-year">Replacement tax year</label>
+            <select id="replacement-year">
+              <option value="2026">2026</option>
+              <option value="2027">2027</option>
+            </select>
+          </div>
+          <div>
+            <label for="replacement-status">Filing status for that year</label>
+            <select id="replacement-status">
+              <option value="joint">Married filing jointly</option>
+              <option value="individual">Single, head of household, or qualifying surviving spouse</option>
+              <option value="separateTogether">Married filing separately · lived together at any time</option>
+              <option value="separateApart">Married filing separately · lived apart all year</option>
+            </select>
+          </div>
+          <div>
+            <label for="replacement-agi">More recent adjusted gross income</label>
+            <input id="replacement-agi" type="text" inputmode="decimal" maxlength="18">
+          </div>
+          <div>
+            <label for="replacement-interest">More recent tax-exempt interest</label>
+            <input id="replacement-interest" type="text" inputmode="numeric" maxlength="17" placeholder="0">
+          </div>
+        </div>
+      </fieldset>
+    </form>
+    <div class="result" role="status" aria-atomic="true">
+      <strong id="ssa-verdict">Select a life-changing event</strong>
+      <p id="ssa-detail"></p>
+      <p id="ssa-comparison" hidden></p>
+    </div>
+    <p>Form SSA-44 asks for the event month and year and supporting evidence. Provide the more recent tax return or an estimate if it is unfiled. SSA can verify estimates against a later return. Each affected spouse should contact SSA about their own determination.</p>
+    <p class="note"><a href="https://www.ssa.gov/forms/ssa-44.pdf">Form SSA-44 and instructions</a> · <a href="https://www.ssa.gov/medicare/lower-irmaa">SSA submission options</a> · <a href="https://www.ssa.gov/OP_Home/cfr20/418/418-1201.htm">20 CFR § 418.1201 (reassessment)</a> · <a href="https://www.ssa.gov/OP_Home/cfr20/418/418-1205.htm">§ 418.1205 (events)</a> · <a href="https://www.ssa.gov/OP_Home/cfr20/418/418-1215.htm">§ 418.1215 (significant reduction)</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="examples-title">
+    <h2 id="examples-title">Worked 2027 examples</h2>
+    <p>Each example uses the 2027 rate table. The couple files jointly and both spouses have full Part B and Part D coverage for all 12 months.</p>
+    <ul>
+      <li><strong>Roth conversion.</strong> $201,000 AGI + $3,000 tax-exempt interest + $20,000 taxable conversion = $224,000 MAGI and $0 IRMAA. A $20,001 taxable conversion reaches $224,001. The annual surcharge is 2 × 12 × ($83.70 + $15.40) = <strong>$2,378.40</strong>.</li>
+      <li><strong>Capital gain.</strong> $266,000 AGI + $4,000 tax-exempt interest puts the couple at $270,000 MAGI. A $12,000 net taxable gain reaches the $282,000 tier ceiling. A $12,001 gain raises annual IRMAA from $2,378.40 to <strong>$5,978.40</strong>, a $3,600.00 increase.</li>
+      <li><strong>Retirement.</strong> The couple’s 2025 MAGI of $250,000 triggers $2,378.40 in annual IRMAA. After work stops in 2026, their 2026 MAGI drops to $202,000. If SSA accepts the new tax information for both spouses, the modeled annual surcharge falls to <strong>$0</strong>.</li>
+    </ul>
+    <p>Only the amount that changes federal AGI belongs in the scenario. Use net taxable gains after offsets and the taxable portion of a conversion. A transaction may also affect other AGI components, such as taxable Social Security. Use the full net AGI change if those effects apply.</p>
+    <p class="note"><a href="https://www.irs.gov/pub/irs-prior/f1040--2025.pdf">2025 IRS Form 1040</a> · <a href="https://emfls.github.io/util/us-2027-long-term-capital-gains-0-15-20-niit-tax-calculator/">2027 long-term capital gains and NIIT calculator</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="rules-title">
+    <h2 id="rules-title">Rates, exceptions and limits</h2>
+    <ul>
+      <li>IRMAA tiers apply the full monthly adjustment once you reach the tier’s first dollar. The highest 2027 tier starts at exactly $500,000 for an individual, $750,000 for a joint return, or $388,000 for a married separate filer who lived with their spouse during the tax year. The married-separate cutoff was $391,000 in 2026.</li>
+      <li>Married separate filers who lived apart for the entire tax year use the individual table. If SSA assumed you lived together for the same return year, contact SSA about the living arrangement. SSA handles that correction separately from Form SSA-44.</li>
+      <li>When an SSA notice uses three-year-old data, a return from two years before the premium year can support a separate request to update the tax data. Use the notice’s tax year when choosing what to compare.</li>
+      <li>The calculator uses published 2026 and 2027 premium-year tables. Income from 2026 generally affects 2028 premiums, which require the 2028 table. The coverage calculation uses full Part B rates and Part D IRMAA amounts.</li>
+    </ul>
+    <p class="note"><a href="https://www.ssa.gov/OP_Home/ssact/title18/1839.htm">Social Security Act § 1839(i) (Part B IRMAA)</a> · <a href="https://www.ssa.gov/OP_Home/ssact/title18/1860D-13.htm">§ 1860D-13(a)(7) (Part D IRMAA)</a> · <a href="https://secure.ssa.gov/POMS.NSF/LNX/0601101010">SSA MAGI and lookback instructions</a> · <a href="https://secure.ssa.gov/poms.nsf/lnx/0601120060">SSA lived-apart rule</a> · <a href="https://secure.ssa.gov/poms.nsf/lnx/0601120055">SSA two-year tax data procedure</a></p>
+    <p><strong>Educational use only.</strong> This calculator provides estimates and a preliminary screen. For CPA, tax, financial or legal advice, consult a qualified professional before acting on a conversion or sale. SSA determines your surcharge and whether it will accept newer data. The calculator processes the amounts in your browser.</p>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>What tax year does Medicare use for 2027 IRMAA?</summary>
+      <p>SSA generally uses 2025 tax information for 2027 premiums. SSA may use 2024 information when the newer data are unavailable. Use the tax year shown on your notice when checking an actual determination.</p>
+    </details>
+    <details>
+      <summary>How do I calculate IRMAA MAGI?</summary>
+      <p>Add federal adjusted gross income from Form 1040 line 11 (11a or 11b on the 2025 form) and tax-exempt interest from line 2a. That interest includes tax-exempt municipal bond interest. Add only the taxable conversion amount or net taxable gain missing from your AGI estimate.</p>
+    </details>
+    <details>
+      <summary>How much does the first 2027 joint IRMAA cliff cost?</summary>
+      <p>Joint MAGI of $224,000 has no IRMAA. At $224,001, each enrollee pays $83.70 per month for Part B IRMAA and $15.40 for Part D IRMAA if enrolled in both. That is $1,189.20 per person or $2,378.40 for two spouses over 12 months.</p>
+    </details>
+    <details>
+      <summary>Does a one-time capital gain or Roth conversion qualify for Form SSA-44?</summary>
+      <p>A capital gain or Roth conversion alone falls outside the eight Form SSA-44 events. A listed event, such as retirement that stops work, may support a new determination if more recent tax information reduces or eliminates IRMAA and SSA accepts the supporting evidence.</p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+</main>
+<footer>EMFLS · Medicare IRMAA Surcharge Cliff Calculator</footer>
+
+<script id="irmaa-model">
+'use strict';
+
+const rateYears = {
+  2026: {
+    individual: [109001, 137001, 171001, 205001, 500000],
+    joint: [218001, 274001, 342001, 410001, 750000],
+    separateTogether: [109001, 391000],
+    rates: [[0, 0], [8120, 1450], [20290, 3750], [32460, 6040], [44630, 8330], [48700, 9100]]
+  },
+  2027: {
+    individual: [112001, 141001, 177001, 212001, 500000],
+    joint: [224001, 282001, 354001, 424001, 750000],
+    separateTogether: [112001, 388000],
+    rates: [[0, 0], [8370, 1540], [20940, 3970], [33500, 6400], [46060, 8830], [50240, 9640]]
+  }
+};
+
+const filingTables = {
+  individual: 'individual',
+  joint: 'joint',
+  separateTogether: 'separateTogether',
+  separateApart: 'individual'
+};
+
+const events = {
+  marriage: 'You entered a legal marriage. An original marriage certificate or certified marriage record can document the event.',
+  divorce: 'Your marriage ended through divorce or annulment and you will file separately from your former spouse for the replacement tax year. A certified decree can document the event.',
+  spouseDeath: 'Your spouse died. A certified death certificate or certified public death record can document the event.',
+  workStop: 'You or your spouse stopped working, for example, when you retired. A signed employer statement or business transfer record can document when work stopped.',
+  workReduction: 'You or your spouse worked fewer hours. An employer statement or pay stubs showing reduced hours can document the change.',
+  propertyLoss: 'You or your spouse involuntarily lost income-producing property through an event such as a disaster, arson or theft. A voluntary sale or an ordinary investment loss falls outside this category. An adjuster’s loss statement or a government loss record can document qualifying losses.',
+  pensionLoss: 'Your or your spouse’s employer pension income ended or fell because of scheduled cessation, plan termination or reorganization. A pension administrator’s letter can document the change.',
+  settlement: 'You or your spouse received a settlement from a current or former employer because of closure, bankruptcy or reorganization. Obtain documentation of the settlement and its cause.'
+};
+
+const maxIncome = 1_000_000_000_000;
+
+function readDollars(input, label, { allowNegative = false, optional = false } = {}) {
+  const value = input.trim();
+  if (!value && optional) return 0;
+  const amount = Number(value.replace(/,/g, ''));
+  if (!/^-?(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(value) ||
+      !Number.isSafeInteger(amount) || Math.abs(amount) > maxIncome || (!allowNegative && amount < 0)) {
+    throw new RangeError(label + ' must be ' + (allowNegative ? 'a' : 'a nonnegative') +
+      ' whole-dollar amount up to $1 trillion in magnitude.');
+  }
+  return amount;
+}
+
+function schedule(premiumYear, filingStatus) {
+  if (!Object.hasOwn(rateYears, premiumYear)) throw new RangeError('Choose a supported Medicare premium year.');
+  if (!Object.hasOwn(filingTables, filingStatus)) throw new RangeError('Choose a valid tax filing status.');
+  const year = rateYears[premiumYear];
+  const table = filingTables[filingStatus];
+  const tiers = table === 'separateTogether' ? [0, 4, 5] : [0, 1, 2, 3, 4, 5];
+  // Store the inclusive first whole dollar of each tier, including the top tier.
+  return tiers.map((tier, index) => {
+    const [partBCents, partDCents] = year.rates[tier];
+    return { tier, minIncome: index === 0 ? -Infinity : year[table][index - 1], partBCents, partDCents };
+  });
+}
+
+function tierAt(table, magi) {
+  return table.findLastIndex(row => magi >= row.minIncome);
+}
+
+function annualize(row, partBCount, partDCount) {
+  const annualBCents = row.partBCents * partBCount * 12;
+  const annualDCents = row.partDCents * partDCount * 12;
+  return { ...row, annualBCents, annualDCents, annualCents: annualBCents + annualDCents };
+}
+
+function evaluateIrmaa({ premiumYear, filingStatus, lookbackYears, agi, interest, addedIncome, partBCount, partDCount }) {
+  const table = schedule(premiumYear, filingStatus);
+  if (lookbackYears !== 2 && lookbackYears !== 3) throw new RangeError('Choose a two- or three-year lookback.');
+  const limit = filingStatus === 'joint' ? 2 : 1;
+  if ([partBCount, partDCount].some(count => !Number.isInteger(count) || count < 0 || count > limit)) {
+    throw new RangeError('Select valid coverage counts for this filing status.');
+  }
+  const baseMagi = agi + interest;
+  const projectedMagi = baseMagi + addedIncome;
+  const index = tierAt(table, projectedMagi);
+  const base = annualize(table[tierAt(table, baseMagi)], partBCount, partDCount);
+  const projected = annualize(table[index], partBCount, partDCount);
+  const next = table[index + 1];
+  return {
+    taxYear: premiumYear - lookbackYears, table, baseMagi, projectedMagi, base, projected,
+    annualIncrease: projected.annualCents - base.annualCents,
+    headroom: next ? next.minIncome - 1 - projectedMagi : null,
+    nextThreshold: next ? next.minIncome : null,
+    nextAnnualJump: next ? annualize(next, partBCount, partDCount).annualCents - projected.annualCents : null
+  };
+}
+
+function screenSsa44({ premiumYear, noticeTaxYear, noticeStatus, noticeMagi, event, eventYear, eventCause,
+                       replacementYear, replacementStatus, replacementMagi }) {
+  if (noticeTaxYear === premiumYear - 3 && replacementYear === premiumYear - 2) return { code: 'two-year-data' };
+  if (!event) return { code: 'no-event' };
+  if (!Object.hasOwn(events, event)) return { code: 'invalid-event' };
+  if (eventCause === 'no') return { code: 'unrelated' };
+  if (eventCause !== 'yes') return { code: 'confirm-cause' };
+  if (!Number.isInteger(eventYear) || eventYear < 1900) return { code: 'need-event-year' };
+  if (replacementYear <= noticeTaxYear || replacementYear > premiumYear || eventYear > replacementYear) {
+    return { code: 'timing' };
+  }
+
+  const beforeTable = schedule(premiumYear, noticeStatus);
+  const afterTable = schedule(premiumYear, replacementStatus);
+  const before = beforeTable[tierAt(beforeTable, noticeMagi)];
+  const after = afterTable[tierAt(afterTable, replacementMagi)];
+  let code = 'potential';
+  if (!before.tier) code = 'no-current-irmaa';
+  else if (after.tier >= before.tier) code = 'same-tier';
+  else if (replacementMagi >= noticeMagi) {
+    code = 'possible-filing-change';
+  }
+  return { code, before, after };
+}
+</script>
+<script id="irmaa-ui">
+'use strict';
+
+const get = id => document.getElementById(id);
+const value = id => get(id).value;
+const integer = id => Number(value(id));
+const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const cents = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const usd = value => dollars.format(value);
+const money = value => cents.format(value / 100);
+
+const presets = {
+  roth: { agi: 201000, interest: 3000, added: 20000 },
+  gain: { agi: 266000, interest: 4000, added: 12001 },
+  retirement: { agi: 248000, interest: 2000, added: 0, event: 'workStop', eventYear: 2026, newerAgi: 200000, newerInterest: 2000 }
+};
+
+function node(tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  return element;
+}
+
+function syncYears() {
+  const year = integer('premium-year');
+  get('lookback').options[0].textContent = (year - 2) + ' · standard two-year lookback';
+  get('lookback').options[1].textContent = (year - 3) + ' · SSA used three-year-old data';
+  const select = get('replacement-year');
+  const selected = Number(select.value);
+  const years = [year - 1, year];
+  if (value('lookback') === '3') years.unshift(year - 2);
+  select.replaceChildren(...years.map(taxYear => {
+    const option = node('option', taxYear + (taxYear === year - 2 ? ' · replace three-year-old data' : ''));
+    option.value = taxYear;
+    return option;
+  }));
+  select.value = years.includes(selected) ? selected : year - 1;
+}
+
+function syncCoverage() {
+  const joint = value('filing-status') === 'joint';
+  for (const id of ['part-b-count', 'part-d-count']) {
+    const select = get(id);
+    select.options[2].disabled = !joint;
+    if (!joint && select.value === '2') select.value = '1';
+  }
+}
+
+function renderTierTable(result) {
+  const label = get('filing-status').selectedOptions[0].textContent;
+  get('tier-table-caption').textContent = integer('premium-year') + ' monthly IRMAA · ' + label;
+  const rows = result.table.map((row, index) => {
+    const following = result.table[index + 1];
+    let range = usd(row.minIncome) + ' and above';
+    if (index === 0) range = usd(following.minIncome - 1) + ' or less';
+    else if (following) range = usd(row.minIncome) + ' to ' + usd(following.minIncome - 1);
+    const tr = document.createElement('tr');
+    const heading = node('th', String(row.tier));
+    heading.scope = 'row';
+    if (row.tier === result.projected.tier) tr.setAttribute('aria-current', 'true');
+    tr.append(heading, node('td', range), node('td', money(row.partBCents)), node('td', money(row.partDCents)));
+    return tr;
+  });
+  get('tier-table').replaceChildren(...rows);
+}
+
+function renderCalculator(result, input) {
+  const { agi, interest, addedIncome, partBCount, partDCount } = input;
+  const { base, projected, nextThreshold, nextAnnualJump, headroom } = result;
+  get('result-magi').textContent = usd(result.projectedMagi);
+  get('result-tier').textContent = 'Tier ' + projected.tier + ' · ' + result.taxYear + ' tax year';
+  get('result-annual').textContent = money(projected.annualCents);
+  get('result-delta').textContent = money(result.annualIncrease) + ' more per year from added income';
+  get('result-room').textContent = headroom === null ? 'Top tier' : usd(headroom);
+  let cliff = 'No higher surcharge tier.';
+  if (nextThreshold !== null) {
+    const impact = nextAnnualJump === 0 ? 'The selected coverage adds $0 in annual IRMAA.' :
+      'Annual IRMAA rises by ' + money(nextAnnualJump) + ' for the coverage selected.';
+    cliff = 'Add ' + usd(headroom + 1) + ' to reach ' + usd(nextThreshold) + ' MAGI. ' + impact;
+  }
+  get('result-cliff').textContent = cliff;
+  get('breakdown').replaceChildren(
+    node('li', 'Baseline MAGI = ' + usd(agi) + ' AGI + ' + usd(interest) + ' tax-exempt interest = ' + usd(result.baseMagi) + '.'),
+    node('li', 'Scenario MAGI = ' + usd(result.baseMagi) + ' + ' + usd(addedIncome) + ' added AGI = ' + usd(result.projectedMagi) + '.'),
+    node('li', 'Part B IRMAA = ' + money(projected.partBCents) + ' per month × ' + partBCount + ' enrolled × 12 = ' + money(projected.annualBCents) + '.'),
+    node('li', 'Part D IRMAA = ' + money(projected.partDCents) + ' per month × ' + partDCount + ' enrolled × 12 = ' + money(projected.annualDCents) + '.'),
+    node('li', 'Annual scenario increase = ' + money(projected.annualCents) + ' − ' + money(base.annualCents) + ' baseline (tier ' + base.tier + ') = ' + money(result.annualIncrease) + '.'),
+    node('li', nextThreshold === null ? 'The projected MAGI is already in the top tier.' :
+      'Additional MAGI that stays in this tier = ' + usd(nextThreshold) + ' first dollar of the next tier − $1 − ' +
+      usd(result.projectedMagi) + ' projected MAGI = ' + usd(headroom) + '.')
+  );
+  renderTierTable(result);
+}
+
+const ssaMessages = {
+  'two-year-data': ['Request newer IRS-year data', 'SSA has a separate procedure for replacing three-year-old notice data with a return from two years before the premium year. Contact SSA using the notice.'],
+  'no-event': ['Select a life-changing event', 'Choose an SSA-44 event to check a change in income or filing status.'],
+  'invalid-event': ['Outside the SSA-44 event list', 'A one-time capital gain, Roth conversion, or unrelated income change alone is outside the eight listed events.'],
+  'unrelated': ['Event conditions or causation are missing', 'The circumstances must match a listed event, and the event must account for the relevant income or filing-status change.'],
+  'confirm-cause': ['Confirm the event and its effect', 'Indicate whether the event meets the description and caused the relevant change.'],
+  'need-event-year': ['Enter the event year', 'Enter a four-digit event year to compare it with the replacement tax year.'],
+  'timing': ['Check the event and tax years', 'The replacement tax year must be newer than the notice year and no later than the selected premium year. The event must fall in or before the replacement year.'],
+  'no-current-irmaa': ['No baseline IRMAA to reduce', 'The baseline income and filing status are in the zero-surcharge tier.'],
+  'same-tier': ['No lower surcharge tier', 'The more recent MAGI and filing status leave IRMAA unchanged or higher. A decline in MAGI within the same tier is insufficient.'],
+  'possible-filing-change': ['Ask SSA about the filing-status change', 'The new filing status lowers the modeled surcharge despite MAGI staying the same or rising. SSA can review filing-status changes caused by a listed event.'],
+  'potential': ['Potential SSA-44 case', 'The inputs show a listed event and an event-related MAGI reduction large enough to lower IRMAA. SSA reviews the event evidence, tax information and timing.']
+};
+
+function showSsa(title, detail, comparison = '') {
+  for (const [id, text] of [['ssa-verdict', title], ['ssa-detail', detail], ['ssa-comparison', comparison]]) {
+    const element = get(id);
+    if (element.textContent !== text) element.textContent = text;
+  }
+  get('ssa-comparison').hidden = !comparison;
+}
+
+function renderSsa() {
+  const event = value('event');
+  const listed = Object.hasOwn(events, event);
+  get('event-fields').hidden = !listed;
+  get('event-guide').textContent = listed ? events[event] :
+    'Select an event to see the qualifying circumstances and examples of evidence.';
+  const premiumYear = integer('premium-year');
+  const input = {
+    premiumYear,
+    noticeTaxYear: premiumYear - integer('lookback'),
+    noticeStatus: value('filing-status'),
+    replacementYear: integer('replacement-year'),
+    replacementStatus: value('replacement-status'),
+    event,
+    eventYear: /^\d{4}$/.test(value('event-year')) ? integer('event-year') : NaN,
+    eventCause: value('event-cause')
+  };
+
+  try {
+    const useSsa44 = listed && input.eventCause === 'yes' && input.eventYear >= 1900 &&
+      input.eventYear <= input.replacementYear &&
+      !(input.noticeTaxYear === premiumYear - 3 && input.replacementYear === premiumYear - 2);
+    if (useSsa44) {
+      input.noticeMagi = readDollars(value('agi'), 'Baseline AGI', { allowNegative: true }) +
+        readDollars(value('interest'), 'Baseline tax-exempt interest', { optional: true });
+      input.replacementMagi = readDollars(value('replacement-agi'), 'More recent AGI', { allowNegative: true }) +
+        readDollars(value('replacement-interest'), 'More recent tax-exempt interest', { optional: true });
+    }
+    const result = screenSsa44(input);
+    const comparison = result.before ?
+      usd(input.noticeMagi) + ' notice MAGI → ' + usd(input.replacementMagi) + ' replacement MAGI. Per enrollee each month, Part B ' +
+      money(result.before.partBCents) + ' → ' + money(result.after.partBCents) + ' and Part D ' +
+      money(result.before.partDCents) + ' → ' + money(result.after.partDCents) + '.' : '';
+    showSsa(...ssaMessages[result.code], comparison);
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    showSsa('Check the comparison amounts', error.message);
+  }
+}
+
+function updateCalculator() {
+  const status = get('calc-status');
+  try {
+    const input = {
+      premiumYear: integer('premium-year'), filingStatus: value('filing-status'), lookbackYears: integer('lookback'),
+      agi: readDollars(value('agi'), 'Adjusted gross income', { allowNegative: true }),
+      interest: readDollars(value('interest'), 'Tax-exempt interest', { optional: true }),
+      addedIncome: readDollars(value('added-income'), 'Added taxable income', { optional: true }),
+      partBCount: integer('part-b-count'), partDCount: integer('part-d-count')
+    };
+    const result = evaluateIrmaa(input);
+    renderCalculator(result, input);
+    get('calc-results').hidden = false;
+    status.className = 'visually-hidden';
+    status.textContent = usd(result.projectedMagi) + ' MAGI, tier ' + result.projected.tier +
+      ', ' + money(result.projected.annualCents) + ' annual IRMAA.';
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    get('calc-results').hidden = true;
+    status.className = 'note error';
+    status.textContent = error.message;
+  }
+  renderSsa();
+}
+
+for (const id of ['irmaa-form', 'ssa-form']) {
+  get(id).addEventListener('submit', event => event.preventDefault());
+}
+
+get('irmaa-form').addEventListener('input', event => {
+  if (event.target.id === 'premium-year' || event.target.id === 'lookback') syncYears();
+  if (event.target.id === 'filing-status') syncCoverage();
+  updateCalculator();
+});
+get('ssa-form').addEventListener('input', event => {
+  if (event.target.id === 'event') get('event-cause').value = '';
+  renderSsa();
+});
+
+for (const button of document.querySelectorAll('[data-preset]')) {
+  button.addEventListener('click', () => {
+    const preset = presets[button.dataset.preset];
+    const fields = {
+      'premium-year': 2027, lookback: 2, 'filing-status': 'joint',
+      agi: preset.agi, interest: preset.interest, 'added-income': preset.added,
+      'part-b-count': 2, 'part-d-count': 2, event: preset.event || '',
+      'event-year': preset.eventYear || '', 'event-cause': preset.event ? 'yes' : '',
+      'replacement-status': 'joint', 'replacement-agi': preset.newerAgi ?? '',
+      'replacement-interest': preset.newerInterest ?? ''
+    };
+    for (const [id, fieldValue] of Object.entries(fields)) get(id).value = fieldValue;
+    syncYears();
+    get('replacement-year').value = '2026';
+    syncCoverage();
+    updateCalculator();
+  });
+}
+
+syncYears();
+syncCoverage();
+updateCalculator();
+</script>
+</body>
+</html>
