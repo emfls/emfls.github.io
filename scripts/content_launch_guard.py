@@ -4072,6 +4072,14 @@ APPROVED_OWNER_WAVE24_TOP200_20261217_TRANSITIONS = {
 }
 
 
+
+# Owner-approved Claude Opus 5.5 audit fixes (update_id: 542580773, 2026-12-17):
+# Move dead nested bottom slot to mid-article + remove off-topic link clutter (#1 Maple Bishop), separate sandwiched ATF slot & add mid slot (#2 EV double-parking).
+APPROVED_OWNER_WAVE26_TOP2_CLAUDE_20261217_TRANSITIONS = {
+    "kor/column/maple-planet-bishop-4th-skill-quest-guide-2026.html": ("ae0c455af6f5ab98cf5ce9dc2f2e3ba8e6e81124", "d9942c0dc876450db5b77093b209641d9be0332f"),
+    "kor/report/car/ev-double-parking-neutral-n-mode-ioniq5-ev6-2026.html": ("626dd65728ea99f92d3697f6e6a29a3d4c352e14", "132298f9ca4aa88fdc546df8eb4704628d92fdc2"),
+}
+
 APPROVED_MONETIZATION_TRANSITIONS = {
     "scripts/collect_adsense_snapshot.py": {
         ("94f34228ed8b10213085b3de19bbab14e4fee0de", "83595861b3ea484b7fd9ad0c7fb11515f6516692"),
@@ -5233,6 +5241,8 @@ def validate_launch(root, manifest, changed_paths, trusted_base=None, ops_dir=No
             approved.add(APPROVED_OWNER_AUTONOMOUS_CROWDING_TRIM_20261204_TRANSITIONS[path])
         if path in APPROVED_OWNER_WAVE24_TOP200_20261217_TRANSITIONS:
             approved.add(APPROVED_OWNER_WAVE24_TOP200_20261217_TRANSITIONS[path])
+        if path in APPROVED_OWNER_WAVE26_TOP2_CLAUDE_20261217_TRANSITIONS:
+            approved.add(APPROVED_OWNER_WAVE26_TOP2_CLAUDE_20261217_TRANSITIONS[path])
         if (
             len(path_changes) == 1
             and path_changes[0][0] == "D"
@@ -5349,6 +5359,7 @@ def _git_changes(root, base_ref):
             or path in APPROVED_OWNER_P1_ADLABEL_20261204_TRANSITIONS
             or path in APPROVED_OWNER_AUTONOMOUS_CROWDING_TRIM_20261204_TRANSITIONS
             or path in APPROVED_OWNER_WAVE24_TOP200_20261217_TRANSITIONS
+            or path in APPROVED_OWNER_WAVE26_TOP2_CLAUDE_20261217_TRANSITIONS
         ):
             before = subprocess.run(
                 ["git", "rev-parse", f"{base_ref}:{path}"],
