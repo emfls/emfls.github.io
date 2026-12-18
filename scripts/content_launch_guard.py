@@ -4113,6 +4113,23 @@ APPROVED_OWNER_WAVE28_TOP12_CLAUDE_20261218_TRANSITIONS = {
     "kor/column/imjin-war-joseon-character-growth-guide-2026.html": ("ed7146fd8ac248f00d63f475ca53fbf603ad1604", "7b8b509274a27c848576e940ddb3fc2af39dffe3"),
 }
 
+# Owner-approved Claude Sonnet 5.5 Wave 29 high-CPC gov/car/it/seasonal fixes (2026-12-18):
+# Move bottom 6016035748 slot to mid-article on 3 gov pages (preserving 3 slots total), insert 5182890312 mid-article slot on 9 long-form pages, and Koreanize all English Advertisement(s) labels/aria-labels.
+APPROVED_OWNER_WAVE29_TOP12_CLAUDE_20261218_TRANSITIONS = {
+    "kor/report/gov/local-tax-itemized-taxation-certificate-gov24-wetax-no-tax-nationwide-2026.html": ("ebc5106461da37a07337b8cd40bd17a944cb7916", "33a3fe18f92ffd2e5c64ca0c23d0f3e31df7f031"),
+    "kor/report/gov/city-gas-moving-move-out-in-reservation-final-bill-installation-fee-2026.html": ("5bb106b60de775814bce8f301996b9b26793829e", "16be205dfe341fe9db60ab6a1dfa288ff246b7d8"),
+    "kor/report/gov/mobile-drivers-license-ic-qr-issuance-fees-reissue-phone-change-2026.html": ("d1675fc4002937905d89b94f4f7daa286c659c7e", "21327a95958139f7b953bdcee056bf7c041f3338"),
+    "kor/report/gov/national-health-checkup-2026-even-birth-year-deadline-hospital.html": ("764c0603388fafee04baa586a6220f0cdd35fd94", "a9f42adafd7d7ec2c187ff5ea8f5994af04c4247"),
+    "kor/report/gov/2026-national-pension-expected-payment-check-age-65.html": ("98213a415a1bbfe99d0f52878e743a7c9dc42062", "1011cd580ef0391d89e59a4721c5dd2c2b92060f"),
+    "kor/report/gov/kepco-on-moving-electricity-bill-settlement-meter-customer-number-2026.html": ("9c97e5658b8cf6be247041cf278c07466058b645", "eafc0b0473d97b9ddbada164c2e398a5a98649af"),
+    "kor/report/car/ioniq5-2026-maintenance-schedule-brake-fluid-reducer-oil-coolant.html": ("8c311e470761ffe1f5f0b1a3a5e9fce27354c3c5", "0e40a9329441c0d585f841c36b8e353308e86944"),
+    "kor/report/seasonal/kimchi-salted-cabbage-20kg-seasoning-ratio-2026.html": ("b4d74ec218166554e91dda3932f6ba8ff9b20b2f", "f1cea4ca9aa9ceb5e8796d7bddb183d57f8d9de2"),
+    "kor/report/car/ev-windshield-fog-defog-ioniq5-ev6-2026.html": ("7a34c62b67887dcb8986295cf42d17aaf5699449", "76d571656790e53498b55ff5de133c7f3781b912"),
+    "kor/report/it/windows11-update-failed-26h2-0x800f0922-0x80070002-stuck-2026.html": ("9edc18f7202ec87cae6fd028816188251eb13d97", "7320b67ef74d83ae8fee4463d6e168f817b73c7d"),
+    "kor/report/car/ev-built-in-cam-not-recording-ioniq5-ev6-2026.html": ("047b28da3d59d0318516a7ace0110f4d0e169943", "31e5eded07e2100989917c9bd7d808c74dafd740"),
+    "kor/report/it/instagram-hacked-account-recovery-email-selfie-2fa-2026.html": ("8ceb7fce7739b5deb60fc7d2100041b372ee5322", "b48120e6e32e30d166c5bb454c36a86f7f658810"),
+}
+
 APPROVED_MONETIZATION_TRANSITIONS = {
     "scripts/collect_adsense_snapshot.py": {
         ("94f34228ed8b10213085b3de19bbab14e4fee0de", "83595861b3ea484b7fd9ad0c7fb11515f6516692"),
@@ -5280,6 +5297,8 @@ def validate_launch(root, manifest, changed_paths, trusted_base=None, ops_dir=No
             approved.add(APPROVED_OWNER_WAVE27_TOP11_CLAUDE_20261218_TRANSITIONS[path])
         if path in APPROVED_OWNER_WAVE28_TOP12_CLAUDE_20261218_TRANSITIONS:
             approved.add(APPROVED_OWNER_WAVE28_TOP12_CLAUDE_20261218_TRANSITIONS[path])
+        if path in APPROVED_OWNER_WAVE29_TOP12_CLAUDE_20261218_TRANSITIONS:
+            approved.add(APPROVED_OWNER_WAVE29_TOP12_CLAUDE_20261218_TRANSITIONS[path])
         if (
             len(path_changes) == 1
             and path_changes[0][0] == "D"
@@ -5399,6 +5418,7 @@ def _git_changes(root, base_ref):
             or path in APPROVED_OWNER_WAVE26_TOP2_CLAUDE_20261217_TRANSITIONS
             or path in APPROVED_OWNER_WAVE27_TOP11_CLAUDE_20261218_TRANSITIONS
             or path in APPROVED_OWNER_WAVE28_TOP12_CLAUDE_20261218_TRANSITIONS
+            or path in APPROVED_OWNER_WAVE29_TOP12_CLAUDE_20261218_TRANSITIONS
         ):
             before = subprocess.run(
                 ["git", "rev-parse", f"{base_ref}:{path}"],
