@@ -4096,6 +4096,23 @@ APPROVED_OWNER_WAVE27_TOP11_CLAUDE_20261218_TRANSITIONS = {
     "kor/report/it/kakaotalk-expired-photo-video-recovery-talkcloud-trash-2026.html": ("054d8418f469e11a26ee75a4efb1e06b7fbef8b5", "74cadfb5725298bb382c5c4f31a9cad5c3e21286"),
 }
 
+# Owner-approved Claude audit follow-up Wave 28 (update_id: 542580771 & 542580773, 2026-12-18):
+# Koreanize plural "Advertisements" labels across 12 top pages (#14..#35 + 2 game cols), remove off-topic bridge clutter on 3 game columns, and add mid-article 5182890312 slot / widen ATF margin on 4 >40KB guides.
+APPROVED_OWNER_WAVE28_TOP12_CLAUDE_20261218_TRANSITIONS = {
+    "kor/column/maple-planet-beginner-free-tips-2026.html": ("d03c142aab88d6e71ffa88bb1c8fbb6a80f64fd8", "6ea6f6ca9686620914e1d18953f01dbb25f60e1c"),
+    "kor/column/crimson-desert-starter-gear-guide-2026.html": ("8d359eced6a23fb00acc1856574196a3f6a6b775", "2498f244ba8a2f1ac205432a48ed307fcab57da0"),
+    "kor/report/car/car-full-paint-cost-guide.html": ("e44d832b20c3ce2d2e8bf7bb3ad0d6a861e8675b", "3073ddf1d37e643093709f9f0d0b2debe62154c7"),
+    "kor/report/maple/maple-raising-potential-tier-2026.html": ("e4826425abfced035eeaf3038e9265937ffe4bab", "6d58185c3141737e65667a26b47b207790507fbe"),
+    "kor/report/travel/pyeongtaekho-car-camping-parking-rules-free-campsite-2026.html": ("e40569620f614818aa0b7e1eab8c4c50feb91a9f", "a8eb973d8956decfaf36aaf29a9e476070c62ef5"),
+    "kor/report/it/aion2-ssalmuk-kina-bound-kina-market-profit-hour-rmt-policy-2026.html": ("92f5935b51366c62d63c280eff8fc8339ed33c8a", "a8aaf792b084d509351b82291ab3de496574245d"),
+    "kor/column/mapleland-bishop-free-leveling-guide-2026.html": ("94e73b5287c40e16e42b01e296ce27a8bfac01a0", "5c72689235a0006d865b48b05ef187e286f396da"),
+    "kor/column/maple-planet-suncall-blizzard-hp-zero-setup-2026.html": ("8e45a4b853855ee9baf46c90af62be3eeac35f43", "02745262b34c8691846fe64aba75a12f7dbdb8b6"),
+    "kor/report/car/ev-maintenance-schedule-reducer-oil-brake-fluid-coolant-filter-2026.html": ("7e28282c6329e35d0a14ae0b9d8df4f36514818f", "f8d9fff88a73688874782a260dfb20de0b42d973"),
+    "kor/report/car/ev-charging-in-rain-wet-connector-lightning-flood-safety-2026.html": ("6e0240016ce58cd99651296e7d1a3c52eb0e2d7a", "88e7d8d4f592d8626f05672b8d648be72b0bec0c"),
+    "kor/column/maplestory-artifact-setup-guide-2026.html": ("49490d8fd3dfe0d13a0872099eee1bcab28068e6", "743b826fb3f95eed8719786ff8dbf8520dbdef7f"),
+    "kor/column/imjin-war-joseon-character-growth-guide-2026.html": ("ed7146fd8ac248f00d63f475ca53fbf603ad1604", "7b8b509274a27c848576e940ddb3fc2af39dffe3"),
+}
+
 APPROVED_MONETIZATION_TRANSITIONS = {
     "scripts/collect_adsense_snapshot.py": {
         ("94f34228ed8b10213085b3de19bbab14e4fee0de", "83595861b3ea484b7fd9ad0c7fb11515f6516692"),
@@ -5261,6 +5278,8 @@ def validate_launch(root, manifest, changed_paths, trusted_base=None, ops_dir=No
             approved.add(APPROVED_OWNER_WAVE26_TOP2_CLAUDE_20261217_TRANSITIONS[path])
         if path in APPROVED_OWNER_WAVE27_TOP11_CLAUDE_20261218_TRANSITIONS:
             approved.add(APPROVED_OWNER_WAVE27_TOP11_CLAUDE_20261218_TRANSITIONS[path])
+        if path in APPROVED_OWNER_WAVE28_TOP12_CLAUDE_20261218_TRANSITIONS:
+            approved.add(APPROVED_OWNER_WAVE28_TOP12_CLAUDE_20261218_TRANSITIONS[path])
         if (
             len(path_changes) == 1
             and path_changes[0][0] == "D"
@@ -5379,6 +5398,7 @@ def _git_changes(root, base_ref):
             or path in APPROVED_OWNER_WAVE24_TOP200_20261217_TRANSITIONS
             or path in APPROVED_OWNER_WAVE26_TOP2_CLAUDE_20261217_TRANSITIONS
             or path in APPROVED_OWNER_WAVE27_TOP11_CLAUDE_20261218_TRANSITIONS
+            or path in APPROVED_OWNER_WAVE28_TOP12_CLAUDE_20261218_TRANSITIONS
         ):
             before = subprocess.run(
                 ["git", "rev-parse", f"{base_ref}:{path}"],
