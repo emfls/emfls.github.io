@@ -4147,6 +4147,23 @@ APPROVED_OWNER_WAVE30_TOP12_CLAUDE_20261218_TRANSITIONS = {
     "kor/report/gov/move-in-report-gov24-14-days-household-confirmation-rent-date-2026.html": ("5f2e9a6034545a890b2bdaa86379082792ce3573", "23d29c5f8ac13171875c7cd9794ed067699fd333"),
 }
 
+# Owner-approved Claude Sonnet 5.5 Wave 31 high-CPC car/it/gov/seasonal fixes (2026-12-18):
+# Move bottom 6016035748 slot to mid-article on 3 pages (driver-license-renewal, galaxy-keyboard, galaxy-smart-view), relocate 2027-csat quick next-step-reads after section-01 and widen ATF margin, insert 5182890312 mid-article slot on 9 long-form pages, and Koreanize all English Advertisement(s) labels/aria-labels across all 12 pages.
+APPROVED_OWNER_WAVE31_TOP12_CLAUDE_20261218_TRANSITIONS = {
+    "kor/report/car/driver-license-renewal-2026-birthday-6-months-aptitude-test-fees.html": ("c3ebabf2e797dabbcd60ac016d372f3e9bfa234c", "7f1c3f7737954689470046a5cad67150ac732164"),
+    "kor/report/car/2026-ev-apartment-no-home-charger-public-fast-charging-cost-winter.html": ("cb9152fa47f7ac1249963a5ce3237e41a2ed0b5e", "742e55fafa82276dfbb355a4398ed054c45abf49"),
+    "kor/report/it/galaxy-keyboard-korean-english-switch-fix-2026.html": ("f6af130d2e3bcdad92f246b5a5eb12432ec9e858", "411c06a311638a326234efc028828057bedb6f9c"),
+    "kor/report/it/galaxy-smart-view-tv-connection-fix-wifi-mirroring-black-screen-2026.html": ("20dd8b6c64a15e923b60c3c5162b921d872ec119", "268be1f92ec06c20acf5a4973c72f49425e83920"),
+    "kor/report/gov/elementary-school-2027-enrollment-notice-gov24-orientation.html": ("bd372d6ae1d330cbe7feeb563f008a96101bac41", "49cd94744c72705198f92177f93a8aca28cf661e"),
+    "kor/report/car/ioniq5-amber-dash-light-12v-aux-battery-saver-warning-2026.html": ("b2dfa73d18614a2232c8979d98bca29e2cfd0804", "c4428ba3d59f46ee665be0032d7d543635d78943"),
+    "kor/report/it/kakaotalk-pc-login-failed-qr-auth-device-firewall-2026.html": ("18b8b9a0ba41fd034e735c9d2b8c5bdd7d7c7d0a", "1d432c43c7a9d61188515475a063f0f98ac394a8"),
+    "kor/report/it/netflix-household-error-tv-wifi-code-travel-2026.html": ("1303deb0b42cbddfc374f981caab29d3ba428781", "a7430f2e0b07aa9973a2dd12c8011eea0b214146"),
+    "kor/report/it/windows11-brightness-slider-missing-adaptive-external-monitor-2026.html": ("4013171dc13c14c34c7de5fa7bfa04afbd0d7c18", "0f940cb5dbf291adc1cd29b83eeae6e512bc5978"),
+    "kor/report/car/electric-car-wash-automatic-neutral-charging-port-pressure-wash-2026.html": ("8a6fa262d17fd25d8b12633f37deff6b9d60be29", "75b6a42ce46ea829e19172ccd304295621d25053"),
+    "kor/report/car/ev-auto-hold-not-working-ioniq5-ev6-green-white-epb-2026.html": ("400cd9213a95e6c32024e15aaa14b26d66376e21", "efbc00bfc9acb14453be9cbabd0cb9c89775dc87"),
+    "kor/report/seasonal/2027-csat-results-dec11-objection-score-report-2026.html": ("b71306736281dd166c3c136a9981a17f77e20224", "de53abf0c556879869823dd63c9d7711f8dcd069"),
+}
+
 APPROVED_MONETIZATION_TRANSITIONS = {
     "scripts/collect_adsense_snapshot.py": {
         ("94f34228ed8b10213085b3de19bbab14e4fee0de", "83595861b3ea484b7fd9ad0c7fb11515f6516692"),
@@ -5318,6 +5335,8 @@ def validate_launch(root, manifest, changed_paths, trusted_base=None, ops_dir=No
             approved.add(APPROVED_OWNER_WAVE29_TOP12_CLAUDE_20261218_TRANSITIONS[path])
         if path in APPROVED_OWNER_WAVE30_TOP12_CLAUDE_20261218_TRANSITIONS:
             approved.add(APPROVED_OWNER_WAVE30_TOP12_CLAUDE_20261218_TRANSITIONS[path])
+        if path in APPROVED_OWNER_WAVE31_TOP12_CLAUDE_20261218_TRANSITIONS:
+            approved.add(APPROVED_OWNER_WAVE31_TOP12_CLAUDE_20261218_TRANSITIONS[path])
         if (
             len(path_changes) == 1
             and path_changes[0][0] == "D"
@@ -5439,6 +5458,7 @@ def _git_changes(root, base_ref):
             or path in APPROVED_OWNER_WAVE28_TOP12_CLAUDE_20261218_TRANSITIONS
             or path in APPROVED_OWNER_WAVE29_TOP12_CLAUDE_20261218_TRANSITIONS
             or path in APPROVED_OWNER_WAVE30_TOP12_CLAUDE_20261218_TRANSITIONS
+            or path in APPROVED_OWNER_WAVE31_TOP12_CLAUDE_20261218_TRANSITIONS
         ):
             before = subprocess.run(
                 ["git", "rev-parse", f"{base_ref}:{path}"],
