@@ -4130,6 +4130,23 @@ APPROVED_OWNER_WAVE29_TOP12_CLAUDE_20261218_TRANSITIONS = {
     "kor/report/it/instagram-hacked-account-recovery-email-selfie-2fa-2026.html": ("8ceb7fce7739b5deb60fc7d2100041b372ee5322", "b48120e6e32e30d166c5bb454c36a86f7f658810"),
 }
 
+# Owner-approved Claude Sonnet 5.5 Wave 30 high-CPC travel/it/car/gov fixes (2026-12-18):
+# Move bottom 6016035748 slot to mid-article on 3 pages (naver-mail, university-graduation, move-in-report), relocate wow-token quick next-step-reads after section-01 and widen ATF margin, insert 5182890312 mid-article slot on 7 long-form pages, and Koreanize all English Advertisement(s) labels/aria-labels across all 12 pages.
+APPROVED_OWNER_WAVE30_TOP12_CLAUDE_20261218_TRANSITIONS = {
+    "kor/report/travel/usa-austin.html": ("6ee90d282f0e334f40757b0ccc4748e76d21da1a", "a675def92e27279debaa4022da7692c2165f59e9"),
+    "kor/report/it/naver-mail-not-receiving-verification-spam-blocked-storage-40mb-2026.html": ("11054fa1ed862651250dd1cce068adab6bfb1d57", "79b965a9cd55730ed3addc663f66fae5f3621a63"),
+    "kor/report/car/korean-electric-cars-ev3-ev4-kona-ioniq5-2026.html": ("f94d8fb020e2cc506878fb112ca347dc0dced796", "2e6ede3455f555f3d176013844cd7501dcc06bd0"),
+    "kor/report/car/ioniq5-ev6-smart-key-battery-cr2450-change-2026.html": ("04a8148375c8a89124791dfec0183bca23f11714", "77af300f577ea35a74fdf540b92915da1a8a3859"),
+    "kor/report/it/youtube-korean-subtitles-auto-translate-missing-cc-2026.html": ("05677dc581408f0977f522f9516eeab62e9bd9cb", "58534421babc3e668736fddb39691828e2213290"),
+    "kor/report/gov/national-pension-chunap-119-months-2026-apply.html": ("3188b62f013aef6b357475f176937b1911aae6d6", "ba6526c60545d2b9d9b57a18f11b66f7eabe51b2"),
+    "kor/report/gov/2026-immigration-record-certificate-gov24-free-minor.html": ("58f72bba080c23ef3acd2c3292e80e2cb09b34be", "1b352a06a97bf18dd8be1c3025df4130cb34f5d7"),
+    "kor/report/gov/university-graduation-certificate-gov24-campus-pdf-collection-2026.html": ("ac7b9608c62bfe81b284be570625a640d460242a", "d7e93bc83e445444ae0ff3536e4d37f3163aff96"),
+    "kor/report/gov/2026-severance-pay-calculator-3-month-average-wage-14-day.html": ("eb163237ef3efd086df45dc1e06d18678d9a6ce1", "1fb69afd1c0d896907fdef569598c63cf76d38eb"),
+    "kor/report/gov/2026-cash-receipt-self-issued-consumer-registration-hometax-sontax-0100001234.html": ("d7f222f66bfcbf46a60b2892795d9e5567f1167e", "6a9a7f7e0abbc057bb38fb45461d1f0bdbd701e9"),
+    "kor/report/it/wow-token-2026-gold-game-time-rmt-cashout-limits-guide.html": ("5f42687ace4d31160e873745ce516fdadeb7578b", "edfe98b0e91309a9556094cc06684262581637e7"),
+    "kor/report/gov/move-in-report-gov24-14-days-household-confirmation-rent-date-2026.html": ("5f2e9a6034545a890b2bdaa86379082792ce3573", "23d29c5f8ac13171875c7cd9794ed067699fd333"),
+}
+
 APPROVED_MONETIZATION_TRANSITIONS = {
     "scripts/collect_adsense_snapshot.py": {
         ("94f34228ed8b10213085b3de19bbab14e4fee0de", "83595861b3ea484b7fd9ad0c7fb11515f6516692"),
@@ -5299,6 +5316,8 @@ def validate_launch(root, manifest, changed_paths, trusted_base=None, ops_dir=No
             approved.add(APPROVED_OWNER_WAVE28_TOP12_CLAUDE_20261218_TRANSITIONS[path])
         if path in APPROVED_OWNER_WAVE29_TOP12_CLAUDE_20261218_TRANSITIONS:
             approved.add(APPROVED_OWNER_WAVE29_TOP12_CLAUDE_20261218_TRANSITIONS[path])
+        if path in APPROVED_OWNER_WAVE30_TOP12_CLAUDE_20261218_TRANSITIONS:
+            approved.add(APPROVED_OWNER_WAVE30_TOP12_CLAUDE_20261218_TRANSITIONS[path])
         if (
             len(path_changes) == 1
             and path_changes[0][0] == "D"
@@ -5419,6 +5438,7 @@ def _git_changes(root, base_ref):
             or path in APPROVED_OWNER_WAVE27_TOP11_CLAUDE_20261218_TRANSITIONS
             or path in APPROVED_OWNER_WAVE28_TOP12_CLAUDE_20261218_TRANSITIONS
             or path in APPROVED_OWNER_WAVE29_TOP12_CLAUDE_20261218_TRANSITIONS
+            or path in APPROVED_OWNER_WAVE30_TOP12_CLAUDE_20261218_TRANSITIONS
         ):
             before = subprocess.run(
                 ["git", "rev-parse", f"{base_ref}:{path}"],
