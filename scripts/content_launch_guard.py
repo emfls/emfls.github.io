@@ -4080,6 +4080,22 @@ APPROVED_OWNER_WAVE26_TOP2_CLAUDE_20261217_TRANSITIONS = {
     "kor/report/car/ev-double-parking-neutral-n-mode-ioniq5-ev6-2026.html": ("626dd65728ea99f92d3697f6e6a29a3d4c352e14", "132298f9ca4aa88fdc546df8eb4704628d92fdc2"),
 }
 
+# Owner-approved Claude audit follow-up Wave 27 (update_id: 542580771 & 542580773, 2026-12-18):
+# Move bottom slot to mid-article + remove off-topic bridge clutter (#3 Maple Equip), Koreanize plural "Advertisements" labels, widen ATF margin & add mid-article 5182890312 slot on top 10 long-form IT/car guides.
+APPROVED_OWNER_WAVE27_TOP11_CLAUDE_20261218_TRANSITIONS = {
+    "kor/column/maple-planet-equip-setup-guide-2026.html": ("48c7a0d661322d2ec081ba273fc7140ba35c53b3", "5577023074f27757f6924578b2df6bc94dbb2572"),
+    "kor/report/it/youtube-video-not-playing-black-screen-buffering-error-android-iphone-pc-2026.html": ("65aa3d21e897d3b269bb032e679267603d8bd5d7", "2f4f67e5f8a7ed9ffe29ac4d1215bc763043f3b6"),
+    "kor/report/car/electric-car-charging-not-starting-fix-2026.html": ("cf03d8ff047252aff878b2276401075b6618e25b", "f15979e5122ab5d5055667827fe0125867d418c6"),
+    "kor/report/it/samsung-wallet-transit-card-not-working-tmoney-ezl-nfc-usim-2026.html": ("a6cc32f80dd9d0e33706ec2f752cfaa880966581", "557283338c58e26caf20028dae0af4241812fdda"),
+    "kor/report/car/ev-turtle-power-limit-warning-2026.html": ("4f4ca28ef8abb5a64c1673a5e45f2e2e4d192a92", "0b012cebec8a8a38d5280ed8f12358eb1c0467fb"),
+    "kor/report/car/electric-car-brake-disc-rust-squeal-bdc-2026.html": ("909581bcaa1393fc5b8d03813c5297d3ec6da4d8", "25a77c09c0719e73e5807677d881b2a3c326d91f"),
+    "kor/report/it/iphone-camera-not-working-black-screen-front-back-flash-photo-fix-2026.html": ("d4604c714d8bde952d33b1e64181f0434e1c3152", "d948e16abe7185f4af7642e00c8884978107c1b5"),
+    "kor/report/car/ev-charging-payment-failed-preauthorization-duplicate-refund-2026.html": ("4e67984abc3e7c62db7ff1b626a304e577814962", "f8450e717079839f15d8132a1c3da1603551b6ad"),
+    "kor/report/car/ev-camping-utility-mode-ioniq5-ev6-ev4-hvac-battery-8hours-2026.html": ("5985bc44f71e000cb2d81fec952380dfe16c6dd0", "22491e2548bc68536f0f6925f92ddaa508fef28b"),
+    "kor/report/it/google-calendar-sync-not-working-events-missing-galaxy-iphone-2026.html": ("e3afd4eb676e2f6627135383c28e7de1d663ae77", "4add6fe12136af96b41fbefdda6f8442f252dc09"),
+    "kor/report/it/kakaotalk-expired-photo-video-recovery-talkcloud-trash-2026.html": ("054d8418f469e11a26ee75a4efb1e06b7fbef8b5", "74cadfb5725298bb382c5c4f31a9cad5c3e21286"),
+}
+
 APPROVED_MONETIZATION_TRANSITIONS = {
     "scripts/collect_adsense_snapshot.py": {
         ("94f34228ed8b10213085b3de19bbab14e4fee0de", "83595861b3ea484b7fd9ad0c7fb11515f6516692"),
@@ -5243,6 +5259,8 @@ def validate_launch(root, manifest, changed_paths, trusted_base=None, ops_dir=No
             approved.add(APPROVED_OWNER_WAVE24_TOP200_20261217_TRANSITIONS[path])
         if path in APPROVED_OWNER_WAVE26_TOP2_CLAUDE_20261217_TRANSITIONS:
             approved.add(APPROVED_OWNER_WAVE26_TOP2_CLAUDE_20261217_TRANSITIONS[path])
+        if path in APPROVED_OWNER_WAVE27_TOP11_CLAUDE_20261218_TRANSITIONS:
+            approved.add(APPROVED_OWNER_WAVE27_TOP11_CLAUDE_20261218_TRANSITIONS[path])
         if (
             len(path_changes) == 1
             and path_changes[0][0] == "D"
@@ -5360,6 +5378,7 @@ def _git_changes(root, base_ref):
             or path in APPROVED_OWNER_AUTONOMOUS_CROWDING_TRIM_20261204_TRANSITIONS
             or path in APPROVED_OWNER_WAVE24_TOP200_20261217_TRANSITIONS
             or path in APPROVED_OWNER_WAVE26_TOP2_CLAUDE_20261217_TRANSITIONS
+            or path in APPROVED_OWNER_WAVE27_TOP11_CLAUDE_20261218_TRANSITIONS
         ):
             before = subprocess.run(
                 ["git", "rev-parse", f"{base_ref}:{path}"],
