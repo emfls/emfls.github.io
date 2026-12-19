@@ -26,12 +26,13 @@ class DateDifferenceZeroClickTest(unittest.TestCase):
             self.assertIn(phrase, self.html)
 
     def test_schema_and_freshness_contract(self):
-        self.assertIn('dateModified":"2026-09-21"', self.html)
-        self.assertIn("Reviewed: 2026-09-21", self.html)
+        self.assertIn('dateModified":"2026-12-19"', self.html)
+        self.assertIn("Reviewed: 2026-12-19", self.html)
         blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', self.html, re.S)
         schemas = [json.loads(block) for block in blocks]
-        self.assertEqual([schema.get("@type") for schema in schemas], ["WebApplication"])
-        self.assertNotIn("FAQPage", self.html)
+        self.assertEqual([schema.get("@type") for schema in schemas], ["WebApplication", "BreadcrumbList", "FAQPage"])
+        faq = next(schema for schema in schemas if schema.get("@type") == "FAQPage")
+        self.assertEqual(len(faq["mainEntity"]), 6)
         for href in ("/util/time-diff/", "/util/age/", "/util/unix-timestamp/"):
             self.assertIn(f'href="{href}"', self.html)
 

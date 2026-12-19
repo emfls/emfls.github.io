@@ -15,8 +15,8 @@ class UnixTimestampZeroClickTest(unittest.TestCase):
         cls.page.feed(cls.html)
 
     def test_search_snippet_matches_milliseconds_intent(self):
-        self.assertEqual("Date to Milliseconds Converter | Milliseconds to Date", self.page.title)
-        self.assertEqual("Date to Milliseconds & Milliseconds to Date Converter", self.page.h1)
+        self.assertEqual("Unix Timestamp Converter — Epoch Seconds & Milliseconds to Date", self.page.title)
+        self.assertEqual("Unix Timestamp Converter (Seconds & Milliseconds to Date)", self.page.h1)
         self.assertIn("Quick answer: choose a local date and time", self.html)
         self.assertLess(self.html.index('id="date"'), self.html.index('id="stamp"'))
 
@@ -31,7 +31,7 @@ class UnixTimestampZeroClickTest(unittest.TestCase):
             self.assertIn(phrase, self.html)
 
     def test_contract_and_privacy_stay_current(self):
-        self.assertIn('dateModified":"2026-08-15"', self.html)
+        self.assertIn('dateModified":"2026-12-19"', self.html)
         self.assertIn("function convertTimestamp", self.html)
         self.assertIn("processed in your browser", self.html)
         self.assertIn("Analytics and advertising", self.html)
