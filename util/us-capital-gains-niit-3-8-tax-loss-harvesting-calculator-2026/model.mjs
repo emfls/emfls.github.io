@@ -1,4 +1,6 @@
-// Rev. Proc. 2025-32 §4.01, §4.03 and §4.14. NIIT limits are set by IRC §1411.
+// 2026: Rev. Proc. 2025-32 §4.01, §4.03 and §4.14.
+// 2027: Rev. Proc. 2026-35 §3.01, §3.03 and §3.15.
+// NIIT thresholds (IRC §1411) and capital loss limits (IRC §1211(b)) are fixed by statute.
 const ordinaryRates = [10, 12, 22, 24, 32, 35, 37];
 export const parameters = Object.freeze({
   single: Object.freeze({
@@ -16,6 +18,28 @@ export const parameters = Object.freeze({
   mfs: Object.freeze({
     standard: 16100, zero: 49450, fifteen: 306850, niit: 125000, lossLimit: 1500,
     ordinary: Object.freeze([12400, 50400, 105700, 201775, 256225, 384350]),
+  }),
+});
+
+export const parametersByYear = Object.freeze({
+  2026: parameters,
+  2027: Object.freeze({
+    single: Object.freeze({
+      standard: 16600, zero: 51050, fifteen: 563200, niit: 200000, lossLimit: 3000,
+      ordinary: Object.freeze([12800, 52025, 109125, 208325, 264550, 661375]),
+    }),
+    mfj: Object.freeze({
+      standard: 33200, zero: 102100, fifteen: 633600, niit: 250000, lossLimit: 3000,
+      ordinary: Object.freeze([25600, 104050, 218250, 416650, 529100, 793650]),
+    }),
+    hoh: Object.freeze({
+      standard: 24925, zero: 68350, fifteen: 598400, niit: 200000, lossLimit: 3000,
+      ordinary: Object.freeze([18250, 69650, 109100, 208300, 264550, 661350]),
+    }),
+    mfs: Object.freeze({
+      standard: 16600, zero: 51050, fifteen: 316800, niit: 125000, lossLimit: 1500,
+      ordinary: Object.freeze([12800, 52025, 109125, 208325, 264550, 396825]),
+    }),
   }),
 });
 
@@ -102,12 +126,17 @@ function noTaxIncrease(headroom, baselineTax, netST, netLT, inputs, rules) {
 
 /** Estimate federal tax on ordinary investments. All inputs and outputs use USD. */
 export function calculate({
-  status = 'single', ordinaryIncome = 0, qualifiedDividends = 0,
+  year = 2026, status = 'single', ordinaryIncome = 0, qualifiedDividends = 0,
   shortGains = 0, shortLosses = 0, longGains = 0, longLosses = 0,
   otherInvestmentIncome = 0, magiAdjustment = 0, deduction,
 } = {}) {
-  if (!Object.hasOwn(parameters, status)) throw new RangeError('Select a valid filing status.');
-  const rules = parameters[status];
+  const taxYear = Number(year);
+  if (!Number.isInteger(taxYear) || !Object.hasOwn(parametersByYear, taxYear)) {
+    throw new RangeError('Select tax year 2026 or 2027.');
+  }
+  const yearParams = parametersByYear[taxYear];
+  if (!Object.hasOwn(yearParams, status)) throw new RangeError('Select a valid filing status.');
+  const rules = yearParams[status];
   const inputs = {
     ordinaryIncome: cents(ordinaryIncome, 'Ordinary income', true),
     qualifiedDividends: cents(qualifiedDividends, 'Qualified dividends'),
@@ -127,6 +156,7 @@ export function calculate({
   const zeroTaxHarvest = noTaxIncrease(zeroHeadroom, result.totalTax, netST, netLT, inputs, rules);
   return {
     ...Object.fromEntries(Object.entries(result).map(([key, value]) => [key, value / 100])),
+    year: taxYear,
     netST: netST / 100,
     netLT: netLT / 100,
     deduction: inputs.deduction / 100,

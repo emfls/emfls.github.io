@@ -1,10 +1,23 @@
-export const LIMITS = Object.freeze({
-  baseDeferral: 24_500,
-  standardCatchUp: 8_000,
-  superCatchUp: 11_250,
-  annualAdditions: 72_000,
-  rothWageThreshold: 150_000,
+export const LIMITS_BY_YEAR = Object.freeze({
+  2026: Object.freeze({
+    baseDeferral: 24_500,
+    standardCatchUp: 8_000,
+    superCatchUp: 11_250,
+    annualAdditions: 72_000,
+    rothWageThreshold: 150_000,
+    priorYear: 2025,
+  }),
+  2027: Object.freeze({
+    baseDeferral: 25_500,
+    standardCatchUp: 8_500,
+    superCatchUp: 11_750,
+    annualAdditions: 75_000,
+    rothWageThreshold: 155_000,
+    priorYear: 2026,
+  }),
 });
+
+export const LIMITS = LIMITS_BY_YEAR[2026];
 
 export const PAY_PERIODS = Object.freeze([12, 24, 26, 52]);
 
@@ -15,27 +28,43 @@ function checkRange(value, min, max, label, whole = false) {
 }
 
 export function calculateCatchUp({
-  age, wages, employment, base, catchUp, currentRate, retirementRate,
-  years, annualReturn, gainsRate, payPeriods,
+  year = 2026,
+  age,
+  wages,
+  employment,
+  base,
+  catchUp,
+  currentRate,
+  retirementRate,
+  years,
+  annualReturn,
+  gainsRate,
+  payPeriods,
 }) {
-  checkRange(age, 45, 75, 'Year-end age', true);
+  const taxYear = Number(year);
+  const limits = LIMITS_BY_YEAR[taxYear];
+  if (!limits) {
+    throw new RangeError('Select tax year 2026 or 2027.');
+  }
+
+  checkRange(age, 18, 100, 'Year-end age', true);
   if (!['same', 'new', 'self'].includes(employment)) {
-    throw new RangeError('Select a 2025 employer wage situation.');
+    throw new RangeError(`Select a ${limits.priorYear} employer wage situation.`);
   }
   const employerWages = employment === 'same' ? wages : 0;
-  checkRange(employerWages, 0, 1_000_000_000, '2025 employer wages');
+  checkRange(employerWages, 0, 1_000_000_000, `${limits.priorYear} employer wages`);
   checkRange(base, 0, 1_000_000_000, 'Planned base deferral');
   checkRange(catchUp, 0, 1_000_000_000, 'Planned catch-up');
   checkRange(currentRate, 0, 100, 'Current income tax rate');
   checkRange(retirementRate, 0, 100, 'Retirement income tax rate');
-  checkRange(years, 1, 25, 'Years to retirement', true);
+  checkRange(years, 1, 40, 'Years to retirement', true);
   checkRange(annualReturn, -100, 100, 'Annual return');
   checkRange(gainsRate, 0, 100, 'Tax rate on brokerage gains');
   if (!PAY_PERIODS.includes(payPeriods)) throw new RangeError('Select a pay frequency.');
 
   const catchUpLimit = age < 50 ? 0
-    : age >= 60 && age <= 63 ? LIMITS.superCatchUp : LIMITS.standardCatchUp;
-  const mandatoryRoth = catchUpLimit > 0 && employerWages > LIMITS.rothWageThreshold;
+    : age >= 60 && age <= 63 ? limits.superCatchUp : limits.standardCatchUp;
+  const mandatoryRoth = catchUpLimit > 0 && employerWages > limits.rothWageThreshold;
   const verdict = catchUpLimit === 0 ? 'CATCH-UP UNAVAILABLE'
     : mandatoryRoth ? 'MANDATORY ROTH' : 'CHOICE AVAILABLE';
 
@@ -43,11 +72,11 @@ export function calculateCatchUp({
   const baseCents = Math.round(base * 100);
   const catchUpCents = Math.round(catchUp * 100);
   const plannedCents = baseCents + catchUpCents;
-  const appliedBaseCents = Math.min(plannedCents, LIMITS.baseDeferral * 100);
+  const appliedBaseCents = Math.min(plannedCents, limits.baseDeferral * 100);
   const appliedCatchUpCents = Math.min(plannedCents - appliedBaseCents, catchUpLimit * 100);
   const appliedBase = appliedBaseCents / 100;
   const appliedCatchUp = appliedCatchUpCents / 100;
-  const maxEmployee = LIMITS.baseDeferral + catchUpLimit;
+  const maxEmployee = limits.baseDeferral + catchUpLimit;
   const taxDifference = appliedCatchUp * currentRate / 100;
   const growth = (1 + annualReturn / 100) ** years;
   const rothValue = appliedCatchUp * growth;
@@ -63,12 +92,29 @@ export function calculateCatchUp({
     : wealthDifference < 0 ? 'Pre-tax + invested savings' : 'Tie';
 
   return {
-    verdict, mandatoryRoth, employerWages, catchUpLimit, maxEmployee,
-    maxWithEmployer: LIMITS.annualAdditions + catchUpLimit,
-    appliedBase, appliedCatchUp, appliedTotal: (appliedBaseCents + appliedCatchUpCents) / 100,
+    year: taxYear,
+    priorYear: limits.priorYear,
+    rothWageThreshold: limits.rothWageThreshold,
+    baseDeferralLimit: limits.baseDeferral,
+    annualAdditionsLimit: limits.annualAdditions,
+    verdict,
+    mandatoryRoth,
+    employerWages,
+    catchUpLimit,
+    maxEmployee,
+    maxWithEmployer: limits.annualAdditions + catchUpLimit,
+    appliedBase,
+    appliedCatchUp,
+    appliedTotal: (appliedBaseCents + appliedCatchUpCents) / 100,
     reclassified: appliedBaseCents > baseCents || appliedCatchUpCents > catchUpCents,
     excess: Math.max(0, plannedCents - maxEmployee * 100) / 100,
-    taxDifference, paycheckChange: taxDifference === 0 ? 0 : -taxDifference / payPeriods,
-    rothValue, pretaxPlanValue, netTaxSavingsValue, pretaxTotalValue, wealthDifference, winner,
+    taxDifference,
+    paycheckChange: taxDifference === 0 ? 0 : -taxDifference / payPeriods,
+    rothValue,
+    pretaxPlanValue,
+    netTaxSavingsValue,
+    pretaxTotalValue,
+    wealthDifference,
+    winner,
   };
 }
