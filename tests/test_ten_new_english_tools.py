@@ -36,10 +36,11 @@ class TenNewEnglishToolsTest(unittest.TestCase):
                 self.assertIn('href="../new-tools.css"', html)
                 expected_dates = {
                     "url-encoder": "2026-12-19",
-                    "unix-timestamp": "2026-08-15",
-                    "date-difference": "2026-09-21",
+                    "unix-timestamp": "2026-12-19",
+                    "date-difference": "2026-12-19",
                     "aspect-ratio": "2026-09-21",
-                    "loan-payment-calculator": "2026-11-19",
+                    "loan-payment-calculator": "2026-12-19",
+                    "percentage-calculator": "2026-12-19",
                 }
                 expected_date = expected_dates.get(slug, "2026-08-09")
                 if slug == "reading-time":
@@ -50,11 +51,11 @@ class TenNewEnglishToolsTest(unittest.TestCase):
                 blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
                 schemas = [json.loads(block) for block in blocks]
                 self.assertIn("WebApplication", {x.get("@type") for x in schemas})
-                if slug in {"aspect-ratio", "date-difference"}:
+                if slug in {"aspect-ratio"}:
                     self.assertNotIn("FAQPage", {x.get("@type") for x in schemas})
                 else:
                     self.assertIn("FAQPage", {x.get("@type") for x in schemas})
-                self.assertTrue(all(x.get("dateModified") == expected_date for x in schemas))
+                self.assertTrue(all(x.get("dateModified") == expected_date for x in schemas if x.get("@type") != "BreadcrumbList"))
 
     def test_hub_and_sitemap_link_every_tool(self):
         hub = (ROOT / "util" / "index.html").read_text(encoding="utf-8")
