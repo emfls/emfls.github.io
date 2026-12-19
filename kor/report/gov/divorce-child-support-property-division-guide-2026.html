@@ -22,7 +22,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0d1117;--surface:#161b22;--surface2:#1c2430;--border:#30363d;--text:#e6edf3;--muted:#abb6c3;--accent:#79c0ff;--soft:#c8b6ff}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;line-height:1.8;word-break:keep-all}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;line-height:1.8;word-break:keep-all;overflow-x:hidden}
 a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
 .skip{position:absolute;left:-9999px;top:4px;z-index:1000;padding:8px 16px;background:white;color:black}.skip:focus{left:4px}
 .site-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px max(18px,calc((100vw - 900px)/2));background:linear-gradient(90deg,#4e54c8,#8f94fb);border-bottom:1px solid #6867cc}
@@ -42,7 +42,7 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 .highlight .value{display:block;color:#d6caff;font-size:1.12rem;font-weight:800;line-height:1.45}
 .highlight .label{display:block;color:var(--muted);font-size:.76rem;margin-top:5px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
-.contents,.section,.intro,.info-bottom{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:24px 27px;box-shadow:0 3px 15px #0002}
+.contents,.section,.intro,.info-bottom{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:24px 27px;box-shadow:0 3px 15px #0002;min-width:0;max-width:100%;overflow-wrap:anywhere}
 .contents h2,.info-bottom h2{font-size:1.02rem;color:#d4c5ff;margin:0 0 12px}
 .contents ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 25px;margin:0;padding-left:19px}
 .contents li{font-size:.86rem;line-height:1.6;padding:3px 0}
@@ -62,7 +62,7 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 .notion-code{max-width:100%;overflow-x:auto;white-space:pre;tab-size:2;margin:14px 0 9px;padding:14px 16px;border:1px solid #34465f;border-radius:9px;background:#141d2c;color:#e7efff;font-size:.88rem;line-height:1.65}
 .notion-code code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 .section .notion-code-caption,.intro .notion-code-caption{margin:0 0 17px;color:#aebdd5;font-size:.82rem}
-.details-table{overflow-x:auto}
+.details-table{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
 .section table{border-collapse:collapse;width:100%;min-width:500px;margin:14px 0}
 .section th,.section td{padding:12px;text-align:left;border-bottom:1px solid var(--border);font-size:.89rem}
 .section th{background:#202a3c;color:#d3caff}
@@ -77,7 +77,18 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .quick-diagnosis{min-width:0;max-width:100%;overflow-wrap:anywhere;border-left:4px solid var(--accent);background:#152235;margin:18px 0}
 .quick-diagnosis ul{margin-bottom:0}
+.emfls-calc-box{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:16px;margin:22px 0;color:var(--text,#e6edf3)}
+.emfls-calc-box h3{margin:0 0 6px;font-size:1.05rem;color:var(--text,#e6edf3)}
+.emfls-calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:10px 0 14px}
+.emfls-calc-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.emfls-calc-field label{font-size:.82rem;color:var(--muted,#9ba9b8);font-weight:700}
+.emfls-calc-field input,.emfls-calc-field select{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:8px;border:1px solid #3b465c;background:#0d1117;color:var(--text,#e6edf3);font:inherit}
+.emfls-calc-out{background:#0d1117;border:1px solid #30363d;border-radius:10px;padding:13px 15px;font-size:.92rem;line-height:1.7;white-space:pre-line;color:#e6edf3;overflow-wrap:anywhere}
+.emfls-calc-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.emfls-copy-btn{padding:8px 14px;border-radius:8px;border:1px solid #4e75a9;background:#254975;color:#fff;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
+.emfls-badge-pending{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:#3b2f13;border:1px solid #a16207;color:#fcd34d;font-size:.73rem;font-weight:700}
 </style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"2026 양육비 산정기준표 & 이혼 재산분할 계산기 핵심 기준·실전 계산·주의사항 정리","description":"서울가정법원 양육비 산정기준표(부모 합산소득 11구간 × 자녀 나이 6구간)로 비양육자 월 양육비와 성년까지 누적액을 계산하고, 기여도별 재산분할 금액과 부동산 이전 취득세 1.5% 특례 절감액까지 확인하세요.","datePublished":"2026-12-03","dateModified":"2026-12-19","url":"https://emfls.github.io/kor/report/gov/divorce-child-support-property-division-guide-2026.html","mainEntityOfPage":"https://emfls.github.io/kor/report/gov/divorce-child-support-property-division-guide-2026.html","inLanguage":"ko","author":{"@type":"Organization","name":"emfls","url":"https://emfls.github.io"},"publisher":{"@type":"Organization","name":"emfls","url":"https://emfls.github.io"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"이혼 재산분할로 아파트 지분만 받으면 취득세는 얼마인가요?","acceptedAnswer":{"@type":"Answer","text":"새로 받는 지분의 과세표준에 세율을 적용합니다. 아파트 전체 인정가액이 6억 원이고 그중 25% 지분의 과세표준을 1억 5,000만 원으로 인정받았다고 가정하면, 본세는 225만 원입니다. 지방교육세는 45만 원이며 농어촌특별세 비과세 요건을 충족하면 세금 합계는 270만 원입니다."}},{"@type":"Question","name":"대출이 남은 집을 받으면 대출 잔액을 취득세 계산에서 빼나요?","acceptedAnswer":{"@type":"Answer","text":"대출 잔액은 재산분할 순재산을 정할 때 검토합니다. 취득세는 취득 원인에 따른 법정 과세표준을 적용하므로 대출을 빼고 남은 순재산을 그대로 입력하면 세액이 달라질 수 있습니다. 지분·대출 승계·현금 정산이 함께 있으면 관할 세무부서에 약정과 잔액증명서를 보여 주고 과세표준을 확인하세요."}},{"@type":"Question","name":"부모 한쪽의 소득이 0원이면 월 양육비도 0원인가요?","acceptedAnswer":{"@type":"Answer","text":"소득 비율만 계산하면 0원이 나올 수 있지만 부모는 소득이 없어도 최소한의 양육비를 분담한다는 것이 법원 기준표의 기본원칙입니다. 실직 기간, 구직 상황, 소득활동 가능성, 실제 자녀 지출을 정리해 분담액을 검토하세요."}},{"@type":"Question","name":"자녀가 두 명이면 성년까지 누적액을 어떻게 계산하나요?","acceptedAnswer":{"@type":"Answer","text":"자녀별 현재 월 분담액에 각자의 남은 개월 수를 곱한 다음 더합니다. 만 15세와 만 8세 자녀를 나이만으로 단순 추산하면 각각 48개월과 132개월을 적용합니다. 지급 합의에는 생년월일과 첫 지급일을 확인해 자녀별 종료일과 마지막 지급월을 정하세요."}},{"@type":"Question","name":"재산분할 청구 2년과 취득세 신고기한은 같은가요?","acceptedAnswer":{"@type":"Answer","text":"재산분할청구권은 이혼한 날부터 2년이 지나면 소멸합니다. 취득세는 취득물건에 대한 신고·납부 의무로 별도의 날짜를 적용합니다. 등기 전에 부동산 소재지 세무부서에 서류를 제출할 순서와 신고·납부일을 확인하세요."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://emfls.github.io/"},{"@type":"ListItem","position":2,"name":"생활정보","item":"https://emfls.github.io/kor/report/"},{"@type":"ListItem","position":3,"name":"정부지원","item":"https://emfls.github.io/kor/report/gov/"},{"@type":"ListItem","position":4,"name":"2026 양육비 산정기준표 & 이혼 재산분할 계산기 핵심 기준·실전 계산·주의사항 정리","item":"https://emfls.github.io/kor/report/gov/divorce-child-support-property-division-guide-2026.html"}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -89,7 +100,7 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <h1>2026 양육비 산정기준표 & 이혼 재산분할 계산기 핵심 기준·실전 계산·주의사항 정리</h1>
 <p class="deck">이혼 재산분할로 부동산을 받으면 일반적인 특례 적용 사례에서 취득세 본세는 <strong>1.5%</strong>입니다. 과세표준이 6억 원이고 농어촌특별세가 비과세되는 주택이라면 취득세 900만 원에 지방교육세 180만 원을 더해 <strong>1,080만 원</strong>을 예상할 수 있습니다.</p>
 <p class="deck">부모 소득과 자녀 나이로 법원 기준 양육비를, 순재산과 기여도로 재산분할 청구액을, 부동산 이전 시 취득세 특례(1.5%)까지 한 번에 계산합니다.</p>
-<div class="hero-meta"><span>작성 emfls</span><span>기준일 <time datetime="2026-12-03">2026-12-03</time></span></div>
+<div class="hero-meta"><span>작성 emfls</span><span>기준일 <time datetime="2026-12-19">2026-12-19</time></span></div>
 </header>
 <section class="section quick-diagnosis" aria-labelledby="quick">
 <h2 id="quick">내 상황에서 먼저 확인할 금액</h2>
@@ -100,20 +111,166 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <li><strong>이전 원인이나 평가액이 불분명하다면</strong> 합의서에 서명하기 전에 부동산 소재지 시·군·구 세무부서에 이전 지분과 대출 인수 조건을 알려 주고 세목별 예상액을 확인하세요.</li>
 </ul>
 </section>
-<aside class="emfls-mid-recirc related-content" aria-label="함께 확인하면 좋은 다음 가이드" style="box-sizing:border-box;max-width:100%;margin:20px 0;padding:14px 16px;background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1;border-left:4px solid #2563eb;border-radius:10px;"><h2 style="margin:0 0 8px;font-size:1rem;color:#0f172a;">함께 확인하면 좋은 관련 가이드</h2><ul style="margin:0 0 8px;padding-left:18px;line-height:1.75;font-size:.9rem;"><li><a href="/kor/report/gov/heating-bill-city-gas-cashback-reduction-apply-2026.html" style="color:#1d4ed8;font-weight:700;text-decoration:none;">2026~2027 도시가스 절약 캐시백 신청기간·환급단가·자동참여 조건 →</a></li><li><a href="/kor/report/gov/korea-sickness-benefit-pilot-eligibility-amount-2026.html" style="color:#1d4ed8;font-weight:700;text-decoration:none;">2026 국민건강보험 상병수당 시범사업 8개 지역·자격·일급 지급액 정리 →</a></li><li><a href="/kor/report/gov/nursing-care-integrated-ward-cost-family-care-allowance-2026.html" style="color:#1d4ed8;font-weight:700;text-decoration:none;">간호·간병통합서비스 병동 하루 비용·이용방법과 가족요양비 조건 정리 →</a></li></ul><p style="margin:0;font-size:.84rem;color:#334155;">더 보기: <a href="/kor/report/gov/" style="color:#1d4ed8;font-weight:700;">정부지원·행정 전체 보기</a> · <a href="/kor/contact.html#methodology" style="color:#475569;">편집·검증 기준</a></p></aside>
+<aside class="emfls-mid-recirc related-content" aria-label="함께 확인하면 좋은 다음 가이드" style="box-sizing:border-box;max-width:100%;margin:20px 0;padding:14px 16px;background:#161b22;color:#e6edf3;border:1px solid #30363d;border-left:4px solid #3b82f6;border-radius:10px;"><h2 style="margin:0 0 8px;font-size:1rem;color:#e6edf3;">함께 확인하면 좋은 재산분할·세무·자녀 지원 가이드</h2><ul style="margin:0 0 8px;padding-left:18px;line-height:1.75;font-size:.9rem;"><li><a href="/kor/report/finance/real-estate-acquisition-tax-2026-guide.html" style="color:#79c0ff;font-weight:700;text-decoration:none;">2026 부동산 취득세·지방교육세·농어촌특별세 세율 총정리 →</a></li><li><a href="/kor/report/gov/inheritance-renunciation-vs-limited-acceptance-guide-2026.html" style="color:#79c0ff;font-weight:700;text-decoration:none;">채무·재산 정리: 상속포기 vs 한정승인 3개월 기한 가이드 →</a></li><li><a href="/kor/report/gov/kr-child-tax-credit-250k-550k-950k-year-end-guide-2026.html" style="color:#79c0ff;font-weight:700;text-decoration:none;">자녀세액공제 25만·55만·95만 원 연말정산 적용 기준 →</a></li></ul><p style="margin:0;font-size:.84rem;color:#9ba9b8;">더 보기: <a href="/kor/report/gov/" style="color:#79c0ff;font-weight:700;">정부지원·행정 전체 보기</a> · <a href="/kor/contact.html#methodology" style="color:#9ba9b8;">편집·검증 기준</a></p></aside>
+<section class="section" aria-labelledby="dcsp2027-caption">
+<div class="details-table">
+<table>
+<caption id="dcsp2027-caption">양육비 산정기준표 및 이혼 재산분할 취득세 2026 vs 2027 적용 기준</caption>
+<thead><tr><th scope="col">구분</th><th scope="col">2026년 현행 기준</th><th scope="col">2027년 적용 및 공표 여부</th></tr></thead>
+<tbody>
+<tr><td>양육비 산정기준표</td><td>2021년 개정 · 2022-03-01 시행 표 전국 법원 현행 적용</td><td><span class="emfls-badge-pending">2026·2027 신규 개정표 미고시</span> 비공식 추정표 주의</td></tr>
+<tr><td>재산분할 취득세 특례</td><td>지방세법 제15조 제1항 제6호 본세 1.5% (교육세 0.3% 별도)</td><td><strong>[확정 · 2027 적용]</strong> 개정·폐지 없이 현행 1.5% 특례 유지</td></tr>
+<tr><td>위자료 대물변제 이전</td><td>일반 무상취득(3.5%) + 주는 쪽 양도세 과세 쟁점</td><td>재산분할과 구분 필수 (합의서·등기원인 확인)</td></tr>
+<tr><td>재산분할청구권 기한</td><td>민법 제839조의2 · 이혼한 날부터 2년</td><td><strong>[확정 · 2027 적용]</strong> 제척기간 2년 동일 유지</td></tr>
+</tbody>
+</table>
+</div>
+</section>
 <!-- EMFLS_REPORT_SLOT_1_START -->
-<aside class="emfls-ad-slot" aria-label="광고" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
-  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">광고</div>
+<aside class="emfls-ad-slot" aria-label="광고" style="width:100%;max-width:100%;min-height:278px;margin:28px auto 32px;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#9ba9b8;margin-bottom:6px;">광고</div>
   <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
   <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
 </aside>
 <!-- EMFLS_REPORT_SLOT_1_END -->
+<section class="emfls-calc-box" id="dcsp-calc" aria-label="양육비·재산분할·취득세 1.5% 특례 통합 계산기">
+  <h3>양육비(2021 현행 기준표) · 이혼 재산분할 · 취득세 1.5% 특례 통합 계산기</h3>
+  <p style="margin:0 0 10px;font-size:.86rem;color:var(--muted,#9ba9b8)">서울가정법원 2021년 개정 공식 66구간 표(4인·자녀 2인 기준)와 재산분할 정산금, 부동산 이전 취득세 1.5% 특례를 한 번에 계산합니다.</p>
+  <div class="emfls-calc-grid">
+    <div class="emfls-calc-field">
+      <label for="dcsp-inc-cust">양육자 월 세전소득 (만 원)</label>
+      <input type="number" id="dcsp-inc-cust" min="0" max="10000" step="10" value="180">
+    </div>
+    <div class="emfls-calc-field">
+      <label for="dcsp-inc-non">비양육자 월 세전소득 (만 원)</label>
+      <input type="number" id="dcsp-inc-non" min="0" max="10000" step="10" value="270">
+    </div>
+    <div class="emfls-calc-field">
+      <label for="dcsp-age">자녀 만 나이 구간</label>
+      <select id="dcsp-age">
+        <option value="0">만 0~2세</option>
+        <option value="1">만 3~5세</option>
+        <option value="2" selected>만 6~8세</option>
+        <option value="3">만 9~11세</option>
+        <option value="4">만 12~14세</option>
+        <option value="5">만 15~18세</option>
+      </select>
+    </div>
+    <div class="emfls-calc-field">
+      <label for="dcsp-adj">가산·감산 조정률 (%)</label>
+      <input type="number" id="dcsp-adj" min="-50" max="100" step="5" value="0">
+    </div>
+    <div class="emfls-calc-field">
+      <label for="dcsp-my-net">본인 분할대상 순자산 (만 원)</label>
+      <input type="number" id="dcsp-my-net" min="-100000" max="1000000" step="100" value="12000">
+    </div>
+    <div class="emfls-calc-field">
+      <label for="dcsp-sp-net">상대방 분할대상 순자산 (만 원)</label>
+      <input type="number" id="dcsp-sp-net" min="-100000" max="1000000" step="100" value="48000">
+    </div>
+    <div class="emfls-calc-field">
+      <label for="dcsp-share">본인 재산분할 기여도 (%)</label>
+      <input type="number" id="dcsp-share" min="0" max="100" step="1" value="45">
+    </div>
+    <div class="emfls-calc-field">
+      <label for="dcsp-prop-val">이전받는 부동산 지분 과세표준 (만 원)</label>
+      <input type="number" id="dcsp-prop-val" min="0" max="1000000" step="100" value="15000">
+    </div>
+    <div class="emfls-calc-field">
+      <label for="dcsp-rural">농어촌특별세 (전용 85㎡ 이하 비과세)</label>
+      <select id="dcsp-rural">
+        <option value="0" selected>비과세 (0% · 85㎡ 이하)</option>
+        <option value="0.002">과세 (0.2% · 85㎡ 초과)</option>
+      </select>
+    </div>
+  </div>
+  <div class="emfls-calc-out" id="dcsp-output" aria-live="polite"></div>
+  <div class="emfls-calc-actions">
+    <button type="button" class="emfls-copy-btn" id="dcsp-copy">계산 결과 복사</button>
+    <span id="dcsp-status" aria-live="polite" style="font-size:.82rem;color:#9ba9b8"></span>
+  </div>
+  <script>
+    (function(){
+      var BRACKETS = [0, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1200];
+      var TABLE_2021 = [
+        [621000, 631000, 648000, 667000, 679000, 703000],
+        [752000, 759000, 767000, 782000, 790000, 957000],
+        [945000, 949000, 959000, 988000, 998000, 1227000],
+        [1098000, 1113000, 1140000, 1163000, 1280000, 1402000],
+        [1245000, 1266000, 1292000, 1318000, 1423000, 1604000],
+        [1401000, 1422000, 1479000, 1494000, 1598000, 1794000],
+        [1582000, 1598000, 1614000, 1630000, 1711000, 1964000],
+        [1789000, 1807000, 1850000, 1887000, 1984000, 2163000],
+        [1997000, 2017000, 2065000, 2137000, 2159000, 2246000],
+        [2095000, 2116000, 2137000, 2180000, 2223000, 2540000],
+        [2207000, 2245000, 2312000, 2405000, 2476000, 2883000]
+      ];
+      var ids = ['dcsp-inc-cust','dcsp-inc-non','dcsp-age','dcsp-adj','dcsp-my-net','dcsp-sp-net','dcsp-share','dcsp-prop-val','dcsp-rural'];
+      var out = document.getElementById('dcsp-output');
+      function update(){
+        var incC = Math.max(0, Number(document.getElementById('dcsp-inc-cust').value) || 0);
+        var incN = Math.max(0, Number(document.getElementById('dcsp-inc-non').value) || 0);
+        var ageEl = document.getElementById('dcsp-age');
+        var ageIdx = Number(ageEl.value) || 0;
+        var ageLabel = ageEl.options[ageEl.selectedIndex].text;
+        var adj = Number(document.getElementById('dcsp-adj').value) || 0;
+        var myNet = Number(document.getElementById('dcsp-my-net').value) || 0;
+        var spNet = Number(document.getElementById('dcsp-sp-net').value) || 0;
+        var share = Math.min(100, Math.max(0, Number(document.getElementById('dcsp-share').value) || 0));
+        var propVal = Math.max(0, Number(document.getElementById('dcsp-prop-val').value) || 0);
+        var ruralRate = Number(document.getElementById('dcsp-rural').value) || 0;
+        var sumInc = incC + incN;
+        var bIdx = 0;
+        for (var i = 0; i < BRACKETS.length; i++) if (sumInc >= BRACKETS[i]) bIdx = i;
+        var std = TABLE_2021[bIdx][ageIdx];
+        var ratio = sumInc > 0 ? (incN / sumInc) : 0;
+        var monthly = sumInc > 0 ? Math.round(std * (1 + adj / 100) * ratio) : 0;
+        var ratioPct = Math.round(ratio * 1000) / 10;
+        var totalNet = myNet + spNet;
+        var target = Math.round(totalNet * (share / 100) * 10) / 10;
+        var diff = Math.round((target - myNet) * 10) / 10;
+        var acqTax = Math.round(propVal * 0.015 * 10) / 10;
+        var eduTax = Math.round(propVal * 0.003 * 10) / 10;
+        var ruralTax = Math.round(propVal * ruralRate * 10) / 10;
+        var taxTotal = Math.round((acqTax + eduTax + ruralTax) * 10) / 10;
+        var saved = Math.round(propVal * 0.02 * 10) / 10;
+        var supLine = sumInc > 0
+          ? '[양육비(2021 공식표·2026~2027 현행)] 합산 ' + sumInc.toLocaleString('ko-KR') + '만 원 · ' + ageLabel + ' 표준 ' + std.toLocaleString('ko-KR') + '원 → 비양육자 분담률 ' + ratioPct + '% = 월 ' + monthly.toLocaleString('ko-KR') + '원'
+          : '[양육비(2021 공식표·2026~2027 현행)] 합산 0만 원이라도 법원 기준상 부모 최소 양육비 분담 원칙 적용';
+        out.textContent =
+          supLine + '\n' +
+          '[재산분할 정산] 총 순재산 ' + totalNet.toLocaleString('ko-KR') + '만 원 · 기여도 ' + share + '% 목표 몫 ' + target.toLocaleString('ko-KR') + '만 원 → ' + (diff >= 0 ? '받을 금액 ' + diff.toLocaleString('ko-KR') : '줄 금액 ' + Math.abs(diff).toLocaleString('ko-KR')) + '만 원\n' +
+          '[취득세 특례 1.5%] 과세표준 ' + propVal.toLocaleString('ko-KR') + '만 원 → 본세 ' + acqTax.toLocaleString('ko-KR') + '만 + 교육세 ' + eduTax.toLocaleString('ko-KR') + '만 + 농특세 ' + ruralTax.toLocaleString('ko-KR') + '만 = 합계 ' + taxTotal.toLocaleString('ko-KR') + '만 원 (3.5% 대비 본세 ' + saved.toLocaleString('ko-KR') + '만 절감)\n' +
+          '[주의] 2026·2027 신규 개정 양육비 기준표는 미고시 상태 · 재산분할 청구기한 이혼일로부터 2년';
+      }
+      ids.forEach(function(id){
+        var el = document.getElementById(id);
+        el.addEventListener('input', update);
+        el.addEventListener('change', update);
+      });
+      document.getElementById('dcsp-copy').addEventListener('click', function(){
+        var btn = this;
+        var st = document.getElementById('dcsp-status');
+        if (navigator.clipboard && out.textContent) {
+          navigator.clipboard.writeText(out.textContent).then(function(){
+            btn.textContent = '복사 완료';
+            st.textContent = '요약을 복사했습니다.';
+            setTimeout(function(){ btn.textContent = '계산 결과 복사'; st.textContent = ''; }, 1500);
+          }).catch(function(){ st.textContent = '결과를 직접 선택해 복사하세요.'; });
+        }
+      });
+      update();
+    })();
+  </script>
+</section>
 <!-- EMFLS_REPORT_CALC_BRIDGE_START -->
 <nav class="emfls-report-calc-bridge" aria-label="EMFLS 관련 계산기 바로가기" style="box-sizing:border-box;width:100%;max-width:100%;margin:22px auto 26px;padding:15px 16px;border:1px solid #30363d;border-inline-start:4px solid #2563eb;border-radius:12px;background:#161b22;overflow-wrap:anywhere;">
-  <div style="font-size:0.95rem;font-weight:800;color:#e6edf3;margin:0 0 3px;line-height:1.4;">내 소득과 이전 지분으로 계산하기</div>
-  <p style="margin:0 0 10px;font-size:0.83rem;color:#9ba9b8;line-height:1.45;">부모의 월 세전소득, 자녀의 만 나이, 부부 각자의 순재산과 이전받을 부동산 가액을 준비하세요.</p>
+  <div style="font-size:0.95rem;font-weight:800;color:#e6edf3;margin:0 0 3px;line-height:1.4;">내 소득·재산분할·취득세 특례 바로 계산하기 (2026·2027 무료 도구)</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#9ba9b8;line-height:1.45;">부모 월 세전소득별 양육비 기준표와 순재산 기여도 정산, 부동산 지분 이전 취득세까지 바로 확인하세요.</p>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
-    <a href="/kor/util/divorce-child-support-property-division-2026/" title="2026 양육비 산정기준표 계산기 &amp; 이혼 재산분할·취득세 1.5% 특례 시뮬레이터" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2026 양육비 산정기준표 &amp; 이혼 재산분할 계산기</a>
+    <a href="/kor/util/divorce-child-support-property-division-2026/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2026 양육비 산정기준표 &amp; 이혼 재산분할 계산기 &rarr;</a>
+    <a href="/kor/util/real-estate-acquisition-tax-2026/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">부동산 취득세·지방교육세·농어촌특별세 계산기 &rarr;</a>
+    <a href="/kor/util/kr-apartment-acquisition-tax-1-to-3-percent-first-home-2m-cut-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">주택 취득세율 1~3% 일반 취득 비교 계산기 &rarr;</a>
   </div>
 </nav>
 <!-- EMFLS_REPORT_CALC_BRIDGE_END -->
@@ -297,20 +454,26 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <h2 id="review">상담·신고 전에 준비할 자료</h2>
 <p>이 글의 계산은 일반적인 조건을 적용한 예시입니다. 취득세는 관할 세무부서에서 취득 원인, 과세표준과 신고일을 확인하세요. 양육비와 재산분할은 소득 자료, 자녀의 비용 내역, 분할 대상 목록, 합의서나 재판 서류를 준비하면 사건에 맞는 상담을 받을 수 있습니다.</p>
 <div class="pills">
+<a href="/kor/util/divorce-child-support-property-division-2026/">양육비·재산분할 계산기</a>
+<a href="/kor/util/real-estate-acquisition-tax-2026/">부동산 취득세 계산기</a>
+<a href="/kor/report/finance/real-estate-acquisition-tax-2026-guide.html">부동산 취득세 가이드</a>
+<a href="/kor/report/gov/inheritance-renunciation-vs-limited-acceptance-guide-2026.html">상속포기·한정승인 가이드</a>
+<a href="/kor/report/gov/kr-child-tax-credit-250k-550k-950k-year-end-guide-2026.html">자녀세액공제 가이드</a>
 <a href="https://www.wetax.go.kr/">위택스 지방세 신고·납부</a>
 <a href="https://www.gov.kr/">정부24 건축물대장 등 민원</a>
 <a href="https://www.iros.go.kr/">대법원 인터넷등기소</a>
 </div>
 </section>
 </div>
-<aside class="emfls-ad-slot" aria-label="광고" style="width:100%;max-width:100%;margin:28px auto;overflow:hidden;text-align:center;box-sizing:border-box;clear:both;">
-  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">광고</div>
-  <ins class="adsbygoogle" style="display:block;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205" data-ad-format="autorelaxed"></ins>
+<!-- EMFLS_REPORT_MULTIPLEX_START -->
+<aside class="emfls-ad-slot emfls-multiplex-slot" aria-label="광고" style="width:100%;max-width:100%;min-height:278px;margin:28px auto;text-align:center;box-sizing:border-box;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#9ba9b8;margin-bottom:6px;">광고</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205" data-ad-format="autorelaxed"></ins>
   <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
 </aside>
+<!-- EMFLS_REPORT_MULTIPLEX_END -->
 </article>
 <footer class="site-footer"><a href="/kor/privacy-policy.html">개인정보처리방침</a></footer>
 </main>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"2026 양육비 산정기준표 & 이혼 재산분할 계산기 핵심 기준·실전 계산·주의사항 정리","description":"서울가정법원 양육비 산정기준표(부모 합산소득 11구간 × 자녀 나이 6구간)로 비양육자 월 양육비와 성년까지 누적액을 계산하고, 기여도별 재산분할 금액과 부동산 이전 취득세 1.5% 특례 절감액까지 확인하세요.","datePublished":"2026-12-03","dateModified":"2026-12-03","url":"https://emfls.github.io/kor/report/gov/divorce-child-support-property-division-guide-2026.html","mainEntityOfPage":"https://emfls.github.io/kor/report/gov/divorce-child-support-property-division-guide-2026.html","inLanguage":"ko","author":{"@type":"Organization","name":"emfls","url":"https://emfls.github.io"},"publisher":{"@type":"Organization","name":"emfls","url":"https://emfls.github.io"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"이혼 재산분할로 아파트 지분만 받으면 취득세는 얼마인가요?","acceptedAnswer":{"@type":"Answer","text":"새로 받는 지분의 과세표준에 세율을 적용합니다. 아파트 전체 인정가액이 6억 원이고 그중 25% 지분의 과세표준을 1억 5,000만 원으로 인정받았다고 가정하면, 본세는 225만 원입니다. 지방교육세는 45만 원이며 농어촌특별세 비과세 요건을 충족하면 세금 합계는 270만 원입니다."}},{"@type":"Question","name":"대출이 남은 집을 받으면 대출 잔액을 취득세 계산에서 빼나요?","acceptedAnswer":{"@type":"Answer","text":"대출 잔액은 재산분할 순재산을 정할 때 검토합니다. 취득세는 취득 원인에 따른 법정 과세표준을 적용하므로 대출을 빼고 남은 순재산을 그대로 입력하면 세액이 달라질 수 있습니다. 지분·대출 승계·현금 정산이 함께 있으면 관할 세무부서에 약정과 잔액증명서를 보여 주고 과세표준을 확인하세요."}},{"@type":"Question","name":"부모 한쪽의 소득이 0원이면 월 양육비도 0원인가요?","acceptedAnswer":{"@type":"Answer","text":"소득 비율만 계산하면 0원이 나올 수 있지만 부모는 소득이 없어도 최소한의 양육비를 분담한다는 것이 법원 기준표의 기본원칙입니다. 실직 기간, 구직 상황, 소득활동 가능성, 실제 자녀 지출을 정리해 분담액을 검토하세요."}},{"@type":"Question","name":"자녀가 두 명이면 성년까지 누적액을 어떻게 계산하나요?","acceptedAnswer":{"@type":"Answer","text":"자녀별 현재 월 분담액에 각자의 남은 개월 수를 곱한 다음 더합니다. 만 15세와 만 8세 자녀를 나이만으로 단순 추산하면 각각 48개월과 132개월을 적용합니다. 지급 합의에는 생년월일과 첫 지급일을 확인해 자녀별 종료일과 마지막 지급월을 정하세요."}},{"@type":"Question","name":"재산분할 청구 2년과 취득세 신고기한은 같은가요?","acceptedAnswer":{"@type":"Answer","text":"재산분할청구권은 이혼한 날부터 2년이 지나면 소멸합니다. 취득세는 취득물건에 대한 신고·납부 의무로 별도의 날짜를 적용합니다. 등기 전에 부동산 소재지 세무부서에 서류를 제출할 순서와 신고·납부일을 확인하세요."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://emfls.github.io/"},{"@type":"ListItem","position":2,"name":"생활정보","item":"https://emfls.github.io/kor/report/"},{"@type":"ListItem","position":3,"name":"정부지원","item":"https://emfls.github.io/kor/report/gov/"},{"@type":"ListItem","position":4,"name":"2026 양육비 산정기준표 & 이혼 재산분할 계산기 핵심 기준·실전 계산·주의사항 정리","item":"https://emfls.github.io/kor/report/gov/divorce-child-support-property-division-guide-2026.html"}]}]}</script>
 </body>
 </html>
