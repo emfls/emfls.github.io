@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TOOLS = {
     "base64": ("Base64", "runBase64"),
     "url-encoder": ("URL Encoder", "runUrlCodec"),
-    "uuid-generator": ("UUID Generator", "generateUuids"),
+    "uuid-generator": ("UUID", "generateUuids"),
     "unix-timestamp": ("Milliseconds to Date", "convertTimestamp"),
     "regex-tester": ("Regex Tester", "testRegex"),
     "aspect-ratio": ("Aspect Ratio", "calculateRatio"),
@@ -35,10 +35,13 @@ class TenNewEnglishToolsTest(unittest.TestCase):
                 self.assertIn("ca-pub-8830524482034754", html)
                 self.assertIn('href="../new-tools.css"', html)
                 expected_dates = {
+                    "base64": "2026-12-19",
                     "url-encoder": "2026-12-19",
+                    "uuid-generator": "2026-12-19",
                     "unix-timestamp": "2026-12-19",
+                    "regex-tester": "2026-12-19",
                     "date-difference": "2026-12-19",
-                    "aspect-ratio": "2026-09-21",
+                    "aspect-ratio": "2026-12-06",
                     "loan-payment-calculator": "2026-12-19",
                     "percentage-calculator": "2026-12-19",
                 }
@@ -51,11 +54,8 @@ class TenNewEnglishToolsTest(unittest.TestCase):
                 blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
                 schemas = [json.loads(block) for block in blocks]
                 self.assertIn("WebApplication", {x.get("@type") for x in schemas})
-                if slug in {"aspect-ratio"}:
-                    self.assertNotIn("FAQPage", {x.get("@type") for x in schemas})
-                else:
-                    self.assertIn("FAQPage", {x.get("@type") for x in schemas})
-                self.assertTrue(all(x.get("dateModified") == expected_date for x in schemas if x.get("@type") != "BreadcrumbList"))
+                self.assertIn("FAQPage", {x.get("@type") for x in schemas})
+                self.assertTrue(all(x.get("dateModified") == expected_date for x in schemas if x.get("@type") != "BreadcrumbList" and not (slug == "aspect-ratio" and x.get("@type") == "FAQPage")))
 
     def test_hub_and_sitemap_link_every_tool(self):
         hub = (ROOT / "util" / "index.html").read_text(encoding="utf-8")

@@ -111,9 +111,9 @@ def test_ui_contract_presets_accessibility_and_schema():
     assert "/util/ImageCompressor/" in html
     assert "/util/imageformatconverter/" in html
     assert "localStorage" not in html and "sessionStorage" not in html and "fetch(" not in html
-    assert 'dateModified":"2026-09-21"' in html
-    assert "Reviewed: 2026-09-21" in html
-    assert '<lastmod>2026-09-21</lastmod>' in (ROOT / "util/sitemap.xml").read_text(encoding="utf-8")
+    assert 'dateModified":"2026-12-06"' in html
+    assert "Reviewed: 2026-12-06" in html
+    assert '<lastmod>2026-12-06</lastmod>' in (ROOT / "util/sitemap.xml").read_text(encoding="utf-8")
 
 
 def test_mode_a_uses_original_dimensions_for_display_and_copy():
