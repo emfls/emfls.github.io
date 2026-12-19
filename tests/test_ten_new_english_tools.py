@@ -35,7 +35,7 @@ class TenNewEnglishToolsTest(unittest.TestCase):
                 self.assertIn("ca-pub-8830524482034754", html)
                 self.assertIn('href="../new-tools.css"', html)
                 expected_dates = {
-                    "url-encoder": "2026-08-14",
+                    "url-encoder": "2026-12-19",
                     "unix-timestamp": "2026-08-15",
                     "date-difference": "2026-09-21",
                     "aspect-ratio": "2026-09-21",
