@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRS Wash Sale 61-Day Rule &amp; IRA Trap Calculator (2026)</title>
+<meta name="description" content="Check the inclusive 61-day IRS wash sale window under IRC §1091, compute replacement lot cost basis adjustments, and spot permanent IRA loss traps.">
+<link rel="canonical" href="https://emfls.github.io/util/us-wash-sale-rule-30-day-window-ira-cross-account-basis-checker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="IRS Wash Sale 61-Day Rule &amp; IRA Trap Calculator (2026)">
+<meta property="og:description" content="Check the inclusive 61-day IRS wash sale window under IRC §1091, compute replacement lot cost basis adjustments, and spot permanent IRA loss traps.">
+<meta property="og:url" content="https://emfls.github.io/util/us-wash-sale-rule-30-day-window-ira-cross-account-basis-checker/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="IRS Wash Sale 61-Day Rule &amp; IRA Trap Calculator (2026)">
+<meta name="twitter:description" content="Check the inclusive 61-day IRS wash sale window under IRC §1091, compute replacement lot cost basis adjustments, and spot permanent IRA loss traps.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script>
+const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+const adsEnabled = Boolean(hostname) && hostname !== 'localhost' && !hostname.endsWith('.localhost') &&
+  !/^127(?:\.\d{1,3}){3}$/.test(hostname) && hostname !== '[::1]' &&
+  !/^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+if (adsEnabled) {
+  const gaScript = document.createElement('script');
+  gaScript.async = true;
+  gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B';
+  document.head.append(gaScript);
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-QP5Q67GE5B');
+  for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+    const hint = document.createElement('link');
+    hint.rel = 'preconnect';
+    hint.href = origin;
+    hint.crossOrigin = '';
+    document.head.append(hint);
+  }
+  const adScript = document.createElement('script');
+  adScript.async = true;
+  adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+  adScript.crossOrigin = 'anonymous';
+  document.head.append(adScript);
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "US IRS Wash Sale 61-Day Window Checker (IRC §1091): Replacement Lot Basis Adjustment & Permanent IRA Loss Trap",
+  "url": "https://emfls.github.io/util/us-wash-sale-rule-30-day-window-ira-cross-account-basis-checker/",
+  "description": "Check the inclusive IRS 61-day wash sale window, match fractional or whole shares across accounts, and calculate taxable replacement basis and permanent IRA loss.",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "EMFLS", "item": "https://emfls.github.io/"},
+    {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://emfls.github.io/util/"},
+    {"@type": "ListItem", "position": 3, "name": "US IRS Wash Sale 61-Day Window Checker", "item": "https://emfls.github.io/util/us-wash-sale-rule-30-day-window-ira-cross-account-basis-checker/"}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Which dates count in the 61-day wash sale window?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Count 30 calendar days before the sale, the trade date itself, and 30 calendar days after it. Both endpoints count, including across weekends, holidays, year-end, and February 29. A March 1, 2028 sale has a window of January 31 through March 31, 2028."}
+    },
+    {
+      "@type": "Question",
+      "name": "What happens if I replace only some of the shares at another broker?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Account location does not change the matching rule. If you sell 100 shares at a $1,000 loss and replace 40 in a taxable account during the window, $400 is disallowed and added to the basis of those 40 shares. If they cost $1,720, their adjusted basis is $2,120. The other $600 is unaffected by this wash sale."}
+    },
+    {
+      "@type": "Question",
+      "name": "How does holding-period tacking work?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Under IRC §1223(3), the holding period of the matched taxable replacement shares includes the period held for the matched sold shares. For shares acquired on September 15, 2025 and sold on June 15, 2026, the prior period is 273 days. Excess replacement shares do not receive that carryover."}
+    },
+    {
+      "@type": "Question",
+      "name": "Does a Traditional or Roth IRA replacement preserve the loss in basis?",
+      "acceptedAnswer": {"@type": "Answer", "text": "Under Rev. Rul. 2008-5, when your Traditional or Roth IRA purchases substantially identical shares in the window, the matched taxable loss is disallowed with no increase in your IRA basis. A $400 loss fully matched by an IRA purchase produces a $400 permanent disallowance and a $0 basis increase."}
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  .tool-shell { width: min(920px, calc(100% - 28px)); max-width: 100%; margin-inline: auto; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+  .tool-shell [hidden] { display: none !important; }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .tool-shell .hero, .tool-shell .panel, .tool-shell form, .tool-shell fieldset,
+  .tool-shell .grid > *, .summary-grid > *, .tool-shell :is(input, select, button) { min-width: 0; max-width: 100%; }
+  .tool-shell .hero h1 { font-size: clamp(1.65rem, 4.3vw, 2.5rem); }
+  .tool-shell fieldset { width: 100%; margin: 18px 0 0; padding: 12px; border: 1px solid #d9e0ea; border-radius: 10px; }
+  .tool-shell legend { max-width: 100%; padding-inline: 4px; color: #173f8a; font-weight: 800; }
+  .tool-shell :is(input, select) { display: block; width: 100%; }
+  .tool-shell label input, .tool-shell label select { margin-top: 5px; }
+  .tool-shell .preset-label { margin-bottom: 6px; }
+  .tool-shell .actions > * { min-width: 0; }
+  .tool-shell .replacement-lot { margin-bottom: 12px; }
+  .replacement-lot .remove-lot, #add-lot { width: auto; margin-top: 8px; }
+  .tool-shell .result { white-space: normal; }
+  .result h3, .result h4 { margin: 0 0 8px; }
+  .result h4 { margin-top: 18px; }
+  .summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+  .summary-grid > div { padding: 10px; background: #fff; border: 1px solid #d9e0ea; border-radius: 8px; }
+  .summary-grid dt { color: #41516b; font-size: .9rem; font-weight: 700; }
+  .summary-grid dd { margin: 4px 0 0; color: #173f8a; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .summary-grid .window-card { grid-column: span 2; }
+  .warning { padding: 10px 12px; color: #782c10; background: #fff4e5; border-inline-start: 4px solid #b45309; border-radius: 6px; }
+  .formula-list { margin: 0; padding-inline-start: 1.35rem; }
+  .formula-list li + li { margin-top: 5px; }
+  .table-scroll { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
+  .table-scroll table { width: 100%; min-width: 42rem; border-collapse: collapse; background: #fff; font-size: .91rem; }
+  .table-scroll th, .table-scroll td { padding: 8px 10px; border: 1px solid #d9e0ea; text-align: left; vertical-align: top; }
+  .table-scroll th { background: #dbeafe; color: #173f8a; }
+  .table-scroll small { display: block; color: #41516b; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-height: 278px; margin: 36px auto; overflow: hidden; text-align: center; }
+  .ad-label { height: 28px; font: 12px/20px system-ui, sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins { width: 100%; max-width: 100%; min-width: 0; height: 250px; }
+  @media (max-width: 650px) {
+    .tool-shell .grid { grid-template-columns: minmax(0, 1fr); }
+    .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 440px) {
+    .summary-grid { grid-template-columns: minmax(0, 1fr); }
+    .summary-grid .window-card { grid-column: auto; }
+  }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="https://emfls.github.io/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="https://emfls.github.io/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>US IRS Wash Sale 61-Day Window Checker (IRC §1091): Replacement Lot Basis Adjustment &amp; Permanent IRA Loss Trap</h1>
+    <p>Check both ends of the 61-day window, match replacement shares across accounts, and see how much loss moves into taxable basis or is permanently disallowed by an IRA purchase.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="checker-title">
+    <h2 id="checker-title">Check a U.S. taxable sale</h2>
+    <p>Enter one sold lot with a uniform per-share basis and each available purchase lot of substantially identical shares. Use executed trade dates and total USD amounts. The checker uses the same rules for taxable purchases at the same or a different broker.</p>
+    <noscript><p>Enable JavaScript to use the calculator. The worked examples and rules below are available without JavaScript.</p></noscript>
+    <form id="checker-form" aria-labelledby="checker-title" autocomplete="off" novalidate hidden>
+      <p id="presets-label" class="preset-label"><strong>Load a worked example</strong></p>
+      <div class="actions" role="group" aria-labelledby="presets-label">
+        <button class="secondary" type="button" data-preset="partial">Partial taxable buy</button>
+        <button class="secondary" type="button" data-preset="leap">Leap year · day +30</button>
+        <button class="secondary" type="button" data-preset="ira">Roth IRA loss trap</button>
+      </div>
+      <fieldset>
+        <legend>Sold lot</legend>
+        <div class="grid">
+          <label>Sale trade date
+            <input id="sale-date" type="date" required>
+          </label>
+          <label>Original acquisition trade date
+            <input id="sold-acquired-date" type="date" required>
+          </label>
+          <label>Shares sold
+            <input id="sold-shares" type="text" inputmode="decimal" maxlength="19" required>
+          </label>
+          <label>Total adjusted basis (USD)
+            <input id="sold-basis" type="text" inputmode="decimal" maxlength="15" required>
+          </label>
+          <label>Total net sale proceeds (USD)
+            <input id="proceeds" type="text" inputmode="decimal" maxlength="15" required>
+          </label>
+        </div>
+        <p class="note">Enter proceeds after selling fees and the basis from your lot records. Use up to six decimal places for shares and two for dollars. Omit commas and currency symbols.</p>
+      </fieldset>
+      <fieldset aria-describedby="replacement-help">
+        <legend>Replacement purchases</legend>
+        <p class="note" id="replacement-help">Check taxable accounts and your Traditional and Roth IRAs. Include automatic reinvestments and purchases before the sale. Enter same-day purchases in trade execution order. Leave a row blank to omit it.</p>
+        <div id="replacement-lots"></div>
+        <button id="add-lot" class="secondary" type="button">Add purchase lot</button>
+      </fieldset>
+    </form>
+    <template id="purchase-template">
+      <fieldset class="replacement-lot">
+        <legend></legend>
+        <div class="grid">
+          <label>Purchase trade date
+            <input type="date" data-field="date">
+          </label>
+          <label>Account type
+            <select data-field="account">
+              <option value="taxable">Taxable brokerage</option>
+              <option value="traditional-ira">Traditional IRA</option>
+              <option value="roth-ira">Roth IRA</option>
+            </select>
+          </label>
+          <label>Shares purchased
+            <input type="text" inputmode="decimal" maxlength="19" data-field="shares">
+          </label>
+          <label>Total purchase cost (USD)
+            <input type="text" inputmode="decimal" maxlength="15" data-field="cost">
+          </label>
+        </div>
+        <button class="secondary remove-lot" type="button">Remove purchase lot</button>
+      </fieldset>
+    </template>
+
+    <p id="check-status" role="status"></p>
+    <section id="results" class="result" aria-labelledby="results-title" hidden>
+      <h3 id="results-title">Wash sale results</h3>
+      <dl class="summary-grid">
+        <div class="window-card"><dt>Inclusive 61-day window</dt><dd id="window-value"></dd></div>
+        <div><dt>Shares matched</dt><dd id="matched-value"></dd></div>
+        <div><dt>Loss disallowed</dt><dd id="disallowed-value"></dd></div>
+        <div><dt>Deferred into taxable basis</dt><dd id="deferred-value"></dd></div>
+        <div><dt>Permanent IRA loss</dt><dd id="permanent-value"></dd></div>
+        <div><dt>Loss unaffected by this check</dt><dd id="remaining-value"></dd></div>
+      </dl>
+      <p class="warning" id="ira-warning" hidden></p>
+      <h4>Calculation steps</h4>
+      <ol class="formula-list" id="formula-steps"></ol>
+      <h4 id="lot-results-title">Replacement lot breakdown</h4>
+      <p class="note" id="no-purchases" hidden>No replacement purchase lots entered.</p>
+      <div class="table-scroll" id="lot-results" tabindex="0" role="region" aria-labelledby="lot-results-title" hidden>
+        <table aria-label="Basis and holding period by replacement purchase">
+          <thead>
+            <tr><th scope="col">Purchase</th><th scope="col">Matched shares</th><th scope="col">Loss disallowed</th><th scope="col">Basis calculation</th><th scope="col">Prior holding period added</th></tr>
+          </thead>
+          <tbody id="lot-results-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/us-2027-federal-income-tax-brackets-33200-standard-deduction-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2027 US Federal Tax Brackets &amp; $33,200 Standard Deduction Calculator &rarr;</a>
+    <a href="/util/us-2027-hsa-4500-9000-hdhp-limit-tax-savings-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2027 US HSA ($4,500/$9,000) &amp; Payroll Tax Savings Calculator &rarr;</a>
+    <a href="/util/us-2027-long-term-capital-gains-0-15-20-niit-tax-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2027 US Long-Term Capital Gains (0%/15%/20%) &amp; NIIT Calculator &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel" aria-labelledby="rules-title">
+    <h2 id="rules-title">How the wash sale rules apply</h2>
+    <ol>
+      <li><strong>Find the calendar window.</strong> Count from the sale trade date minus 30 days through the trade date plus 30 days, including both endpoints and the sale itself. Day −31 and day +31 fall outside this sale’s window. Weekends, market holidays, and leap day count. <a href="https://uscode.house.gov/us/usc/119-136/t26/s1091/">26 U.S.C. §1091(a)</a></li>
+      <li><strong>Match purchases from earliest to latest.</strong> Match one replacement share to one sold share until the sale is fully matched or the in-window shares run out. With a uniform sold lot, the loss per share is (adjusted basis − net proceeds) ÷ shares sold. Multiply that amount by each lot’s matched shares. The checker rounds the cumulative disallowed loss to cents and takes the difference for each lot so the amounts add up. <a href="https://www.ecfr.gov/current/title-26/section-1.1091-1">26 CFR §1.1091-1(c)–(e)</a></li>
+      <li><strong>Adjust taxable basis and tack the holding period.</strong> Allocate purchase cost, including acquisition fees, by share count if only part of the lot matches. Add the disallowed loss to that matched portion’s cost. The unmatched portion keeps its allocated cost. The matched taxable shares include the sold shares’ holding period, measured here from the day after acquisition through the sale trade date. <a href="https://www.ecfr.gov/current/title-26/section-1.1091-2">26 CFR §1.1091-2</a> · <a href="https://uscode.house.gov/us/usc/119-124/t26/s1223/">26 U.S.C. §1223(3)</a> · <a href="https://www.irs.gov/publications/p550">IRS Publication 550</a></li>
+      <li><strong>Check for Traditional and Roth IRA purchases.</strong> When your IRA purchases the substantially identical shares, the matched portion of the taxable loss is disallowed and your basis in the IRA gets no §1091(d) increase. <a href="https://www.irs.gov/pub/irs-drop/rr-08-05.pdf">IRS Rev. Rul. 2008-5</a></li>
+    </ol>
+  </section>
+
+  <section class="panel" aria-labelledby="examples-title">
+    <h2 id="examples-title">Worked examples</h2>
+    <ol>
+      <li><strong>Partial replacement at another taxable broker.</strong> Sell 100 shares on June 15, 2026 for $4,000 with a $5,000 basis. Buy 40 shares for $1,720 on June 25. The $10 loss per share produces a $400 disallowance (40 × $10). The 40 shares have a $2,120 adjusted basis and carry over 273 days from the lot acquired September 15, 2025. The other $600 of the sale loss is unaffected by this wash sale.</li>
+      <li><strong>Leap year and extra shares.</strong> Sell 100 shares on March 1, 2028 for $3,400 with a $4,200 basis. The window is January 31–March 31, including February 29. A 120-share taxable buy on March 31 for $3,840 matches 100 shares. Their $3,200 allocated cost plus $800 disallowed loss gives $4,000 matched basis. The other 20 shares keep $640 of basis, for a $4,640 lot total.</li>
+      <li><strong>Full Roth IRA replacement.</strong> Sell 100 taxable shares on December 20, 2007 for $600 with a $1,000 basis. Buy 100 substantially identical shares the next day in your Roth IRA for a hypothetical $620. The entire $400 is disallowed with a $0 basis increase. The result is the same for a Traditional IRA. <a href="https://www.irs.gov/pub/irs-drop/rr-08-05.pdf">IRS Rev. Rul. 2008-5</a></li>
+    </ol>
+  </section>
+
+  <section class="panel" aria-labelledby="scope-title">
+    <h2 id="scope-title">Cross-account and reporting checks</h2>
+    <ul>
+      <li>The IRS applies a facts-and-circumstances test for “substantially identical.” The calculator assumes each entered purchase qualifies. A ticker change alone cannot settle the question. The IRS also addresses purchases by a spouse or controlled corporation. <a href="https://www.irs.gov/publications/p550">IRS Publication 550</a></li>
+      <li>Use only shares available to match this sale. Exclude the sold shares themselves. Losses from multiple lots, replacement shares already matched to another loss, prior holding-period carryovers, short sales, and options need separate analysis under the applicable rules. <a href="https://www.ecfr.gov/current/title-26/section-1.1091-1">26 CFR §1.1091-1</a></li>
+      <li>Compare records across accounts even when Form 1099-B shows no adjustment. The IRS describes broker reporting for covered securities with the same CUSIP bought in the same account. The instructions for Form 8949 explain code W and the positive loss adjustment in column (g). A December sale can match a January purchase. <a href="https://www.irs.gov/instructions/i8949">IRS Instructions for Form 8949</a></li>
+    </ul>
+    <p class="note"><strong>Educational estimate only.</strong> This calculator does not provide CPA, tax, legal, or investment advice. Confirm your lots, holding periods, and reporting with a qualified U.S. tax professional before trading or filing. Enter only the trade details shown. Calculations run in your browser.</p>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>Which dates count in the 61-day wash sale window?</summary>
+      <p>Count 30 calendar days before the sale, the trade date itself, and 30 calendar days after it. Both endpoints count, including across weekends, holidays, year-end, and February 29. A March 1, 2028 sale has a window of January 31 through March 31, 2028.</p>
+    </details>
+    <details>
+      <summary>What happens if I replace only some of the shares at another broker?</summary>
+      <p>Account location does not change the matching rule. If you sell 100 shares at a $1,000 loss and replace 40 in a taxable account during the window, $400 is disallowed and added to the basis of those 40 shares. If they cost $1,720, their adjusted basis is $2,120. The other $600 is unaffected by this wash sale.</p>
+    </details>
+    <details>
+      <summary>How does holding-period tacking work?</summary>
+      <p>Under IRC §1223(3), the holding period of the matched taxable replacement shares includes the period held for the matched sold shares. For shares acquired on September 15, 2025 and sold on June 15, 2026, the prior period is 273 days. Excess replacement shares do not receive that carryover.</p>
+    </details>
+    <details>
+      <summary>Does a Traditional or Roth IRA replacement preserve the loss in basis?</summary>
+      <p>Under Rev. Rul. 2008-5, when your Traditional or Roth IRA purchases substantially identical shares in the window, the matched taxable loss is disallowed with no increase in your IRA basis. A $400 loss fully matched by an IRA purchase produces a $400 permanent disallowance and a $0 basis increase.</p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="related-title">
+    <h2 id="related-title">Related tool</h2>
+    <div class="links"><a href="https://emfls.github.io/util/date-difference/">Date Difference Calculator</a></div>
+  </section>
+</main>
+<footer>U.S. wash sale checker · emfls.github.io</footer>
+
+<script id="wash-sale-engine">
+'use strict';
+
+const MILLISECONDS_PER_DAY = 86400000;
+const WINDOW_DAYS_EACH_SIDE = 30;
+const ACCOUNT_LABELS = Object.freeze({
+  taxable: 'Taxable brokerage',
+  'traditional-ira': 'Traditional IRA',
+  'roth-ira': 'Roth IRA'
+});
+
+function isoDate(day) {
+  return new Date(day * MILLISECONDS_PER_DAY).toISOString().split('T')[0];
+}
+
+function calendarDay(value, label) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')) {
+    throw new RangeError(label + ' must be a valid calendar date.');
+  }
+  const day = Date.parse(value + 'T00:00:00Z') / MILLISECONDS_PER_DAY;
+  if (!Number.isInteger(day) || isoDate(day) !== value) {
+    throw new RangeError(label + ' must be a valid calendar date.');
+  }
+  return day;
+}
+
+function decimalUnits(value, places, label) {
+  const amount = value.trim().replace(/^\.(?=\d)/, '0.');
+  const [whole, fraction = '', extra] = amount.split('.');
+  if (!/^\d{1,12}$/.test(whole) || !/^\d*$/.test(fraction) || fraction.length > places || extra !== undefined) {
+    throw new RangeError(label + ' must be nonnegative, with up to 12 whole digits and ' + places + ' decimal places.');
+  }
+  return BigInt(whole + fraction.padEnd(places, '0'));
+}
+
+function shareUnits(value, label) {
+  const units = decimalUnits(value, 6, label);
+  if (units === 0n) throw new RangeError(label + ' must be greater than zero.');
+  return units;
+}
+
+function roundedRatio(numerator, denominator) {
+  // All inputs to this calculation are nonnegative integers. Half cents round up.
+  return (numerator * 2n + denominator) / (denominator * 2n);
+}
+
+function calculateWashSale(input) {
+  const saleDay = calendarDay(input.saleDate, 'Sale trade date');
+  const acquiredDay = calendarDay(input.soldAcquiredDate, 'Original acquisition trade date');
+  if (acquiredDay > saleDay) throw new RangeError('Original acquisition cannot be after the sale.');
+  const firstDay = saleDay - WINDOW_DAYS_EACH_SIDE;
+  const lastDay = saleDay + WINDOW_DAYS_EACH_SIDE;
+  if (isoDate(firstDay) < '0001-01-01' || isoDate(lastDay).length !== 10) {
+    throw new RangeError('The full sale window must fit within calendar years 0001–9999.');
+  }
+  const soldShares = shareUnits(input.soldShares, 'Shares sold');
+  const soldBasisCents = decimalUnits(input.soldBasis, 2, 'Total adjusted basis');
+  const proceedsCents = decimalUnits(input.proceeds, 2, 'Total net proceeds');
+  const gainCents = proceedsCents - soldBasisCents;
+  const lossCents = gainCents < 0n ? -gainCents : 0n;
+  const originalDays = saleDay - acquiredDay;
+
+  const lots = input.replacements.flatMap(({ date, shares, cost, account }, index) => {
+    if (!date && !shares.trim() && !cost.trim()) return [];
+    const label = 'Purchase lot ' + (index + 1);
+    if (!Object.hasOwn(ACCOUNT_LABELS, account)) throw new RangeError(label + ' has an invalid account type.');
+    const day = calendarDay(date, label + ' trade date');
+    return [{
+      index, date, account,
+      offset: day - saleDay,
+      inWindow: day >= firstDay && day <= lastDay,
+      boughtShares: shareUnits(shares, label + ' shares'),
+      costCents: decimalUnits(cost, 2, label + ' total cost')
+    }];
+  }).sort((first, second) => first.offset - second.offset || first.index - second.index);
+
+  let matchedShares = 0n;
+  let disallowedCents = 0n;
+  let deferredCents = 0n;
+  let permanentCents = 0n;
+  let iraShares = 0n;
+  const rows = lots.map(lot => {
+    const remainingShares = soldShares - matchedShares;
+    const matched = lot.inWindow && lossCents > 0n ?
+      (lot.boughtShares < remainingShares ? lot.boughtShares : remainingShares) : 0n;
+    matchedShares += matched;
+    const cumulativeLoss = roundedRatio(lossCents * matchedShares, soldShares);
+    const lotLoss = cumulativeLoss - disallowedCents;
+    disallowedCents = cumulativeLoss;
+
+    const taxable = lot.account === 'taxable';
+    if (taxable) {
+      deferredCents += lotLoss;
+    } else {
+      iraShares += matched;
+      permanentCents += lotLoss;
+    }
+    const matchedCostCents = roundedRatio(lot.costCents * matched, lot.boughtShares);
+    const basisAdjustmentCents = taxable ? lotLoss : 0n;
+    return {
+      ...lot,
+      matchedShares: matched,
+      disallowedCents: lotLoss,
+      basisAdjustmentCents,
+      matchedCostCents,
+      unchangedCostCents: lot.costCents - matchedCostCents,
+      adjustedMatchedBasisCents: taxable && matched > 0n ? matchedCostCents + basisAdjustmentCents : null,
+      adjustedLotBasisCents: taxable ? lot.costCents + basisAdjustmentCents : null,
+      tackedDays: taxable && matched > 0n ? originalDays : null
+    };
+  });
+
+  return {
+    windowStart: isoDate(firstDay),
+    windowEnd: isoDate(lastDay),
+    windowDays: lastDay - firstDay + 1,
+    soldShares, soldBasisCents, proceedsCents, gainCents, lossCents, originalDays,
+    matchedShares, disallowedCents, deferredCents, permanentCents, iraShares,
+    remainingLossCents: lossCents - disallowedCents,
+    rows
+  };
+}
+</script>
+<script id="wash-sale-ui">
+'use strict';
+
+const presets = {
+  partial: {
+    saleDate: '2026-06-15', soldAcquiredDate: '2025-09-15', soldShares: '100', soldBasis: '5000', proceeds: '4000',
+    replacements: [{ date: '2026-06-25', shares: '40', cost: '1720', account: 'taxable' }]
+  },
+  leap: {
+    saleDate: '2028-03-01', soldAcquiredDate: '2027-11-01', soldShares: '100', soldBasis: '4200', proceeds: '3400',
+    replacements: [{ date: '2028-03-31', shares: '120', cost: '3840', account: 'taxable' }]
+  },
+  ira: {
+    saleDate: '2007-12-20', soldAcquiredDate: '2007-06-20', soldShares: '100', soldBasis: '1000', proceeds: '600',
+    replacements: [{ date: '2007-12-21', shares: '100', cost: '620', account: 'roth-ira' }]
+  }
+};
+
+const get = id => document.getElementById(id);
+const form = get('checker-form');
+const purchases = get('replacement-lots');
+const results = get('results');
+const statusLine = get('check-status');
+const warning = get('ira-warning');
+const soldFields = {
+  saleDate: get('sale-date'),
+  soldAcquiredDate: get('sold-acquired-date'),
+  soldShares: get('sold-shares'),
+  soldBasis: get('sold-basis'),
+  proceeds: get('proceeds')
+};
+
+function element(tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+}
+
+function displayDecimal(units, places, minDecimals = 0) {
+  const negative = units < 0n;
+  const digits = (negative ? -units : units).toString().padStart(places + 1, '0');
+  const whole = digits.slice(0, -places).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const fraction = digits.slice(-places).replace(/0+$/, '').padEnd(minDecimals, '0');
+  return (negative ? '−' : '') + whole + (fraction ? '.' + fraction : '');
+}
+
+function money(cents) {
+  return '$' + displayDecimal(cents, 2, 2);
+}
+
+function shares(units) {
+  return displayDecimal(units, 6);
+}
+
+function purchaseInputs(row) {
+  return Object.fromEntries(Array.from(row.querySelectorAll('[data-field]'), field => [field.dataset.field, field]));
+}
+
+function addPurchase(lot = {}) {
+  const row = get('purchase-template').content.firstElementChild.cloneNode(true);
+  const fields = purchaseInputs(row);
+  for (const [key, value] of Object.entries(lot)) fields[key].value = value;
+  row.querySelector('button').addEventListener('click', () => {
+    row.remove();
+    labelPurchases();
+    get('add-lot').focus();
+    updateResults();
+  });
+  purchases.append(row);
+  return fields.date;
+}
+
+function labelPurchases() {
+  Array.from(purchases.children).forEach((row, index) => {
+    const name = 'Purchase lot ' + (index + 1);
+    row.querySelector('legend').textContent = name;
+    row.querySelector('button').setAttribute('aria-label', 'Remove ' + name.toLowerCase());
+  });
+}
+
+function loadPreset(preset) {
+  for (const [key, field] of Object.entries(soldFields)) field.value = preset[key];
+  purchases.replaceChildren();
+  for (const lot of preset.replacements) addPurchase(lot);
+  labelPurchases();
+  updateResults();
+}
+
+function readForm() {
+  const sale = Object.fromEntries(Object.entries(soldFields).map(([key, field]) => [key, field.value]));
+  sale.replacements = Array.from(purchases.children, row => Object.fromEntries(
+    Object.entries(purchaseInputs(row)).map(([key, field]) => [key, field.value])
+  ));
+  return sale;
+}
+
+function renderLot(lot, result) {
+  const row = document.createElement('tr');
+  const purchase = element('th', lot.date);
+  purchase.scope = 'row';
+  const offset = lot.offset > 0 ? '+' + lot.offset : String(lot.offset);
+  purchase.append(element('small', 'Lot ' + (lot.index + 1) + ' · ' + ACCOUNT_LABELS[lot.account] + ' · day ' + offset));
+
+  let matchDetail = 'Included in window';
+  if (!lot.inWindow) matchDetail = 'Outside the window';
+  else if (result.lossCents === 0n) matchDetail = 'No sale loss';
+  else if (lot.matchedShares === 0n) matchDetail = 'Earlier lots filled the sale';
+  const matched = element('td', shares(lot.matchedShares) + ' of ' + shares(lot.boughtShares));
+  matched.append(element('small', matchDetail));
+
+  const basis = document.createElement('td');
+  if (lot.adjustedMatchedBasisCents !== null) {
+    basis.textContent = money(lot.matchedCostCents) + ' + ' + money(lot.basisAdjustmentCents) + ' = ' +
+      money(lot.adjustedMatchedBasisCents) + ' matched basis';
+    if (lot.matchedShares < lot.boughtShares) {
+      basis.append(element('small', money(lot.unchangedCostCents) + ' unchanged cost · ' +
+        money(lot.adjustedLotBasisCents) + ' total lot basis'));
+    }
+  } else if (lot.account === 'taxable') {
+    basis.textContent = money(lot.costCents) + ' unchanged';
+  } else {
+    basis.textContent = '$0.00 wash sale increase to IRA basis';
+  }
+  const tacking = lot.tackedDays === null ? '—' : lot.tackedDays + (lot.tackedDays === 1 ? ' day' : ' days');
+  row.append(purchase, matched, element('td', money(lot.disallowedCents)), basis, element('td', tacking));
+  return row;
+}
+
+function renderResults(result) {
+  get('window-value').textContent = result.windowStart + ' through ' + result.windowEnd;
+  get('matched-value').textContent = shares(result.matchedShares) + ' of ' + shares(result.soldShares);
+  get('disallowed-value').textContent = money(result.disallowedCents);
+  get('deferred-value').textContent = money(result.deferredCents);
+  get('permanent-value').textContent = money(result.permanentCents);
+  get('remaining-value').textContent = money(result.remainingLossCents);
+
+  warning.hidden = result.iraShares === 0n;
+  warning.textContent = warning.hidden ? '' : 'Permanent IRA loss. ' + shares(result.iraShares) +
+    ' matched shares were purchased in an IRA. Rev. Rul. 2008-5 disallows the matched loss and provides no IRA basis increase.' +
+    (result.permanentCents === 0n ? ' The IRA amount displays as $0.00 after cent allocation.' : '');
+
+  const steps = [];
+  if (result.gainCents > 0n) {
+    steps.push('Sale gain = ' + money(result.proceedsCents) + ' net proceeds − ' +
+      money(result.soldBasisCents) + ' adjusted basis = ' + money(result.gainCents) + '.');
+  } else {
+    steps.push('Sale loss = ' + money(result.soldBasisCents) + ' adjusted basis − ' +
+      money(result.proceedsCents) + ' net proceeds = ' + money(result.lossCents) + '.');
+  }
+  if (result.lossCents > 0n) {
+    steps.push('Loss per share = ' + money(result.lossCents) + ' ÷ ' + shares(result.soldShares) + ' sold shares.');
+    steps.push('Disallowed loss = ' + money(result.lossCents) + ' × ' + shares(result.matchedShares) +
+      ' matched shares ÷ ' + shares(result.soldShares) + ' sold shares = ' + money(result.disallowedCents) + '.');
+    steps.push('Loss unaffected by this check = ' + money(result.lossCents) + ' − ' +
+      money(result.disallowedCents) + ' = ' + money(result.remainingLossCents) + '.');
+    steps.push('Original holding period = ' + result.originalDays + (result.originalDays === 1 ? ' day' : ' days') +
+      ' from the original lot. This period is added to the matched taxable shares under §1223(3).');
+  } else {
+    steps.push('Section 1091 disallows losses. There is no loss to match on this sale.');
+  }
+  get('formula-steps').replaceChildren(...steps.map(step => element('li', step)));
+  get('lot-results-body').replaceChildren(...result.rows.map(lot => renderLot(lot, result)));
+  get('lot-results').hidden = result.rows.length === 0;
+  get('no-purchases').hidden = result.rows.length > 0;
+  results.hidden = false;
+
+  if (result.lossCents === 0n) {
+    statusLine.textContent = 'No sale loss.';
+  } else if (result.matchedShares === 0n) {
+    statusLine.textContent = 'No qualifying replacement shares in the entered trades.';
+  } else {
+    statusLine.textContent = 'Matched ' + shares(result.matchedShares) + ' of ' + shares(result.soldShares) +
+      ' sold shares' + (result.iraShares > 0n ? ', including an IRA replacement.' : '.');
+  }
+}
+
+function updateResults() {
+  let result;
+  try {
+    result = calculateWashSale(readForm());
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    results.hidden = true;
+    statusLine.textContent = error.message;
+    statusLine.className = 'error';
+    return;
+  }
+  statusLine.className = 'note';
+  renderResults(result);
+}
+
+form.addEventListener('submit', event => event.preventDefault());
+form.addEventListener('input', updateResults);
+form.addEventListener('change', event => {
+  if (event.target.tagName === 'SELECT') updateResults();
+});
+for (const button of form.querySelectorAll('[data-preset]')) {
+  button.addEventListener('click', () => loadPreset(presets[button.dataset.preset]));
+}
+get('add-lot').addEventListener('click', () => {
+  const dateInput = addPurchase();
+  labelPurchases();
+  dateInput.focus();
+});
+loadPreset(presets.partial);
+form.hidden = false;
+</script>
+</body>
+</html>

@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS AMS Advanced EOS (June 2027) &amp; Accelerate Checker</title>
+<meta name="description" content="Plan your AWS Managed Services Advanced migration before June 30, 2027. Estimate app and core account transition waves and check Accelerate readiness.">
+<link rel="canonical" href="https://emfls.github.io/util/aws-ams-advanced-june-2027-eos-ams-accelerate-transition-checker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AWS AMS Advanced EOS (June 2027) &amp; Accelerate Checker">
+<meta property="og:description" content="Plan your AWS Managed Services Advanced migration before June 30, 2027. Estimate app and core account transition waves and check Accelerate readiness.">
+<meta property="og:url" content="https://emfls.github.io/util/aws-ams-advanced-june-2027-eos-ams-accelerate-transition-checker/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="AWS AMS Advanced EOS (June 2027) &amp; Accelerate Checker">
+<meta name="twitter:description" content="Plan your AWS Managed Services Advanced migration before June 30, 2027. Estimate app and core account transition waves and check Accelerate readiness.">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script>
+const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+const adsEnabled = Boolean(hostname) && hostname !== 'localhost' && !hostname.endsWith('.localhost') &&
+  !/^127(?:\.\d{1,3}){3}$/.test(hostname) && hostname !== '[::1]' &&
+  !/^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+if (adsEnabled) {
+  const gaScript = document.createElement('script');
+  gaScript.async = true;
+  gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B';
+  document.head.append(gaScript);
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-QP5Q67GE5B');
+  for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+    const hint = document.createElement('link');
+    hint.rel = 'preconnect';
+    hint.href = origin;
+    hint.crossOrigin = '';
+    document.head.append(hint);
+  }
+  const adScript = document.createElement('script');
+  adScript.async = true;
+  adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+  adScript.crossOrigin = 'anonymous';
+  document.head.append(adScript);
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "AWS Managed Services (AMS) Advanced End of Support (June 30, 2027): AMS Accelerate Transition Checker",
+  "url": "https://emfls.github.io/util/aws-ams-advanced-june-2027-eos-ams-accelerate-transition-checker/",
+  "description": "Estimate AWS AMS Advanced offboarding waves and evaluate Accelerate or internal CloudOps transition readiness.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "EMFLS", "item": "https://emfls.github.io/"},
+    {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://emfls.github.io/util/"},
+    {"@type": "ListItem", "position": 3, "name": "AWS AMS Advanced Transition Checker", "item": "https://emfls.github.io/util/aws-ams-advanced-june-2027-eos-ams-accelerate-transition-checker/"}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "When does AMS Advanced end, and what is the recommended finish date?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "AWS closed AMS Advanced to new customers on June 30, 2026. AWS recommends completing the transition by March 31, 2027 and will shut down AMS Advanced on June 30, 2027. The checker treats a projected finish on shutdown day as a hold."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need to move workloads or offboard Core accounts first?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The existing AWS accounts and workloads can stay in place. Within a multi-account landing zone, AWS requires all Application accounts to leave AMS Advanced before Core accounts are offboarded."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which AWS Support plan is needed for AMS Accelerate?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The Accelerate guide lists Enterprise Support and Enterprise On-Ramp. AWS discontinues commercial Enterprise On-Ramp on January 1, 2027, with an AWS GovCloud (US) exception. Verify the active plan for the accounts before scheduling."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does AMS Accelerate replace RFCs, bastions or my backup and patch obligations?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Accelerate provides managed backup and an optional patch add-on. Your team owns change and operator access workflows. Validate recovery, patch and escalation evidence against the agreed scope and targets before offboarding."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: #081426; color: #172033; font: 16px/1.6 system-ui, -apple-system, Segoe UI, sans-serif; }
+  [hidden] { display: none !important; }
+  .tool-shell { width: min(920px, calc(100% - 28px)); min-width: 0; margin: 24px auto; word-break: keep-all; overflow-wrap: anywhere; }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a, footer { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .logo span { color: #60a5fa; }
+  .hero, .panel { min-width: 0; background: #fff; border-radius: 18px; padding: clamp(16px, 4vw, 38px); box-shadow: 0 16px 45px #0003; margin-bottom: 18px; }
+  .hero { background: linear-gradient(135deg, #173f8a, #2563eb); color: #fff; }
+  .hero h1 { font-size: clamp(1.65rem, 4.6vw, 2.5rem); line-height: 1.16; }
+  h1, h2, h3 { margin: 0 0 .55em; line-height: 1.25; }
+  h4 { margin-bottom: .4em; line-height: 1.3; }
+  p { margin: 0 0 .85em; }
+  .hero p:last-child, .panel p:last-child { margin-bottom: 0; }
+  a { color: #174ea6; }
+  .note { color: #526075; font-size: .93rem; }
+  fieldset { min-width: 0; margin: 18px 0; padding: 12px; border: 1px solid #d9e0ea; border-radius: 10px; }
+  legend { max-width: 100%; padding-inline: 4px; color: #173f8a; font-weight: 800; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+  .grid > *, .actions > *, .cards > * { min-width: 0; }
+  label { display: block; margin-bottom: 4px; font-weight: 700; }
+  input, select, button { width: 100%; min-width: 0; max-width: 100%; border-radius: 10px; font: inherit; }
+  input, select { border: 1px solid #b8c3d5; min-height: 44px; padding: 8px 9px; background: #fff; color: #172033; }
+  input:disabled, select:disabled { background: #eef2f7; }
+  button { min-height: 44px; border: 0; padding: 9px 12px; background: #2455b9; color: #fff; font-weight: 800; cursor: pointer; white-space: normal; overflow-wrap: anywhere; }
+  button.secondary { background: #475569; }
+  button:hover { filter: brightness(.94); }
+  :focus-visible { outline: 3px solid #b45309; outline-offset: 2px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .actions > * { flex: 1 1 220px; }
+  .notes-heading { margin: 14px 0 6px; }
+  #status:not(:empty) { margin-top: 12px; }
+  #status[data-state="error"] { color: #9b1c1c; }
+  .result { min-width: 0; margin-top: 18px; }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .card, .gate { border: 1px solid #d4dfed; border-radius: 10px; padding: 12px; background: #f5f9ff; }
+  .card { margin: 0; }
+  .card dt { color: #526075; font-size: .9rem; }
+  .card dd { margin: 2px 0 0; font-weight: 800; }
+  .gate[data-state="gap"] { border-inline-start: 4px solid #a32929; }
+  .gate[data-state="pending"] { border-inline-start: 4px solid #a35e13; }
+  .gate[data-state="verified"] { border-inline-start: 4px solid #227448; }
+  .gate h4 { margin: 0 0 .3em; }
+  .section-title { margin-top: 24px; }
+  .breakdown, .wave-steps, .examples { padding-inline-start: 1.4em; }
+  .breakdown li + li, .wave-steps li + li, .examples li + li { margin-top: .4em; }
+  .table-scroll { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; margin: 10px 0; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 9px; border-bottom: 1px solid #d9e0ea; text-align: left; vertical-align: top; }
+  thead th { background: #edf3fd; }
+  .range { white-space: nowrap; }
+  .faq details { padding: 10px 0; border-top: 1px solid #d9e0ea; }
+  .faq summary { font-weight: 800; cursor: pointer; }
+  .faq details p { margin: .55em 0 0; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-width: 0; min-height: 278px; margin: 30px auto; text-align: center; overflow: hidden; }
+  .ad-label { height: 28px; font: 12px/20px system-ui, sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins { width: 100%; height: 250px; }
+  ins.adsbygoogle, div[id^="aswift_"] { max-width: 100% !important; overflow: hidden; }
+  footer { padding: 0 14px 24px; text-align: center; overflow-wrap: anywhere; }
+  @media (max-width: 650px) {
+    .tool-shell { margin-top: 14px; }
+    .grid, .cards { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="https://emfls.github.io/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="https://emfls.github.io/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>AWS Managed Services (AMS) Advanced End of Support (June 30, 2027): AMS Accelerate Transition Checker</h1>
+    <p>Plan the offboarding of one AMS Advanced multi-account landing zone. Estimate waves for AMS Accelerate or internal CloudOps and identify what must be tested before cutover.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="checker-title">
+    <h2 id="checker-title">Build your transition plan</h2>
+    <p>AWS closed new-customer intake on <strong>June 30, 2026</strong>, recommends finishing by <strong>March 31, 2027</strong>, and will shut down AMS Advanced on <strong>June 30, 2027</strong>. Existing AWS accounts and workloads can stay in place as operations move to the new model. <a href="https://docs.aws.amazon.com/managedservices/latest/userguide/SunsetPlan.html">AWS end-of-support notice</a></p>
+    <noscript><p>Enable JavaScript to calculate a schedule. The AWS dates, worked examples and transition guidance are available below.</p></noscript>
+    <form id="transition-form" autocomplete="off" hidden novalidate>
+      <p id="preset-label" class="notes-heading"><strong>Load a worked example</strong></p>
+      <div class="actions" role="group" aria-labelledby="preset-label">
+        <button class="secondary" type="button" data-preset="accelerate">Accelerate pilot and rollout</button>
+        <button class="secondary" type="button" data-preset="cloudops">CloudOps handover with gaps</button>
+        <button class="secondary" type="button" data-preset="late">Late Accelerate rollout</button>
+      </div>
+
+      <fieldset aria-describedby="schedule-help">
+        <legend>Schedule and account scope</legend>
+        <p id="schedule-help" class="note">Enter all remaining accounts in one landing zone. Use 0 Application accounts only if all have already left AMS Advanced. Enter elapsed calendar days, including manual lead time and any freezes.</p>
+        <div class="grid">
+          <div><label for="path">Target operating model</label>
+            <select id="path" name="path"><option value="accelerate">AMS Accelerate</option><option value="cloudops">Internal CloudOps</option></select></div>
+          <div><label for="kickoff">Kickoff date</label><input type="date" id="kickoff" name="kickoff" min="2000-01-01" max="2099-12-31" required></div>
+          <div><label for="applications">Remaining Application accounts</label><input type="number" id="applications" name="applications" min="0" max="100" step="1" required></div>
+          <div><label for="core">Remaining Core accounts</label><input type="number" id="core" name="core" min="1" max="20" step="1" required></div>
+          <div><label for="prepDays">Preparation days</label><input type="number" id="prepDays" name="prepDays" min="0" max="365" step="1" value="14" required></div>
+          <div><label for="capacity">Accounts per wave after the pilot</label><input type="number" id="capacity" name="capacity" min="1" max="20" step="1" value="4" required></div>
+          <div><label for="waveDays">Calendar days per Application wave</label><input type="number" id="waveDays" name="waveDays" min="1" max="365" step="1" value="7" required></div>
+          <div><label for="coreDays">Calendar days for Core handover</label><input type="number" id="coreDays" name="coreDays" min="1" max="365" step="1" required></div>
+        </div>
+      </fieldset>
+
+      <fieldset id="support-field" aria-describedby="support-help">
+        <legend>Accelerate prerequisite</legend>
+        <label for="support">Active AWS Support plan for the in-scope accounts</label>
+        <select id="support" name="support">
+          <option value="unknown">Unverified</option>
+          <option value="enterprise">Enterprise Support</option>
+          <option value="onRamp">Enterprise On-Ramp, commercial AWS</option>
+          <option value="govOnRamp">Enterprise On-Ramp, AWS GovCloud (US) only</option>
+          <option value="other">Other plan or no eligible plan</option>
+        </select>
+        <p class="note" id="support-help">Use the plan confirmed for all accounts. For mixed plans or partitions, verify account-level coverage with AWS. Confirm SSM Agent, IAM instance profiles, onboarding roles and service connectivity with your AWS team.</p>
+      </fieldset>
+
+      <fieldset aria-describedby="evidence-help">
+        <legend>Operational evidence</legend>
+        <p class="note" id="evidence-help">Use the new operating model’s evidence. “Unverified” leaves the gate open. Verify representative accounts and all critical exceptions before marking a gate complete.</p>
+        <div class="grid">
+        <div><label for="rfc">RFC and automation replacement</label><select id="rfc" name="rfc">
+          <option value="unknown">Unverified</option>
+          <option value="verified">Approval, execution and rollback tested</option>
+          <option value="gap">Replacement or approval gap</option>
+        </select></div>
+        <div><label for="bastion">Bastion and emergency operator access</label><select id="bastion" name="bastion">
+          <option value="unknown">Unverified</option>
+          <option value="verified">Replacement and emergency access tested</option>
+          <option value="gap">Legacy bastion still required</option>
+          <option value="na">No bastion dependency verified</option>
+        </select></div>
+        <div><label for="directory">Active Directory and domain dependencies</label><select id="directory" name="directory">
+          <option value="unknown">Unverified</option>
+          <option value="verified">Directory handover or replacement tested</option>
+          <option value="gap">Directory or domain dependency unresolved</option>
+          <option value="na">No directory dependency verified</option>
+        </select></div>
+        <div><label for="governance">Landing zone governance and on-call ownership</label><select id="governance" name="governance">
+          <option value="unknown">Unverified</option>
+          <option value="verified">Core controls and escalation tested</option>
+          <option value="gap">Owner, guardrail or alerting gap</option>
+        </select></div>
+        <div><label for="backup">Backup coverage and restore ownership</label><select id="backup" name="backup">
+          <option value="unknown">Unverified</option>
+          <option value="verified">Scope, exceptions and restore owner verified</option>
+          <option value="gap">Coverage or ownership gap</option>
+        </select></div>
+        <div><label for="patch">Patch coverage and exception ownership</label><select id="patch" name="patch">
+          <option value="unknown">Unverified</option>
+          <option value="verified">Scope, windows and exception owner verified</option>
+          <option value="gap">Coverage or ownership gap</option>
+        </select></div>
+        </div>
+      </fieldset>
+
+      <fieldset aria-describedby="limits-help">
+        <legend>Backup and patch targets</legend>
+        <p class="note" id="limits-help">Enter limits from the agreement or internal objectives and worst observed values from relevant drills and patch cycles. A blank value leaves the gate open. Use 0 only if the limit or observed value is genuinely zero.</p>
+        <div class="grid">
+          <div><label for="rpoLimit">Maximum data loss, RPO (hours)</label><input type="number" id="rpoLimit" name="rpoLimit" min="0" max="8760" step="any"></div>
+          <div><label for="rpoActual">Observed recovery point age (hours)</label><input type="number" id="rpoActual" name="rpoActual" min="0" max="8760" step="any"></div>
+          <div><label for="rtoLimit">Maximum recovery time, RTO (hours)</label><input type="number" id="rtoLimit" name="rtoLimit" min="0" max="8760" step="any"></div>
+          <div><label for="rtoActual">Observed end-to-end restore (hours)</label><input type="number" id="rtoActual" name="rtoActual" min="0" max="8760" step="any"></div>
+          <div><label for="patchLimit">Maximum patch latency (days)</label><input type="number" id="patchLimit" name="patchLimit" min="0" max="3650" step="any"></div>
+          <div><label for="patchActual">Observed patch latency (days)</label><input type="number" id="patchActual" name="patchActual" min="0" max="3650" step="any"></div>
+        </div>
+      </fieldset>
+      <div class="actions">
+        <button type="submit">Calculate transition plan</button>
+        <button class="secondary" type="reset">Clear inputs</button>
+      </div>
+    </form>
+    <p id="status" class="note" role="status" aria-live="polite"></p>
+
+    <section id="results" class="result" aria-labelledby="plan-title" hidden>
+      <h3 id="plan-title">Projected transition</h3>
+      <dl id="cards" class="cards"></dl>
+      <h3 class="section-title">Calculation breakdown</h3>
+      <ul id="breakdown" class="breakdown"></ul>
+      <h3 class="section-title">Cutover gates</h3>
+      <div id="gates" class="grid"></div>
+      <h3 id="wave-title" class="section-title">Wave-by-wave checklist</h3>
+      <p class="note">Dates are planning windows. Advance only after the previous wave has passed its exit checks. Core dates follow Application offboarding.</p>
+      <div class="table-scroll" role="region" tabindex="0" aria-labelledby="wave-title">
+        <table>
+          <thead><tr><th scope="col">Wave</th><th scope="col">Window</th><th scope="col">Accounts</th><th scope="col">Checklist</th></tr></thead>
+          <tbody id="waves"></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement" hidden>
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>
+    if (adsEnabled) {
+      document.currentScript.parentElement.hidden = false;
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    }
+    </script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Azure Key Vault Management API Retirement Checker &rarr;</a>
+    <a href="/util/loan-payment-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Loan Payment &amp; Amortization Calculator &rarr;</a>
+    <a href="/util/profit-margin-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Profit Margin &amp; Markup Calculator &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel" aria-labelledby="guidance-title">
+    <h2 id="guidance-title">AWS requirements and operational checks</h2>
+    <p><strong>RFCs and access.</strong> Move RFCs, change types and API-driven jobs into an approval and execution path you own. Test routine and emergency access, audit logging, and AD-dependent services. In the documented Accelerate handover, AMS removes its bastions and hands over directory infrastructure. Confirm ownership of DNS, trusts, service accounts and domain-join automation with your AWS team. <a href="https://docs.aws.amazon.com/managedservices/latest/userguide/transition-to-accelerate.html">AWS transition guide</a> · <a href="https://docs.aws.amazon.com/managedservices/latest/userguide/transition-managing-ec2-access-accelerate.html">AWS EC2 access handover</a></p>
+    <p><strong>Core governance.</strong> Finish Application account offboarding before Core offboarding. Confirm change approvals, AWS Organizations guardrails, identity, Transit Gateway routing, DNS and audit log delivery. For an AMS-assisted Control Tower enablement, tell your Cloud Architect before the Accelerate transition starts and coordinate when Core accounts will join Accelerate. For direct CloudOps offboarding, AWS calls for submitting the Core request at least 7 days before work starts and describes the Core process as typically taking up to 30 days. The checker uses 37 days as an advisory planning allowance for that route. <a href="https://docs.aws.amazon.com/managedservices/latest/userguide/offboarding-malz.html">AWS MALZ offboarding procedure</a> · <a href="https://docs.aws.amazon.com/managedservices/latest/userguide/transition-to-accelerate.html#transition-control-tower">AWS Accelerate transition and governance</a></p>
+    <p><strong>Backup and patch.</strong> Check AWS Backup plans, vaults, key permissions, retention and restore evidence. Verify Accelerate’s patch add-on coverage or assign an internal patch owner. Check resource tags, supported systems, maintenance windows, notifications and exception escalation. Compare end-to-end recovery and patch evidence with your actual contract or internal limits. Use the same start event when measuring patch latency, such as time from approval to verified installation. <a href="https://docs.aws.amazon.com/managedservices/latest/accelerate-guide/acc-sd.html">Accelerate coverage and responsibilities</a> · <a href="https://docs.aws.amazon.com/managedservices/latest/accelerate-guide/acc-get-mgmt-resource-onboard.html">AWS SLA selection during onboarding</a></p>
+    <p><strong>Support plan.</strong> The Accelerate guide lists Enterprise Support and Enterprise On-Ramp. Commercial On-Ramp ends on <strong>January 1, 2027</strong>. AWS GovCloud (US) has an exception. If a commercial plan spans that date, verify Enterprise Support and its effective date with AWS. <a href="https://docs.aws.amazon.com/managedservices/latest/accelerate-guide/acc-gs-prereqs.html">Accelerate prerequisites</a> · <a href="https://docs.aws.amazon.com/awssupport/latest/user/support-plans-eos.html">AWS Support plan end-of-support notice</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="examples-title">
+    <h2 id="examples-title">Worked examples</h2>
+    <ol class="examples">
+      <li><strong>Accelerate pilot and rollout.</strong> A January 11, 2027 kickoff adds 14 prep days, four 7-day Application waves (1, 4, 4 and 3 accounts), and 21 days for 5 Core accounts. The 63-day plan ends March 15, 16 days before AWS’s recommended date. An observed 3-hour recovery point age meets a 4-hour limit.</li>
+      <li><strong>CloudOps handover with gaps.</strong> A February 1, 2027 kickoff adds 14 prep days, three 7-day Application waves (1, 2 and 1 accounts), and a 37-day Core handover. The 72-day plan ends April 14. A 5-hour recovery point exceeds a 4-hour limit, and 16 patch days exceed a 14-day limit.</li>
+      <li><strong>Late Accelerate rollout.</strong> A May 17, 2027 kickoff adds 7 prep days, three 7-day Application waves and a 21-day Core handover. The 49-day plan ends July 5, five days after shutdown. Commercial On-Ramp is also outside its published support window by first cutover.</li>
+    </ol>
+    <p class="note">The first Application wave contains one account. Each following wave uses up to the entered batch size. Calendar math counts elapsed days at UTC date boundaries and allows consecutive waves to share a boundary date. Include change freezes, rehearsal time and AWS coordination in your inputs. The checker holds schedules that finish on shutdown day because AWS publishes a date and the account-specific cutover time requires confirmation.</p>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <details>
+      <summary>When does AMS Advanced end, and what is the recommended finish date?</summary>
+      <p>AWS closed AMS Advanced to new customers on June 30, 2026. AWS recommends completing the transition by March 31, 2027 and will shut down AMS Advanced on June 30, 2027. The checker treats a projected finish on shutdown day as a hold.</p>
+      <p class="note"><a href="https://docs.aws.amazon.com/managedservices/latest/userguide/SunsetPlan.html">AWS sunset notice</a></p>
+    </details>
+    <details>
+      <summary>Do I need to move workloads or offboard Core accounts first?</summary>
+      <p>The existing AWS accounts and workloads can stay in place. Within a multi-account landing zone, AWS requires all Application accounts to leave AMS Advanced before Core accounts are offboarded.</p>
+      <p class="note"><a href="https://docs.aws.amazon.com/managedservices/latest/userguide/offboarding-malz.html">AWS MALZ offboarding guide</a></p>
+    </details>
+    <details>
+      <summary>Which AWS Support plan is needed for AMS Accelerate?</summary>
+      <p>The Accelerate guide lists Enterprise Support and Enterprise On-Ramp. AWS discontinues commercial Enterprise On-Ramp on January 1, 2027, with an AWS GovCloud (US) exception. Verify the active plan for the accounts before scheduling.</p>
+      <p class="note"><a href="https://docs.aws.amazon.com/managedservices/latest/accelerate-guide/acc-gs-prereqs.html">Accelerate prerequisites</a></p>
+    </details>
+    <details>
+      <summary>Does AMS Accelerate replace RFCs, bastions or my backup and patch obligations?</summary>
+      <p>Accelerate provides managed backup and an optional patch add-on. Your team owns change and operator access workflows. Validate recovery, patch and escalation evidence against the agreed scope and targets before offboarding.</p>
+      <p class="note"><a href="https://docs.aws.amazon.com/managedservices/latest/accelerate-guide/acc-sd.html">Accelerate service description</a></p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement" hidden>
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>
+    if (adsEnabled) {
+      document.currentScript.parentElement.hidden = false;
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    }
+    </script>
+  </aside>
+
+  <section class="panel" aria-labelledby="disclaimer-title">
+    <h2 id="disclaimer-title">Planning disclaimer</h2>
+    <p>Use this educational checker for engineering planning. It provides no legal, tax, CPA or accounting advice, AWS approval, or SLA determination. Validate your AWS agreement, measurements, account-level scope and change windows with your Cloud Service Delivery Manager (CSDM), Cloud Architect (CA) and operations owners. Use aggregate inputs and keep credentials, account identifiers and private runbooks out of the form.</p>
+    <p><a href="https://emfls.github.io/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/">Related EMFLS tool: Azure Key Vault management API retirement checker</a></p>
+  </section>
+</main>
+<footer>EMFLS Cloud Operations Tools</footer>
+
+<script id="transition-model">
+'use strict';
+
+const milestones = Object.freeze({
+  intake: '2026-06-30',
+  target: '2027-03-31',
+  eos: '2027-06-30',
+  onRamp: '2027-01-01'
+});
+const dayMs = 86_400_000;
+const cloudOpsCoreAllowance = 7 + 30;
+const presets = {
+  accelerate: {
+    path: 'accelerate', kickoff: '2027-01-11', applications: 12, core: 5,
+    prepDays: 14, capacity: 4, waveDays: 7, coreDays: 21, support: 'enterprise',
+    rfc: 'verified', bastion: 'verified', directory: 'verified', governance: 'verified',
+    backup: 'verified', patch: 'verified', rpoLimit: 4, rpoActual: 3, rtoLimit: 8, rtoActual: 6,
+    patchLimit: 14, patchActual: 10
+  },
+  cloudops: {
+    path: 'cloudops', kickoff: '2027-02-01', applications: 4, core: 5,
+    prepDays: 14, capacity: 2, waveDays: 7, coreDays: 37, support: 'unknown',
+    rfc: 'verified', bastion: 'verified', directory: 'gap', governance: 'verified',
+    backup: 'verified', patch: 'verified', rpoLimit: 4, rpoActual: 5, rtoLimit: 8, rtoActual: 6,
+    patchLimit: 14, patchActual: 16
+  },
+  late: {
+    path: 'accelerate', kickoff: '2027-05-17', applications: 9, core: 5,
+    prepDays: 7, capacity: 4, waveDays: 7, coreDays: 21, support: 'onRamp',
+    rfc: 'gap', bastion: 'unknown', directory: 'unknown', governance: 'unknown',
+    backup: 'verified', patch: 'unknown', rpoLimit: 4, rpoActual: 3, rtoLimit: 8, rtoActual: 6,
+    patchLimit: 14, patchActual: ''
+  }
+};
+
+const evidenceRules = [
+  { id: 'rfc', title: 'RFC and automation',
+    action: 'Replace AMS RFCs and dependent API calls with a tested approval, execution, audit and rollback path. Resolve or transfer open RFCs before offboarding.' },
+  { id: 'bastion', title: 'Bastion and operator access', allowsNA: true,
+    action: 'Prove least-privilege operator and emergency access independently of AMS bastions. For Session Manager, verify SSM Agent, IAM, connectivity and session logs.' },
+  { id: 'directory', title: 'Active Directory and shared identity', allowsNA: true,
+    action: 'Confirm AD administrative control or its replacement. Test DNS, trusts, domain joins, service accounts and access after the handover.' },
+  { id: 'governance', title: 'Core governance and operations',
+    action: 'Assign owners for Organizations policies, shared networking, audit logs, endpoint security, alert routing and incident response. Test the on-call handoff.' },
+  { id: 'backup', title: 'Backup and restore',
+    action: 'Verify plans, vault and KMS permissions, retention, alerts, restore ownership and end-to-end recovery measurements.' },
+  { id: 'patch', title: 'Patch management',
+    action: 'Verify add-on scope or internal ownership, target tags, baselines, maintenance windows, notifications, exceptions and rollback.' }
+];
+
+const comparisonRules = [
+  { id: 'rpo', title: 'Recovery point age vs. RPO', actual: 'rpoActual', limit: 'rpoLimit', unit: 'hours' },
+  { id: 'rto', title: 'Restore time vs. RTO', actual: 'rtoActual', limit: 'rtoLimit', unit: 'hours' },
+  { id: 'patch', title: 'Patch latency', actual: 'patchActual', limit: 'patchLimit', unit: 'days' }
+];
+
+function dayString(value) {
+  return new Date(value).toISOString().slice(0, 10);
+}
+
+function daysUntil(date, finish) {
+  return (Date.parse(date) - finish) / dayMs;
+}
+
+function supportGate(path, plan, firstCutover, finish) {
+  const title = 'AWS Support plan';
+  let status = 'verified';
+  let action = 'Confirm Enterprise Support coverage for the in-scope accounts with your AWS team.';
+  if (path === 'cloudops') {
+    status = 'na';
+    action = 'Internal CloudOps owns operations and must confirm its AWS escalation path.';
+  } else if (plan === 'govOnRamp') {
+    action = 'Check AMS availability, regional scope and onboarding eligibility with AWS for every GovCloud account.';
+  } else if (plan === 'onRamp' && firstCutover >= milestones.onRamp) {
+    status = 'gap';
+    action = 'Commercial Enterprise On-Ramp has ended by first cutover. Verify active Enterprise Support with AWS.';
+  } else if (plan === 'onRamp' && finish >= milestones.onRamp) {
+    status = 'pending';
+    action = 'The schedule spans January 1, 2027. Confirm Enterprise Support and its effective date for later waves.';
+  } else if (plan === 'onRamp') {
+    action = 'The projected waves finish before January 1, 2027. Confirm the active commercial On-Ramp plan before onboarding.';
+  } else if (plan === 'other') {
+    status = 'gap';
+    action = 'The chosen plan is outside the published prerequisites. Arrange a qualifying plan or confirm eligibility directly with AWS.';
+  } else if (plan === 'unknown') {
+    status = 'pending';
+    action = 'Obtain account-level confirmation of the active qualifying AWS Support plan.';
+  }
+  return { id: 'support', title, status, action };
+}
+
+function buildPlan(input) {
+  const errors = [];
+  const path = input.path;
+  const kickoff = Date.parse(input.kickoff);
+  if (!/^(?:20[0-9]{2})-\d{2}-\d{2}$/.test(input.kickoff) ||
+      !Number.isFinite(kickoff) || dayString(kickoff) !== input.kickoff) {
+    errors.push('Kickoff must be a valid date from 2000 through 2099.');
+  }
+  if (!['accelerate', 'cloudops'].includes(path)) errors.push('Select a target operating model.');
+  if (path === 'accelerate' && !['unknown', 'enterprise', 'onRamp', 'govOnRamp', 'other'].includes(input.support)) {
+    errors.push('Select an AWS Support plan.');
+  }
+
+  function boundedNumber(key, label, min, max, required = true) {
+    const raw = String(input[key] ?? '').trim();
+    if (!raw && !required) return null;
+    const number = Number(raw);
+    const syntax = required ? /^\d+$/ : /^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+    if (!syntax.test(raw) || !Number.isFinite(number) || number < min || number > max) {
+      errors.push(label + ' must be ' + (required ? 'a whole number' : 'a number') + ' from ' + min + ' to ' + max + '.');
+      return null;
+    }
+    return number;
+  }
+
+  const applications = boundedNumber('applications', 'Application accounts', 0, 100);
+  const core = boundedNumber('core', 'Core accounts', 1, 20);
+  const prepDays = boundedNumber('prepDays', 'Preparation days', 0, 365);
+  const capacity = applications > 1 ? boundedNumber('capacity', 'Accounts per wave', 1, 20) : 1;
+  const waveDays = applications > 0 ? boundedNumber('waveDays', 'Application wave days', 1, 365) : 0;
+  const coreDays = boundedNumber('coreDays', 'Core handover days', 1, 365);
+  const measurements = {
+    rpoLimit: boundedNumber('rpoLimit', 'RPO limit', 0, 8760, false),
+    rpoActual: boundedNumber('rpoActual', 'Observed recovery point age', 0, 8760, false),
+    rtoLimit: boundedNumber('rtoLimit', 'RTO limit', 0, 8760, false),
+    rtoActual: boundedNumber('rtoActual', 'Observed restore time', 0, 8760, false),
+    patchLimit: boundedNumber('patchLimit', 'Patch latency limit', 0, 3650, false),
+    patchActual: boundedNumber('patchActual', 'Observed patch latency', 0, 3650, false)
+  };
+  for (const rule of evidenceRules) {
+    const allowed = ['unknown', 'gap', 'verified'];
+    if (rule.allowsNA) allowed.push('na');
+    if (!allowed.includes(input[rule.id])) errors.push('Select evidence for ' + rule.title + '.');
+  }
+  if (errors.length) return { errors };
+
+  const waves = [];
+  let cursor = kickoff;
+  function addWave(phase, accounts, days) {
+    const start = dayString(cursor);
+    cursor += days * dayMs;
+    waves.push({ phase, accounts, start, end: dayString(cursor) });
+  }
+  addWave('prep', 0, prepDays);
+  const firstCutover = dayString(cursor);
+  const pilot = Math.min(1, applications);
+  const applicationWaves = pilot + Math.ceil((applications - pilot) / capacity);
+  if (pilot) addWave('pilot', 1, waveDays);
+  for (let remaining = applications - pilot; remaining > 0; remaining -= capacity) {
+    addWave('batch', Math.min(remaining, capacity), waveDays);
+  }
+  addWave('core', core, coreDays);
+
+  const finish = dayString(cursor);
+  const targetMargin = daysUntil(milestones.target, cursor);
+  const eosMargin = daysUntil(milestones.eos, cursor);
+  let timeline = 'target';
+  if (eosMargin < 0) timeline = 'late';
+  else if (eosMargin === 0) timeline = 'eos';
+  else if (targetMargin < 0) timeline = 'buffer';
+
+  const comparisons = comparisonRules.map(rule => {
+    const actual = measurements[rule.actual];
+    const limit = measurements[rule.limit];
+    let status = 'pending';
+    if (actual !== null && limit !== null) status = actual <= limit ? 'verified' : 'gap';
+    return { ...rule, actual, limit, status };
+  });
+
+  const gates = [supportGate(path, input.support, firstCutover, finish)];
+  for (const rule of evidenceRules) {
+    const evidence = input[rule.id];
+    const checks = comparisons.filter(check => rule.id === 'backup' ? ['rpo', 'rto'].includes(check.id) : rule.id === check.id);
+    let status = 'verified';
+    if (evidence === 'gap' || checks.some(check => check.status === 'gap')) status = 'gap';
+    else if (evidence === 'unknown' || checks.some(check => check.status === 'pending')) status = 'pending';
+    const action = evidence === 'na' ? 'No dependency reported. Retain evidence for account owners.' : rule.action;
+    gates.push({ ...rule, status, action });
+  }
+
+  const blockers = gates.filter(gate => ['gap', 'pending'].includes(gate.status)).length;
+  const coreLeadReview = path === 'cloudops' && coreDays < cloudOpsCoreAllowance;
+  let readiness = 'ready';
+  if (eosMargin <= 0 || blockers) readiness = 'hold';
+  else if (timeline === 'buffer' || coreLeadReview) readiness = 'review';
+  return {
+    errors, path, waves, applicationWaves, applications, capacity, pilot, prepDays, waveDays, coreDays,
+    firstCutover, finish, targetMargin, eosMargin, timeline, comparisons, gates, blockers, coreLeadReview,
+    readiness, duration: prepDays + applicationWaves * waveDays + coreDays
+  };
+}
+</script>
+
+<script id="transition-ui">
+'use strict';
+
+const form = document.getElementById('transition-form');
+const statusLine = document.getElementById('status');
+const results = document.getElementById('results');
+const cards = document.getElementById('cards');
+const breakdown = document.getElementById('breakdown');
+const gateList = document.getElementById('gates');
+const waveRows = document.getElementById('waves');
+const fields = form.elements;
+const statusLabels = { verified: 'Verified from inputs', gap: 'Gap', pending: 'Evidence needed', na: 'Outside this route' };
+const timelineLabels = {
+  target: 'Meets AWS’s recommended date',
+  buffer: 'Uses AWS’s post-March buffer',
+  eos: 'Finishes on shutdown day',
+  late: 'Finishes after shutdown'
+};
+const readinessLabels = { ready: 'Ready for scheduling review', review: 'Timing review required', hold: 'Hold cutover' };
+const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
+function formatDate(value) {
+  return shortDate.format(new Date(value));
+}
+
+function element(tag, copy, className) {
+  const item = document.createElement(tag);
+  if (copy !== undefined) item.textContent = copy;
+  if (className) item.className = className;
+  return item;
+}
+
+function updateFields() {
+  const supportField = document.getElementById('support-field');
+  const cloudOps = fields.namedItem('path').value === 'cloudops';
+  supportField.hidden = cloudOps;
+  supportField.disabled = cloudOps;
+  const appField = fields.namedItem('applications');
+  const countKnown = appField.value !== '';
+  const count = appField.valueAsNumber;
+  fields.namedItem('capacity').disabled = countKnown && count <= 1;
+  fields.namedItem('waveDays').disabled = countKnown && count === 0;
+}
+
+function waveChecklist(phase, path) {
+  const accelerate = path === 'accelerate';
+  if (phase === 'prep') return [
+    'Inventory Application and Core accounts, dependencies and open RFCs. Test the replacement change and access paths, including emergency access.',
+    accelerate ? 'Confirm support, onboarding scope and the cutover sequence with your CSDM and CA. Decide early on AMS-assisted Control Tower.' :
+      'Give CloudOps ownership of change, identity, backups, patching, alarms and on-call response. Agree the handover sequence with AWS.',
+    'Record restore and patch evidence, named owners, fallback triggers and the approval for the first cutover.'
+  ];
+  if (phase === 'pilot') return [
+    'Use one low-risk Application account and resolve its open RFCs before offboarding. Capture a baseline for access, backups, patching and alerts.',
+    accelerate ? 'Confirm Accelerate coverage and incident routing. Run a test change, operator login and alert, and verify backup and patch evidence.' :
+      'Turn on CloudOps job monitoring and paging. Prove a change, operator login, restore and patch reporting under the new owner.',
+    'Record exit evidence and resolve pilot defects before expanding.'
+  ];
+  if (phase === 'batch') return [
+    'Group Application accounts by dependency and change window. Preserve shared DNS, identity and network paths.',
+    'Verify change execution, operator access, backup jobs, patch evidence and incident delivery for each account before advancing.'
+  ];
+  return [
+    'Confirm all Application accounts are offboarded from Advanced and no Core RFCs remain open.',
+    accelerate ? 'Coordinate Core Accelerate onboarding and offboarding with AWS. If using AMS-assisted Control Tower, align Core sequencing and validate controls and log delivery.' :
+      'Coordinate the Core offboarding request with AWS and confirm administrative access, Organizations controls, shared networking and log delivery.',
+    'Sign off owners for identity, endpoint security, backup, patching and incident response across the landing zone.'
+  ];
+}
+
+function renderPlan(plan) {
+  const eosText = plan.eosMargin < 0 ? Math.abs(plan.eosMargin) + ' days after shutdown' :
+    plan.eosMargin === 0 ? 'Shutdown day' : plan.eosMargin + ' days before shutdown';
+  cards.replaceChildren(...[
+    ['Projected completion', formatDate(plan.finish)],
+    ['June 30 shutdown', eosText],
+    ['Transition status', readinessLabels[plan.readiness]]
+  ].map(([label, value]) => {
+    const card = element('div', undefined, 'card');
+    card.append(element('dt', label), element('dd', value));
+    return card;
+  }));
+
+  const batchFormula = plan.applications > 1 ?
+    plan.pilot + ' pilot + ceil((' + plan.applications + ' − ' + plan.pilot + ') ÷ ' + plan.capacity + ') = ' + plan.applicationWaves :
+    String(plan.applicationWaves);
+  const timing = [
+    'Application waves = ' + batchFormula + '.',
+    'Elapsed days = preparation + Application waves × days per wave + Core handover = ' +
+      plan.prepDays + ' + ' + plan.applicationWaves + ' × ' + plan.waveDays + ' + ' + plan.coreDays + ' = ' + plan.duration + '.',
+    'Milestone margin = milestone date − projected completion. March 31: ' +
+      plan.targetMargin + ' days. June 30: ' + plan.eosMargin + ' days. A negative margin is late.'
+  ];
+  if (plan.coreLeadReview) {
+    timing.push('Direct Core offboarding review: ' + plan.coreDays + ' days entered versus the 37-day planning allowance. Confirm the request and execution dates with AWS.');
+  }
+  for (const check of plan.comparisons) {
+    const actual = check.actual === null ? 'missing' : check.actual + ' ' + check.unit;
+    const limit = check.limit === null ? 'missing' : check.limit + ' ' + check.unit;
+    timing.push(check.title + '. Observed ' + actual + ' must be at most the limit of ' + limit + '. ' + statusLabels[check.status] + '.');
+  }
+  breakdown.replaceChildren(...timing.map(line => element('li', line)));
+
+  gateList.replaceChildren(...plan.gates.map(gate => {
+    const card = element('article', undefined, 'gate');
+    card.dataset.state = gate.status;
+    card.append(element('h4', gate.title), element('p', statusLabels[gate.status], 'note'), element('p', gate.action));
+    return card;
+  }));
+
+  const labels = { prep: 'Prepare', pilot: 'Application pilot', batch: 'Application batch', core: 'Core handover' };
+  waveRows.replaceChildren(...plan.waves.map((wave, index) => {
+    const row = element('tr');
+    const header = element('th', index + ' · ' + labels[wave.phase]);
+    header.scope = 'row';
+    const window = element('td', formatDate(wave.start), 'range');
+    if (wave.start !== wave.end) window.append(element('br'), element('span', 'to ' + formatDate(wave.end)));
+    const list = element('ul', undefined, 'wave-steps');
+    list.append(...waveChecklist(wave.phase, plan.path).map(task => element('li', task)));
+    const checklist = element('td');
+    checklist.append(list);
+    row.append(header, window, element('td', wave.phase === 'prep' ? '—' : String(wave.accounts)), checklist);
+    return row;
+  }));
+
+  results.hidden = false;
+  statusLine.dataset.state = 'result';
+  const deadlineAction = plan.eosMargin <= 0 ? ' Confirm a revised schedule with your CSDM and CA.' : '';
+  statusLine.textContent = timelineLabels[plan.timeline] + '. ' + plan.blockers +
+    (plan.blockers === 1 ? ' gate needs action or evidence.' : ' gates need action or evidence.') + deadlineAction;
+}
+
+function runCheck() {
+  updateFields();
+  const input = Object.fromEntries(Array.from(fields)
+    .filter(field => field.name && !field.disabled)
+    .map(field => [field.name, field.validity.badInput ? 'invalid' : field.value]));
+  const plan = buildPlan(input);
+  if (plan.errors.length) {
+    results.hidden = true;
+    statusLine.dataset.state = 'error';
+    statusLine.textContent = plan.errors.join(' ');
+    return;
+  }
+  renderPlan(plan);
+}
+
+let started = false;
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  started = true;
+  runCheck();
+});
+form.addEventListener('input', () => {
+  updateFields();
+  if (started || (fields.namedItem('kickoff').value && fields.namedItem('applications').value !== '' &&
+      fields.namedItem('core').value && fields.namedItem('coreDays').value)) {
+    started = true;
+    runCheck();
+  }
+});
+form.addEventListener('reset', () => {
+  started = false;
+  results.hidden = true;
+  statusLine.textContent = '';
+  queueMicrotask(updateFields);
+});
+for (const button of form.querySelectorAll('[data-preset]')) {
+  button.addEventListener('click', () => {
+    for (const [name, value] of Object.entries(presets[button.dataset.preset])) {
+      fields.namedItem(name).value = String(value);
+    }
+    started = true;
+    runCheck();
+  });
+}
+updateFields();
+form.hidden = false;
+</script>
+</body>
+</html>

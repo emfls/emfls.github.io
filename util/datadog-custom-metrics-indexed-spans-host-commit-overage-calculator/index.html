@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Datadog Cost Calculator: Hosts, Metrics, Logs &amp; APM</title>
+<meta name="description" content="Estimate Datadog monthly FinOps costs across infrastructure hosts, custom metrics cardinality, indexed logs, and APM spans with tag-filter savings.">
+<link rel="canonical" href="https://emfls.github.io/util/datadog-custom-metrics-indexed-spans-host-commit-overage-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Datadog Cost Calculator: Hosts, Metrics, Logs &amp; APM">
+<meta property="og:description" content="Estimate Datadog monthly FinOps costs across infrastructure hosts, custom metrics cardinality, indexed logs, and APM spans with tag-filter savings.">
+<meta property="og:url" content="https://emfls.github.io/util/datadog-custom-metrics-indexed-spans-host-commit-overage-calculator/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Datadog Cost Calculator: Hosts, Metrics, Logs &amp; APM">
+<meta name="twitter:description" content="Estimate Datadog monthly FinOps costs across infrastructure hosts, custom metrics cardinality, indexed logs, and APM spans with tag-filter savings.">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script>
+const hostname = location.hostname.replace(/\.$/, '').toLowerCase();
+const adsEnabled = hostname !== '' && hostname !== 'localhost' && !hostname.endsWith('.localhost') &&
+  !/^127(?:\.\d{1,3}){3}$/.test(hostname) && hostname !== '[::1]' &&
+  !/^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(hostname);
+if (adsEnabled) {
+  const gaScript = document.createElement('script');
+  gaScript.async = true;
+  gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B';
+  document.head.append(gaScript);
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-QP5Q67GE5B');
+  for (const origin of ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net']) {
+    const hint = document.createElement('link');
+    hint.rel = 'preconnect';
+    hint.href = origin;
+    hint.crossOrigin = '';
+    document.head.append(hint);
+  }
+  const adScript = document.createElement('script');
+  adScript.async = true;
+  adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+  adScript.crossOrigin = 'anonymous';
+  document.head.append(adScript);
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Datadog FinOps Cost Calculator: Infrastructure Hosts, Custom Metrics Cardinality, Indexed Logs & APM Spans",
+      "url": "https://emfls.github.io/util/datadog-custom-metrics-indexed-spans-host-commit-overage-calculator/",
+      "description": "Estimate Datadog monthly costs for Infrastructure hosts, containers, custom metrics, indexed logs and APM spans. Compare commitments, overages and tag filtering.",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "EMFLS",
+          "item": "https://emfls.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Tools",
+          "item": "https://emfls.github.io/util/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Datadog FinOps Cost Calculator",
+          "item": "https://emfls.github.io/util/datadog-custom-metrics-indexed-spans-host-commit-overage-calculator/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How much do 12 hosts above a 100-host Enterprise commitment cost?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "At public list rates, 100 committed Enterprise hosts cost $2,300 per month. With 112 billable hosts on a monthly high-water mark plan, the 12 excess hosts add $324 at $27 each. The Infrastructure host subtotal is $2,624."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much can Metrics without Limits save on a high-cardinality metric?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "For 10 Pro hosts, the separate indexed and ingested allotments are 1,000 series each. One gauge with 20 × 5 × 40 tag combinations produces 4,000 series if all combinations occur. Keeping only the first two tags leaves 100 indexed series. At list rates, the modeled cost falls from $150 in indexing to $3 in ingestion, saving $147 per month."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How are log ingestion and 15-day indexing billed?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "At list rates, 100 GB of ingested logs cost $10. If you index 12 million events against a 10 million event commitment, the committed charge is $17 and the 2 million excess events add $5.10 at $2.55 per million. The estimated total is $32.10."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What do five APM hosts include for spans?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "On a monthly pooled plan, five licensed APM hosts include 750 GB of ingested span data and 5 million billable indexed spans at the default 15-day retention. With 800 GB and 6 million billable indexed spans, the excess costs $5 for ingestion and $2.55 for indexing at list rates. APM host charges are separate."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: #081426; color: #172033; font: 16px/1.6 system-ui, sans-serif; }
+  .tool-shell { width: min(920px, calc(100% - 28px)); margin: 24px auto; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+  .tool-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+  .tool-nav a { color: #e2e8f0; }
+  .tool-nav .logo { color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+  .tool-nav .logo span { color: #60a5fa; }
+  .hero, .panel { min-width: 0; padding: clamp(18px, 4vw, 36px); border-radius: 18px; background: #fff; box-shadow: 0 16px 45px #0003; margin-bottom: 18px; }
+  .hero { color: #fff; background: linear-gradient(135deg, #173f8a, #2563eb); }
+  .hero h1 { margin: 0 0 12px; font-size: clamp(1.8rem, 5vw, 2.7rem); line-height: 1.15; }
+  .hero p { margin: 0; }
+  .panel h2 { margin-top: 0; line-height: 1.25; }
+  .panel p:last-child { margin-bottom: 0; }
+  a { color: #174ea6; }
+  .tool-shell [hidden] { display: none !important; }
+  .note { color: #526075; font-size: .93rem; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px 18px; }
+  .presets button { flex: 1 1 170px; min-width: 0; padding: 10px 12px; background: #475569; color: #fff; }
+  .presets button[aria-pressed="true"] { background: #173f8a; }
+  .input-groups, .fields, .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  fieldset, .fields > *, .card, .full, form { min-width: 0; }
+  fieldset { margin: 0; border: 1px solid #c9d5e6; border-radius: 12px; padding: 12px; }
+  legend { padding-inline: 5px; font-weight: 800; color: #173f8a; }
+  fieldset > .note { margin: 0 0 12px; }
+  .full { grid-column: 1 / -1; }
+  label { display: block; font-weight: 700; line-height: 1.3; margin-bottom: 5px; }
+  input, select, button { min-width: 0; max-width: 100%; width: 100%; padding: 9px 10px; border: 1px solid #b8c3d5; border-radius: 9px; font: inherit; color: inherit; background: #fff; }
+  button { cursor: pointer; font-weight: 800; }
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, .table-scroll:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  .check-row { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  .check { display: flex; align-items: flex-start; gap: 7px; margin: 0; }
+  .check input { flex: 0 0 auto; width: auto; margin: 3px 0 0; }
+  .tag-options { border: 0; padding: 0; }
+  .tag-options legend { padding: 0; margin-bottom: 5px; font-size: .93rem; }
+  .cards { margin-top: 12px; }
+  .card { background: #edf4ff; border: 1px solid #bacdea; border-radius: 12px; padding: 12px; }
+  .card p { margin: 0; }
+  .card output { display: block; color: #173f8a; font-size: 1.45rem; font-weight: 800; line-height: 1.3; margin: 4px 0; font-variant-numeric: tabular-nums; }
+  .table-scroll { max-width: 100%; min-width: 0; overflow-x: auto; border: 1px solid #d9e0ea; border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid #d9e0ea; text-align: left; vertical-align: top; }
+  thead, tfoot { background: #edf4ff; }
+  tfoot th, tfoot td { border-bottom: 0; font-weight: 800; }
+  .amount { text-align: right; font-variant-numeric: tabular-nums; }
+  .input-error { color: #9b1c1c; font-weight: 700; }
+  details { border-top: 1px solid #d9e0ea; padding-block: 12px; }
+  summary { cursor: pointer; font-weight: 800; }
+  .faq details:last-child { padding-bottom: 0; }
+  .emfls-ad-slot { width: 100%; max-width: 520px; min-width: 0; min-height: 278px; margin: 30px auto; text-align: center; overflow: hidden; }
+  .ad-label { height: 28px; font: 12px/20px system-ui, sans-serif; color: #cbd5e1; }
+  .emfls-ad-slot ins { width: 100%; max-width: 100% !important; height: 250px; overflow: hidden; }
+  footer { color: #cbd5e1; text-align: center; padding: 8px 14px 30px; overflow-wrap: anywhere; }
+  @media (min-width: 640px) {
+    .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 800px) {
+    .input-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<main class="tool-shell">
+  <nav class="tool-nav" aria-label="Site navigation">
+    <a class="logo" href="https://emfls.github.io/" aria-label="EMFLS home">emfls<span>.</span></a>
+    <a href="https://emfls.github.io/util/">All tools</a>
+  </nav>
+
+  <header class="hero">
+    <h1>Datadog FinOps Cost Calculator: Infrastructure Hosts, Custom Metrics Cardinality, Indexed Logs &amp; APM Spans</h1>
+    <p>Estimate one month of Datadog spend in USD. See what commitments cover, where on-demand charges begin, and how keeping fewer metric tags changes the bill.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="estimate-title">
+    <h2 id="estimate-title">Monthly estimate</h2>
+    <p class="note">Uses published US annual-commitment prices and on-demand rates for excess. Host inputs use monthly high-water marks. Logs use one Standard Indexing retention tier and APM uses the monthly 15-day span allotment.</p>
+    <noscript><p>Enable JavaScript for the interactive estimate. The worked examples below show the billing math.</p></noscript>
+
+    <div id="interactive" hidden>
+      <div class="presets" role="group" aria-label="Example workloads">
+        <button type="button" data-preset="steady" aria-pressed="false">Steady Pro fleet</button>
+        <button type="button" data-preset="platform" aria-pressed="false">Enterprise Kubernetes</button>
+        <button type="button" data-preset="incident" aria-pressed="false">Incident month</button>
+      </div>
+
+      <p id="input-error" class="input-error" role="alert" hidden></p>
+      <div id="results" role="region" aria-label="Calculated costs" aria-live="polite" aria-atomic="true">
+        <div class="cards">
+          <div class="card">
+            <p><strong>Estimated monthly bill</strong></p>
+            <output id="total"></output>
+            <p class="note">Modeled products, before tax</p>
+          </div>
+          <div class="card">
+            <p><strong>Usage above commitments</strong></p>
+            <output id="overage"></output>
+            <p class="note">Excess beyond commitments and allotments</p>
+          </div>
+          <div class="card">
+            <p><strong>Net tag filtering savings</strong></p>
+            <output id="filter-savings"></output>
+            <p class="note" id="metric-summary"></p>
+          </div>
+        </div>
+      </div>
+
+      <form id="billing-form" aria-label="Monthly usage and commitments" autocomplete="off">
+        <div class="input-groups">
+          <fieldset>
+            <legend>Infrastructure and containers</legend>
+            <p class="note" id="infra-help">Enter the monthly billable host count from usage. For containers, enter a steady usage window or supply already-metered excess hours for a variable fleet.</p>
+            <div class="fields">
+              <div class="full">
+                <label for="tier">Infrastructure plan</label>
+                <select id="tier" name="tier">
+                  <option value="pro">Pro</option>
+                  <option value="enterprise">Enterprise</option>
+                </select>
+              </div>
+              <div>
+                <label for="hostCommit">Committed hosts</label>
+                <input id="hostCommit" name="hostCommit" type="number" min="0" max="10000000" step="1" required>
+              </div>
+              <div>
+                <label for="hosts">Billable hosts</label>
+                <input id="hosts" name="hosts" type="number" min="0" max="10000000" step="1" aria-describedby="infra-help" required>
+              </div>
+              <div>
+                <label for="containers">Concurrent containers</label>
+                <input id="containers" name="containers" type="number" min="0" max="100000000" step="1" required>
+              </div>
+              <div>
+                <label for="containerHours">Hours at that level</label>
+                <input id="containerHours" name="containerHours" type="number" min="0" max="744" step="any" required>
+              </div>
+              <div class="full">
+                <label for="meteredContainerHours">Metered excess container-hours (optional)</label>
+                <input id="meteredContainerHours" name="meteredContainerHours" type="number" min="0" max="100000000000" step="any" placeholder="Use the steady-window estimate" aria-describedby="infra-help">
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Custom metrics</legend>
+            <p class="note" id="metrics-help">Model metric names with the same three tag dimensions. Enter 1 for a missing dimension and include the host tag where it contributes unique values.</p>
+            <div class="fields">
+              <div>
+                <label for="metricNames">Metric names</label>
+                <input id="metricNames" name="metricNames" type="number" min="0" max="100000" step="1" aria-describedby="metrics-help" required>
+              </div>
+              <div>
+                <label for="tagA">Tag A distinct values</label>
+                <input id="tagA" name="tagA" type="number" min="1" max="10000" step="1" required>
+              </div>
+              <div>
+                <label for="tagB">Tag B distinct values</label>
+                <input id="tagB" name="tagB" type="number" min="1" max="10000" step="1" required>
+              </div>
+              <div>
+                <label for="tagC">Tag C distinct values</label>
+                <input id="tagC" name="tagC" type="number" min="1" max="10000" step="1" required>
+              </div>
+              <label class="check full" for="filterTags">
+                <input id="filterTags" name="filterTags" type="checkbox">
+                Apply Metrics without Limits tag filtering
+              </label>
+              <fieldset class="tag-options full" id="tag-options" disabled>
+                <legend>Keep these tags queryable</legend>
+                <div class="check-row">
+                  <label class="check"><input name="keepA" type="checkbox">Tag A</label>
+                  <label class="check"><input name="keepB" type="checkbox">Tag B</label>
+                  <label class="check"><input name="keepC" type="checkbox">Tag C</label>
+                </div>
+              </fieldset>
+              <div class="full">
+                <label for="indexedMetricRate">Contract USD per 100 excess indexed series (optional)</label>
+                <input id="indexedMetricRate" name="indexedMetricRate" type="number" min="0" max="10000" step="0.0001" placeholder="Public rate $5.00">
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Log Management</legend>
+            <p class="note">Use GB of ingested logs and millions of indexed events for the same month. Enter 0 for a SKU you do not use or a commitment you do not have.</p>
+            <div class="fields">
+              <div>
+                <label for="logGB">Ingested log GB</label>
+                <input id="logGB" name="logGB" type="number" min="0" max="1000000000" step="any" required>
+              </div>
+              <div>
+                <label for="logDays">Indexed log retention</label>
+                <select id="logDays" name="logDays">
+                  <option value="3">3 days</option>
+                  <option value="7">7 days</option>
+                  <option value="15">15 days</option>
+                  <option value="30">30 days</option>
+                </select>
+              </div>
+              <div>
+                <label for="logCommit">Committed indexed events (M)</label>
+                <input id="logCommit" name="logCommit" type="number" min="0" max="1000000" step="0.000001" required>
+              </div>
+              <div>
+                <label for="logEvents">Actual indexed events (M)</label>
+                <input id="logEvents" name="logEvents" type="number" min="0" max="1000000" step="0.000001" required>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Application Performance Monitoring</legend>
+            <p class="note">Base APM with Infrastructure Monitoring. Enter billable 15-day indexed spans only and exclude spans retained by Datadog’s Intelligent Retention filter.</p>
+            <div class="fields">
+              <div>
+                <label for="apmCommit">Committed APM hosts</label>
+                <input id="apmCommit" name="apmCommit" type="number" min="0" max="10000000" step="1" required>
+              </div>
+              <div>
+                <label for="apmHosts">Billable APM hosts</label>
+                <input id="apmHosts" name="apmHosts" type="number" min="0" max="10000000" step="1" required>
+              </div>
+              <div>
+                <label for="apmGB">Ingested span GB</label>
+                <input id="apmGB" name="apmGB" type="number" min="0" max="1000000000" step="any" required>
+              </div>
+              <div>
+                <label for="spans">Billable indexed spans (M)</label>
+                <input id="spans" name="spans" type="number" min="0" max="1000000" step="0.000001" required>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+      </form>
+
+      <section id="breakdown" aria-labelledby="breakdown-title">
+        <h3 id="breakdown-title">Itemized calculation</h3>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable calculation table">
+          <table aria-labelledby="breakdown-title">
+            <thead><tr><th scope="col">Meter</th><th scope="col">Quantity × rate</th><th scope="col" class="amount">USD</th></tr></thead>
+            <tbody id="line-items"></tbody>
+            <tfoot><tr><th scope="row" colspan="2">Estimated monthly bill</th><td id="table-total" class="amount"></td></tr></tfoot>
+          </table>
+        </div>
+        <p class="note">M means one million. Units are prorated for the estimate. Displayed line items and totals are rounded separately to cents.</p>
+      </section>
+    </div>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+<!-- EMFLS_RESULT_NEXT_STEP_START -->
+<nav class="emfls-result-next-step" aria-label="Related calculators" style="box-sizing:border-box;width:100%;max-width:100%;margin:24px auto 28px;padding:15px 16px;border:1px solid #cbd5e1;border-inline-start:4px solid #2563eb;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere;">
+  <div style="font-size:0.95rem;font-weight:800;color:#0f172a;margin:0 0 3px;line-height:1.4;">Compare Next Calculators</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#475569;line-height:1.45;">Continue your analysis with these related calculators:</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
+    <a href="/util/azure-key-vault-management-api-retirement-arm-bicep-sdk-checker/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Azure Key Vault Management API Retirement Checker &rarr;</a>
+    <a href="/util/loan-payment-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Loan Payment &amp; Amortization Calculator &rarr;</a>
+    <a href="/util/profit-margin-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #dbe3ee;border-radius:10px;background:#ffffff;color:#173f8a;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">Profit Margin &amp; Markup Calculator &rarr;</a>
+  </div>
+</nav>
+<!-- EMFLS_RESULT_NEXT_STEP_END -->
+
+
+
+  <section class="panel" aria-labelledby="method-title">
+    <h2 id="method-title">How to read the estimate</h2>
+    <ul>
+      <li><strong>Hosts and containers.</strong> On a monthly high-water mark plan, Datadog uses the maximum of the lower 99% of hourly host counts. The model charges the full commitment plus excess at the on-demand rate. The steady-window estimate subtracts 5 included containers per Pro host or 10 per Enterprise host from concurrent usage and multiplies the positive excess by elapsed hours. Actual container metering compares counts with the account allotment and any prepaid containers every five minutes. Use the metered excess override when concurrency or host count varies. <a href="https://docs.datadoghq.com/account_management/billing/pricing/">Datadog billing meters</a> · <a href="https://docs.datadoghq.com/account_management/billing/containers/">Containers Billing</a></li>
+      <li><strong>Metric cardinality.</strong> Each modeled gauge contributes A × B × C series when all tag tuples occur throughout the month. Sparse or correlated tags can yield fewer observed series. Datadog bills on average hourly cardinality, and distributions or histograms can generate several series per tuple. Filtering projects the same tuples onto the retained tags. Review monitors and dashboards that group by removed tags before changing the configuration. <a href="https://docs.datadoghq.com/account_management/billing/custom_metrics/">Custom Metrics Billing</a> · <a href="https://docs.datadoghq.com/metrics/metrics-without-limits/">Metrics without Limits</a></li>
+      <li><strong>Logs and APM.</strong> Log GB and indexed events use separate meters. Datadog describes a 50% premium on excess indexed logs. The calculator uses the published on-demand rate for each retention tier, including the rounded $1.91 for 7-day indexing. APM usage pools are based on the greater of committed and billable APM hosts. Check Plan and Usage for your account’s metering option, since hourly APM charges may remain even when monthly totals appear within the allotment. <a href="https://docs.datadoghq.com/account_management/billing/product_allotments/">Product Allotments</a> · <a href="https://docs.datadoghq.com/tracing/trace_pipeline/trace_retention/">Trace Retention</a></li>
+    </ul>
+    <p class="note">Public rates and allowances come from the Datadog price list and allotment table. Use your agreement for negotiated rates, bundled SKU commitments, credits, taxes, and marketplace terms. Flex Logs, archive rehydration, serverless, APM Pro, and APM Enterprise use separate SKUs outside this estimate. <a href="https://www.datadoghq.com/pricing/list/">Datadog US price list</a> · <a href="https://www.datadoghq.com/pricing/allotments/">Datadog allotment table</a></p>
+    <p class="note">Educational budgeting estimate only. This tool provides neither CPA, accounting, tax, nor legal advice. Use aggregate volumes and avoid entering account identifiers or sensitive telemetry.</p>
+  </section>
+
+  <section class="panel faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Worked examples and FAQs</h2>
+    <details>
+      <summary>How much do 12 hosts above a 100-host Enterprise commitment cost?</summary>
+      <p>At public list rates, 100 committed Enterprise hosts cost $2,300 per month. With 112 billable hosts on a monthly high-water mark plan, the 12 excess hosts add $324 at $27 each. The Infrastructure host subtotal is $2,624.</p>
+      <p class="note"><a href="https://www.datadoghq.com/pricing/list/">Datadog public price list</a></p>
+    </details>
+    <details>
+      <summary>How much can Metrics without Limits save on a high-cardinality metric?</summary>
+      <p>For 10 Pro hosts, the separate indexed and ingested allotments are 1,000 series each. One gauge with 20 × 5 × 40 tag combinations produces 4,000 series if all combinations occur. Keeping only the first two tags leaves 100 indexed series. At list rates, the modeled cost falls from $150 in indexing to $3 in ingestion, saving $147 per month.</p>
+      <p class="note"><a href="https://docs.datadoghq.com/account_management/billing/custom_metrics/">Datadog Custom Metrics Billing</a></p>
+    </details>
+    <details>
+      <summary>How are log ingestion and 15-day indexing billed?</summary>
+      <p>At list rates, 100 GB of ingested logs cost $10. If you index 12 million events against a 10 million event commitment, the committed charge is $17 and the 2 million excess events add $5.10 at $2.55 per million. The estimated total is $32.10.</p>
+      <p class="note"><a href="https://docs.datadoghq.com/account_management/billing/log_management/">Datadog Log Management Billing</a></p>
+    </details>
+    <details>
+      <summary>What do five APM hosts include for spans?</summary>
+      <p>On a monthly pooled plan, five licensed APM hosts include 750 GB of ingested span data and 5 million billable indexed spans at the default 15-day retention. With 800 GB and 6 million billable indexed spans, the excess costs $5 for ingestion and $2.55 for indexing at list rates. APM host charges are separate.</p>
+      <p class="note"><a href="https://docs.datadoghq.com/account_management/billing/apm_tracing_profiler/">Datadog APM Billing</a></p>
+    </details>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="Advertisement">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (adsEnabled) { (window.adsbygoogle = window.adsbygoogle || []).push({}); } else { document.currentScript.parentElement.hidden = true; }</script>
+  </aside>
+
+  <section class="panel" aria-labelledby="related-title">
+    <h2 id="related-title">Related calculator</h2>
+    <a href="https://emfls.github.io/util/aws-organizations-credit-group-vs-ri-savings-plans-sharing-calculator/">AWS Organizations credit and commitment sharing calculator</a>
+  </section>
+</main>
+<footer>Datadog FinOps Cost Calculator · EMFLS</footer>
+
+<script id="billing-model">
+'use strict';
+
+const infraPricing = {
+  pro: { committed: 15, onDemand: 18, containers: 5, metrics: 100 },
+  enterprise: { committed: 23, onDemand: 27, containers: 10, metrics: 200 }
+};
+const publicRates = {
+  containerHour: 0.002, metricIndexed: 5, metricIngested: 0.10, logGB: 0.10,
+  apmCommitted: 31, apmOnDemand: 36, apmGB: 0.10, spanMillion: 2.55
+};
+const logPricing = {
+  3: { committed: 1.06, onDemand: 1.59 },
+  7: { committed: 1.27, onDemand: 1.91 },
+  15: { committed: 1.70, onDemand: 2.55 },
+  30: { committed: 2.50, onDemand: 3.75 }
+};
+const presetDefaults = {
+  meteredContainerHours: null, indexedMetricRate: null,
+  keepA: true, keepB: true, keepC: true, filterTags: false, metricNames: 1, logDays: 15
+};
+const presets = {
+  steady: {
+    ...presetDefaults, tier: 'pro', hostCommit: 30, hosts: 28, containers: 140, containerHours: 720,
+    tagA: 12, tagB: 6, tagC: 10, logGB: 500, logCommit: 20, logEvents: 15,
+    apmCommit: 8, apmHosts: 7, apmGB: 900, spans: 7
+  },
+  platform: {
+    ...presetDefaults, tier: 'enterprise', hostCommit: 80, hosts: 100, containers: 1120, containerHours: 720,
+    tagA: 60, tagB: 20, tagC: 50, filterTags: true, keepC: false, logGB: 2000, logCommit: 100, logEvents: 130,
+    apmCommit: 40, apmHosts: 50, apmGB: 8500, spans: 70
+  },
+  incident: {
+    ...presetDefaults, tier: 'enterprise', hostCommit: 50, hosts: 65, containers: 760, containerHours: 24,
+    tagA: 24, tagB: 8, tagC: 12, logDays: 7, logGB: 12500, logCommit: 120, logEvents: 320,
+    apmCommit: 20, apmHosts: 30, apmGB: 5600, spans: 72
+  }
+};
+
+const excess = (usage, included) => Math.max(0, usage - included);
+
+function calculateBill(input) {
+  const plan = infraPricing[input.tier];
+  const log = logPricing[input.logDays];
+  const rates = publicRates;
+
+  const extraHosts = excess(input.hosts, input.hostCommit);
+  const allottedHosts = Math.max(input.hostCommit, input.hosts);
+  const hostBase = input.hostCommit * plan.committed;
+  const hostOverage = extraHosts * plan.onDemand;
+  const containerAllowance = allottedHosts * plan.containers;
+  const excessContainerHours = input.meteredContainerHours ??
+    excess(input.containers, containerAllowance) * input.containerHours;
+  const containerCost = excessContainerHours * rates.containerHour;
+
+  const seriesBefore = input.metricNames * input.tagA * input.tagB * input.tagC;
+  if (seriesBefore > 100_000_000_000) {
+    throw new RangeError('The cardinality estimate exceeds 100 billion series. Reduce the metric-name count or the number of distinct tag values.');
+  }
+  const retainedDimensions = [
+    input.keepA ? input.tagA : 1, input.keepB ? input.tagB : 1, input.keepC ? input.tagC : 1
+  ];
+  const seriesAfter = input.filterTags
+    ? input.metricNames * retainedDimensions[0] * retainedDimensions[1] * retainedDimensions[2]
+    : seriesBefore;
+  const metricAllowance = allottedHosts * plan.metrics;
+  const indexedExcess = excess(seriesAfter, metricAllowance);
+  const metricIndexedRate = input.indexedMetricRate ?? rates.metricIndexed;
+  const metricIndexedCost = indexedExcess / 100 * metricIndexedRate;
+  const ingestedExcess = input.filterTags ? excess(seriesBefore, metricAllowance) : 0;
+  const metricIngestCost = ingestedExcess / 100 * rates.metricIngested;
+  const metricBaseline = excess(seriesBefore, metricAllowance) / 100 * metricIndexedRate;
+  const filterSavings = metricBaseline - metricIndexedCost - metricIngestCost;
+
+  // Convert millions to event counts before subtracting to preserve one-event increments.
+  const extraLogMillions = excess(Math.round(input.logEvents * 1e6), Math.round(input.logCommit * 1e6)) / 1e6;
+  const logIngestCost = input.logGB * rates.logGB;
+  const logBase = input.logCommit * log.committed;
+  const logOverage = extraLogMillions * log.onDemand;
+  const logsTotal = logIngestCost + logBase + logOverage;
+
+  const extraApmHosts = excess(input.apmHosts, input.apmCommit);
+  const allottedApmHosts = Math.max(input.apmCommit, input.apmHosts);
+  const apmHostBase = input.apmCommit * rates.apmCommitted;
+  const apmHostOverage = extraApmHosts * rates.apmOnDemand;
+  const apmGBAllowance = allottedApmHosts * 150;
+  const apmSpanAllowance = allottedApmHosts;
+  const extraApmGB = excess(input.apmGB, apmGBAllowance);
+  const extraSpanMillions = excess(Math.round(input.spans * 1e6), apmSpanAllowance * 1e6) / 1e6;
+  const apmIngestCost = extraApmGB * rates.apmGB;
+  const apmSpanCost = extraSpanMillions * rates.spanMillion;
+  const apmTotal = apmHostBase + apmHostOverage + apmIngestCost + apmSpanCost;
+
+  const total = hostBase + hostOverage + containerCost + metricIndexedCost + metricIngestCost + logsTotal + apmTotal;
+  const overage = hostOverage + containerCost + metricIndexedCost + metricIngestCost + logOverage +
+    apmHostOverage + apmIngestCost + apmSpanCost;
+
+  return {
+    extraHosts, allottedHosts, hostBase, hostOverage, containerAllowance, excessContainerHours, containerCost,
+    seriesBefore, seriesAfter, metricAllowance, indexedExcess, metricIndexedRate, metricIndexedCost,
+    ingestedExcess, metricIngestCost, filterSavings, extraLogMillions, logIngestCost, logBase, logOverage, logsTotal,
+    extraApmHosts, allottedApmHosts, apmHostBase, apmHostOverage, apmGBAllowance, apmSpanAllowance,
+    extraApmGB, extraSpanMillions, apmIngestCost, apmSpanCost, apmTotal, total, overage
+  };
+}
+</script>
+<script id="billing-interface">
+'use strict';
+
+const form = document.getElementById('billing-form');
+const controls = Array.from(form.querySelectorAll('input, select'));
+const presetButtons = Array.from(document.querySelectorAll('[data-preset]'));
+const results = document.getElementById('results');
+const breakdown = document.getElementById('breakdown');
+const inputError = document.getElementById('input-error');
+const tagOptions = document.getElementById('tag-options');
+const formatNumber = new Intl.NumberFormat('en-US', { maximumFractionDigits: 6 });
+const formatMoney = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const formatRate = new Intl.NumberFormat('en-US', {
+  style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 4
+});
+const number = value => formatNumber.format(value);
+const dollars = value => formatMoney.format(value);
+const charge = (units, rate) => number(units) + ' × ' + formatRate.format(rate);
+const setText = (id, value) => { document.getElementById(id).textContent = value; };
+
+function readControl(control) {
+  if (control.type === 'checkbox') return control.checked;
+  if (control.name === 'tier') return control.value;
+  return control.value === '' ? null : Number(control.value);
+}
+
+function renderRows(input, bill) {
+  const plan = infraPricing[input.tier];
+  const retention = logPricing[input.logDays];
+  const rates = publicRates;
+  const containerBasis = input.meteredContainerHours === null
+    ? ' after ' + number(bill.containerAllowance) + ' containers included'
+    : ' from metered excess hours';
+  const rows = [
+    ['Infrastructure host commitment', charge(input.hostCommit, plan.committed), bill.hostBase],
+    ['Infrastructure host excess', charge(bill.extraHosts, plan.onDemand), bill.hostOverage],
+    ['Container excess', charge(bill.excessContainerHours, rates.containerHour) + ' per container-hour' + containerBasis, bill.containerCost],
+    ['Indexed custom metrics', charge(bill.indexedExcess / 100, bill.metricIndexedRate) + ' per 100-series unit', bill.metricIndexedCost],
+    ['Ingested custom metrics', input.filterTags ? charge(bill.ingestedExcess / 100, rates.metricIngested) + ' per 100-series unit' : 'Tag filtering off', bill.metricIngestCost],
+    ['Log ingestion', charge(input.logGB, rates.logGB) + ' per GB', bill.logIngestCost],
+    ['Indexed log commitment', charge(input.logCommit, retention.committed) + ' per M at ' + input.logDays + ' days', bill.logBase],
+    ['Indexed log excess', charge(bill.extraLogMillions, retention.onDemand) + ' per M at ' + input.logDays + ' days', bill.logOverage],
+    ['APM host commitment', charge(input.apmCommit, rates.apmCommitted), bill.apmHostBase],
+    ['APM host excess', charge(bill.extraApmHosts, rates.apmOnDemand), bill.apmHostOverage],
+    ['APM ingestion excess', charge(bill.extraApmGB, rates.apmGB) + ' per GB after ' + number(bill.apmGBAllowance) + ' GB included', bill.apmIngestCost],
+    ['Indexed APM span excess', charge(bill.extraSpanMillions, rates.spanMillion) + ' per M after ' + number(bill.apmSpanAllowance) + ' M included', bill.apmSpanCost]
+  ];
+  const rowElements = rows.map(([meter, formula, cost]) => {
+    const row = document.createElement('tr');
+    const heading = document.createElement('th');
+    heading.scope = 'row';
+    heading.textContent = meter;
+    const equation = document.createElement('td');
+    equation.textContent = formula;
+    const amount = document.createElement('td');
+    amount.className = 'amount';
+    amount.textContent = dollars(cost);
+    row.append(heading, equation, amount);
+    return row;
+  });
+  document.getElementById('line-items').replaceChildren(...rowElements);
+}
+
+function showInputError(message = '') {
+  const hasError = Boolean(message);
+  results.hidden = hasError;
+  breakdown.hidden = hasError;
+  inputError.hidden = !hasError;
+  inputError.textContent = message;
+}
+
+function updateEstimate() {
+  tagOptions.disabled = !form.elements.namedItem('filterTags').checked;
+  const meteredHours = form.elements.namedItem('meteredContainerHours');
+  const useMeteredHours = meteredHours.value !== '' || meteredHours.validity.badInput;
+  form.elements.namedItem('containers').disabled = useMeteredHours;
+  form.elements.namedItem('containerHours').disabled = useMeteredHours;
+  const invalid = controls.find(control => !control.validity.valid);
+  if (invalid) {
+    showInputError(invalid.labels[0].textContent.trim() + '. ' + invalid.validationMessage);
+    return;
+  }
+
+  const input = Object.fromEntries(controls.map(control => [control.name, readControl(control)]));
+  let bill;
+  try {
+    bill = calculateBill(input);
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    showInputError(error.message);
+    return;
+  }
+  showInputError();
+  setText('total', dollars(bill.total));
+  setText('overage', dollars(bill.overage));
+  setText('filter-savings', input.filterTags ? dollars(bill.filterSavings) : 'Filtering off');
+  const series = input.filterTags ? number(bill.seriesBefore) + ' → ' + number(bill.seriesAfter) : number(bill.seriesBefore);
+  setText('metric-summary', series + ' indexed series. ' + number(bill.metricAllowance) + ' included per meter.');
+  setText('table-total', dollars(bill.total));
+  renderRows(input, bill);
+}
+
+function selectPreset(key) {
+  const preset = presets[key];
+  for (const control of controls) {
+    const value = preset[control.name];
+    if (control.type === 'checkbox') control.checked = value;
+    else control.value = value ?? '';
+  }
+  for (const button of presetButtons) button.setAttribute('aria-pressed', String(button.dataset.preset === key));
+  updateEstimate();
+}
+
+for (const button of presetButtons) {
+  button.addEventListener('click', () => selectPreset(button.dataset.preset));
+}
+form.addEventListener('input', () => {
+  for (const button of presetButtons) button.setAttribute('aria-pressed', 'false');
+  updateEstimate();
+});
+form.addEventListener('submit', event => event.preventDefault());
+selectPreset('steady');
+document.getElementById('interactive').hidden = false;
+</script>
+</body>
+</html>
