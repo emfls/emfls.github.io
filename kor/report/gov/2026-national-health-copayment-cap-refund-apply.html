@@ -39,7 +39,7 @@
     "url": "https://emfls.github.io"
   },
   "datePublished": "2026-11-05",
-  "dateModified": "2026-11-16",
+  "dateModified": "2026-12-19",
   "image": {
     "@type": "ImageObject",
     "url": "https://emfls.github.io/assets/og/art-gov-2026-national-health-copayment-cap-refund-apply.webp",
@@ -207,6 +207,16 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 .emfls-opt1-badge.guide{background:#dcfce7;color:#166534}
 .emfls-opt1-title{display:block;font-weight:600;color:#0f172a}
 @media (max-width:640px){.emfls-opt1-grid{grid-template-columns:1fr}}
+.emfls-calc-box{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:16px;margin:22px 0;color:var(--text,#e6edf3)}
+.emfls-calc-box h3{margin:0 0 6px;font-size:1.05rem;color:var(--text,#e6edf3)}
+.emfls-calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:10px 0 14px}
+.emfls-calc-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.emfls-calc-field label{font-size:.82rem;color:var(--muted,#9ba9b8);font-weight:700}
+.emfls-calc-field input,.emfls-calc-field select{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:8px;border:1px solid #3b465c;background:#0d1117;color:var(--text,#e6edf3);font:inherit}
+.emfls-calc-out{background:#0d1117;border:1px solid #30363d;border-radius:10px;padding:13px 15px;font-size:.92rem;line-height:1.7;white-space:pre-line;color:#e6edf3;overflow-wrap:anywhere}
+.emfls-calc-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.emfls-copy-btn{padding:8px 14px;border-radius:8px;border:1px solid #4e75a9;background:#254975;color:#fff;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
+.emfls-badge-pending{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:#3b2f13;border:1px solid #a16207;color:#fcd34d;font-size:.73rem;font-weight:700}
 </style>
 </head>
 <body>
@@ -234,8 +244,85 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <p><strong>금액·대상:</strong> 2025년 진료분 정산으로, 대상자 평균 약 136만 원입니다. 개인별 금액은 다르며 비급여는 제외됩니다.</p>
 <p><a href="#section-06">조회 방법 확인</a> · <a href="#section-08">자동지급 조건 확인</a></p>
 </div>
-<div class="hero-meta"><span>최초 발행 2026-11-05</span><span>내용 확인 2026-11-05</span><span>작성 emfls</span></div>
+<div class="hero-meta"><span>최초 발행 2026-11-05</span><span>내용 확인 2026-12-19</span><span>작성 emfls</span></div>
 </header>
+<section class="emfls-calc-box" id="cap-mini-calc" aria-label="2025·2026년 진료분 본인부담상한액 환급 예상액 계산기">
+  <h3>2025·2026 진료분 본인부담상한제 환급 예상액 계산기</h3>
+  <p style="margin:0 0 10px;font-size:.86rem;color:var(--muted,#9ba9b8)">건강보험 급여 본인일부부담금(비급여·선별급여 제외)과 소득분위를 선택하면 예상 초과 환급액을 바로 계산합니다.</p>
+  <div class="emfls-calc-grid">
+    <div class="emfls-calc-field">
+      <label for="cap-year">진료연도 기준</label>
+      <select id="cap-year">
+        <option value="2026" selected>2026년 진료분 (2027년 8월 환급)</option>
+        <option value="2025">2025년 진료분 (2026년 9월 환급)</option>
+      </select>
+    </div>
+    <div class="emfls-calc-field">
+      <label for="cap-bracket">건강보험료 소득분위</label>
+      <select id="cap-bracket">
+        <option value="0">1분위 (하위 10%)</option>
+        <option value="1">2~3분위 (하위 11~30%)</option>
+        <option value="2">4~5분위 (하위 31~50%)</option>
+        <option value="3" selected>6~7분위 (하위 51~70%)</option>
+        <option value="4">8분위 (하위 71~80%)</option>
+        <option value="5">9분위 (하위 81~90%)</option>
+        <option value="6">10분위 (상위 10%)</option>
+      </select>
+    </div>
+    <div class="emfls-calc-field">
+      <label for="cap-stay">요양병원 120일 초과 입원 여부</label>
+      <select id="cap-stay">
+        <option value="general" selected>아니오 (일반 상한액)</option>
+        <option value="ltc">예 (요양병원 120일 초과)</option>
+      </select>
+    </div>
+    <div class="emfls-calc-field">
+      <label for="cap-paid">연간 급여 본인일부부담금 (만 원)</label>
+      <input type="number" id="cap-paid" min="0" max="10000" step="10" value="520">
+    </div>
+  </div>
+  <div class="emfls-calc-out" id="cap-output" aria-live="polite"></div>
+  <div class="emfls-calc-actions">
+    <button type="button" class="emfls-copy-btn" id="cap-copy">계산 결과 복사</button>
+  </div>
+  <script>
+    (function(){
+      var CAPS = {
+        '2025': { general: [89, 110, 170, 320, 437, 525, 826], ltc: [141, 178, 240, 396, 569, 684, 1074] },
+        '2026': { general: [90, 112, 173, 326, 446, 536, 843], ltc: [143, 181, 245, 404, 580, 698, 1096] }
+      };
+      var ids = ['cap-year','cap-bracket','cap-stay','cap-paid'];
+      var out = document.getElementById('cap-output');
+      function update(){
+        var yr = document.getElementById('cap-year').value || '2026';
+        var br = Number(document.getElementById('cap-bracket').value) || 0;
+        var st = document.getElementById('cap-stay').value || 'general';
+        var paid = Math.max(0, Number(document.getElementById('cap-paid').value) || 0);
+        var cap = CAPS[yr][st][br];
+        var refund = Math.max(0, paid - cap);
+        out.textContent =
+          '• 적용 본인부담상한액 (' + yr + '년 진료분): ' + cap.toLocaleString('ko-KR') + '만 원\n' +
+          '• 예상 초과 환급액: ' + refund.toLocaleString('ko-KR') + '만 원\n' +
+          '• 안내: 비급여·선별급여·상급병실료는 합산에서 제외되며, 사전급여 처리분·타 지원금은 공단 정산 시 차감됩니다.';
+      }
+      ids.forEach(function(id){
+        var el = document.getElementById(id);
+        el.addEventListener('input', update);
+        el.addEventListener('change', update);
+      });
+      document.getElementById('cap-copy').addEventListener('click', function(){
+        var btn = this;
+        if (navigator.clipboard && out.textContent) {
+          navigator.clipboard.writeText(out.textContent).then(function(){
+            btn.textContent = '복사 완료';
+            setTimeout(function(){ btn.textContent = '계산 결과 복사'; }, 1500);
+          });
+        }
+      });
+      update();
+    })();
+  </script>
+</section>
 
 <nav class="contents" aria-label="글 목차"><h2>이 글의 목차</h2><ol><li><a href="#section-01">1. 2026 본인부담상한제 환급금 핵심 요약</a></li><li><a href="#section-02">2. 본인부담상한제는 어떤 제도인가요?</a></li><li><a href="#section-03">3. 2026년 환급은 2025년 병원비에 대한 정산입니다</a></li><li><a href="#section-04">4. 2025년 본인부담상한액은 누구나 같은 금액인가요?</a></li><li><a href="#section-05">5. 136만 원은 모두가 받는 금액이 아닙니다</a></li><li><a href="#section-06">6. 건강보험공단 홈페이지에서 환급금 조회하는 방법</a></li><li><a href="#section-07">7. 모바일 앱으로 확인하는 방법</a></li><li><a href="#section-08">8. 자동 지급되는 사람과 직접 신청해야 하는 사람의 차이</a></li><li><a href="#section-09">9. 지급동의계좌는 무엇인가요?</a></li><li><a href="#section-10">10. 안내문을 받았다면 어떻게 신청하나요?</a></li><li><a href="#section-11">11. 부모님 환급금을 자녀가 대신 신청할 수 있나요?</a></li><li><a href="#section-12">12. 비급여 병원비를 많이 냈는데 왜 환급금이 없을까요?</a></li><li><a href="#section-13">13. 실손보험금이나 다른 의료비 지원을 받았다면?</a></li><li><a href="#section-14">14. 사전급여와 사후환급의 차이</a></li><li><a href="#section-15">15. 환급금 신청 안내 문자, 사칭·피싱인지 확인하세요</a></li><li><a href="#section-16">16. 신청했는데 환급금이 입금되지 않는 이유</a></li><li><a href="#section-17">17. 환급금 조회 전 3분 체크리스트</a></li><li><a href="#section-18">18. 자주 묻는 질문(FAQ)</a></li><li><a href="#section-19">결론: 2025년 병원비를 많이 냈다면 지금 공식 조회부터 하세요</a></li></ol></nav>
 <div class="layout">
@@ -251,7 +338,10 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <li><strong>금액 착각 주의</strong> — 약 136만 원은 전체 대상자 평균입니다. 비급여는 환급 계산에서 제외되며, 내 환급액은 공단 조회 결과에서 확인하세요.</li>
 </ul>
 </section>
-<aside class="emfls-mid-recirc related-content" aria-label="함께 확인하면 좋은 다음 가이드" style="box-sizing:border-box;max-width:100%;margin:20px 0;padding:14px 16px;background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1;border-left:4px solid #2563eb;border-radius:10px;"><h2 style="margin:0 0 8px;font-size:1rem;color:#0f172a;">함께 확인하면 좋은 관련 가이드</h2><ul style="margin:0 0 8px;padding-left:18px;line-height:1.75;font-size:.9rem;"><li><a href="/kor/report/gov/heating-bill-city-gas-cashback-reduction-apply-2026.html" style="color:#1d4ed8;font-weight:700;text-decoration:none;">2026~2027 도시가스 절약 캐시백 신청기간·환급단가·자동참여 조건 →</a></li><li><a href="/kor/report/gov/korea-sickness-benefit-pilot-eligibility-amount-2026.html" style="color:#1d4ed8;font-weight:700;text-decoration:none;">2026 국민건강보험 상병수당 시범사업 8개 지역·자격·일급 지급액 정리 →</a></li><li><a href="/kor/report/gov/nursing-care-integrated-ward-cost-family-care-allowance-2026.html" style="color:#1d4ed8;font-weight:700;text-decoration:none;">간호·간병통합서비스 병동 하루 비용·이용방법과 가족요양비 조건 정리 →</a></li></ul><p style="margin:0;font-size:.84rem;color:#334155;">더 보기: <a href="/kor/report/gov/" style="color:#1d4ed8;font-weight:700;">정부지원·행정 전체 보기</a> · <a href="/kor/contact.html#methodology" style="color:#475569;">편집·검증 기준</a></p></aside>
+<aside class="emfls-mid-recirc related-content" aria-label="함께 확인하면 좋은 다음 가이드" style="box-sizing:border-box;max-width:100%;margin:20px 0;padding:14px 16px;background:#161b22;color:#e6edf3;border:1px solid #30363d;border-left:4px solid #3b82f6;border-radius:10px;"><h2 style="margin:0 0 8px;font-size:1rem;color:#e6edf3;">함께 확인하면 좋은 관련 가이드</h2><ul style="margin:0 0 8px;padding-left:18px;line-height:1.75;font-size:.9rem;"><li><a href="/kor/report/gov/2026-silson24-insurance-claims-naver-toss-hospital-pharmacy.html" style="color:#79c0ff;font-weight:700;text-decoration:none;">2026 실손24 청구 7단계 · 병원·약국 연계 조회 방법 →</a></li><li><a href="/kor/report/gov/2026-health-insurance-premium-payment-certificate.html" style="color:#79c0ff;font-weight:700;text-decoration:none;">건강보험료 납부확인서 무료 PDF·팩스 발급 방법 →</a></li><li><a href="/kor/report/gov/nursing-care-integrated-ward-cost-family-care-allowance-2026.html" style="color:#79c0ff;font-weight:700;text-decoration:none;">간호·간병통합서비스 병동 하루 비용·가족요양비 조건 정리 →</a></li></ul><p style="margin:0;font-size:.84rem;color:#9ba9b8;">더 보기: <a href="/kor/report/gov/" style="color:#79c0ff;font-weight:700;">정부지원·행정 전체 보기</a> · <a href="/kor/contact.html#methodology" style="color:#9ba9b8;">편집·검증 기준</a></p></aside>
+<section class="section" aria-labelledby="cap2027-caption">
+<div class="details-table"><table><caption id="cap2027-caption">2025년 진료분(2026년 지급) vs 2026년 진료분(2027년 정산) 본인부담상한액 비교</caption><thead><tr><th scope="col">소득분위</th><th scope="col">2025년 진료분 일반 (요양 120일 초과)</th><th scope="col">2026년 진료분 일반 (요양 120일 초과)</th></tr></thead><tbody><tr><td>1분위 (하위 10%)</td><td>89만 원 (141만 원)</td><td>90만 원 (143만 원)</td></tr><tr><td>2~3분위</td><td>110만 원 (178만 원)</td><td>112만 원 (181만 원)</td></tr><tr><td>4~5분위</td><td>170만 원 (240만 원)</td><td>173만 원 (245만 원)</td></tr><tr><td>6~7분위</td><td>320만 원 (396만 원)</td><td>326만 원 (404만 원)</td></tr><tr><td>8분위 / 9분위 / 10분위</td><td>437만 / 525만 / 826만 원 (최대 1,074만)</td><td>446만 / 536만 / 843만 원 (최대 1,096만)</td></tr></tbody></table></div>
+</section>
 <section class="section" aria-labelledby="section-01"><h2 id="section-01">1. 2026 본인부담상한제 환급금 핵심 요약</h2><div class="details-table"><table><thead><tr><th scope="col">확인 항목</th><th scope="col">2026년 안내 내용</th></tr></thead><tbody><tr><td>이번 정산 대상 의료비</td><td><strong>2025년 1월 1일~12월 31일 진료분</strong></td></tr><tr><td>지급 절차 시작</td><td><strong>2026년 8월 31일</strong></td></tr><tr><td>자동 지급 개시</td><td><strong>2026년 9월 2일부터 순차 지급</strong></td></tr><tr><td>환급 대상자 수</td><td><strong>약 226만 명</strong></td></tr><tr><td>환급금 총액</td><td><strong>약 3조 760억 원</strong></td></tr><tr><td>대상자 평균 환급액</td><td><strong>약 136만 원</strong></td></tr><tr><td>개인별 상한액 범위</td><td><strong>2025년 기준 89만~1,074만 원</strong>(요양병원 장기입원 구분 포함)</td></tr><tr><td>확인할 곳</td><td><strong>국민건강보험공단 누리집·공식 모바일 앱·고객센터</strong></td></tr><tr><td>대표 고객센터</td><td><strong>1577-1000</strong></td></tr></tbody></table></div>
 <p>이 수치는 보건복지부가 발표한 <strong>2025년 진료분에 대한 2026년 정산</strong> 결과입니다. 지금 2026년에 새로 발생한 병원비가 곧바로 이 정산에 모두 포함된다는 뜻이 아닙니다.</p>
 <p>공식 발표: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148970910" rel="noopener noreferrer">대한민국 정책브리핑 — 의료비 많이 쓴 226만 명에게 본인부담상한액 초과금 환급(2026.8.31)</a>, <a href="https://www.nhis.or.kr/static/html/wbma/c/wbmac0209.html" rel="noopener noreferrer">국민건강보험공단 — 본인부담액상한제</a></p></section>
@@ -268,17 +358,18 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 
 <!-- wave13-mid-display -->
 <aside class="emfls-ad-slot" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:280px;margin:28px 0;text-align:center;clear:both">
+  <div class="ad-label" style="font-size:0.75rem;color:#9ba9b8;margin-bottom:4px;">광고</div>
   <ins class="adsbygoogle" style="display:block;text-align:center;min-height:280px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
   <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (adsbygoogle = window.adsbygoogle || []).push({}); }</script>
 </aside>
 <!-- EMFLS_REPORT_CALC_BRIDGE_START -->
 <nav class="emfls-report-calc-bridge" aria-label="EMFLS 관련 계산기 바로가기" style="box-sizing:border-box;width:100%;max-width:100%;margin:22px auto 26px;padding:15px 16px;border:1px solid #30363d;border-inline-start:4px solid #2563eb;border-radius:12px;background:#161b22;overflow-wrap:anywhere;">
   <div style="font-size:0.95rem;font-weight:800;color:#e6edf3;margin:0 0 3px;line-height:1.4;">내 조건으로 바로 계산해보기 (2026·2027 무료 도구)</div>
-  <p style="margin:0 0 10px;font-size:0.83rem;color:#9ba9b8;line-height:1.45;">함께 참고할 EMFLS 무료 계산기입니다. (카테고리 공통 추천 도구)</p>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#9ba9b8;line-height:1.45;">본인부담상한액 환급 예상금부터 건강보험 피부양자·생활자금까지 바로 계산하세요.</p>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
-    <a href="/kor/util/kr-year-end-tax-refund-total-simulator-2026-2027/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2026 귀속 연말정산 환급금 · 결정세액 통합 시뮬레이터 &rarr;</a>
+    <a href="/kor/util/nhis-medical-out-of-pocket-cap-refund-2026/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">건강보험 본인부담상한제 환급액 정밀 계산기 &rarr;</a>
     <a href="/kor/util/kr-nhis-dependent-disqualification-income-property-2026-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">건강보험 피부양자 탈락 기준 &amp; 지역보험료 계산기 &rarr;</a>
-    <a href="/kor/util/kr-hometown-love-donation-100k-gift-tax-credit-2026-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">고향사랑기부금 10만 원 전액 세액공제 + 답례품 계산기 &rarr;</a>
+    <a href="/kor/util/fin-calc/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">예비비·의료자금 이자 및 상환 계산기 &rarr;</a>
   </div>
 </nav>
 <!-- EMFLS_REPORT_CALC_BRIDGE_END -->
@@ -466,7 +557,7 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <p>내 환급금이 있는지 확인하려면 <strong>국민건강보험공단 홈페이지의 환급금 조회/신청</strong> 서비스를 이용하세요. 특히 <strong>비급여와 선별급여 등 제외 항목, 2025년 진료분과 2026년 진료분의 구분, 자동 지급계좌 등록 여부</strong>를 확인해야 합니다.</p>
 <p>공식 안내가 필요한 경우 <strong>1577-1000</strong>으로 문의하세요. 문자 링크나 출처가 불명확한 광고 페이지가 아닌 공단 공식 경로를 이용하는 것이 중요합니다.</p>
 <hr>
-<p><strong>자료 확인 기준일: 2026년 11월 2일.</strong> 본 글의 226만 명·3조 760억 원·평균 136만 원은 <strong>2026년 8월 30~31일 보건복지부와 국민건강보험공단이 발표한 2025년 진료분 정산 수치</strong>입니다. 독자의 개인별 환급 가능 여부·금액·지급일·신청기간을 확인한 결과가 아닙니다. 국민건강보험공단 서비스 화면과 실제 지급 절차는 변경될 수 있으므로 최신 공식 공지를 우선해 주세요.</p>
+<p><strong>자료 확인 기준일: 2026년 12월 19일.</strong> 본 글의 226만 명·3조 760억 원·평균 136만 원은 <strong>2026년 8월 30~31일 보건복지부와 국민건강보험공단이 발표한 2025년 진료분 정산 수치</strong>입니다. 독자의 개인별 환급 가능 여부·금액·지급일·신청기간을 확인한 결과가 아닙니다. 국민건강보험공단 서비스 화면과 실제 지급 절차는 변경될 수 있으므로 최신 공식 공지를 우선해 주세요.</p>
 <h3>공식 참고 자료</h3>
 <ul>
 <li><a href="https://www.korea.kr/briefing/pressReleaseView.do?newsId=156775992" rel="noopener noreferrer">보건복지부·국민건강보험공단 — 226만 명에게 본인부담상한액 초과금 3조 760억 원 환급(2026.8.30)</a></li>
@@ -504,11 +595,12 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <section class="info-bottom">
 <h2>정보 출처와 확인 안내</h2>
 <p>작성·갱신일과 적용 범위는 본문에서 확인하세요. 정책·행사 일정·혜택·제품 정보는 변경될 수 있으므로 중요한 판단 전 공식 기관 및 판매처의 최신 안내를 확인하시기 바랍니다.</p>
-<div class="pills"><a href="/kor/report/gov/">같은 분야의 글</a><a href="/kor/report/">생활정보 전체</a><a href="/">emfls 홈</a><a href="/kor/util/date-calculator/">날짜 계산기</a></div>
+<div class="pills"><a href="/kor/report/gov/">같은 분야의 글</a><a href="/kor/report/">생활정보 전체</a><a href="/kor/util/nhis-medical-out-of-pocket-cap-refund-2026/">본인부담상한제 계산기</a><a href="/kor/util/fin-calc/">생활자금 계산기</a><a href="/">emfls 홈</a></div>
 </section>
 
 <!-- wave13-lower-article -->
 <aside class="emfls-ad-slot" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:250px;margin:28px 0;text-align:center;clear:both">
+  <div class="ad-label" style="font-size:0.75rem;color:#9ba9b8;margin-bottom:4px;">광고</div>
   <ins class="adsbygoogle" style="display:block;text-align:center;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-layout="in-article" data-ad-format="fluid" data-ad-slot="3423411629"></ins>
   <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (adsbygoogle = window.adsbygoogle || []).push({}); }</script>
 </aside>
@@ -601,9 +693,9 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
   <div class="emfls-opt1-grid"><a class="emfls-opt1-card" href="/kor/util/kr-year-end-tax-refund-total-simulator-2026-2027/"><span class="emfls-opt1-badge calc">무료 계산기</span><span class="emfls-opt1-title">2026·2027 연말정산 환급액 시뮬레이터 →</span></a><a class="emfls-opt1-card" href="/kor/util/nhis-medical-out-of-pocket-cap-refund-2026/"><span class="emfls-opt1-badge calc">무료 계산기</span><span class="emfls-opt1-title">건강보험 본인부담상한제 환급액 계산기 →</span></a><a class="emfls-opt1-card" href="/kor/report/gov/local-tax-itemized-taxation-certificate-gov24-wetax-no-tax-nationwide-2026.html"><span class="emfls-opt1-badge guide">관련 핵심 가이드</span><span class="emfls-opt1-title">지방세 세목별 과세증명서 무방문 발급 →</span></a><a class="emfls-opt1-card" href="/kor/report/health/national-health-checkup-2027-odd-birth-year-chest-xray-50-changes.html"><span class="emfls-opt1-badge guide">관련 핵심 가이드</span><span class="emfls-opt1-title">2027 국가건강검진 홀수년생·흉부X선 변경 안내 →</span></a></div>
 </section>
 <!-- EMFLS_MULTIPLEX_START -->
-<aside class="emfls-ad-slot emfls-multiplex-slot" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:280px;margin:28px 0;text-align:center;overflow:hidden;clear:both;">
-  <div style="font:12px/20px system-ui,sans-serif;color:#64748b;margin-bottom:8px;">Advertisements</div>
-  <ins class="adsbygoogle" style="display:block;min-height:280px;width:100%;max-width:100%" data-ad-format="autorelaxed" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205"></ins>
+<aside class="emfls-ad-slot emfls-multiplex-slot" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:278px;margin:28px 0;text-align:center;overflow:hidden;clear:both;">
+  <div style="font:12px/20px system-ui,sans-serif;color:#9ba9b8;margin-bottom:8px;">광고</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-format="autorelaxed" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205"></ins>
   <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
 </aside>
 <!-- EMFLS_MULTIPLEX_END -->

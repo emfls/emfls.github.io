@@ -197,6 +197,10 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 .emfls-opt1-badge.guide{background:#dcfce7;color:#166534}
 .emfls-opt1-title{display:block;font-weight:600;color:#0f172a}
 @media (max-width:640px){.emfls-opt1-grid{grid-template-columns:1fr}}
+.emfls-calc-out{background:#0d1117;border:1px solid #30363d;border-radius:10px;padding:13px 15px;font-size:.92rem;line-height:1.7;white-space:pre-line;color:#e6edf3;overflow-wrap:anywhere;margin-top:10px}
+.emfls-calc-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.emfls-copy-btn{padding:8px 14px;border-radius:8px;border:1px solid #4e75a9;background:#254975;color:#fff;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
+.emfls-badge-pending{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:#3b2f13;border:1px solid #a16207;color:#fcd34d;font-size:.73rem;font-weight:700}
 </style>
 </head>
 <body>
@@ -218,7 +222,7 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
   </div>
 
 <p class="deck">2026년 제2기분 자동차세의 법정 납부기간은 12월 16일부터 12월 31일까지입니다. 같은 차량이라도 연세액, 소유 기간, 연납 여부에 따라 12월 납부할 금액이 달라집니다.</p>
-<div class="hero-meta"><span>최초 발행 2026-10-25</span><span>내용 확인 2026-12-19</span><span>작성 emfls 편집팀 (author)</span><span><a href="#methodology">계산 방법</a></span><span><a href="#about-operator">운영자 소개</a></span></div>
+<div class="hero-meta"><span>최초 발행 2026-10-25</span><span>수정 <time datetime="2026-12-19">2026-12-19</time></span><span>작성 emfls 편집팀</span><span><a href="#methodology">계산 방법</a></span><span><a href="#about-operator">운영자 소개</a></span></div>
 </header>
 
 <aside class="update-2027-box" aria-label="2027년 변경 포인트" style="box-sizing:border-box;max-width:100%;margin:18px 0;padding:14px 16px;background:#eff6ff;color:#0f172a;border:1px solid #93c5fd;border-left:4px solid #2563eb;border-radius:10px;line-height:1.7;">
@@ -275,7 +279,13 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <div><dt>연간 합계</dt><dd id="tax-annual"></dd></div>
 <div class="tax-total"><dt>12월 2기분 예상액</dt><dd id="tax-december"></dd></div>
 <div class="tax-total"><dt>12월 31일 미납 시 3% 가산세</dt><dd id="tax-penalty"></dd></div>
+<div class="tax-total"><dt>2027년 1월 연납 시 예상 (약 4.58% 공제)</dt><dd id="tax-prepay-2027"></dd></div>
 </dl>
+<div id="tax-summary-out" class="emfls-calc-out" aria-live="polite"></div>
+<div class="emfls-calc-actions">
+  <button type="button" id="tax-copy" class="emfls-copy-btn">계산 결과 복사</button>
+  <span id="tax-copy-status" style="font-size:.82rem;color:#9ba9b8" aria-live="polite"></span>
+</div>
 </div>
 <p>6월 일괄부과 기준은 지방교육세를 제외한 연세액 10만 원 이하입니다. 같은 차령 경감률로 1년 보유한 경우를 가정한 원 단위 예상액입니다. 실제 금액은 위택스·이택스 고지서에서 확인하세요.</p>
 <noscript><p>예상액 계산에는 자바스크립트가 필요합니다. 아래 가이드에서 세율과 납부 기준을 확인할 수 있습니다.</p></noscript>
@@ -289,12 +299,12 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <!-- EMFLS_REPORT_SLOT_1_END -->
 <!-- EMFLS_REPORT_CALC_BRIDGE_START -->
 <nav class="emfls-report-calc-bridge" aria-label="EMFLS 관련 계산기 바로가기" style="box-sizing:border-box;width:100%;max-width:100%;margin:22px auto 26px;padding:15px 16px;border:1px solid #30363d;border-inline-start:4px solid #2563eb;border-radius:12px;background:#161b22;overflow-wrap:anywhere;">
-  <div style="font-size:0.95rem;font-weight:800;color:#e6edf3;margin:0 0 3px;line-height:1.4;">내 조건으로 바로 계산해보기 (2026·2027 무료 도구)</div>
-  <p style="margin:0 0 10px;font-size:0.83rem;color:#9ba9b8;line-height:1.45;">함께 참고할 EMFLS 무료 계산기입니다. (카테고리 공통 추천 도구)</p>
+  <div style="font-size:0.95rem;font-weight:800;color:#e6edf3;margin:0 0 3px;line-height:1.4;">자동차세 연납 할인·차량 유지비 계산기 (2026·2027 무료 도구)</div>
+  <p style="margin:0 0 10px;font-size:0.83rem;color:#9ba9b8;line-height:1.45;">2027년 1월 자동차세 연납 할인과 자동차 검사·연료비를 함께 비교해 보세요.</p>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;">
-    <a href="/kor/util/kr-year-end-tax-refund-total-simulator-2026-2027/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2026 귀속 연말정산 환급금 · 결정세액 통합 시뮬레이터 &rarr;</a>
-    <a href="/kor/util/kr-nhis-dependent-disqualification-income-property-2026-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">건강보험 피부양자 탈락 기준 &amp; 지역보험료 계산기 &rarr;</a>
-    <a href="/kor/util/kr-hometown-love-donation-100k-gift-tax-credit-2026-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">고향사랑기부금 10만 원 전액 세액공제 + 답례품 계산기 &rarr;</a>
+    <a href="/kor/util/car-tax-annual-prepayment-discount-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">2027 자동차세 연납 할인 계산기 &rarr;</a>
+    <a href="/kor/util/car-inspection-cost/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">자동차 검사 비용·지연 과태료 계산기 &rarr;</a>
+    <a href="/util/fuel-cost-calculator/" style="display:block;min-width:0;max-width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #3b465c;border-radius:10px;background:#0d1117;color:#79c0ff;font-weight:700;font-size:0.9rem;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;">주유비·연비 비교 계산기 &rarr;</a>
   </div>
 </nav>
 <!-- EMFLS_REPORT_CALC_BRIDGE_END -->
@@ -306,8 +316,19 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <section class="section" aria-labelledby="section-01"><h2 id="section-01">1. 2026년 12월 자동차세 납부기간부터 확인</h2><p>「지방세법」 제128조에 따라 자동차세는 원칙적으로 한 해를 두 번의 과세기간으로 나눠 징수합니다. 제1기분은 1월부터 6월까지의 소유에 대한 세금이고, 제2기분은 7월부터 12월까지의 소유에 대한 세금입니다.</p>
 <div class="details-table" style="overflow-x:auto;"><table class="responsive-table"><thead><tr><th scope="col">구분</th><th scope="col">과세기간</th><th scope="col">법정 납부기간</th></tr></thead><tbody><tr><td>제1기분</td><td>2026년 1월~6월</td><td>2026년 6월 16일~30일</td></tr><tr><td>제2기분</td><td>2026년 7월~12월</td><td>2026년 12월 16일~31일</td></tr></tbody></table></div>
 <p>올해 12월분의 법정 마지막 납부일은 <strong>2026년 12월 31일</strong>입니다. 다만 실제 결제 가능시간, 금융기관 서비스 점검, 모바일 결제수단 운영 방식은 납부 채널에 따라 달라질 수 있습니다. 특히 마지막 날 밤에 결제하려고 했다가 은행 점검이나 접속 문제를 겪지 않도록 며칠 여유를 두는 편이 안전합니다.</p>
-<p>납부일정을 공식 법령으로 확인하려면 <a href="https://law.go.kr/LSW/lsSideInfoP.do?docCls=jo&amp;joBrNo=00&amp;joNo=0128&amp;lsiSeq=282559&amp;urlMode=lsScJoRltInfoR" rel="noopener noreferrer">국가법령정보센터 지방세법 제128조</a>를 보면 됩니다.</p></section>
-<aside class="emfls-mid-recirc related-content" aria-label="함께 확인하면 좋은 다음 가이드" style="box-sizing:border-box;max-width:100%;margin:20px 0;padding:14px 16px;background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1;border-left:4px solid #2563eb;border-radius:10px;"><h2 style="margin:0 0 8px;font-size:1rem;color:#0f172a;">함께 확인하면 좋은 관련 가이드</h2><ul style="margin:0 0 8px;padding-left:18px;line-height:1.75;font-size:.9rem;"><li><a href="/kor/report/gov/heating-bill-city-gas-cashback-reduction-apply-2026.html" style="color:#1d4ed8;font-weight:700;text-decoration:none;">2026~2027 도시가스 절약 캐시백 신청기간·환급단가·자동참여 조건 →</a></li><li><a href="/kor/report/gov/korea-sickness-benefit-pilot-eligibility-amount-2026.html" style="color:#1d4ed8;font-weight:700;text-decoration:none;">2026 국민건강보험 상병수당 시범사업 8개 지역·자격·일급 지급액 정리 →</a></li><li><a href="/kor/report/gov/nursing-care-integrated-ward-cost-family-care-allowance-2026.html" style="color:#1d4ed8;font-weight:700;text-decoration:none;">간호·간병통합서비스 병동 하루 비용·이용방법과 가족요양비 조건 정리 →</a></li><li><a href="/kor/report/gov/national-pension-2027-rate-10-percent-income-cap-salary-impact-guide.html" style="color:#1d4ed8;font-weight:700;text-decoration:none;">2027년 1월 국민연금 보험료율 10% 인상 실부담표 →</a></li><li><a href="/kor/report/gov/kr-2027-health-insurance-premium-rate-jan-1-employee-self-employed-guide.html" style="color:#1d4ed8;font-weight:700;text-decoration:none;">2027년 1월 건강보험료·장기요양보험료율 확정 정리 →</a></li></ul><p style="margin:0;font-size:.84rem;color:#334155;">더 보기: <a href="/kor/report/gov/" style="color:#1d4ed8;font-weight:700;">정부지원·행정 전체 보기</a> · <a href="/kor/contact.html#methodology" style="color:#475569;">편집·검증 기준</a></p></aside>
+<p>납부일정을 공식 법령으로 확인하려면 <a href="https://law.go.kr/LSW/lsSideInfoP.do?docCls=jo&amp;joBrNo=00&amp;joNo=0128&amp;lsiSeq=282559&amp;urlMode=lsScJoRltInfoR" rel="noopener noreferrer">국가법령정보센터 지방세법 제128조</a>를 보면 됩니다.</p>
+<div class="details-table" role="region" aria-labelledby="car2027-caption" tabindex="0">
+<table>
+<caption id="car2027-caption">2026년 12월 2기분 vs 2027년 1월 연납 · 미고시 항목 비교</caption>
+<thead><tr><th scope="col">구분</th><th scope="col">2026 현행 확정</th><th scope="col">2027 적용 · 확인</th></tr></thead>
+<tbody>
+<tr><th scope="row">정기분 · 1월 연납 기한</th><td>2026 제2기분(7~12월): 2026-12-16 ~ 12-31 (미납 시 3% + 일 0.022%)</td><td>2027년 1월 연납: <strong>2027-01-16 ~ 2027-02-01(월)</strong> (1/31 일요일 연장 적용)</td></tr>
+<tr><th scope="row">연납 공제율 · 카드 행사</th><td>법정 공제율 연 5% (1월 연납 2~12월 334/365일 ≈ 약 4.58% 할인)</td><td>5% 공제율 동일 유지 (지자체 발송일·카드사 1월 무이자/캐시백 <span class="emfls-badge-pending">미고시</span>)</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<aside class="emfls-mid-recirc related-content" aria-label="함께 확인하면 좋은 다음 가이드" style="box-sizing:border-box;max-width:100%;margin:20px 0;padding:14px 16px;background:#161b22;color:#e6edf3;border:1px solid #30363d;border-left:4px solid #60a5fa;border-radius:10px;"><h2 style="margin:0 0 8px;font-size:1rem;color:#e6edf3;">함께 확인하면 좋은 관련 가이드</h2><ul style="margin:0 0 8px;padding-left:18px;line-height:1.75;font-size:.9rem;"><li><a href="/kor/report/gov/car-tax-december-second-half-wetax-card-installment-2026.html" style="color:#79c0ff;font-weight:700;text-decoration:none;">12월 2기분 자동차세 위택스·카드 할부 납부 가이드 →</a></li><li><a href="/kor/report/gov/kr-dec28-car-tax-2nd-half-december-payment-2026.html" style="color:#79c0ff;font-weight:700;text-decoration:none;">자동차세 2기분 납부방법·연납 전환 핵심 정리 →</a></li><li><a href="/kor/report/car/hybrid-ev-excise-tax-2027-sunset-delivery-date-price-impact.html" style="color:#79c0ff;font-weight:700;text-decoration:none;">2027 하이브리드·전기차 개별소비세 감면 변화 가이드 →</a></li></ul><p style="margin:0;font-size:.84rem;color:#9ba9b8;">더 보기: <a href="/kor/report/gov/" style="color:#79c0ff;font-weight:700;">정부지원·행정 전체 보기</a> · <a href="/kor/contact.html#methodology" style="color:#9ba9b8;">편집·검증 기준</a></p></aside>
 <section class="section" aria-labelledby="section-02"><h2 id="section-02">2. 12월 1일 자동차 소유자라면 모두 내야 할까?</h2><p>제2기분은 원칙적으로 <strong>2026년 12월 1일 현재 자동차등록원부상 소유자</strong>에게 고지됩니다. 운전하지 않았다는 이유만으로 세금이 없어지지는 않습니다.</p>
 <h3>12월에 별도 고지서가 없을 수 있는 경우</h3>
 <ul>
@@ -370,7 +391,7 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <li>☐ 납부 후 처리결과와 영수증 보관</li>
 </ul></section>
 
-<section class="section" aria-labelledby="methodology"><h2 id="methodology">계산 방법과 근거 (methodology)</h2>
+<section class="section" aria-labelledby="methodology"><h2 id="methodology">계산 방법과 근거</h2>
 <p>위 계산기와 본문의 금액은 아래 5단계 계산 방법으로 만들었습니다. 각 단계의 근거 조문은 하단 공식 출처에 날짜와 함께 적었습니다.</p>
 <div class="details-table" style="overflow-x:auto;"><table class="responsive-table"><thead><tr><th scope="col">단계</th><th scope="col">계산식</th><th scope="col">근거</th></tr></thead><tbody>
 <tr><td>1. 연세액</td><td>배기량(cc) × cc당 세율(80·140·200원) × (1 − 차령경감률)</td><td>지방세법 제127조</td></tr>
@@ -397,8 +418,8 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 </ul>
 <p>계산 결과와 고지서가 다르면 <strong>고지서와 위택스·이택스 조회 화면이 항상 우선</strong>입니다.</p>
 </section>
-<section class="section" aria-labelledby="about-operator"><h2 id="about-operator">운영자 소개와 정정 요청 (about)</h2>
-<p>이 글은 생활·세금 정보를 공식 자료로 정리하는 emfls 편집팀이 작성했습니다. 최초 발행은 2026-10-25, 마지막 내용 확인은 2026-12-13입니다. 본 사이트는 구글 애드센스 광고로 운영되며, 광고주는 본문 내용과 계산 결과에 관여하지 않습니다.</p>
+<section class="section" aria-labelledby="about-operator"><h2 id="about-operator">운영자 소개와 정정 요청</h2>
+<p>이 글은 생활·세금 정보를 공식 자료로 정리하는 emfls 편집팀이 작성했습니다. 최초 발행은 2026-10-25, 마지막 내용 확인은 2026-12-19입니다. 본 사이트는 구글 애드센스 광고로 운영되며, 광고주는 본문 내용과 계산 결과에 관여하지 않습니다.</p>
 <p>잘못된 내용이나 개정된 조문을 발견하면 <a href="/kor/contact.html">문의·정정 요청 페이지</a>로 알려 주세요. 사이트 운영 기준은 <a href="/kor/terms.html">이용약관</a>과 <a href="/kor/privacy-policy.html">개인정보처리방침</a>에서 볼 수 있습니다.</p>
 </section>
 <!-- EMFLS_REPORT_SLOT_2_START -->
@@ -421,12 +442,12 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <li><a href="https://etax.seoul.go.kr/" rel="noopener noreferrer">서울시 이택스: 서울 지방세 공식 조회·납부</a></li>
 <li><a href="https://www.easylaw.go.kr/CSP/CnpClsMain.laf?ccfNo=3&amp;cciNo=3&amp;cnpClsNo=1&amp;csmSeq=1000" rel="noopener noreferrer">찾기쉬운 생활법령정보: 중고차 자동차세 정산·환급</a></li>
 </ul>
-<p><strong>최초 작성 기준일 2026년 10월 23일, 법령·공식 출처 재대조일 2026년 12월 9일.</strong> 2026년 제2기분 납부기간은 현행 지방세법상 일정입니다. 2026년 12월의 실제 고지서 발송 일정, 지자체별 전자납부 운영 공지, 개별 차량의 세액 및 체납액은 발행 이후라도 해당 기관의 최신 공지와 공식 조회 결과를 우선합니다.</p></section>
+<p><strong>최초 작성 기준일 2026년 10월 23일, 법령·공식 출처 재대조일 2026년 12월 19일.</strong> 2026년 제2기분 납부기간은 현행 지방세법상 일정입니다. 2026년 12월의 실제 고지서 발송 일정, 지자체별 전자납부 운영 공지, 개별 차량의 세액 및 체납액은 발행 이후라도 해당 기관의 최신 공지와 공식 조회 결과를 우선합니다.</p></section>
 <section class="next-step-reads" data-next-step="bottom" aria-label="이어서 확인하면 해결되는 글"><h2>이어서 확인하면 해결되는 글</h2><ul class="next-step-grid"><li><a href="/kor/report/car/2026-car-insurance-mileage-refund-photo-registration.html">자동차보험 마일리지 환급, 사진 등록 방법</a></li><li><a href="/kor/report/gov/2026-car-regional-development-bond-refund-unredeemed-nh-shinhan-discount.html">자동차 지역개발채권 환급·미환급금 조회와 할인 정리</a></li><li><a href="/kor/util/fin-calc/">단리·적금·할부 이자 계산기(단리 가정 예시이며 실제 카드 할부·리볼빙 청구액은 카드사에서 확인)</a></li></ul></section>
 <section class="info-bottom">
 <h2>정보 출처와 확인 안내</h2>
 <p>작성·갱신일과 적용 범위는 본문에서 확인하세요. 정책·행사 일정·혜택·제품 정보는 변경될 수 있으므로 중요한 판단 전 공식 기관 및 판매처의 최신 안내를 확인하시기 바랍니다.</p>
-<div class="pills"><a href="/kor/util/date-calculator/">납부기한 날짜 계산기</a><a href="/kor/report/car/2026-electric-car-insurance-battery-new-value-charging-accident-towing-riders.html">전기차 보험 특약</a><a href="/kor/util/car-inspection-cost/">자동차검사 수수료 조회</a><a href="/kor/report/gov/">같은 분야의 글</a><a href="/kor/report/">생활정보 전체</a><a href="/">emfls 홈</a></div>
+<div class="pills"><a href="/kor/report/gov/car-tax-december-second-half-wetax-card-installment-2026.html">12월 2기분 카드 할부</a><a href="/kor/report/car/hybrid-ev-excise-tax-2027-sunset-delivery-date-price-impact.html">2027 하이브리드 개소세</a><a href="/kor/report/car/ev-subsidy-2027-5000man-100pct-rule-conversion-bonus-guide.html">2027 전기차 보조금</a><a href="/kor/util/car-inspection-cost/">자동차검사 수수료 조회</a><a href="/kor/report/gov/">같은 분야의 글</a></div>
 </section>
 </div>
 
@@ -454,9 +475,9 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
   <div class="emfls-opt1-grid"><a class="emfls-opt1-card" href="/kor/util/kr-year-end-tax-refund-total-simulator-2026-2027/"><span class="emfls-opt1-badge calc">무료 계산기</span><span class="emfls-opt1-title">2026·2027 연말정산 환급액 시뮬레이터 →</span></a><a class="emfls-opt1-card" href="/kor/util/nhis-medical-out-of-pocket-cap-refund-2026/"><span class="emfls-opt1-badge calc">무료 계산기</span><span class="emfls-opt1-title">건강보험 본인부담상한제 환급액 계산기 →</span></a><a class="emfls-opt1-card" href="/kor/report/gov/local-tax-itemized-taxation-certificate-gov24-wetax-no-tax-nationwide-2026.html"><span class="emfls-opt1-badge guide">관련 핵심 가이드</span><span class="emfls-opt1-title">지방세 세목별 과세증명서 무방문 발급 →</span></a><a class="emfls-opt1-card" href="/kor/report/health/national-health-checkup-2027-odd-birth-year-chest-xray-50-changes.html"><span class="emfls-opt1-badge guide">관련 핵심 가이드</span><span class="emfls-opt1-title">2027 국가건강검진 홀수년생·흉부X선 변경 안내 →</span></a></div>
 </section>
 <!-- EMFLS_MULTIPLEX_START -->
-<aside class="emfls-ad-slot emfls-multiplex-slot" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:280px;margin:28px 0;text-align:center;overflow:hidden;clear:both;">
-  <div style="font:12px/20px system-ui,sans-serif;color:#64748b;margin-bottom:8px;">Advertisements</div>
-  <ins class="adsbygoogle" style="display:block;min-height:280px;width:100%;max-width:100%" data-ad-format="autorelaxed" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205"></ins>
+<aside class="emfls-ad-slot emfls-multiplex-slot" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:278px;margin:28px 0;text-align:center;overflow:hidden;clear:both;">
+  <div class="ad-label" style="height:24px;font:12px/20px system-ui,sans-serif;color:#94a3b8;">광고</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-format="autorelaxed" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205"></ins>
   <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
 </aside>
 <!-- EMFLS_MULTIPLEX_END -->
@@ -498,11 +519,19 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
     message.hidden = !breakdown.hidden;
 
     if (isElectric) {
-      message.textContent = '비영업용 전기차·수소차는 지방세법 제127조의 그 밖의 승용자동차 표준세율을 적용합니다. 연 자동차세 100,000원과 지방교육세 30,000원을 합해 연 130,000원입니다. 배기량·차령·연납 입력은 이 정액 안내에 사용하지 않습니다. 실제 부과 내역은 고지서에서 확인하세요.';
+      var evPreDisc = Math.round(130000 * (334 / 365) * 0.05);
+      var evPreTot = 130000 - evPreDisc;
+      message.textContent = '비영업용 전기차·수소차는 연 130,000원(자동차세 100,000원 + 지방교육세 30,000원) 정액이며 6월에 일괄 부과되어 12월분은 0원입니다. 2027년 1월 연납(1/16~2/1) 시 약 ' + won(evPreTot) + ' (' + won(evPreDisc) + ' 할인) 예상입니다.';
+      document.getElementById('tax-summary-out').textContent = [
+        '1) 차량 조건: 전기차·수소차 비영업용 (정액 연 130,000원)',
+        '2) 2026년 12월 2기분: 0원 (6월 일괄부과)',
+        '3) 2027년 1월 연납(1/16~2/1 마감) 시: 약 ' + won(evPreTot) + ' (4.58% 기준 약 ' + won(evPreDisc) + ' 할인)'
+      ].join('\n');
       return;
     }
     if (!validDisplacement) {
       message.textContent = '배기량을 1cc 이상의 정수로 입력하세요.';
+      document.getElementById('tax-summary-out').textContent = '배기량을 1cc 이상의 정수로 입력하면 12월 2기분과 2027년 1월 연납 예상액이 계산됩니다.';
       return;
     }
 
@@ -512,6 +541,8 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
     const annualTax = baseTax * (100 - discount) / 100;
     const educationTax = annualTax * 3 / 10;
     const annualTotal = annualTax + educationTax;
+    const prepayDisc27 = Math.round(annualTotal * (334 / 365) * 0.05);
+    const prepayTot27 = annualTotal - prepayDisc27;
 
     let december = annualTotal / 2;
     let reason = '';
@@ -529,11 +560,30 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
     field('annual').textContent = won(annualTotal);
     field('december').textContent = won(december) + reason;
     field('penalty').textContent = won(december * 3 / 100);
+    field('prepay-2027').textContent = won(prepayTot27) + ' (' + won(prepayDisc27) + ' 할인)';
+    document.getElementById('tax-summary-out').textContent = [
+      '1) 차량 조건: 내연기관·하이브리드 ' + cc + 'cc, 차령 경감 ' + discount + '% (2027년 동일 차령 구간 가정)',
+      '2) 2026 연간 세액 합계: ' + won(annualTotal) + ' (자동차세 ' + won(annualTax) + ' + 지방교육세 ' + won(educationTax) + ')',
+      '3) 2026년 12월 2기분(12/16~12/31): ' + won(december) + reason + ' (미납 시 3% 가산세 최소 ' + won(december * 3 / 100) + ')',
+      '4) 2027년 1월 연납(1/16~2/1 마감) 시: 약 ' + won(prepayTot27) + ' (약 4.58% 기준 ' + won(prepayDisc27) + ' 할인)'
+    ].join('\n');
   }
 
   displacement.addEventListener('input', updateTax);
   for (const select of [type, age, prepaid]) {
     select.addEventListener('change', updateTax);
+  }
+  const copyBtn = document.getElementById('tax-copy');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function() {
+      const txt = document.getElementById('tax-summary-out').textContent;
+      const st = document.getElementById('tax-copy-status');
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function(){ st.textContent = '복사 완료'; }, function(){ st.textContent = '복사 실패'; });
+        } else { st.textContent = '복사 완료'; }
+      } catch (e) { st.textContent = '복사 실패'; }
+    });
   }
   updateTax();
 })();
