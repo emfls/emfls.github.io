@@ -1,272 +1,937 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>누구나 만들 수 있는 주식 비서 | 매일 아침 7시 클로드가 카톡으로 포트폴리오 브리핑 | emfls</title>
-<meta name="description" content="코딩 몰라도 OK. 클로드 코워크 기능으로 pykrx·yfinance 주가 수집, 구글 뉴스 요약, 카카오톡 자동 발송까지 — 매일 아침 7시 나만의 주식 비서 만드는 법을 단계별로 안내합니다.">
-<meta name="keywords" content="클로드주식비서,AI주식자동화,카카오톡주식알림,Claude코워크,pykrx,yfinance,포트폴리오브리핑,주식뉴스자동요약,Play MCP,카톡자동화">
-<meta name="robots" content="index,follow">
-<meta property="og:title" content="누구나 만들 수 있는 주식 비서 — 매일 아침 7시 클로드가 카톡으로 포트폴리오를 관리해줍니다">
-<meta property="og:description" content="코딩 없이 Claude 코워크 하나로 주가 수집·뉴스 요약·카카오톡 발송·스케줄 자동화까지 완성하는 실전 가이드.">
-<meta property="og:type" content="article">
-<meta property="og:url" content="https://emfls.github.io/kor/column/claude-stock-portfolio-kakao-2026.html">
-<link rel="canonical" href="https://emfls.github.io/kor/column/claude-stock-portfolio-kakao-2026.html">
-<link rel="icon" href="https://emfls.github.io/favicon.ico" type="image/x-icon">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"누구나 만들 수 있는 주식 비서 — 매일 아침 7시 클로드가 카톡으로 포트폴리오를 관리해줍니다","description":"Claude 코워크 기능으로 pykrx·yfinance 주가 수집, 뉴스 요약, 카카오톡 자동 전송까지 구현하는 단계별 실전 가이드.","author":{"@type":"Organization","name":"emfls.github.io"},"datePublished":"2026-06-01","inLanguage":"ko"}
-</script>
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-QP5Q67GE5B');</script>
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#0d1117;color:#e6edf3;line-height:1.78}
-.wrap{max-width:860px;margin:0 auto;padding:16px}
-.site-header{background:linear-gradient(90deg,#1a2744,#388bfd);padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
-.site-header .logo{color:#fff;font-weight:800;font-size:1.1rem;text-decoration:none}
-.bc{font-size:.8rem;color:#8b949e;margin-bottom:14px}
-.bc a{color:#58a6ff;text-decoration:none}
-.hero{background:linear-gradient(135deg,#0d1117 0%,#0f1a2e 40%,#131d35 100%);border:1px solid #30363d;border-radius:16px;padding:52px 32px 44px;text-align:center;margin-bottom:24px;position:relative;overflow:hidden}
-.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:radial-gradient(circle,rgba(88,166,255,.13) 0%,transparent 70%);pointer-events:none}
-.hero .badge{display:inline-block;padding:4px 14px;border-radius:20px;font-size:.78rem;font-weight:700;letter-spacing:.5px;margin-bottom:16px}
-.badge-ai{background:#388bfd22;color:#58a6ff;border:1px solid #388bfd55}
-.badge-economy{background:#23863622;color:#56d364;border:1px solid #23863644}
-.badge-tech{background:#6e401522;color:#ffa657;border:1px solid #6e401544}
-.hero h1{font-size:clamp(1.35rem,3.5vw,2rem);font-weight:800;line-height:1.3;margin-bottom:14px;background:linear-gradient(90deg,#e6edf3,#58a6ff,#e6edf3);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.h1-sub{font-size:.72em;font-weight:600;-webkit-text-fill-color:rgba(230,237,243,0.75);color:rgba(230,237,243,0.75);background:none;letter-spacing:-.2px;display:block;margin-top:6px}
-.hero-meta{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;font-size:.8rem;color:#6e7681;margin-top:18px}
-.hero-meta span{display:flex;align-items:center;gap:4px}
-.hero-stats{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-top:24px}
-.hero-stats .stat{text-align:center}
-.hero-stats .num{font-size:1.6rem;font-weight:800;color:#58a6ff;line-height:1.1}
-.hero-stats .label{font-size:.72rem;color:#8b949e;margin-top:4px}
-.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:24px 26px;margin-bottom:18px}
-.card h2{font-size:1.05rem;font-weight:700;color:#58a6ff;border-bottom:1px solid #21262d;padding-bottom:10px;margin-bottom:16px}
-.card p{font-size:.9rem;color:#c9d1d9;line-height:1.85;margin-bottom:12px}
-.card p:last-child{margin-bottom:0}
-.card strong{color:#e6edf3}
-.callout{border-radius:8px;padding:16px 20px;margin:14px 0;font-size:.88rem}
-.callout-blue{background:#388bfd15;border-left:3px solid #58a6ff}
-.callout-green{background:#23863615;border-left:3px solid #56d364}
-.callout-orange{background:#ff7b0015;border-left:3px solid #ffa657}
-.callout-red{background:#f7816615;border-left:3px solid #f78166}
-.callout p{margin-bottom:6px;color:#c9d1d9}
-.callout p:last-child{margin-bottom:0}
-.callout .callout-title{font-weight:700;color:#e6edf3;margin-bottom:8px;font-size:.9rem}
-.tbl{width:100%;border-collapse:collapse;font-size:.84rem;margin:14px 0}
-.tbl th{background:#21262d;padding:10px 14px;text-align:left;color:#8b949e;font-weight:600;font-size:.78rem;letter-spacing:.4px}
-.tbl td{padding:10px 14px;border-bottom:1px solid #21262d;color:#c9d1d9;vertical-align:top;line-height:1.6}
-.tbl tr:last-child td{border-bottom:none}
-.tbl .hl{color:#58a6ff;font-weight:600}.tbl .hl2{color:#56d364;font-weight:600}.tbl .hl3{color:#ffa657;font-weight:600}
-.step-badge{display:inline-block;background:#388bfd22;color:#58a6ff;border:1px solid #388bfd55;border-radius:6px;font-size:.72rem;font-weight:700;padding:2px 8px;margin-bottom:8px;letter-spacing:.3px}
-.conclusion{background:linear-gradient(135deg,#161b22,#0f1a2e);border:1px solid #388bfd33;border-radius:12px;padding:28px;margin-bottom:18px}
-.conclusion h2{font-size:1rem;font-weight:700;color:#58a6ff;margin-bottom:12px}
-.conclusion p{font-size:.9rem;color:#c9d1d9;line-height:1.85;margin-bottom:10px}
-.conclusion p:last-child{margin-bottom:0}
-footer{text-align:center;padding:28px;color:#6e7681;font-size:.78rem;border-top:1px solid #21262d;margin-top:20px}
-footer a{color:#58a6ff;text-decoration:none}
-@media(max-width:600px){.wrap{padding:12px}.hero{padding:36px 18px 30px}.card{padding:18px}.hero-stats{gap:16px}.hero-stats .num{font-size:1.3rem}}
-</style>
-
-
+  <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+  <link rel="preconnect" href="https://googleads.g.doubleclick.net" crossorigin>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>클로드 주식 포트폴리오 카톡 아침 브리핑 가이드 2026 | emfls</title>
+  <meta name="description" content="클로드 Messages API·MCP, Open DART, 카카오톡 나에게 보내기 API로 매일 아침 7시 주식 포트폴리오 브리핑을 구축하는 가이드. 월간 토큰 비용·리밸런싱 괴리 점검기와 자본시장법 주의사항을 정리합니다.">
+  <meta name="keywords" content="클로드 주식 비서,Claude Messages API,MCP,Open DART,KRX Open API,카카오톡 나에게 보내기 API,포트폴리오 브리핑 자동화,리밸런싱 괴리 점검,자본시장법 유사투자자문업">
+  <meta name="robots" content="index,follow">
+  <meta name="author" content="emfls 금융·테크 리서치팀">
+  <meta property="article:published_time" content="2026-06-01">
+  <meta property="article:modified_time" content="2026-12-20">
+  <meta name="last-modified" content="2026-12-20">
+  <meta name="google-adsense-account" content="ca-pub-8830524482034754">
+  <meta property="og:title" content="클로드 주식 포트폴리오 카톡 아침 브리핑 가이드 2026 | emfls">
+  <meta property="og:description" content="클로드 Messages API·MCP, Open DART, 카카오톡 나에게 보내기 API로 매일 아침 7시 주식 포트폴리오 브리핑을 구축하는 가이드. 월간 토큰 비용·리밸런싱 괴리 점검기와 자본시장법 주의사항을 정리합니다.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://emfls.github.io/kor/column/claude-stock-portfolio-kakao-2026.html">
+  <meta property="og:site_name" content="emfls.github.io">
   <meta property="og:image" content="https://emfls.github.io/assets/og-discover/live-kor-column-claude-stock-portfolio-kakao-2026.webp">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta name="twitter:image" content="https://emfls.github.io/assets/og-discover/live-kor-column-claude-stock-portfolio-kakao-2026.webp">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="클로드 주식 포트폴리오 카톡 아침 브리핑 가이드 2026 | emfls">
+  <meta name="twitter:description" content="클로드 Messages API·MCP, Open DART, 카카오톡 나에게 보내기 API로 매일 아침 7시 주식 포트폴리오 브리핑을 구축하는 가이드. 월간 토큰 비용·리밸런싱 괴리 점검기와 자본시장법 주의사항을 정리합니다.">
+  <meta name="twitter:image" content="https://emfls.github.io/assets/og-discover/live-kor-column-claude-stock-portfolio-kakao-2026.webp">
+  <link rel="canonical" href="https://emfls.github.io/kor/column/claude-stock-portfolio-kakao-2026.html">
+  <link rel="icon" href="https://emfls.github.io/favicon.ico" type="image/x-icon">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "클로드 주식 포트폴리오 카톡 아침 브리핑 가이드 2026 | emfls",
+    "description": "클로드 Messages API·MCP, Open DART, 카카오톡 나에게 보내기 API로 매일 아침 7시 주식 포트폴리오 브리핑을 구축하는 가이드. 월간 토큰 비용·리밸런싱 괴리 점검기와 자본시장법 주의사항을 정리합니다.",
+    "author": {
+      "@type": "Organization",
+      "name": "emfls 금융·테크 리서치팀"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "emfls.github.io",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://emfls.github.io/favicon.ico"
+      }
+    },
+    "image": {
+      "@type": "ImageObject",
+      "url": "https://emfls.github.io/assets/og-discover/live-kor-column-claude-stock-portfolio-kakao-2026.webp",
+      "width": 1200,
+      "height": 630
+    },
+    "datePublished": "2026-06-01",
+    "dateModified": "2026-12-20",
+    "inLanguage": "ko",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "id": "https://emfls.github.io/kor/column/claude-stock-portfolio-kakao-2026.html"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "홈",
+        "item": "https://emfls.github.io/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "칼럼",
+        "item": "https://emfls.github.io/kor/column/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "클로드 주식 포트폴리오 카톡 아침 브리핑 가이드 2026",
+        "item": "https://emfls.github.io/kor/column/claude-stock-portfolio-kakao-2026.html"
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "매일 아침 7시 클로드 주식 브리핑의 월간 API 비용은 얼마인가요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "10종목, 월 22영업일, 종목당 입력 1,200토큰, 시스템 프롬프트 2,500토큰, 일일 출력 1,000토큰을 단일 통합 호출로 실행하면 Claude Haiku 5.5(100K 이하 입력 $0.10/MTok, 출력 $0.50/MTok) 기준 월 약 $0.04(약 60원), Claude Sonnet 5.5(입력 $2.00/MTok, 출력 $10.00/MTok) 기준 월 약 $0.86(약 1,200원)입니다. 기사 전문을 그대로 투입하면 비용이 급증하므로 본문 전처리와 프롬프트 캐싱이 필수입니다."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "카카오톡 나에게 보내기 API의 발송 한도와 200자 제한 해결법은 무엇인가요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "카카오디벨로퍼스 정책상 본인 채팅방으로 보내는 나에게 보내기(talk_message)는 심사 전후 무관하게 일간·월간 발송 쿼터 제한이 없습니다. 다만 기본 텍스트 템플릿 본문은 최대 200자 제한이 있어 초과 시 잘리므로, 카톡에는 핵심 지표·괴리 경보만 200자 이내로 보내고 버튼(link)으로 상세 리포트나 이메일을 여는 2단 구조를 권장합니다."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "국내·해외 주가 수집에 pykrx와 yfinance만 써도 괜찮나요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "프로토타입에는 편리하지만 두 라이브러리 모두 공식 REST API가 아닌 비공식 래퍼입니다. yfinance는 약관상 대량 자동 수집·재배포가 제한되며 429 차단, 15~20분 지연 시세, 국내 종목(.KS/.KQ) 수정주가 오차가 발생할 수 있습니다. 안정 운영은 KRX Open API(일 10,000건 한도)와 금융감독원 Open DART 교차 검증을 권장합니다."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "금융감독원 Open DART API의 일일 호출 한도와 제한 사항은 무엇인가요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Open DART API는 인증키당 기본 일 20,000건 호출 한도가 적용되며 초과 시 에러 코드 -020이 반환됩니다. 단일 요청 조회 회사는 최대 100개사(-021)이며 고유번호 미지정 공시 검색 기간은 3개월로 제한됩니다. 단시간 과호출 차단 방지를 위해 요청 간 지연 시간을 두어야 합니다."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "클로드 주식 브리핑에서 환각(수치 오류)을 막는 방법은 무엇인가요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "종가·등락률·목표 비중 대비 괴리(%p) 계산은 파이썬에서 사전 완료해 JSON으로 넘겨야 합니다. 프롬프트에는 입력 JSON 외 수치 생성 금지와 원문 공시·뉴스 URL 병기 규칙을 고정하고, 실제 매매 전 증권사 앱과 Open DART 원문을 반드시 직접 대조하십시오."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "만든 클로드 주식 브리핑 봇을 타인이나 오픈채팅방에 공유·판매해도 되나요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "주의해야 합니다. 본인 카카오톡(나에게 보내기) 자가 참고용 활용은 가능하지만, 자본시장법 제6조·제101조에 따라 타인에게 대가를 받고 종목 추천이나 1:1 맞춤형 매매 조언(양방향 리딩)을 제공하면 미신고 유사투자자문업 또는 무등록 투자자문업으로 처벌될 수 있습니다. 카카오톡 친구에게 보내기 API도 일간 쿼터·검수 제한이 적용되며 상업·대량 공지 용도는 금지됩니다."
+        }
+      }
+    ]
+  }
+  </script>
   <script>
-if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
-  var s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
-  s.crossOrigin = 'anonymous';
-  document.head.appendChild(s);
-}
-</script>
-  <style id="emfls-opt1-style">
-#emfls-opt1-funnel{box-sizing:border-box;width:100%;max-width:100%;margin:28px 0;padding:18px 20px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;color:#0f172a}
-#emfls-opt1-funnel *{box-sizing:border-box}
-#emfls-opt1-funnel h2,#emfls-opt1-funnel h3{margin:0 0 12px;font-size:1.05rem;line-height:1.4;color:#0f172a}
-.emfls-opt1-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.emfls-opt1-card{display:block;padding:12px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;text-decoration:none;color:#0f172a;font-size:.93rem;line-height:1.45;min-width:0;overflow-wrap:anywhere}
-.emfls-opt1-card:hover{border-color:#2563eb;background:#eff6ff}
-.emfls-opt1-badge{display:inline-block;font-size:.74rem;font-weight:700;padding:2px 7px;border-radius:999px;margin-bottom:5px}
-.emfls-opt1-badge.calc{background:#dbeafe;color:#1e40af}
-.emfls-opt1-badge.guide{background:#dcfce7;color:#166534}
-.emfls-opt1-title{display:block;font-weight:600;color:#0f172a}
-@media (max-width:640px){.emfls-opt1-grid{grid-template-columns:1fr}}
-</style>
+  if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+    var ga = document.createElement('script');
+    ga.async = true;
+    ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B';
+    document.head.appendChild(ga);
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-QP5Q67GE5B');
+  }
+  </script>
+  <script>
+  if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+    s.crossOrigin = 'anonymous';
+    document.head.appendChild(s);
+  }
+  </script>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html,body{max-width:100%;overflow-x:clip}
+    body{font:400 16px/1.76 'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#0d1117;color:#e6edf3}
+    img,svg,iframe{max-width:100%;height:auto}
+    .adsbygoogle,div[id^="aswift_"],iframe[id^="aswift_"]{max-width:100%!important;overflow:hidden!important}
+    .site-header{background:linear-gradient(90deg,#1a2744,#1d4ed8);padding:14px 24px}
+    .logo{color:#fff;font-weight:800;font-size:1.1rem;text-decoration:none}
+    .wrap{max-width:860px;margin:0 auto;padding:18px 16px;overflow-wrap:anywhere}
+    .breadcrumb,.hero-meta,.footer-links{display:flex;flex-wrap:wrap;gap:8px;font-size:.84rem;color:#a6b5c5}
+    .hero-meta,.footer-links{justify-content:center}
+    .breadcrumb{margin-bottom:14px}
+    a{color:#79c0ff;text-decoration:underline;text-underline-offset:2px}
+    .breadcrumb a,.verification a,footer a,.related-card{text-decoration:none}
+    .hero{background:linear-gradient(135deg,#0d1117,#141f33);border:1px solid #30363d;border-radius:16px;padding:32px 22px 26px;text-align:center;margin-bottom:20px}
+    .badge-ai,.step-badge,.related-badge{display:inline-block;background:#172554;color:#93c5fd;border:1px solid #3b82f6;font-weight:700;border-radius:999px}
+    .badge-ai{padding:4px 14px;font-size:.8rem;margin-bottom:12px}
+    .step-badge{border-radius:6px;font-size:.76rem;padding:2px 9px;margin:12px 0 6px}
+    .related-badge{font-size:.75rem;padding:2px 8px;margin-bottom:6px}
+    h1{font-size:clamp(1.36rem,3.4vw,1.9rem);font-weight:800;line-height:1.35;margin-bottom:10px}
+    .sub{font-size:.93rem;color:#c9d1d9;max-width:650px;margin:0 auto 12px}
+    .verification{margin-top:12px;padding-top:10px;border-top:1px solid #263040;font-size:.84rem;color:#c9d1d9}
+    .hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+    .stat,.emfls-field,.emfls-check-group,.related-card,.code-box,.emfls-tool-out{background:#0d1117;border:1px solid #30363d;border-radius:10px}
+    .stat{padding:12px 10px}
+    .num{font-size:1.36rem;font-weight:800;color:#79c0ff}
+    .label,.related-desc,.field-hint{font-size:.8rem;color:#b1c0cf;line-height:1.48}
+    .card,.emfls-tool,.conclusion{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:22px 24px;margin-bottom:18px;min-width:0}
+    .summary,.emfls-tool{border-left:4px solid #58a6ff}
+    .conclusion{background:linear-gradient(135deg,#161b22,#131e30);border-color:#2c4a75}
+    h2{font-size:1.08rem;font-weight:700;color:#79c0ff;border-bottom:1px solid #263040;padding-bottom:9px;margin-bottom:12px}
+    h3{font-size:.97rem;margin:6px 0 8px}
+    .card p,.conclusion p,.emfls-tool-desc{font-size:.92rem;color:#c9d1d9;margin-bottom:10px}
+    .card p:last-child,.conclusion p:last-child{margin-bottom:0}
+    strong{color:#e6edf3}
+    .callout{border-radius:8px;padding:13px 16px;margin:12px 0;font-size:.89rem}
+    .c-blue{background:#152236;border-left:3px solid #58a6ff}
+    .c-green{background:#12261e;border-left:3px solid #4ade80}
+    .c-orange{background:#2a2114;border-left:3px solid #fbbf24}
+    .c-red{background:#2d191d;border-left:3px solid #f87171}
+    .callout p{margin-bottom:5px;color:#d6dde6}
+    .callout-title{font-weight:700;color:#fff;margin-bottom:5px}
+    .code-box{padding:12px 14px;margin:11px 0;font:400 .83rem/1.6 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word}
+    .table-wrap{width:100%;overflow-x:auto;margin:12px 0;border:1px solid #30363d;border-radius:8px}
+    table.responsive{width:100%;border-collapse:collapse;font-size:.85rem;min-width:480px}
+    table.responsive th{background:#21262d;padding:9px 11px;text-align:left;color:#e2e8f0;border-bottom:1px solid #30363d}
+    table.responsive td{padding:9px 11px;border-bottom:1px solid #263040;color:#d0d8e2;vertical-align:top}
+    table.responsive tr:last-child td{border-bottom:none}
+    .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.75rem;font-weight:700;white-space:nowrap}
+    .p-good{background:#143324;color:#86efac;border:1px solid #2e6b44}
+    .p-warn{background:#3b2a0f;color:#fcd34d;border:1px solid #8a622a}
+    .p-risk{background:#3d1b20;color:#fca5a5;border:1px solid #993b44}
+    .bullet-list,.source-list{padding-left:20px;margin:10px 0;color:#c9d1d9;font-size:.9rem}
+    .bullet-list li,.source-list li{margin-bottom:7px}
+    .emfls-group-label{font-size:.85rem;font-weight:700;margin:11px 0 6px;display:block}
+    .emfls-tab-row,.emfls-tool-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+    .emfls-tab-btn,.emfls-reset-btn{padding:8px 12px;border-radius:8px;border:1px solid #3b4656;background:#0d1117;color:#e6edf3;font:600 .84rem/1.25 inherit;cursor:pointer}
+    .emfls-tab-btn[aria-pressed="true"]{background:#1d4ed8;border-color:#93c5fd;color:#fff}
+    .emfls-form-grid,.related-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:11px 0}
+    .emfls-field{padding:10px 12px;display:flex;flex-direction:column;gap:5px}
+    .emfls-field label{font-size:.82rem;font-weight:700;color:#cbd5e1}
+    .emfls-field input,.emfls-field select{width:100%;padding:8px 10px;border-radius:7px;border:1px solid #414d5e;background:#161b22;color:#e6edf3;font:500 .87rem/1.3 inherit}
+    .emfls-check-group{padding:11px 13px;margin:11px 0}
+    .emfls-check-group legend{font-size:.85rem;font-weight:700;color:#93c5fd;padding:0 5px}
+    .emfls-check-item{display:flex;align-items:flex-start;gap:9px;padding:6px 0;font-size:.86rem;color:#d0d8e2;cursor:pointer}
+    .emfls-check-item input{margin-top:3px;width:16px;height:16px;flex:0 0 16px;accent-color:#58a6ff}
+    .emfls-tool-out{border-color:#3b6ea5;padding:14px 16px;margin-top:12px;font-size:.89rem;line-height:1.74;white-space:pre-line}
+    .emfls-copy-btn{padding:9px 14px;border-radius:8px;border:1px solid #60a5fa;background:#1e40af;color:#fff;font:700 .85rem/1.25 inherit;cursor:pointer}
+    button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #79c0ff;outline-offset:2px}
+    #faq details{margin:9px 0;padding:12px 14px;border:1px solid #30363d;border-radius:8px;background:#111720}
+    #faq summary{font-weight:700;cursor:pointer;font-size:.92rem}
+    #faq details p{margin:8px 0 0;color:#d0d8e2;font-size:.9rem}
+    .related-card{display:block;padding:13px 15px;color:#e6edf3}
+    .related-card:hover{border-color:#79c0ff;background:#131c29}
+    .related-title{display:block;font-size:.92rem;font-weight:700;margin-bottom:4px}
+    .related-foot{margin-top:10px;font-size:.85rem;color:#b1c0cf}
+    footer.site-footer{max-width:860px;margin:8px auto 0;text-align:center;font-size:.84rem;color:#a6b5c5;padding:18px 16px 30px;border-top:1px solid #263040}
+    .footer-links{margin-top:7px}
+    @media(max-width:639px){.wrap{padding:12px}.hero{padding:24px 15px}.card,.emfls-tool,.conclusion{padding:16px 15px}.hero-stats,.emfls-form-grid,.related-grid{grid-template-columns:1fr}}
+  </style>
 </head>
 <body>
 <header class="site-header">
-  <a class="logo" href="https://emfls.github.io">emfls</a>
+  <a class="logo" href="/">emfls</a>
 </header>
-<aside class="emfls-ad-slot emfls-opt1-slot-top" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:250px;margin:24px 0;text-align:center;clear:both">
-  <div style="font:12px/20px system-ui,sans-serif;color:#64748b;margin-bottom:8px">광고</div>
-  <ins class="adsbygoogle" style="display:block;text-align:center;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
-  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (adsbygoogle = window.adsbygoogle || []).push({}); }</script>
-</aside>
 
-<div class="wrap">
-  <div class="bc"><a href="https://emfls.github.io">홈</a> › <a href="https://emfls.github.io/kor/column/">칼럼</a> › AI·기술</div>
-
-  <div class="hero">
-    <span class="badge badge-ai">🤖 AI·자동화</span>
-    <h1>누구나 만들 수 있는 주식 비서<br><span class="h1-sub">매일 아침 7시, 클로드가 카톡으로 포트폴리오를 관리해줍니다</span></h1>
-    <div class="hero-meta">
-      <span>📅 2026.06.01</span>
-      <span>⏱️ 10분 읽기</span>
-      <span>✍️ emfls</span>
-    </div>
-    <div class="hero-stats">
-      <div class="stat"><div class="num">오전 7시</div><div class="label">자동 카카오톡 브리핑</div></div>
-      <div class="stat"><div class="num">0원</div><div class="label">pykrx·yfinance 무료 사용</div></div>
-      <div class="stat"><div class="num">10분+</div><div class="label">매일 아끼는 정보 수집 시간</div></div>
-    </div>
-  </div>
-
-<div class="card">
-    <h2>왜 '자동 매매'가 아니라 '자동 브리핑'인가</h2>
-    <p>AI 자동화 콘텐츠가 넘쳐납니다. "주식 자동 매매", "포트폴리오 자동 운영" 같은 이야기들이요. 하지만 이건 개인적으로 추천하지 않습니다. AI가 주식 판단을 대신할 수 있다면, AI를 쓰는 사람들 모두가 이미 부자가 됐겠죠.</p>
-    <p>정작 AI가 잘하는 건 <strong>반복적인 정보 수집과 정리</strong>입니다. 아침마다 앱을 열어 주가를 확인하고, 네이버 뉴스와 인베스팅 같은 해외 사이트를 뒤져 관련 뉴스를 번역하는 10분짜리 루틴 — 이 부분을 AI에게 맡기는 것입니다.</p>
-    <div class="callout callout-blue">
-      <div class="callout-title">💡 이 가이드에서 만드는 것</div>
-      <p><strong>① 포트폴리오 종목의 당일 주가 수집</strong> → <strong>② 국내·해외 관련 뉴스 수집 및 한글 요약</strong> → <strong>③ 브리핑으로 묶어 카카오톡 전송</strong> → <strong>④ 매일 아침 7시 자동 실행</strong></p>
-      <p>투자 결정은 사람이 합니다. AI는 그 판단을 위한 준비를 대신해줍니다.</p>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>준비물 — 클로드 데스크톱과 코워크(co-work)</h2>
-    <div class="step-badge">STEP 0</div>
-    <p>이 자동화 시스템의 핵심 도구는 <strong>Claude 데스크톱 앱</strong>과 그 안의 <strong>코워크(co-work)</strong> 기능입니다. 코워크는 Claude가 인터넷 검색, 파일 조작, 외부 서비스 연동 등을 직접 수행할 수 있는 에이전트 모드입니다.</p>
-    <p>준비 순서는 간단합니다. 구글에서 '클로드'를 검색해 공식 사이트에서 데스크톱 앱을 다운로드합니다. 앱을 실행하면 왼쪽 위 메뉴에 <strong>코워크</strong> 항목이 보입니다. 여기에 원하는 작업을 설명하면 Claude가 실제로 실행해줍니다.</p>
-    <table class="tbl">
-      <tr><th>항목</th><th>내용</th><th>비용</th></tr>
-      <tr><td>Claude 데스크톱</td><td class="hl">anthropic.com에서 다운로드</td><td>무료 (Claude 구독 필요)</td></tr>
-      <tr><td>코워크(co-work)</td><td class="hl">데스크톱 앱 왼쪽 위 메뉴에서 접근</td><td>구독에 포함</td></tr>
-      <tr><td>pykrx</td><td class="hl2">국내 주식 가격 수집 라이브러리</td><td>무료, 회원가입 없음</td></tr>
-      <tr><td>yfinance</td><td class="hl2">해외 주식 가격·뉴스 수집 라이브러리</td><td>무료, 증권 계좌 불필요</td></tr>
-      <tr><td>Play MCP</td><td class="hl3">카카오톡 연동 커넥터</td><td>무료</td></tr>
-    </table>
-  </div>
-
-  <div class="card">
-    <h2>STEP 1 — 주가 실시간 수집 (pykrx + yfinance)</h2>
-    <div class="step-badge">STEP 1</div>
-    <p>국내 주식은 <strong>pykrx</strong>, 해외 주식은 <strong>yfinance</strong>를 통해 정확한 주가를 가져옵니다. 두 라이브러리 모두 무료이고 회원가입이나 증권 계좌가 필요 없습니다. 가격은 항상 오류 없이 정확해야 하기 때문에 이 조합이 가장 안정적입니다.</p>
-    <p>코워크에 이렇게 입력합니다:</p>
-    <div class="callout callout-blue">
-      <div class="callout-title">예시 프롬프트</div>
-      <p>"pykrx와 yfinance를 활용하여 주식의 가격을 정확히 가져와줘. 내가 가지고 있는 주식은 삼성전자, SK하이닉스, 엔비디아야."</p>
-    </div>
-    <p>엔터를 누르면 Claude가 두 라이브러리를 자동으로 설치하고 각 종목의 현재가를 가져옵니다. 삼성전자·하이닉스(국내)는 pykrx로, 엔비디아(해외)는 yfinance로 처리합니다. 종목은 본인 포트폴리오에 맞게 자유롭게 바꾸면 됩니다.</p>
-    <div class="callout callout-green">
-      <div class="callout-title">✅ 이 단계 완료 시</div>
-      <p>국내·해외 종목 구분 없이 당일 종가를 정확하게 받아볼 수 있습니다. 이후 뉴스·브리핑 단계와 연결해 하나의 대화 세션으로 이어갑니다.</p>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>STEP 2 — 오늘자 뉴스 수집 (구글 뉴스 + yfinance)</h2>
-    <div class="step-badge">STEP 2</div>
-    <p>주가를 가져온 같은 세션에서 이어서 뉴스를 수집합니다. 프롬프트 예시는 다음과 같습니다:</p>
-    <div class="callout callout-blue">
-      <div class="callout-title">예시 프롬프트</div>
-      <p>"내 포트폴리오 종목 관련 뉴스를 가져올 거야. 국내 뉴스와 해외 뉴스 모두 오늘자로 각각 세 개씩 가져와줘. 아까 활용한 툴들을 이용할 수 있으면 이용하고 안 되면 웹서치를 이용해."</p>
-    </div>
-    <p>여기서 주의할 점이 있습니다. 국내 종목 뉴스를 웹서치로만 긁어오면 오늘자가 아닌 날짜의 기사가 섞일 수 있습니다. 이를 해결하는 방법은 두 가지입니다.</p>
-    <table class="tbl">
-      <tr><th>방법</th><th>특징</th><th>추천 대상</th></tr>
-      <tr><td>구글 뉴스 날짜 필터링</td><td class="hl">URL 파라미터로 오늘 날짜 강제 지정</td><td>빠르게 시작하고 싶은 분</td></tr>
-      <tr><td>네이버 검색 API</td><td class="hl2">정확도 높음, 개발자센터 API 키 필요</td><td>완성도를 높이고 싶은 분</td></tr>
-      <tr><td>yfinance 뉴스</td><td class="hl3">해외 종목 전용, 트레이딩 관점 강함</td><td>해외 주식 비중이 높은 분</td></tr>
-    </table>
-    <p>날짜가 어긋난 뉴스가 포함되면 신뢰도가 떨어집니다. Claude에게 "한국 종목은 구글 뉴스에서 오늘자 날짜로 가져와, 해외 종목은 yfinance에서 가져와"라고 명확히 지시하면 Claude가 각 방법을 조합해서 처리합니다.</p>
-  </div>
-
-  <div class="card">
-    <h2>STEP 3 — 브리핑 완성 & 카카오톡 전송 (Play MCP)</h2>
-    <div class="step-badge">STEP 3</div>
-    <p>주가와 뉴스를 모두 수집했다면 이제 하나의 브리핑으로 묶습니다:</p>
-    <div class="callout callout-blue">
-      <div class="callout-title">예시 프롬프트</div>
-      <p>"포트폴리오 종목들의 오늘자 종가와 관련 뉴스를 깔끔하게 정리해서 하나의 브리핑으로 만들어줘. 영어 뉴스는 한글로 번역해서 정리해."</p>
-    </div>
-    <p>Claude는 각 종목별로 <strong>주가 요약 → 오늘 뉴스 3개 → 핵심 요약</strong> 형태로 브리핑을 작성합니다. 링크도 함께 포함되어 원문 기사로 바로 넘어갈 수 있습니다. 해외 뉴스는 자동으로 한글 번역됩니다.</p>
-    <p>브리핑이 완성되면 이제 카카오톡으로 전송합니다. 카카오톡 연동은 <strong>Play MCP</strong>라는 커넥터를 활용합니다.</p>
-    <div class="callout callout-orange">
-      <div class="callout-title">Play MCP 연동 방법</div>
-      <p>① Claude 데스크톱 왼쪽 위 메뉴 → 커스터마이즈 → 커넥터 → 추가 → 커스텀 둘러보기</p>
-      <p>② 검색창에 'Play MCP' 입력 → 카카오 관련 항목 선택 → 도구함에 추가</p>
-      <p>③ 카카오 계정 인증 → '나챗방' 도구 선택 → 항상 허용으로 승인</p>
-      <p>④ Claude에게 "이 브리핑을 Play MCP를 활용해서 나한테 카톡으로 보내줘" 입력</p>
-    </div>
-    <p>카카오톡 나와의 채팅(메모)으로 브리핑이 전송됩니다. 단, 카카오톡 메모는 200자 제한이 있어 긴 브리핑은 잘릴 수 있습니다. 전체 내용을 받고 싶다면 Gmail MCP를 같은 방식으로 연동해 이메일로 받는 것도 가능합니다.</p>
-  </div>
-
-  <div class="card">
-    <h2>STEP 4 — 매일 아침 7시 자동 스케줄 등록</h2>
-    <div class="step-badge">STEP 4</div>
-    <p>수동으로 매일 실행하는 건 자동화가 아닙니다. 이제 스케줄을 등록합니다:</p>
-    <div class="callout callout-blue">
-      <div class="callout-title">예시 프롬프트</div>
-      <p>"가격과 종목 뉴스를 브리핑으로 묶어서 카카오톡으로 보내주는 작업을 매일 오전 7시에 스케줄 등록해줘."</p>
-    </div>
-    <p>Claude가 스케줄을 생성하면 왼쪽 위 메뉴 → <strong>스케줄</strong> 항목에서 확인할 수 있습니다. 등록 직후 한 번 수동 실행해두는 것이 좋습니다. 권한 승인을 미리 처리해야 내일 아침 자동 실행 시 중간에 막히지 않기 때문입니다.</p>
-    <div class="callout callout-red">
-      <div class="callout-title">⚠️ 반드시 지켜야 할 두 가지</div>
-      <p><strong>① 절전 모드 방지 ON:</strong> 스케줄 작업은 "컴퓨터가 깨어 있는 동안에만 실행"됩니다. 시스템 설정에서 절전 모드 방지를 켜두세요.</p>
-      <p><strong>② Claude 데스크톱 앱 유지:</strong> 앱이 실행 중이어야 스케줄이 동작합니다. 집 컴퓨터를 항상 켜두거나, 외출 전 앱이 실행 중인지 확인하세요.</p>
-    </div>
-    <p>실제 테스트 결과, 오전 7시 트리거 이후 주가 조사 → 뉴스 분석 → 브리핑 생성까지 약 3~4분이 걸렸습니다. 7시 4분에 카카오톡이 도착한 것입니다. 앞으로는 매일 아침 카톡을 열기만 하면 포트폴리오 브리핑이 기다리고 있습니다.</p>
-  </div>
-
-  <div class="card">
-    <h2>이 시스템의 한계와 활용 팁</h2>
-    <p>이 자동화 시스템은 강력하지만 몇 가지 현실적인 한계가 있습니다.</p>
-    <table class="tbl">
-      <tr><th>항목</th><th>한계</th><th>대안</th></tr>
-      <tr><td>카카오톡 메모 글자 수</td><td>200자 제한으로 브리핑 잘림</td><td class="hl2">Gmail MCP 연동으로 전체 내용 수신</td></tr>
-      <tr><td>국내 뉴스 날짜 정확도</td><td>구글 뉴스 필터링도 간혹 오늘자 아닌 기사 포함</td><td class="hl2">네이버 검색 API 발급 후 교체</td></tr>
-      <tr><td>컴퓨터 상태 의존성</td><td>절전 모드 진입 시 스케줄 미실행</td><td class="hl2">절전 모드 방지 설정 + 항상 켜두기</td></tr>
-      <tr><td>투자 판단 불가</td><td>AI는 정보 수집만, 매수·매도 판단은 본인이</td><td class="hl3">브리핑을 판단 근거 자료로만 활용</td></tr>
-    </table>
-    <p>브리핑 형식은 취향에 맞게 커스터마이즈할 수 있습니다. "전문가 의견도 함께 찾아줘", "내용을 더 압축해서 짧게 보내줘" 등 프롬프트를 추가하면 Claude가 그에 맞게 조정합니다. 종목을 바꾸고 싶을 때도 코워크 세션에서 다시 지시하면 됩니다.</p>
-  </div>
-
-  <div class="conclusion">
-    <h2>📌 핵심 요약 — 오늘 만든 것</h2>
-    <p>코딩을 몰라도 Claude 코워크 하나로 <strong>주가 수집(pykrx + yfinance) → 뉴스 요약(구글 뉴스 + yfinance) → 브리핑 생성 → 카카오톡 전송(Play MCP) → 매일 오전 7시 자동 실행</strong> 파이프라인을 완성할 수 있습니다.</p>
-    <p>저는 이게 AI 시대에 일하는 방식이라고 생각합니다. <strong>정보를 모으는 노동은 AI에게, 투자 결정이라는 진짜 중요한 판단은 사람이 하는 것.</strong> 매일 아침 앱을 뒤지는 10분을 아끼는 대신, 그 시간에 브리핑을 읽고 오늘의 시장을 나만의 시각으로 해석하는 데 씁니다.</p>
-    <p>사용한 프롬프트와 네이버 API 관련 정보는 원본 영상 댓글에 공개되어 있습니다. 직접 만들어보고 싶다면 댓글을 참고하세요.</p>
-  </div>
-
-<!-- EMFLS_AUTO_BOTTOM_SLOT -->
-<aside class="emfls-ad-slot" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:250px;margin:28px 0;padding:8px 0;text-align:center;clear:both">
-<div style="font:12px/20px system-ui,sans-serif;color:#8b949e;margin-bottom:8px">광고</div>
-<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8830524482034754" data-ad-slot="5182890312" data-ad-format="auto" data-full-width-responsive="true"></ins>
-<script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (adsbygoogle = window.adsbygoogle || []).push({}); }</script>
-</aside>
-
-
-<section id="emfls-opt1-funnel" aria-label="관련 계산기 및 추천 가이드">
-  <h2>함께 쓰면 좋은 2026 계산기 · 관련 가이드</h2>
-  <div class="emfls-opt1-grid"><a class="emfls-opt1-card" href="/kor/util/kr-year-end-tax-refund-total-simulator-2026-2027/"><span class="emfls-opt1-badge calc">무료 계산기</span><span class="emfls-opt1-title">2026·2027 연말정산 환급액 시뮬레이터 →</span></a><a class="emfls-opt1-card" href="/kor/util/nhis-medical-out-of-pocket-cap-refund-2026/"><span class="emfls-opt1-badge calc">무료 계산기</span><span class="emfls-opt1-title">건강보험 본인부담상한제 환급액 계산기 →</span></a><a class="emfls-opt1-card" href="/kor/report/gov/national-health-checkup-2026-even-birth-year-deadline-hospital.html"><span class="emfls-opt1-badge guide">관련 핵심 가이드</span><span class="emfls-opt1-title">2026 국가건강검진 대상자 조회·마감 →</span></a><a class="emfls-opt1-card" href="/kor/report/travel/weekend-travel-korea-2026.html"><span class="emfls-opt1-badge guide">관련 핵심 가이드</span><span class="emfls-opt1-title">주말 당일·1박 국내 여행지 TOP 15 →</span></a></div>
-</section>
-<aside class="emfls-mid-recirc related-content" aria-label="함께 확인하면 좋은 다음 가이드" style="box-sizing:border-box;max-width:100%;margin:20px 0;padding:14px 16px;background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1;border-left:4px solid #2563eb;border-radius:10px;"><h2 style="margin:0 0 8px;font-size:1rem;color:#0f172a;">함께 확인하면 좋은 관련 가이드</h2><ul style="margin:0 0 8px;padding-left:18px;line-height:1.75;font-size:.9rem;"><li><a href="/kor/column/maple-planet-bishop-4th-skill-quest-guide-2026.html" style="color:#1d4ed8;font-weight:700;text-decoration:none;">메이플 플래닛 비숍 4차 스킬 퀘스트 총정리선행 조건부터 5가지 스킬 습득 방법까지… →</a></li><li><a href="/kor/column/maple-planet-equip-setup-guide-2026.html" style="color:#1d4ed8;font-weight:700;text-decoration:none;">메이플 플래닛 초보 템 세팅 완전 가이드0~100레벨, 부위별 최적 장비 전략 총정리 →</a></li><li><a href="/kor/column/maple-planet-beginner-free-tips-2026.html" style="color:#1d4ed8;font-weight:700;text-decoration:none;">메이플 플래닛 초보자 무소과금 꿀팁 8가지펫 무료 획득 · 묘 활용법 · 메소 버는… →</a></li></ul><p style="margin:0;font-size:.84rem;color:#334155;">더 보기: <a href="/kor/column/" style="color:#1d4ed8;font-weight:700;">칼럼 전체 보기</a> · <a href="/kor/contact.html#methodology" style="color:#475569;">편집·검증 기준</a></p></aside>
-<!-- EMFLS_MULTIPLEX_START -->
-<aside class="emfls-ad-slot emfls-multiplex-slot" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:280px;margin:28px 0;text-align:center;overflow:hidden;clear:both;">
-  <div style="font:12px/20px system-ui,sans-serif;color:#64748b;margin-bottom:8px;">Advertisements</div>
-  <ins class="adsbygoogle" style="display:block;min-height:280px;width:100%;max-width:100%" data-ad-format="autorelaxed" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205"></ins>
+<aside class="emfls-ad-slot emfls-slot-top" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:860px;min-width:0;min-height:250px;margin:20px auto;padding:0 16px;text-align:center;clear:both;">
+  <div style="font:12px/20px system-ui,sans-serif;color:#a6b5c5;margin-bottom:6px;">광고</div>
+  <ins class="adsbygoogle" style="display:block;text-align:center;min-height:250px;width:100%;max-width:100%;" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
   <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
 </aside>
-<!-- EMFLS_MULTIPLEX_END -->
 
-<footer>
-  <p>© 2026 <a href="https://emfls.github.io">emfls</a> | AI·경제·테크 인사이트 칼럼</p>
-  <p style="margin-top:6px"><a href="https://emfls.github.io/kor/column/">← 칼럼 목록으로</a></p>
+<main class="wrap">
+  <nav class="breadcrumb" aria-label="breadcrumb">
+    <a href="/">홈</a>
+    <span aria-hidden="true">›</span>
+    <a href="/kor/column/">칼럼</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">클로드 주식 포트폴리오 카톡 아침 브리핑 가이드 2026</span>
+  </nav>
+
+  <section class="hero" aria-label="문서 개요">
+    <span class="badge-ai">AI 자동화 · 금융 데이터 · 2026 검증판</span>
+    <h1>클로드 주식 포트폴리오 카톡 아침 브리핑 구축 가이드 (2026)</h1>
+    <p class="sub">Claude Messages API·MCP, 금융감독원 Open DART, 한국거래소 KRX Open API, 카카오톡 나에게 보내기 REST API를 연결해 매일 오전 7시 안전한 개인 브리핑을 만드는 실전 아키텍처</p>
+    <div class="hero-meta">
+      <span>최초 발행: <time datetime="2026-06-01">2026.06.01</time></span>
+      <span>최종 검증: <time datetime="2026-12-20">2026.12.20</time></span>
+      <span>작성: emfls 금융·테크 리서치팀</span>
+      <span>읽는 시간: 약 10분</span>
+    </div>
+    <div class="verification">
+      <p>공식 문서·법령 대조 기준일: <time datetime="2026-12-20">2026-12-20</time> (Anthropic · Kakao Developers · Open DART · KRX · 국가법령정보센터)</p>
+      <p><a href="/kor/contact.html#methodology">편집 기준 및 검증 방법론</a> · <a href="/kor/terms.html#disclaimer">면책 고지</a> · <a href="#sources">공식 출처 5건</a></p>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="num">오전 7시</div>
+        <div class="label">정규장 전 자동 브리핑<br>Human-in-the-loop 조회 전용</div>
+      </div>
+      <div class="stat">
+        <div class="num">20,000건/일</div>
+        <div class="label">Open DART 공식 무료 한도<br>KRX Open API 10,000건/일</div>
+      </div>
+      <div class="stat">
+        <div class="num">200자</div>
+        <div class="label">카톡 기본 텍스트 본문 한도<br>핵심 요약 + 상세 링크 2단 분리</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card summary">
+    <h2>핵심 요약 — 왜 '자동 매매'가 아니라 '검증된 아침 브리핑'인가</h2>
+    <p>자동 매매는 환각·지연 시세·예외 공시로 손실 위험이 큽니다. 반면 <strong>전일 종가·공식 공시·해외 뉴스 요약·목표 비중 괴리(%p)</strong>를 매일 오전 7시에 정리하는 자동 브리핑은 매일 10~15분 수집 노동을 줄이면서 최종 판단은 사람이 통제하는 가장 안전한 활용법입니다.</p>
+    <p>구축은 ① 코딩 최소화(<strong>Claude 데스크톱 Cowork + MCP + 스케줄</strong>) 또는 ② 장기 운영(<strong>Python cron + KRX Open API·Open DART + Claude Messages API + 카카오톡 나에게 보내기</strong>) 중 선택합니다.</p>
+    <div class="callout c-blue">
+      <div class="callout-title">안전한 개인 주식 브리핑 파이프라인 4단계</div>
+      <p><strong>① 공식 데이터 수집·사전 계산</strong>(KRX Open API·Open DART·보유 비중 괴리 계산) → <strong>② Claude 요약·번역</strong>(Messages API·프롬프트 캐싱·환각 차단 규칙) → <strong>③ 2단 발송</strong>(카카오톡 나에게 보내기 200자 요약 + 상세 링크/이메일) → <strong>④ 오전 7시 스케줄·감사 로그</strong></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>1. 주가·공시 데이터 소스 설계 — 공식 API와 비공식 래퍼(pykrx·yfinance) 주의사항</h2>
+    <p>초기 튜토리얼은 국내 <strong>pykrx</strong>·해외 <strong>yfinance</strong>를 바로 연결하지만, 둘 다 공식 REST API가 아니어서 차단·누락·수정주가 오차가 발생할 수 있습니다. 국내 공시는 금융감독원 <strong>Open DART API</strong>, 공식 장마감 종가·지수는 한국거래소 <strong>KRX Open API</strong>로 보강하는 구조가 안전합니다.</p>
+    <div class="table-wrap">
+      <table class="responsive">
+        <thead>
+          <tr>
+            <th>데이터 소스</th>
+            <th>공식 여부</th>
+            <th>주요 활용 범위</th>
+            <th>호출 한도 및 실무 주의사항</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>금융감독원 Open DART</strong><br>(opendart.fss.or.kr)</td>
+            <td><span class="pill p-good">공식 API</span></td>
+            <td>국내 상장사 공시 목록, 정기보고서 재무제표, 주요사항보고서</td>
+            <td>인증키당 기본 <strong>일 20,000건</strong>(초과 시 코드 <code>-020</code>), 1회 최대 <strong>100개사</strong>(<code>-021</code>), 고유번호 미지정 검색 3개월 제한. 단시간 과호출 방지를 위해 요청 간 지연 권장.</td>
+          </tr>
+          <tr>
+            <td><strong>한국거래소 KRX Open API</strong><br>(openapi.krx.co.kr)</td>
+            <td><span class="pill p-good">공식 API</span></td>
+            <td>KOSPI·KOSDAQ 장마감 공식 종가, 지수, 거래대금, 시가총액</td>
+            <td>기본 <strong>일 10,000건</strong> 한도, 일자별 조회 방식(다년 일괄 조회 불가). 장중 실시간 체결가가 아닌 장마감 확정(EOD) 기준.</td>
+          </tr>
+          <tr>
+            <td><strong>pykrx</strong><br>(비공식 Python 래퍼)</td>
+            <td><span class="pill p-warn">비공식 래퍼</span></td>
+            <td>개인 학습·시제품용 국내 종목 OHLCV·수급 빠른 조회</td>
+            <td>KRX 정보데이터시스템 웹 엔드포인트에 의존해 로그인·세션·차단 정책 변경 시 예고 없이 중단 가능. 대량 자동 수집 금지.</td>
+          </tr>
+          <tr>
+            <td><strong>yfinance</strong><br>(비공식 Yahoo 래퍼)</td>
+            <td><span class="pill p-risk">비공식·약관 주의</span></td>
+            <td>해외 주식(NVDA·AAPL 등) 종가·뉴스 시제품 조회</td>
+            <td>Yahoo Finance 공식 REST API 아님. 약관상 자동 대량 스크래핑·재배포 금지, <code>429 Too Many Requests</code> 차단, 15~20분 지연 시세, 국내 <code>.KS</code>/<code>.KQ</code> 권리락·분할 수정주가 오차 발생 가능.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout c-orange">
+      <div class="callout-title">데이터 정합성 원칙 — 숫자는 코드가 계산하고, LLM은 해석만 담당</div>
+      <p>전일 대비 등락률(%), 보유 수량 기준 평가금액, 목표 비중 대비 편차(%p)는 절대 LLM이 암산하게 두지 마십시오. Python 스크립트가 공식 종가 JSON에서 사칙연산을 완료한 뒤, 계산이 끝난 JSON만 Claude에 넘겨야 수치 환각을 원천 차단할 수 있습니다.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Claude Messages API·MCP 연동과 4단계 아침 브리핑 구축</h2>
+    <p>Anthropic은 개발자용 <strong>Messages API</strong>와 외부 도구를 연결하는 <strong>MCP(Model Context Protocol)</strong>를 지원합니다. 코딩 최소화는 <strong>Claude 데스크톱(Cowork) + MCP</strong>, 무중단 운영은 <strong>Python + Messages API + cron</strong> 방식이 적합합니다.</p>
+
+    <span class="step-badge">STEP 1 · 데이터 수집·전처리</span>
+    <h3>1단계: 포트폴리오 JSON 생성과 뉴스 날짜 필터</h3>
+    <p>국내 종목(6자리 코드)은 Open DART 공시와 KRX 종가를 조회하고, 해외 종목은 티커와 기준 시각을 기록합니다. 뉴스는 최근 24시간 필터를 적용해 제목·발행일·핵심 3문장·URL만 추려 토큰 낭비를 막습니다.</p>
+
+    <span class="step-badge">STEP 2 · Claude 요약·프롬프트 캐싱</span>
+    <h3>2단계: Messages API 호출 구조와 모델별 단가</h3>
+    <p><strong>Prompt Caching</strong>은 반복되는 시스템 프롬프트에 <code>cache_control: {"type": "ephemeral"}</code>을 지정해 입력 비용을 줄입니다. 쓰기는 <strong>1.25×(5분 TTL)</strong>·<strong>2×(1시간 TTL)</strong>, 적중 읽기는 <strong>0.1× 이하</strong>입니다. 하루 1회 호출은 다음 날 캐시가 만료되므로 <strong>종목별 분할 호출을 5분 내 배치 실행할 때</strong> 절감 효과가 큽니다.</p>
+    <div class="table-wrap">
+      <table class="responsive">
+        <thead>
+          <tr>
+            <th>방식 / 모델</th>
+            <th>API 기준 단가 (100만 토큰)</th>
+            <th>캐싱·할인</th>
+            <th>추천 용도</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Claude Haiku 5.5</strong></td>
+            <td>입력 <strong>$0.10</strong> / 출력 <strong>$0.50</strong> (100K 이하)</td>
+            <td>읽기 $0.01 · Batch 50%</td>
+            <td>정형 시세·공시·뉴스 3줄 한글 요약</td>
+          </tr>
+          <tr>
+            <td><strong>Claude Sonnet 5.5</strong></td>
+            <td>입력 <strong>$2.00</strong> / 출력 <strong>$10.00</strong></td>
+            <td>5분 쓰기 $2.50 · 읽기 $0.10 · Batch 50%</td>
+            <td>복합 공시 해석·영문 번역·리밸런싱 점검</td>
+          </tr>
+          <tr>
+            <td><strong>데스크톱 Cowork + MCP</strong></td>
+            <td>추가 API 과금 <strong>$0</strong> (구독 한도)</td>
+            <td>앱 실행·절전 방지 필수</td>
+            <td>노코드 MCP 커넥터·로컬 스케줄 실행</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="code-box">프롬프트 가드레일: ① 입력 JSON 외 주가·PER·실적 생성 금지 ② 기사 발행일·URL 병기 ③ 매수·매도 추천 금지(사실·괴리 %p만 보고) ④ [카톡 200자 요약]과 [상세 브리핑] 분리 출력</div>
+
+    <span class="step-badge">STEP 3 · 카톡 나에게 보내기·200자 제한</span>
+    <h3>3단계: 카카오톡 메시지 REST API 한도 및 2단 발송</h3>
+    <p>카카오디벨로퍼스 정책상 본인 채팅방으로 보내는 <strong>나에게 보내기 API</strong>(<code>talk_message</code>, <code>POST /v2/api/talk/memo/default/send</code>)는 심사 전후 무관하게 일간·월간 쿼터 제한이 없습니다. 반면 기본 텍스트 템플릿 <code>text</code> 필드는 <strong>최대 200자 제한</strong>이 있고, 타인 발송(<strong>친구에게 보내기</strong>)은 앱 30,000건/일·발신/수신 100건/일·Pair 20건/일 제한과 별도 검수가 적용됩니다.</p>
+    <div class="callout c-green">
+      <div class="callout-title">200자 제한 대응 — 2단 발송 구조</div>
+      <p><strong>① 카톡 본문(180자 이내):</strong> 기준일·포트폴리오 변동률·주요 변동 2종목·리밸런싱 경보만 압축 전송합니다.</p>
+      <p><strong>② 상세 링크·이메일:</strong> 공시 요약과 원문 URL은 <code>link</code> 버튼(Notion/로컬 HTML)이나 Gmail 병행 발송으로 확인합니다.</p>
+    </div>
+
+    <span class="step-badge">STEP 4 · 오전 7시 스케줄·보안</span>
+    <h3>4단계: 스케줄 등록과 토큰 만료·절전 점검</h3>
+    <p>미국 장 마감 직후인 <strong>매일 오전 7시(KST)</strong>에 실행하면 국내 전일 종가와 미국 마감 결과를 한 번에 받습니다. 데스크톱 스케줄은 절전 방지와 앱 상시 실행이 필수이며, 서버 cron 운영 시 카카오 OAuth Refresh Token 자동 갱신과 <code>.env</code> 키 격리를 함께 설정하십시오.</p>
+  </section>
+
+  <section id="briefing-estimator" class="emfls-tool" aria-labelledby="briefing-tool-title">
+    <h2 id="briefing-tool-title">3. 월간 브리핑 API 토큰 비용 · 리밸런싱 괴리 · 운영 안전 점검기</h2>
+    <p class="emfls-tool-desc">보유 종목 수, Claude 모델, 호출 구조, 목표 비중 대비 최대 괴리(%p)와 안전 체크리스트를 조정하면 <strong>월간 예상 API 비용(USD·원화)</strong>, <strong>프롬프트 캐싱 절감액</strong>, <strong>리밸런싱 점검 경보</strong>, <strong>운영·법규 준비도</strong>를 브라우저에서 즉시 계산합니다. (입력값은 외부 서버로 전송되지 않습니다.)</p>
+
+    <span class="emfls-group-label" id="preset-label">빠른 프리셋 선택</span>
+    <div class="emfls-tab-row" role="group" aria-labelledby="preset-label">
+      <button type="button" class="emfls-tab-btn" data-preset="lite" aria-pressed="false">초경량 (5종목 · Haiku · 통합 호출)</button>
+      <button type="button" class="emfls-tab-btn" data-preset="std" aria-pressed="true">표준 (10종목 · Sonnet · 분할+캐싱)</button>
+      <button type="button" class="emfls-tab-btn" data-preset="heavy" aria-pressed="false">집중 분석 (20종목 · Sonnet · 공시+뉴스)</button>
+    </div>
+
+    <div class="emfls-form-grid">
+      <div class="emfls-field">
+        <label for="bf-model">Claude 실행 모델</label>
+        <select id="bf-model">
+          <option value="sonnet" selected>Claude Sonnet 5.5 API ($2.00 / $10.00 MTok)</option>
+          <option value="haiku">Claude Haiku 5.5 API ($0.10 / $0.50 MTok)</option>
+          <option value="cowork">Claude 데스크톱 Cowork (구독형 · API $0)</option>
+        </select>
+        <span class="field-hint">100만 토큰(MTok) 공식 단가 기준</span>
+      </div>
+      <div class="emfls-field">
+        <label for="bf-mode">호출 구조 및 프롬프트 캐싱</label>
+        <select id="bf-mode">
+          <option value="split_cached" selected>종목별 분할 + 5분 캐싱 (1.25× / 0.1×)</option>
+          <option value="single">단일 통합 호출 (1회/일)</option>
+          <option value="split_nocache">종목별 분할 (캐싱 미적용)</option>
+        </select>
+        <span class="field-hint">고정 시스템 프롬프트 2,500토큰 가정</span>
+      </div>
+      <div class="emfls-field">
+        <label for="bf-stocks">포트폴리오 종목 수 (개)</label>
+        <input id="bf-stocks" type="number" min="1" max="50" step="1" value="10">
+        <span class="field-hint">국내·해외 보유 합계 (1~50개)</span>
+      </div>
+      <div class="emfls-field">
+        <label for="bf-days">월 발송 일수 (일)</label>
+        <input id="bf-days" type="number" min="1" max="31" step="1" value="22">
+        <span class="field-hint">평일 영업일 월 약 22일 기준</span>
+      </div>
+      <div class="emfls-field">
+        <label for="bf-in-per-stock">종목당 입력 토큰</label>
+        <input id="bf-in-per-stock" type="number" min="300" max="8000" step="100" value="1200">
+        <span class="field-hint">종가·공시·뉴스 3건 기준 1,000~1,800</span>
+      </div>
+      <div class="emfls-field">
+        <label for="bf-out-total">1일 총 출력 토큰</label>
+        <input id="bf-out-total" type="number" min="200" max="6000" step="100" value="1200">
+        <span class="field-hint">카톡 요약 + 상세 리포트 합계</span>
+      </div>
+      <div class="emfls-field">
+        <label for="bf-drift">목표 비중 대비 최대 괴리 (%p)</label>
+        <input id="bf-drift" type="number" min="0" max="50" step="0.5" value="6.5">
+        <span class="field-hint">예: 목표 25% · 현재 31.5% → 6.5%p</span>
+      </div>
+      <div class="emfls-field">
+        <label for="bf-threshold">리밸런싱 임계치 (%p) · 환율(원/USD)</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <select id="bf-threshold" aria-label="리밸런싱 경보 임계치">
+            <option value="3">±3%p (민감)</option>
+            <option value="5" selected>±5%p (표준)</option>
+            <option value="10">±10%p (장기)</option>
+          </select>
+          <input id="bf-fx" type="number" min="1000" max="2000" step="10" value="1400" aria-label="원달러 적용 환율">
+        </div>
+        <span class="field-hint">임계치 초과 시 리밸런싱 경보</span>
+      </div>
+    </div>
+
+    <fieldset class="emfls-check-group">
+      <legend>운영 안정성 · 자본시장법 컴플라이언스 사전 체크리스트 (6항목)</legend>
+      <label class="emfls-check-item">
+        <input type="checkbox" class="bf-chk" data-key="kakao200" checked>
+        <span>카카오톡 본문은 200자 이내 요약으로 제한하고, 상세 브리핑은 링크 버튼 또는 이메일로 분리했다</span>
+      </label>
+      <label class="emfls-check-item">
+        <input type="checkbox" class="bf-chk" data-key="officialData" checked>
+        <span>국내 종가·공시 핵심 수치는 KRX Open API·Open DART로 교차 검증하고 파이썬에서 사전 계산했다</span>
+      </label>
+      <label class="emfls-check-item">
+        <input type="checkbox" class="bf-chk" data-key="retryGuard" checked>
+        <span>비공식 시세 래퍼(yfinance·pykrx)의 지연 시세 고지와 429 차단 시 재시도·백오프 예외 처리를 넣었다</span>
+      </label>
+      <label class="emfls-check-item">
+        <input type="checkbox" class="bf-chk" data-key="secretSafe" checked>
+        <span>Anthropic·DART·카카오 API 키와 Refresh Token을 코드 밖 환경변수(.env/시크릿)로 격리했다</span>
+      </label>
+      <label class="emfls-check-item">
+        <input type="checkbox" class="bf-chk" data-key="selfOnly">
+        <span>본인 계정(나에게 보내기) 전용으로만 쓰며, 타인 배포·오픈채팅 전송·유료 리딩으로 확장하지 않는다</span>
+      </label>
+      <label class="emfls-check-item">
+        <input type="checkbox" class="bf-chk" data-key="noAutoOrder">
+        <span>증권사 주문 API를 LLM에 연결하지 않고 조회·요약 전용(Human-in-the-loop) 경계를 유지한다</span>
+      </label>
+    </fieldset>
+
+    <div id="briefing-result-text" class="emfls-tool-out" role="status" aria-live="polite">월간 토큰 비용과 리밸런싱 괴리 점검 결과를 계산하는 중입니다...</div>
+
+    <div class="emfls-tool-actions">
+      <button type="button" class="emfls-copy-btn" data-copy-target="briefing-result-text">점검 결과 복사</button>
+      <button type="button" id="briefing-reset-btn" class="emfls-reset-btn">기본값 초기화</button>
+    </div>
+
+    <noscript>
+      <div class="callout c-blue" style="margin-top:14px;">
+        <div class="callout-title">자바스크립트 미사용 환경용 정적 월간 API 비용·괴리 기준표</div>
+        <p>월 22영업일, 종목당 입력 1,200토큰, 시스템 프롬프트 2,500토큰, 일일 출력 1,200토큰, 환율 1,400원/USD 기준 추정치입니다. 목표 비중 대비 괴리가 ±5%p를 초과하면 세금·거래비용을 먼저 확인한 뒤 리밸런싱 여부를 검토하십시오.</p>
+        <div class="table-wrap">
+          <table class="responsive">
+            <thead>
+              <tr>
+                <th>시나리오</th>
+                <th>월 입력 / 출력 토큰</th>
+                <th>Haiku 5.5 월 비용</th>
+                <th>Sonnet 5.5 월 비용</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>5종목 · 단일 통합 호출</strong></td>
+                <td>0.187M / 0.026M</td>
+                <td>약 $0.03 (약 45원)</td>
+                <td>약 $0.64 (약 890원)</td>
+              </tr>
+              <tr>
+                <td><strong>10종목 · 분할 호출 + 5분 캐싱</strong></td>
+                <td>0.382M(가중) / 0.026M</td>
+                <td>약 $0.05 (약 72원)</td>
+                <td>약 $1.03 (약 1,440원)</td>
+              </tr>
+              <tr>
+                <td><strong>20종목 · 분할 호출 + 5분 캐싱</strong></td>
+                <td>0.701M(가중) / 0.026M</td>
+                <td>약 $0.08 (약 117원)</td>
+                <td>약 $1.67 (약 2,330원)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </noscript>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:860px;min-width:0;min-height:250px;margin:24px auto;text-align:center;clear:both;">
+    <div style="font:12px/20px system-ui,sans-serif;color:#a6b5c5;margin-bottom:6px;">광고</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%;" data-ad-client="ca-pub-8830524482034754" data-ad-slot="5182890312" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+  </aside>
+
+  <section id="methodology" class="card">
+    <h2>4. 방법론 및 계산 방법 — 비용·괴리 추정과 팩트 검증 기준</h2>
+    <p>본 가이드와 위 점검기는 <a href="/kor/contact.html#methodology">편집 기준 및 검증 방법론</a>에 따라 2026년 12월 20일 기준 공식 개발자 문서와 현행 법령을 근거로 작성되었습니다. 월간 비용과 리밸런싱 경보는 다음 <strong>계산 방법</strong>으로 산출됩니다.</p>
+    <ul class="bullet-list">
+      <li><strong>월간 API 토큰 비용 계산 방법:</strong> 단일 통합 호출은 <code>월 발송 일수 × (고정 시스템 프롬프트 2,500토큰 + 종목 수 × 종목당 입력 토큰)</code>을 기본 입력 단가로 곱하고, 출력 토큰 합계에 출력 단가를 더합니다. 종목별 분할 호출 + 5분 프롬프트 캐싱 모드는 첫 1회 호출의 고정 프리픽스를 <code>1.25×</code> 쓰기 단가로, 나머지 <code>(종목 수 − 1)</code>회 호출을 보수적 캐시 읽기 계수 <code>0.1×</code>로 계산해 미적용 대비 절감액을 함께 제시합니다.</li>
+      <li><strong>리밸런싱 괴리 판정 방법론:</strong> 목표 자산 비중 대비 현재 비중의 절대 편차(<code>|현재 비중 − 목표 비중|</code>)가 선택한 임계치(<code>±3%p</code>, <code>±5%p</code>, <code>±10%p</code>) 이상일 때 경보를 띄웁니다. 실제 매도 실행 전에는 해외주식 양도소득세(연 250만 원 기본공제)와 금융소득 종합과세 기준을 <a href="/kor/util/overseas-stock-tax-calculator/">해외주식 양도소득세 계산기</a>에서 먼저 시뮬레이션하는 절차를 권장합니다.</li>
+      <li><strong>데이터 교차 검증 절차:</strong> 모든 API 한도(Open DART 20,000건/일, KRX Open API 10,000건/일, 카카오톡 기본 텍스트 200자 및 친구 발송 쿼터)와 법령 조항(자본시장법 제6조·제101조)은 각 공식 문서 원문을 확인해 반영했습니다.</li>
+    </ul>
+  </section>
+
+  <section id="limitations" class="card">
+    <h2>5. 한계 및 주의사항 — 환각 검증·지연 시세·자본시장법 비자문 경계</h2>
+    <p>자동 브리핑 파이프라인을 실제 투자 루틴에 적용하기 전에 아래 5가지 <strong>한계와 주의사항</strong>을 반드시 점검해야 합니다. 특히 API 정책 변경과 자본시장법 규제 범위를 넘어서면 스크립트 중단뿐 아니라 법적 책임까지 발생할 수 있습니다.</p>
+    <div class="table-wrap">
+      <table class="responsive">
+        <thead>
+          <tr>
+            <th>위험 영역</th>
+            <th>핵심 한계 및 발생 원인</th>
+            <th>필수 안전장치 (가드레일)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>LLM 환각·수치 왜곡</strong></td>
+            <td>모델이 과거 학습 기억으로 종가·PER·실적 단위를 잘못 생성하거나 공시 내용을 과장 요약할 수 있음</td>
+            <td>가격·등락률·괴리는 Python에서 사전 계산 후 JSON 전달, 프롬프트에 원문 URL·기준일 병기 강제 및 매매 전 증권사 앱 직접 대조</td>
+          </tr>
+          <tr>
+            <td><strong>지연 시세·비공식 API 중단</strong></td>
+            <td><code>yfinance</code> 15~20분 지연 시세·수정주가 오차·429 차단, <code>pykrx</code> 웹 구조 변경에 따른 장애</td>
+            <td>실시간 단타 의사결정 사용 금지, 국내 종가·공시는 KRX Open API·Open DART로 전환하고 지수 백오프 재시도 적용</td>
+          </tr>
+          <tr>
+            <td><strong>토큰 비용 급증·구독 한도</strong></td>
+            <td>공시 원문 PDF·뉴스 전문을 무제한 투입하거나 캐시 TTL 만료 상태에서 반복 호출 시 비용 급등</td>
+            <td>기사 본문 300~500자 전처리 절단, <code>max_tokens</code> 상한 고정, Anthropic 콘솔 월간 예산 알림(Spend Limit) 설정</td>
+          </tr>
+          <tr>
+            <td><strong>자본시장법 규제 위반</strong></td>
+            <td>브리핑 봇을 타인에게 대가를 받고 배포하거나 오픈채팅방·단톡방·1:1 맞춤형 매매 리딩으로 운영 시 제6조(무등록 투자자문업)·제101조(유사투자자문업 미신고) 위반 소지</td>
+            <td>본인 계정(카카오톡 나에게 보내기) 자가 참고 전용 유지, 타인 유료 제공·양방향 종목 상담·매매 시점 추천 일체 금지</td>
+          </tr>
+          <tr>
+            <td><strong>투자 비자문·보안 경계</strong></td>
+            <td>증권사 주문 API 연동 시 오작동 손실 위험, API 키·카카오 토큰 유출 시 계정 도용 위험</td>
+            <td>주문 실행 권한 분리(조회·요약 전용), 인증 키는 <code>.env</code>·키체인 격리 및 Git 저장소 커밋 차단</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout c-red">
+      <div class="callout-title">투자 비자문(Non-Advisory) 및 법적 면책 고지</div>
+      <p>본 문서는 개인 개발자·투자자의 정보 수집 자동화를 돕기 위한 기술·교육 참고 자료이며, 특정 종목의 매수·매도 권유, 투자자문 또는 유사투자자문 서비스가 아닙니다. 실제 투자 판단과 세무·법률 준수 책임은 이용자 본인에게 있으며, 상세 기준은 <a href="/kor/terms.html#disclaimer">면책 고지</a>와 공식 법령 원문을 확인하시기 바랍니다.</p>
+    </div>
+  </section>
+
+  <section class="conclusion">
+    <h2>핵심 정리 — 정보 수집은 클로드에게, 검증과 투자 결정은 사람에게</h2>
+    <p>매일 아침 7시 주식 포트폴리오 브리핑의 본질은 화려한 자동 매매가 아니라 <strong>검증 가능한 데이터(Open DART·KRX) + 저비용 정형 요약(Claude Messages API·MCP) + 200자 핵심 알림(카카오톡 나에게 보내기)</strong>의 안정적인 결합입니다. 위 점검기에서 월간 API 비용과 리밸런싱 괴리 기준, 그리고 자본시장법 자가 활용 경계를 먼저 확인한 뒤 본인의 보유 종목에 맞게 단계적으로 자동화를 확장해 보시기 바랍니다.</p>
+  </section>
+
+  <section id="sources" class="card">
+    <h2>6. 공식 출처 및 개발자 문서</h2>
+    <ol class="source-list">
+      <li><strong>Anthropic 공식 개발자 문서</strong> — <a href="https://docs.anthropic.com/en/docs/build-with-claude/working-with-messages" target="_blank" rel="noopener noreferrer">Working with Messages API</a> · <a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching" target="_blank" rel="noopener noreferrer">Prompt Caching 공식 가이드</a> · <a href="https://docs.anthropic.com/en/docs/agents-and-tools/mcp-connector" target="_blank" rel="noopener noreferrer">MCP Connector 공식 문서</a>: Messages API 호출 구조, 프롬프트 캐싱 TTL·배수(5분 1.25×, 1시간 2×, 읽기 0.1× 이하) 및 MCP 외부 도구 연결 규격 확인 출처.</li>
+      <li><strong>카카오디벨로퍼스 (Kakao Developers)</strong> — <a href="https://developers.kakao.com/docs/latest/ko/kakaotalk-message/rest-api" target="_blank" rel="noopener noreferrer">카카오톡 메시지 REST API 문서</a> · <a href="https://developers.kakao.com/docs/latest/ko/kakaotalk-message/common" target="_blank" rel="noopener noreferrer">카카오톡 메시지 공통 가이드</a>: 나에게 보내기(<code>talk_message</code>) 무쿼터 정책, 기본 텍스트 템플릿 200자 제한, 친구에게 보내기 일간 할당량(앱 30,000건·발신/수신 100건·Pair 20건) 확인 출처.</li>
+      <li><strong>금융감독원 전자공시시스템 (Open DART)</strong> — <a href="https://opendart.fss.or.kr/" target="_blank" rel="noopener noreferrer">Open DART 공식 포털</a>: 국내 상장사 공시·재무 API 일일 20,000건 호출 한도(에러 코드 <code>-020</code>), 단일 요청 최대 100개사 제한(<code>-021</code>) 확인 출처.</li>
+      <li><strong>한국거래소 (KRX Open API)</strong> — <a href="https://openapi.krx.co.kr/" target="_blank" rel="noopener noreferrer">KRX Open API 공식 포털</a>: KOSPI·KOSDAQ 공식 장마감 시세·지수 데이터 제공 및 일 10,000건 호출 정책 확인 출처.</li>
+      <li><strong>법제처 국가법령정보센터</strong> — <a href="https://www.law.go.kr/법령/자본시장과금융투자업에관한법률" target="_blank" rel="noopener noreferrer">자본시장과 금융투자업에 관한 법률</a>: 제6조(투자자문업 등록) 및 제101조(유사투자자문업 신고) 기준에 따른 개인 자가 활용과 타인 배포·유료 리딩 규제 경계 확인 출처.</li>
+    </ol>
+  </section>
+
+  <section id="faq" class="card">
+    <h2>자주 묻는 질문 (FAQ)</h2>
+    <details open>
+      <summary>매일 아침 7시 클로드 주식 브리핑의 월간 API 비용은 얼마인가요?</summary>
+      <p>10종목, 월 22영업일, 종목당 입력 1,200토큰, 시스템 프롬프트 2,500토큰, 일일 출력 1,000토큰을 단일 통합 호출로 실행하면 Claude Haiku 5.5(100K 이하 입력 $0.10/MTok, 출력 $0.50/MTok) 기준 월 약 $0.04(약 60원), Claude Sonnet 5.5(입력 $2.00/MTok, 출력 $10.00/MTok) 기준 월 약 $0.86(약 1,200원)입니다. 기사 전문을 그대로 투입하면 비용이 급증하므로 본문 전처리와 프롬프트 캐싱이 필수입니다.</p>
+    </details>
+    <details>
+      <summary>카카오톡 나에게 보내기 API의 발송 한도와 200자 제한 해결법은 무엇인가요?</summary>
+      <p>카카오디벨로퍼스 정책상 본인 채팅방으로 보내는 나에게 보내기(talk_message)는 심사 전후 무관하게 일간·월간 발송 쿼터 제한이 없습니다. 다만 기본 텍스트 템플릿 본문은 최대 200자 제한이 있어 초과 시 잘리므로, 카톡에는 핵심 지표·괴리 경보만 200자 이내로 보내고 버튼(link)으로 상세 리포트나 이메일을 여는 2단 구조를 권장합니다.</p>
+    </details>
+    <details>
+      <summary>국내·해외 주가 수집에 pykrx와 yfinance만 써도 괜찮나요?</summary>
+      <p>프로토타입에는 편리하지만 두 라이브러리 모두 공식 REST API가 아닌 비공식 래퍼입니다. yfinance는 약관상 대량 자동 수집·재배포가 제한되며 429 차단, 15~20분 지연 시세, 국내 종목(.KS/.KQ) 수정주가 오차가 발생할 수 있습니다. 안정 운영은 KRX Open API(일 10,000건 한도)와 금융감독원 Open DART 교차 검증을 권장합니다.</p>
+    </details>
+    <details>
+      <summary>금융감독원 Open DART API의 일일 호출 한도와 제한 사항은 무엇인가요?</summary>
+      <p>Open DART API는 인증키당 기본 일 20,000건 호출 한도가 적용되며 초과 시 에러 코드 -020이 반환됩니다. 단일 요청 조회 회사는 최대 100개사(-021)이며 고유번호 미지정 공시 검색 기간은 3개월로 제한됩니다. 단시간 과호출 차단 방지를 위해 요청 간 지연 시간을 두어야 합니다.</p>
+    </details>
+    <details>
+      <summary>클로드 주식 브리핑에서 환각(수치 오류)을 막는 방법은 무엇인가요?</summary>
+      <p>종가·등락률·목표 비중 대비 괴리(%p) 계산은 파이썬에서 사전 완료해 JSON으로 넘겨야 합니다. 프롬프트에는 입력 JSON 외 수치 생성 금지와 원문 공시·뉴스 URL 병기 규칙을 고정하고, 실제 매매 전 증권사 앱과 Open DART 원문을 반드시 직접 대조하십시오.</p>
+    </details>
+    <details>
+      <summary>만든 클로드 주식 브리핑 봇을 타인이나 오픈채팅방에 공유·판매해도 되나요?</summary>
+      <p>주의해야 합니다. 본인 카카오톡(나에게 보내기) 자가 참고용 활용은 가능하지만, 자본시장법 제6조·제101조에 따라 타인에게 대가를 받고 종목 추천이나 1:1 맞춤형 매매 조언(양방향 리딩)을 제공하면 미신고 유사투자자문업 또는 무등록 투자자문업으로 처벌될 수 있습니다. 카카오톡 친구에게 보내기 API도 일간 쿼터·검수 제한이 적용되며 상업·대량 공지 용도는 금지됩니다.</p>
+    </details>
+  </section>
+
+  <section class="card related-content" id="related-posts">
+    <h2>함께 쓰면 좋은 주식·세금 계산기 및 포트폴리오 리포트</h2>
+    <div class="related-grid">
+      <a class="related-card" href="/kor/util/overseas-stock-tax-calculator/">
+        <span class="related-badge">무료 계산기</span>
+        <span class="related-title">해외주식 양도소득세 계산기 2026</span>
+        <span class="related-desc">리밸런싱 매도 전 250만 원 기본공제와 22% 양도세·손익통산 세액을 즉시 계산합니다.</span>
+      </a>
+      <a class="related-card" href="/kor/util/finance-tax-2026/">
+        <span class="related-badge">금융 계산기 허브</span>
+        <span class="related-title">2026 세무·금융 법정 계산기 88종 모음</span>
+        <span class="related-desc">배당세·양도세·연말정산·대출 이자까지 포트폴리오 운용에 필요한 계산기를 한곳에서 봅니다.</span>
+      </a>
+      <a class="related-card" href="/kor/report/stock/">
+        <span class="related-badge">국내 주식 리포트</span>
+        <span class="related-title">2026~2027 한국 주식 20대 핵심 종목 분석</span>
+        <span class="related-desc">KOSPI·KOSDAQ 대표 종목의 PER·배당·밸류에이션 핵심 지표를 비교 확인합니다.</span>
+      </a>
+      <a class="related-card" href="/kor/report/stock/us/">
+        <span class="related-badge">미국 주식 리포트</span>
+        <span class="related-title">미국 주식 60개 종목 분석 2026~2027</span>
+        <span class="related-desc">NYSE·NASDAQ 주요 빅테크·배당주의 실적·PER·밸류에이션 리포트를 정리합니다.</span>
+      </a>
+      <a class="related-card" href="/kor/report/finance/etf-recommendations-2026.html">
+        <span class="related-badge">ETF 가이드</span>
+        <span class="related-title">ETF 추천 2026: 국내·해외 유형 및 계좌별 세금 비교</span>
+        <span class="related-desc">ISA·연금저축·일반계좌별 ETF 과세 구조와 장기 포트폴리오 구성 기준을 정리합니다.</span>
+      </a>
+      <a class="related-card" href="/kor/column/dividend-snowball-portfolio-2026.html">
+        <span class="related-badge">포트폴리오 칼럼</span>
+        <span class="related-title">배당 눈덩이 포트폴리오 2026: 세후 원금·30년 복리 시뮬레이터</span>
+        <span class="related-desc">연 배당률 3~6%별 세전·세후 필요 원금과 배당 재투자 복리 효과를 시뮬레이션합니다.</span>
+      </a>
+    </div>
+    <p class="related-foot">더 보기: <a href="/kor/column/">칼럼 전체 목록</a> · <a href="/kor/report/">리포트 허브</a> · <a href="/kor/contact.html#methodology">편집 기준 및 검증 방법론</a></p>
+  </section>
+
+  <!-- EMFLS_MULTIPLEX_START -->
+  <aside class="emfls-ad-slot emfls-multiplex-slot" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:280px;margin:28px 0;text-align:center;overflow:hidden;clear:both;">
+    <div style="font:12px/20px system-ui,sans-serif;color:#a6b5c5;margin-bottom:8px;">광고</div>
+    <ins class="adsbygoogle" style="display:block;min-height:280px;width:100%;max-width:100%;" data-ad-format="autorelaxed" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205"></ins>
+    <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+  </aside>
+  <!-- EMFLS_MULTIPLEX_END -->
+</main>
+
+<footer class="site-footer">
+  <p>© 2026 <a href="/">emfls</a> | AI·경제·테크 인사이트 칼럼</p>
+  <p class="footer-links">
+    <a href="/kor/column/">← 칼럼 목록으로</a>
+    <span aria-hidden="true">·</span>
+    <a href="/kor/report/">리포트 허브</a>
+    <span aria-hidden="true">·</span>
+    <a href="/kor/contact.html#methodology">편집 기준 및 검증 방법론</a>
+    <span aria-hidden="true">·</span>
+    <a href="/kor/terms.html#disclaimer">면책 고지</a>
+    <span aria-hidden="true">·</span>
+    <a href="/kor/privacy-policy.html">개인정보처리방침</a>
+  </p>
 </footer>
-</div>
+
+<script>
+(() => {
+  const MODELS = {
+    sonnet: { name: 'Claude Sonnet 5.5 API', inRate: 2.0, outRate: 10.0, apiBilled: true },
+    haiku: { name: 'Claude Haiku 5.5 API (100K 이하)', inRate: 0.1, outRate: 0.5, apiBilled: true },
+    cowork: { name: 'Claude 데스크톱 Cowork (구독형)', inRate: 0.0, outRate: 0.0, apiBilled: false }
+  };
+
+  const PRESETS = {
+    lite: { model: 'haiku', mode: 'single', stocks: 5, days: 22, inPerStock: 1000, outTotal: 800, drift: 3.5, threshold: 5 },
+    std: { model: 'sonnet', mode: 'split_cached', stocks: 10, days: 22, inPerStock: 1200, outTotal: 1200, drift: 6.5, threshold: 5 },
+    heavy: { model: 'sonnet', mode: 'split_cached', stocks: 20, days: 22, inPerStock: 1800, outTotal: 2000, drift: 8.0, threshold: 5 }
+  };
+
+  const CHECK_TIPS = {
+    kakao200: '카카오톡 본문 200자 제한 대응(핵심 요약 + 상세 링크/이메일 분리)',
+    officialData: 'KRX Open API·Open DART 공식 데이터 교차 검증 및 파이썬 사전 수치 계산',
+    retryGuard: 'yfinance·pykrx 지연 시세 고지 및 429 차단 재시도 백오프 적용',
+    secretSafe: 'API 키·카카오 Refresh Token의 환경변수/시크릿 격리',
+    selfOnly: '본인 계정(나에게 보내기) 전용 운영 및 자본시장법 타인 배포·유료 리딩 금지',
+    noAutoOrder: '주문 API 미연결(Human-in-the-loop 정보 요약 전용 경계)'
+  };
+
+  const SYS_PROMPT_TOKENS = 2500;
+
+  const modelEl = document.getElementById('bf-model');
+  const modeEl = document.getElementById('bf-mode');
+  const stocksEl = document.getElementById('bf-stocks');
+  const daysEl = document.getElementById('bf-days');
+  const inPerStockEl = document.getElementById('bf-in-per-stock');
+  const outTotalEl = document.getElementById('bf-out-total');
+  const driftEl = document.getElementById('bf-drift');
+  const thresholdEl = document.getElementById('bf-threshold');
+  const fxEl = document.getElementById('bf-fx');
+  const outEl = document.getElementById('briefing-result-text');
+  const resetBtn = document.getElementById('briefing-reset-btn');
+  const presetBtns = Array.from(document.querySelectorAll('.emfls-tab-btn[data-preset]'));
+  const checks = Array.from(document.querySelectorAll('.bf-chk'));
+
+  if (!modelEl || !modeEl || !outEl) return;
+
+  function clamp(num, min, max, fallback) {
+    const n = Number(num);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(max, Math.max(min, n));
+  }
+
+  function render() {
+    const model = MODELS[modelEl.value] || MODELS.sonnet;
+    const mode = modeEl.value || 'split_cached';
+    const stocks = Math.round(clamp(stocksEl.value, 1, 50, 10));
+    const days = Math.round(clamp(daysEl.value, 1, 31, 22));
+    const inPerStock = Math.round(clamp(inPerStockEl.value, 300, 8000, 1200));
+    const outTotal = Math.round(clamp(outTotalEl.value, 200, 6000, 1200));
+    const drift = clamp(driftEl.value, 0, 50, 6.5);
+    const threshold = clamp(thresholdEl.value, 1, 20, 5);
+    const fx = Math.round(clamp(fxEl.value, 1000, 2000, 1400));
+
+    const dailyVariableIn = stocks * inPerStock;
+    let dailyEffectiveIn = dailyVariableIn + SYS_PROMPT_TOKENS;
+    let modeLabel = '단일 통합 호출 (1회/일)';
+    let dailyUncachedSplitIn = dailyVariableIn + stocks * SYS_PROMPT_TOKENS;
+
+    if (mode === 'split_cached') {
+      const cachePrefixEq = stocks === 1
+        ? SYS_PROMPT_TOKENS
+        : SYS_PROMPT_TOKENS * 1.25 + (stocks - 1) * SYS_PROMPT_TOKENS * 0.1;
+      dailyEffectiveIn = dailyVariableIn + cachePrefixEq;
+      modeLabel = '종목별 분할 호출 + 5분 캐싱';
+    } else if (mode === 'split_nocache') {
+      dailyEffectiveIn = dailyUncachedSplitIn;
+      modeLabel = '종목별 분할 호출 (캐싱 미적용)';
+    }
+
+    const monthlyEffectiveInM = (dailyEffectiveIn * days) / 1000000;
+    const monthlyOutM = (outTotal * days) / 1000000;
+    const monthlyUsd = model.apiBilled
+      ? (monthlyEffectiveInM * model.inRate) + (monthlyOutM * model.outRate)
+      : 0;
+    const monthlyKrw = Math.round(monthlyUsd * fx);
+
+    const uncachedSplitUsd = model.apiBilled
+      ? (((dailyUncachedSplitIn * days) / 1000000) * model.inRate) + (monthlyOutM * model.outRate)
+      : 0;
+    const savedUsd = Math.max(0, uncachedSplitUsd - monthlyUsd);
+
+    const driftExceeded = drift >= threshold;
+    const driftStatus = driftExceeded
+      ? '경보 발생 (최대 괴리 ' + drift.toFixed(1) + '%p >= 임계치 ±' + threshold + '%p) → 리밸런싱 점검 필요'
+      : '허용 범위 내 (최대 괴리 ' + drift.toFixed(1) + '%p < 임계치 ±' + threshold + '%p) → 정기 관찰 유지';
+    const driftAction = driftExceeded
+      ? '매도 실행 전 해외주식 양도소득세(연 250만 원 공제)·거래비용·배당락일을 먼저 확인하십시오.'
+      : '목표 비중 이탈이 임계치 미만입니다. 신규 적립금으로 비중이 낮은 자산부터 보충하는 방식이 효율적입니다.';
+
+    let checkedCount = 0;
+    const missing = [];
+    checks.forEach((cb) => {
+      if (cb.checked) {
+        checkedCount += 1;
+      } else {
+        const tip = CHECK_TIPS[cb.dataset.key];
+        if (tip) missing.push(tip);
+      }
+    });
+
+    const readiness = checkedCount === checks.length
+      ? '완료 (' + checkedCount + '/' + checks.length + ') — 개인 자동 브리핑 운영 기준 충족'
+      : '보완 필요 (' + checkedCount + '/' + checks.length + ') — 미체크 ' + missing.length + '건 점검 권장';
+
+    const lines = [
+      '[2026 클로드 주식 아침 브리핑 월간 비용 · 리밸런싱 · 안전 점검 결과]',
+      '실행 구성: ' + model.name + '  |  ' + modeLabel,
+      '월간 처리량: ' + stocks + '종목 × ' + days + '일  |  가중 입력 ' + monthlyEffectiveInM.toFixed(3) + ' MTok · 출력 ' + monthlyOutM.toFixed(3) + ' MTok',
+      model.apiBilled
+        ? '월 예상 API 비용: 약 $' + monthlyUsd.toFixed(2) + ' (약 ' + monthlyKrw.toLocaleString('ko-KR') + '원, 환율 ' + fx.toLocaleString('ko-KR') + '원/USD 기준)'
+        : '월 예상 API 비용: $0 (구독형 Cowork 사용 — 유료 플랜 사용량 한도·PC 절전 방지 별도 관리 필요)',
+      model.apiBilled && mode === 'split_cached' && stocks > 1
+        ? '프롬프트 캐싱 절감 효과: 분할 미캐싱($' + uncachedSplitUsd.toFixed(2) + ') 대비 월 약 $' + savedUsd.toFixed(2) + ' 절감'
+        : '비용 최적화 팁: 기사 전문 투입 대신 300~500자 전처리 요약과 max_tokens 상한을 유지하십시오.',
+      '',
+      '[리밸런싱 괴리 판정]',
+      '상태: ' + driftStatus,
+      '실행 가이드: ' + driftAction,
+      '',
+      '[운영 안정성 · 자본시장법 컴플라이언스 체크]',
+      '준비도: ' + readiness,
+      missing.length
+        ? '우선 보완 항목: ' + missing.join(' / ')
+        : '모든 필수 안전장치가 확인되었습니다. 매매 전 증권사 앱과 Open DART 원문을 최종 대조하십시오.'
+    ];
+
+    outEl.textContent = lines.join('\n');
+  }
+
+  function applyPreset(key) {
+    const p = PRESETS[key];
+    if (!p) return;
+    modelEl.value = p.model;
+    modeEl.value = p.mode;
+    stocksEl.value = String(p.stocks);
+    daysEl.value = String(p.days);
+    inPerStockEl.value = String(p.inPerStock);
+    outTotalEl.value = String(p.outTotal);
+    driftEl.value = String(p.drift);
+    thresholdEl.value = String(p.threshold);
+    presetBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.preset === key));
+    });
+    render();
+  }
+
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyPreset(btn.dataset.preset);
+    });
+  });
+
+  [modelEl, modeEl, stocksEl, daysEl, inPerStockEl, outTotalEl, driftEl, thresholdEl, fxEl].forEach((el) => {
+    el.addEventListener('input', render);
+    el.addEventListener('change', render);
+  });
+
+  checks.forEach((cb) => {
+    cb.addEventListener('change', render);
+  });
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      fxEl.value = '1400';
+      checks.forEach((cb, idx) => {
+        cb.checked = idx < 4;
+      });
+      applyPreset('std');
+    });
+  }
+
+  document.querySelectorAll('.emfls-copy-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.dataset.copyTarget;
+      const el = targetId ? document.getElementById(targetId) : null;
+      const txt = el ? el.textContent.trim() : '';
+      if (!txt) return;
+      const done = () => {
+        btn.textContent = '복사 완료';
+        setTimeout(() => {
+          btn.textContent = '점검 결과 복사';
+        }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done).catch(() => {});
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'absolute';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          done();
+        } catch (e) {}
+        ta.remove();
+      }
+    });
+  });
+
+  render();
+})();
+</script>
 </body>
 </html>
