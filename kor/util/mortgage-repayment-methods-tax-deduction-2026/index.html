@@ -1,605 +1,1165 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <title>2026 주택담보대출 상환방식 비교 계산기 (원리금균등 vs 원금균등 vs 체증식 & 연말정산 2,000만 소득공제)</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="preconnect" href="https://googleads.g.doubleclick.net" crossorigin>
-  <meta name="description" content="2026년 주택담보대출 원리금균등·원금균등·체증식 월 상환액 및 총 이자 비교, 장기주택저당차입금 기준시가 6억 이하 최대 2,000만 원 이자 소득공제 환급액 계산기." />
-  <link rel="canonical" href="https://emfls.github.io/kor/util/mortgage-repayment-methods-tax-deduction-2026/" />
-  <link rel="icon" href="https://emfls.github.io/icon-192.png" />
-
-  <!-- Preconnects -->
-  <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />
-  <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
-
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-QP5Q67GE5B');
-  </script>
-
-  <!-- Google AdSense -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754" crossorigin="anonymous"></script>
-
-  <!-- Open Graph -->
-  <meta property="og:title" content="2026 주담대 상환방식 & 연말정산 소득공제 계산기" />
-  <meta property="og:description" content="원리금균등 vs 원금균등 vs 체증식 월 납입액 및 총 이자 수천만 원 차이, 6억 이하 2천만 원 소득공제 환급액 즉시 비교" />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://emfls.github.io/kor/util/mortgage-repayment-methods-tax-deduction-2026/" />
-  <meta property="og:image" content="https://emfls.github.io/thumbnail.png" />
-
-  <style>
-    :root {
-      --primary: #0284c7;
-      --primary-dark: #0369a1;
-      --bg: #f8fafc;
-      --card-bg: #ffffff;
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-      --danger: #dc2626;
-      --danger-bg: #fef2f2;
-      --success: #16a34a;
-      --success-bg: #f0fdf4;
-    }
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      max-width: 100%;
-      overflow-x: hidden;
-    }
-    .wrapper {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 1.5rem 1rem 3rem 1rem;
-    }
-    .header-nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 1.5rem;
-      font-size: 0.9rem;
-    }
-    .header-nav a {
-      color: var(--primary);
-      text-decoration: none;
-      font-weight: 600;
-    }
-    h1 {
-      font-size: 1.75rem;
-      font-weight: 800;
-      color: #0f172a;
-      margin-bottom: 0.75rem;
-      line-height: 1.3;
-    }
-    .subtitle {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-      margin-bottom: 1.5rem;
-    }
-    .summary-box {
-      background: #f0f9ff;
-      border: 1px solid #bae6fd;
-      border-radius: 12px;
-      padding: 1.25rem;
-      margin-bottom: 1.5rem;
-    }
-    .summary-box h2 {
-      font-size: 1.1rem;
-      color: var(--primary-dark);
-      margin-bottom: 0.5rem;
-    }
-    .badge {
-      display: inline-block;
-      padding: 0.35rem 0.75rem;
-      border-radius: 9999px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      margin-bottom: 0.5rem;
-    }
-    .badge-mortgage {
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid #7dd3fc;
-    }
-    .warning-box {
-      background: #fffbeb;
-      border-left: 4px solid #f59e0b;
-      padding: 1rem 1.25rem;
-      border-radius: 0 8px 8px 0;
-      margin-bottom: 1.5rem;
-      font-size: 0.9rem;
-      color: #92400e;
-    }
-    .result-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-      margin-top: 1rem;
-    }
-    @media (max-width: 600px) {
-      .result-grid {
-        grid-template-columns: 1fr;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+<link rel="preconnect" href="https://googleads.g.doubleclick.net" crossorigin>
+<link rel="preconnect" href="https://www.googletagmanager.com" crossorigin>
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<title>2026~27 주담대 상환방식 비교·2,000만 소득공제 계산기</title>
+<meta name="description" content="2026~2027년 주택담보대출 원리금균등·원금균등·체증식 월 납입액·총이자·DSR을 실시간 비교하고, 소득세법 제52조 기준시가 6억 이하 최대 2,000만 원 이자 소득공제 환급액과 2027 실거주 요건까지 바로 계산합니다.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0d1117">
+<link rel="canonical" href="https://emfls.github.io/kor/util/mortgage-repayment-methods-tax-deduction-2026/">
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<meta property="og:type" content="website">
+<meta property="og:title" content="2026~27 주담대 상환방식 비교·2,000만 소득공제 계산기">
+<meta property="og:description" content="2026~2027년 주택담보대출 원리금균등·원금균등·체증식 월 납입액·총이자·DSR을 실시간 비교하고, 소득세법 제52조 기준시가 6억 이하 최대 2,000만 원 이자 소득공제 환급액과 2027 실거주 요건까지 바로 계산합니다.">
+<meta property="og:url" content="https://emfls.github.io/kor/util/mortgage-repayment-methods-tax-deduction-2026/">
+<meta property="og:site_name" content="emfls">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://emfls.github.io/thumbnail.png">
+<meta property="article:published_time" content="2026-11-25">
+<meta property="article:modified_time" content="2026-12-20">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="2026~27 주담대 상환방식 비교·2,000만 소득공제 계산기">
+<meta name="twitter:description" content="2026~2027년 주택담보대출 원리금균등·원금균등·체증식 월 납입액·총이자·DSR을 실시간 비교하고, 소득세법 제52조 기준시가 6억 이하 최대 2,000만 원 이자 소득공제 환급액과 2027 실거주 요건까지 바로 계산합니다.">
+<meta name="twitter:url" content="https://emfls.github.io/kor/util/mortgage-repayment-methods-tax-deduction-2026/">
+<meta name="twitter:image" content="https://emfls.github.io/thumbnail.png">
+<script>
+if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag('js', new Date());
+  gtag('config', 'G-QP5Q67GE5B');
+  var ga = document.createElement('script');
+  ga.async = true;
+  ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B';
+  document.head.appendChild(ga);
+}
+</script>
+<script>
+if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+  var ad = document.createElement('script');
+  ad.async = true;
+  ad.crossOrigin = 'anonymous';
+  ad.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+  document.head.appendChild(ad);
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://emfls.github.io/kor/util/mortgage-repayment-methods-tax-deduction-2026/",
+      "name": "2026~27 주담대 상환방식 비교·2,000만 소득공제 계산기",
+      "description": "2026~2027년 주택담보대출 원리금균등·원금균등·체증식 월 납입액·총이자·DSR을 실시간 비교하고, 소득세법 제52조 기준시가 6억 이하 최대 2,000만 원 이자 소득공제 환급액과 2027 실거주 요건까지 바로 계산합니다.",
+      "url": "https://emfls.github.io/kor/util/mortgage-repayment-methods-tax-deduction-2026/",
+      "mainEntityOfPage": "https://emfls.github.io/kor/util/mortgage-repayment-methods-tax-deduction-2026/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "ko-KR",
+      "isAccessibleForFree": true,
+      "datePublished": "2026-11-25",
+      "dateModified": "2026-12-20",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "emfls",
+        "url": "https://emfls.github.io/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "emfls",
+        "url": "https://emfls.github.io/"
       }
-    }
-    .result-item {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      padding: 1rem;
-      border-radius: 8px;
-      text-align: center;
-    }
-    .result-item .label {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 0.25rem;
-    }
-    .result-item .val {
-      font-size: 1.3rem;
-      font-weight: 800;
-      color: var(--primary);
-    }
-    .calculator-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 1.5rem;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-      margin-bottom: 2rem;
-    }
-    .form-group {
-      margin-bottom: 1.2rem;
-    }
-    .form-group label {
-      display: block;
-      font-size: 0.875rem;
-      font-weight: 600;
-      margin-bottom: 0.3rem;
-      color: #334155;
-    }
-    .form-group .helper-text {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-top: 0.2rem;
-    }
-    .form-control {
-      width: 100%;
-      padding: 0.7rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
-      font-weight: 600;
-    }
-    .statutory-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 1.5rem 0;
-      font-size: 0.875rem;
-    }
-    .statutory-table th, .statutory-table td {
-      border: 1px solid var(--border);
-      padding: 0.75rem;
-      text-align: left;
-    }
-    .statutory-table th {
-      background: #f8fafc;
-      font-weight: 700;
-    }
-    .faq-section {
-      margin-top: 2.5rem;
-    }
-    .faq-item {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1rem 1.25rem;
-      margin-bottom: 0.75rem;
-    }
-    .faq-question {
-      font-weight: 700;
-      color: #1e293b;
-      margin-bottom: 0.35rem;
-    }
-    .faq-answer {
-      font-size: 0.9rem;
-      color: #475569;
-    }
-    .internal-nav {
-      margin-top: 3rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--border);
-      font-size: 0.9rem;
-    }
-    .internal-nav ul {
-      list-style: none;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem;
-      margin-top: 0.5rem;
-    }
-    .ad-container {
-      margin: 2rem 0;
-      text-align: center;
-      min-height: 250px;
-    }
-  </style>
-
-  <!-- JSON-LD: WebApplication -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "2026 주택담보대출 상환방식 및 소득공제 계산기",
-    "description": "2026년 주택담보대출 원리금균등, 원금균등, 체증식 상환액 비교 및 장기주택저당차입금 연 최대 2,000만 원 이자 소득공제 환급액 계산기",
-    "url": "https://emfls.github.io/kor/util/mortgage-repayment-methods-tax-deduction-2026/",
-    "applicationCategory": "FinanceApplication",
-    "operatingSystem": "All",
-    "inLanguage": "ko-KR"
-  }
-  </script>
-
-  <!-- JSON-LD: FAQPage -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "원리금균등과 원금균등 상환방식 중 어느 것이 이자를 더 적게 내나요?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "원금균등분할상환 방식이 매월 원금을 가장 빠르게 갚아나가므로 대출기간 전체 총 납부 이자가 가장 적습니다. 3억 원 30년 대출 시 원금균등이 원리금균등보다 약 2,000만~3,000만 원 이상의 이자를 아낄 수 있습니다."
+    },
+    {
+      "@type": "BreadcrumbList",
+      "dateModified": "2026-12-20",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://emfls.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "한국어 도구",
+          "item": "https://emfls.github.io/kor/util/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "2026 세금·금융 계산기 허브",
+          "item": "https://emfls.github.io/kor/util/finance-tax-2026/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "2026~27 주담대 상환방식 비교·2,000만 소득공제 계산기",
+          "item": "https://emfls.github.io/kor/util/mortgage-repayment-methods-tax-deduction-2026/"
         }
-      },
-      {
-        "@type": "Question",
-        "name": "체증식 분할상환 방식은 어떤 사람에게 유리한가요?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "체증식은 초기 상환액이 가장 적어 현재 소득은 적지만 향후 소득 증가가 예상되는 만 39세 이하 사회초년생이나, 5~10년 내 주택 매도 계획이 있어 초기 현금흐름을 확보하려는 매수자에게 유리합니다."
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "dateModified": "2026-12-20",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "원리금균등·원금균등·체증식 중 총이자와 초기 월 상환액 차이는 얼마나 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "대출 원금 3억 원, 연 4.2%, 30년 만기 기준으로 원금균등은 첫 달 1,883,333원으로 초기 부담이 가장 크지만 총이자가 189,525,000원으로 가장 적습니다. 원리금균등은 매월 1,467,052원 고정 납입에 총이자 228,138,548원이며, 정액증가 체증식 모형은 첫 달 1,050,000원으로 초기 부담이 가장 낮지만 총이자는 266,823,492원까지 커집니다. 즉 원금균등은 원리금균등보다 약 3,861만 원, 체증식보다 약 7,730만 원의 총이자를 줄입니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "2026~2027년 장기주택저당차입금 이자상환액 소득공제 한도는 어떻게 구분되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "소득세법 제52조 제5항에 따라 취득 당시 기준시가 6억 원 이하 주택의 장기주택저당차입금은 상환기간과 금리·거치 요건별로 4단계 한도가 적용됩니다. 상환기간 15년 이상이면서 고정금리와 비거치식 분할상환을 모두 충족하면 연 2,000만 원, 둘 중 하나만 충족하면 연 1,800만 원, 15년 이상 기타 변동금리·거치식 등은 연 800만 원, 상환기간 10년 이상 15년 미만이면서 고정금리 또는 비거치식 분할상환이면 연 600만 원까지 공제됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "주택 매매가가 7억 원인데 공시가격(기준시가)이 6억 원 이하라면 소득공제가 가능한가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "네, 가능합니다. 장기주택저당차입금 이자상환액 소득공제의 주택 가격 요건은 실제 매매가(실거래가)가 아니라 주택 취득 당시(분양권은 분양권 취득 당시) 국토교통부가 고시하는 공동주택·개별주택 공시가격(기준시가) 6억 원 이하 여부로 판정합니다. 또한 무주택자뿐 아니라 1세대 1주택 세대주도 취득 당시 기준시가 6억 원 이하와 등기일 전후 3개월 이내 차입 요건을 충족하면 공제받을 수 있으나, 세법상 준주택인 주거용 오피스텔은 제외됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "2027년부터 시행되는 장기주택저당차입금 실거주 요건과 기존 대출 유예 기간은 어떻게 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "2026년 12월 2일 국회 본회의를 통과한 개정 소득세법에 따라 2027년 1월 1일 이후 이자 지급분(2027년 귀속 연말정산)부터는 차입자 본인이 해당 주택에 실제로 거주해야 이자상환액 소득공제를 받을 수 있습니다(취학·질병 요양 등 부득이한 예외 인정). 다만 2026년 12월 31일 이전에 이미 저당권을 설정한 기존 차입자는 2027~2029년 과세기간(3년) 동안 종전 규정을 적용받는 유예 경과조치가 마련되어 있으며, 2026년 귀속 연말정산은 종전 세대주 기준이 그대로 적용됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "스트레스 DSR 3단계에서 상환방식 선택이 주택담보대출 한도에 미치는 영향은 무엇인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "은행업감독규정상 주택담보대출의 DSR은 실제 약정 상환방식에 따른 초기 연간 원리금 상환액을 연소득으로 나누어 산정합니다. 초기 원리금이 가장 작은 체증식이 대출 한도 확보에 가장 유리하고, 그다음 원리금균등, 초기 상환액이 가장 큰 원금균등 순으로 한도가 줄어듭니다. 2026년 스트레스 DSR 3단계는 수도권·규제지역 주담대에 최대 3.0%p 수준의 높은 가산금리를, 지방(비수도권) 주담대에는 0.75%p 유예 금리를 적용해 심사 한도를 산출합니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "보금자리론·디딤돌대출 체증식 분할상환 조건과 대환대출 시 소득공제 유지 요건은 무엇인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "체증식 분할상환은 보금자리론의 경우 만 40세 미만 채무자(40년 만기까지 가능, 50년 만기 불가), 디딤돌대출은 만 40세 미만 근로소득자이면서 고정금리 선택 시(최대 30년) 이용할 수 있으며 대출 실행 후에는 상환방식을 변경할 수 없습니다. 한편 기존 주담대를 더 낮은 금리로 대환(갈아타기)하더라도 금융기관이 기존 잔액을 직접 상환해 저당권을 이전하고 최초 차입일 합산 상환기간 15년 이상 요건을 유지하면 최초 취득 당시 기준시가 6억 원 이하 판정이 이어져 기존 잔액 한도 내에서 소득공제를 계속 받을 수 있습니다."
+          }
         }
-      },
-      {
-        "@type": "Question",
-        "name": "2026년 장기주택저당차입금 소득공제 기준시가 한도는 얼마인가요?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "취득 당시 주택의 기준시가가 6억 원 이하이어야 합니다. 2024년 세법개정으로 기존 5억 원에서 6억 원으로 상향 조정된 기준이 2026년에도 그대로 유지됩니다."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "연말정산 소득공제 최대 2,000만 원 한도를 받기 위한 조건은 무엇인가요?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "상환기간이 15년 이상이면서, 금리가 고정금리이고 거치기간이 없는 비거치식 분할상환 방식이어야 최고 한도인 연 2,000만 원 소득공제가 적용됩니다."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "1주택자도 장기주택저당차입금 이자 소득공제를 받을 수 있나요?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "네, 무주택자뿐만 아니라 1세대 1주택 세대주도 취득 당시 기준시가 6억 원 이하 요건을 충족하면 연말정산에서 이자상환액 전액을 공제받을 수 있습니다."
-        }
-      }
-    ]
-  }
-  </script>
-
-  <!-- JSON-LD: BreadcrumbList -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "홈",
-        "item": "https://emfls.github.io/"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "한국어 계산기 허브",
-        "item": "https://emfls.github.io/kor/util/"
-      },
-      {
-        "@type": "ListItem",
-        "position": 3,
-        "name": "2026 주담대 상환방식 & 소득공제 계산기",
-        "item": "https://emfls.github.io/kor/util/mortgage-repayment-methods-tax-deduction-2026/"
-      }
-    ]
-  }
-  </script>
+      ]
+    }
+  ]
+}
+</script>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0d1117;
+  --surface:#161b22;
+  --surface2:#1c2430;
+  --surface3:#111824;
+  --border:#354052;
+  --text:#e6edf3;
+  --muted:#b3c0cf;
+  --accent:#79c0ff;
+  --soft:#d4c5ff;
+  --success:#7ee787;
+  --warn-bg:#2c2310;
+  --warn-border:#d29922;
+  --warn-text:#fde68a;
+  --danger-bg:#2d1519;
+  --danger-border:#f87171;
+  --danger:#ffa198;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--text);font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:3px}
+a:visited{color:#a8d4ff}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.skip{position:absolute;left:-9999px;top:4px;z-index:1000;padding:8px 16px;background:#ffffff;color:#0f172a;font-weight:700;border-radius:6px;text-decoration:none}
+.skip:focus{left:8px}
+.site-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px max(18px,calc((100% - 920px)/2));background:linear-gradient(90deg,#2b338c,#3d46a8);border-bottom:1px solid #4c56c0}
+.site-header .brand{color:#ffffff;text-decoration:none;font-size:1.14rem;font-weight:800;letter-spacing:.02em}
+.site-header nav{display:flex;flex-wrap:wrap;gap:14px}
+.site-header nav a,.site-header nav a:visited{color:#ffffff;text-decoration:none;font-size:.88rem;font-weight:700}
+.site-header nav a:hover{text-decoration:underline}
+.shell{width:100%;max-width:920px;margin:0 auto;padding:18px 16px 64px}
+.breadcrumb{font-size:.84rem;color:var(--muted);margin:2px 0 16px;line-height:1.5}
+.breadcrumb a,.breadcrumb a:visited{color:#a8d4ff;text-decoration:none}
+.breadcrumb a:hover{text-decoration:underline}
+.breadcrumb [aria-current="page"]{color:var(--text);font-weight:700}
+.hero{position:relative;overflow:hidden;border:1px solid #47577b;border-radius:18px;padding:34px 28px;background:linear-gradient(135deg,#122140,#172c53 52%,#2c2450 100%)}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;border:1px solid #6b7fd7;background:#1a2948;border-radius:999px;padding:4px 13px;color:#e6e0ff;font-size:.8rem;font-weight:700;margin-bottom:14px}
+.hero h1{margin:0 0 12px;font-size:clamp(1.48rem,3.8vw,2.1rem);line-height:1.38;letter-spacing:-.03em;color:#ffffff}
+.hero .deck{margin:0 0 14px;font-size:.96rem;color:#e6ecf8;line-height:1.7}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.83rem;color:#d0dcf0}
+.hero-meta a,.hero-meta a:visited{color:#ffffff;text-decoration:underline;font-weight:600}
+.emfls-ad-slot{box-sizing:border-box;width:100%;max-width:100%;min-height:278px;margin:22px auto;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:12px;text-align:center;overflow:hidden;clear:both}
+.emfls-ad-slot .ad-label{height:22px;font:600 12px/20px system-ui,-apple-system,sans-serif;color:var(--muted);letter-spacing:.04em;margin-bottom:4px}
+.adsbygoogle,div[id^="aswift_"]{max-width:100%!important;overflow:hidden}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.section,.info-bottom{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px 26px;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.section h2,.info-bottom h2{font-size:1.28rem;line-height:1.45;color:var(--soft);margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--border);scroll-margin-top:20px}
+.section h3{font-size:1.04rem;line-height:1.5;color:#c3dcff;margin:20px 0 8px;scroll-margin-top:20px}
+.section p,.info-bottom p{font-size:.95rem;margin:0 0 12px;color:#dbe3ec;line-height:1.8}
+.section p:last-child,.info-bottom p:last-child{margin-bottom:0}
+.section strong{color:#ffffff;font-weight:750}
+.section ul,.section ol,.info-bottom ul{padding-left:22px;margin:10px 0 16px}
+.section li,.info-bottom li{font-size:.93rem;line-height:1.78;margin:5px 0;color:#dbe3ec}
+.calc-desc{margin:0 0 14px;font-size:.9rem;color:var(--muted);line-height:1.6}
+.preset-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.preset-label{font-size:.84rem;font-weight:700;color:#c8d6e8;margin-right:2px}
+.preset-bar button{min-height:40px;padding:7px 12px;border:1px solid #536888;border-radius:8px;background:#1c2940;color:#e6edf3;font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;max-width:100%}
+.preset-bar button:hover{background:#263959}
+.preset-bar button[aria-pressed="true"]{border-color:#79c0ff;background:#1d4ed8;color:#ffffff}
+.preset-bar button.warn-preset{border-color:#d29922;background:#2c2310;color:#fde68a}
+.preset-bar button.warn-preset[aria-pressed="true"]{border-color:#fde68a;background:#92400e;color:#ffffff}
+.calc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.84rem;font-weight:700;color:#d4e0ef}
+.field input,.field select{width:100%;min-width:0;max-width:100%;min-height:42px;padding:8px 11px;border-radius:8px;border:1px solid #4d5d75;background:var(--bg);color:var(--text);font:inherit;font-size:.92rem;font-weight:600}
+.field small{font-size:.79rem;color:var(--muted);line-height:1.45}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.kpi-card{background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:13px 14px;min-width:0}
+.kpi-card--good{border-color:#2ea043;background:#11261b}
+.kpi-card--info{border-color:#388bfd;background:#122238}
+.kpi-card--warn{border-color:var(--warn-border);background:var(--warn-bg)}
+.kpi-label{font-size:.79rem;font-weight:700;color:var(--muted);margin-bottom:4px;line-height:1.35}
+.kpi-value{font-size:1.18rem;font-weight:800;color:#ffffff;font-variant-numeric:tabular-nums;line-height:1.3}
+.kpi-card--good .kpi-value{color:var(--success)}
+.kpi-card--info .kpi-value{color:var(--accent)}
+.kpi-card--warn .kpi-value{color:var(--warn-text)}
+.kpi-sub{font-size:.78rem;color:var(--muted);margin-top:4px;line-height:1.4}
+.verdict-box{margin:14px 0 16px;padding:13px 15px;border-radius:10px;border:1px solid #388bfd;border-left:4px solid #79c0ff;background:#122238;color:#e6edf3;font-size:.9rem;line-height:1.65}
+.verdict-box.is-warn{border-color:var(--warn-border);border-left-color:var(--warn-border);background:var(--warn-bg);color:var(--warn-text)}
+.verdict-box.is-danger{border-color:var(--danger-border);border-left-color:var(--danger-border);background:var(--danger-bg);color:var(--danger)}
+.details-table{overflow-x:auto;width:100%;max-width:100%;border:1px solid var(--border);border-radius:10px;margin:14px 0;-webkit-overflow-scrolling:touch}
+table{width:100%;min-width:620px;border-collapse:collapse;font-size:.87rem}
+caption{caption-side:top;text-align:left;padding:9px 12px 7px;font-size:.84rem;font-weight:700;color:#c8d6e8;background:#1a2230;border-bottom:1px solid var(--border)}
+th,td{padding:10px 11px;text-align:left;border-bottom:1px solid var(--border);color:var(--text);vertical-align:top;font-variant-numeric:tabular-nums}
+thead th{background:#202a3c;color:var(--soft);font-weight:700}
+tbody th{color:#c3dcff;font-weight:700;background:#161d28}
+tbody tr:last-child>*{border-bottom:0}
+.num-good{color:var(--success);font-weight:700}
+.num-warn{color:var(--warn-text);font-weight:700}
+.num-danger{color:var(--danger);font-weight:700}
+.chart-box{margin:16px 0;padding:14px 16px;background:var(--surface3);border:1px solid var(--border);border-radius:10px}
+.chart-title{margin:0 0 10px;font-size:.92rem;font-weight:700;color:#d4e0ef}
+.chart-box svg{display:block;width:100%;height:auto}
+.emfls-calc-out{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:.88rem;line-height:1.75;white-space:pre-line;color:var(--text);font-variant-numeric:tabular-nums;margin-top:14px}
+.emfls-calc-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.emfls-copy-btn{min-height:42px;padding:9px 16px;border-radius:8px;border:1px solid #4e75a9;background:#1f4e8c;color:#ffffff;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}
+.emfls-copy-btn:hover{background:#2960a8}
+.emfls-copy-status{font-size:.84rem;color:var(--success);font-weight:700;min-height:1.25em}
+.emfls-noscript{margin-top:14px;padding:14px 16px;border-radius:10px;border:1px solid var(--warn-border);background:var(--warn-bg);color:var(--warn-text);font-size:.88rem;line-height:1.68}
+.notice{border-left:4px solid #3fb950;padding:12px 15px;background:#11261b;border-radius:4px 9px 9px 4px;color:#d6f5dc;font-size:.89rem;margin:14px 0}
+.callout-warn{border-left:4px solid var(--warn-border);padding:12px 15px;background:var(--warn-bg);border-radius:4px 9px 9px 4px;color:var(--warn-text);font-size:.89rem;margin:14px 0}
+.emfls-next-check{box-sizing:border-box;max-width:100%;margin:4px 0;padding:18px 20px;border:1px solid #3b5998;border-left:4px solid #79c0ff;border-radius:14px;background:#131f33}
+.emfls-next-check h2{margin:0 0 4px;font-size:1.05rem;color:#ffffff;border:0;padding:0}
+.emfls-next-check p{margin:0 0 12px;font-size:.86rem;color:var(--muted);line-height:1.5}
+.next-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.next-card{display:block;padding:12px 14px;border:1px solid #3c4d69;border-radius:10px;text-decoration:none;background:var(--bg);color:var(--text)}
+.next-card:hover{border-color:var(--accent);background:#121d2e}
+.next-card strong{display:block;font-size:.93rem;color:var(--accent);margin-bottom:4px;line-height:1.38}
+.next-card span{display:block;font-size:.83rem;color:var(--muted);line-height:1.48}
+.faq-list h3{color:#d4c5ff;margin:18px 0 6px;font-size:1.02rem}
+.faq-list p{margin:0 0 12px;color:#dbe3ec;font-size:.93rem;line-height:1.78}
+.pills{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
+.pills a,.pills a:visited{display:inline-block;padding:7px 13px;border:1px solid #485978;border-radius:999px;background:var(--bg);color:#a8d4ff;font-size:.85rem;text-decoration:none;line-height:1.4}
+.pills a:hover{border-color:var(--accent);background:#122238;text-decoration:underline}
+.site-footer{margin-top:26px;padding-top:20px;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.82rem;line-height:1.7}
+.site-footer a,.site-footer a:visited{color:#a8d4ff;text-decoration:underline}
+@media(max-width:760px){
+  .calc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  .shell{padding:14px 12px 48px}
+  .site-header{padding:12px 14px}
+  .hero{padding:24px 18px}
+  .section,.info-bottom{padding:18px 16px}
+  .calc-grid{grid-template-columns:minmax(0,1fr)}
+  .kpi-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
-  <div class="wrapper">
-    <nav class="header-nav">
-      <a href="/kor/util/">← 한국어 도구 목록</a>
-      <span>2026 소득세법 제52조 기준</span>
-    </nav>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-header">
+  <a class="brand" href="/">emfls</a>
+  <nav aria-label="상단 메뉴">
+    <a href="/kor/util/">한국어 도구</a>
+    <a href="/kor/util/finance-tax-2026/">세금·금융 허브</a>
+    <a href="/">홈</a>
+  </nav>
+</header>
+<main class="shell" id="main">
+  <nav class="breadcrumb" aria-label="현재 위치">
+    <a href="/">홈</a> &rsaquo; <a href="/kor/util/">한국어 도구</a> &rsaquo; <a href="/kor/util/finance-tax-2026/">금융·세금 허브</a> &rsaquo; <span aria-current="page">주담대 상환방식 &amp; 소득공제 계산기</span>
+  </nav>
+  <article>
+    <header class="hero">
+      <div class="eyebrow">2026~2027 소득세법 제52조 제5항 · 스트레스 DSR 3단계 반영</div>
+      <h1>2026~27 주담대 상환방식 비교 &amp; 장기주택저당차입금 2,000만 원 소득공제 계산기</h1>
+      <p class="deck">같은 주택담보대출이라도 <strong>원리금균등 · 원금균등 · 체증식</strong> 선택에 따라 총이자가 수천만 원 달라지고, <strong>DSR 대출 한도</strong>도 크게 바뀝니다. 취득 당시 <strong>기준시가 6억 원 이하 최대 2,000만 원(2,000만·1,800만·800만·600만) 이자 소득공제 환급액</strong>과 <strong>2027년 실거주 요건(기존 차입자 3년 유예)</strong>까지 한 화면에서 즉시 비교하세요.</p>
+      <div class="hero-meta">
+        <span>최종 검토 <time datetime="2026-12-20">2026-12-20</time></span>
+        <span>근거 소득세법 제52조 제5항</span>
+        <a href="#calculator">실시간 계산기</a>
+        <a href="#deduction-table">소득공제 4단계 한도표</a>
+        <a href="#dsr-comparison">DSR·상환방식 비교</a>
+        <a href="#faq">자주 묻는 질문</a>
+      </div>
+    </header>
 
-    <h1>2026 주담대 상환방식 & 연말정산 소득공제 계산기</h1>
-    <p class="subtitle">원리금균등 · 원금균등 · 체증식 월 상환액 비교 · 기준시가 6억 이하 최대 2,000만 원 이자 소득공제</p>
+    <aside class="emfls-ad-slot" aria-label="광고">
+      <div class="ad-label">광고</div>
+      <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+    </aside>
 
-    <!-- Ad Slot 1 (Top) -->
-    <div class="ad-container">
-      <ins class="adsbygoogle"
-           style="display:block; text-align:center; min-height: 250px"
-           data-ad-layout="in-article"
-           data-ad-format="fluid"
-           data-ad-client="ca-pub-8830524482034754"
-           data-ad-slot="6016035748"></ins>
-      <script>
-        if (!['127.0.0.1', 'localhost', ''].includes(window.location.hostname)) {
-          if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (adsbygoogle = window.adsbygoogle || []).push({}); }
+    <div class="layout">
+      <section class="section" id="calculator" aria-labelledby="calc-heading">
+        <h2 id="calc-heading">주담대 3대 상환방식 · DSR · 연말정산 소득공제 실시간 계산기</h2>
+        <p class="calc-desc">숫자를 입력하거나 아래 시나리오 버튼을 누르면 클릭 없이 즉시 재계산됩니다. 모든 계산은 브라우저 로컬에서 처리되며, 지방소득세(10%)를 포함한 실질 환급액과 1년 차 스트레스 DSR 비율을 함께 보여줍니다.</p>
+
+        <div class="preset-bar" role="group" aria-label="대표 주담대 시나리오 프리셋">
+          <span class="preset-label">빠른 시나리오:</span>
+          <button type="button" data-preset="std300" aria-pressed="true">표준 3억·30년·4.2% (2,000만 한도)</button>
+          <button type="button" data-preset="metro500" aria-pressed="false">수도권 5억·4.5% (스트레스 +3.0% · 1,800만)</button>
+          <button type="button" data-preset="didim300" aria-pressed="false">청년 디딤돌 3억·3.3% (체증식·2027 실거주)</button>
+          <button type="button" class="warn-preset" data-preset="ineligible400" aria-pressed="false">기준시가 7억·2027 비거주 (공제 제외 점검)</button>
+        </div>
+
+        <form id="mortgage-form" novalidate>
+          <div class="calc-grid">
+            <div class="field">
+              <label for="principalMan">대출 원금 (만 원)</label>
+              <input id="principalMan" type="number" inputmode="numeric" min="1000" max="300000" step="500" value="30000">
+              <small>예: 30,000 = 3억 원 (1,000만~30억 원)</small>
+            </div>
+            <div class="field">
+              <label for="annualRate">약정 대출 금리 (연 %)</label>
+              <input id="annualRate" type="number" inputmode="decimal" min="0.5" max="15.0" step="0.1" value="4.2">
+              <small>실제 약정 금리 (연 0.5%~15.0%)</small>
+            </div>
+            <div class="field">
+              <label for="termYears">대출 상환기간 (년)</label>
+              <select id="termYears">
+                <option value="10">10년 (120개월 · 최대 600만 한도)</option>
+                <option value="15">15년 (180개월 · 최대 2,000만)</option>
+                <option value="20">20년 (240개월 · 최대 2,000만)</option>
+                <option value="30" selected>30년 (360개월 · 최대 2,000만)</option>
+                <option value="40">40년 (480개월 · 보금자리론 체증식 한도)</option>
+                <option value="50">50년 (600개월 · 체증식 불가 상품 주의)</option>
+              </select>
+              <small>15년 이상·10~15년 미만 한도 자동 연동</small>
+            </div>
+            <div class="field">
+              <label for="annualIncomeMan">차주 연소득 (만 원 · DSR 계산)</label>
+              <input id="annualIncomeMan" type="number" inputmode="numeric" min="1000" max="100000" step="100" value="7000">
+              <small>세전 연소득 기준 (은행권 DSR 40% 기준)</small>
+            </div>
+            <div class="field">
+              <label for="stressRate">스트레스 DSR 3단계 가산금리</label>
+              <select id="stressRate">
+                <option value="0">0.00%p (약정금리 기준 · 정책대출 참고)</option>
+                <option value="0.75">+0.75%p (지방·비수도권 주담대 2단계 유예)</option>
+                <option value="1.5" selected>+1.50%p (스트레스 DSR 3단계 기본)</option>
+                <option value="3.0">+3.00%p (수도권·규제지역 하한 강화 기준)</option>
+              </select>
+              <small>한도 심사 시 금리 가산 (실제 납부 이자 불변)</small>
+            </div>
+            <div class="field">
+              <label for="propertyBaseMan">취득 당시 주택 기준시가 (만 원)</label>
+              <input id="propertyBaseMan" type="number" inputmode="numeric" min="0" max="500000" step="1000" value="50000">
+              <small>실거래가 아닌 공시가격 6억(60,000만) 이하</small>
+            </div>
+            <div class="field">
+              <label for="deductionCondition">금리 · 거치 조건 (소득세법 제52조)</label>
+              <select id="deductionCondition">
+                <option value="fixed_and_nongrace" selected>고정금리 AND 비거치식 (15년+ 2,000만)</option>
+                <option value="fixed_or_nongrace">고정금리 OR 비거치식 중 하나 (15년+ 1,800만)</option>
+                <option value="other">변동금리·거치식 등 기타 (15년+ 800만 / 10~15년 0원)</option>
+              </select>
+              <small>상환기간과 조합해 법정 한도를 자동 적용</small>
+            </div>
+            <div class="field">
+              <label for="residencyStatus">차입 시점 · 2027 실거주 요건</label>
+              <select id="residencyStatus">
+                <option value="existing_2026" selected>2026.12.31 이전 저당권 설정 (2026 적용·2027~29 유예)</option>
+                <option value="new_2027_resident">2027.1.1 이후 신규 차입 · 차입자 본인 실거주</option>
+                <option value="new_2027_nonresident">2027.1.1 이후 신규 차입 · 비거주·임대 (공제 불가)</option>
+              </select>
+              <small>2026.12.2 국회 통과 개정 소득세법 반영</small>
+            </div>
+            <div class="field">
+              <label for="marginalTaxRate">소득세 한계세율 (과세표준 구간)</label>
+              <select id="marginalTaxRate">
+                <option value="0.06">6% (과표 1,400만 이하 · 지방세 포함 6.6%)</option>
+                <option value="0.15" selected>15% (과표 1,400만~5,000만 · 지방세 포함 16.5%)</option>
+                <option value="0.24">24% (과표 5,000만~8,800만 · 지방세 포함 26.4%)</option>
+                <option value="0.35">35% (과표 8,800만~1.5억 · 지방세 포함 38.5%)</option>
+                <option value="0.38">38% (과표 1.5억~3억 · 지방세 포함 41.8%)</option>
+                <option value="0.40">40% (과표 3억~5억 · 지방세 포함 44.0%)</option>
+                <option value="0.42">42% (과표 5억~10억 · 지방세 포함 46.2%)</option>
+                <option value="0.45">45% (과표 10억 초과 · 지방세 포함 49.5%)</option>
+              </select>
+              <small>지방소득세 10% 자동 반영</small>
+            </div>
+          </div>
+        </form>
+
+        <div class="kpi-grid" aria-label="핵심 비교 지표">
+          <div class="kpi-card kpi-card--info">
+            <div class="kpi-label">원리금균등 월 납입액</div>
+            <div class="kpi-value" id="kpi-level-monthly">1,467,052원</div>
+            <div class="kpi-sub" id="kpi-level-sub">30년 매월 고정 · 스트레스 DSR 29.8%</div>
+          </div>
+          <div class="kpi-card kpi-card--good">
+            <div class="kpi-label">원금균등 총이자 절감</div>
+            <div class="kpi-value" id="kpi-equal-saving">-38,613,548원</div>
+            <div class="kpi-sub" id="kpi-equal-sub">원리금 대비 (체증식 대비 -77,298,492원)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">체증식 첫 달 납입액</div>
+            <div class="kpi-value" id="kpi-grad-first">1,050,000원</div>
+            <div class="kpi-sub" id="kpi-grad-sub">매월 +2,922원 증가 · 막달 2,099,019원</div>
+          </div>
+          <div class="kpi-card kpi-card--good" id="kpi-refund-card">
+            <div class="kpi-label">첫해 연말정산 예상 환급</div>
+            <div class="kpi-value" id="kpi-tax-refund">+2,062,917원</div>
+            <div class="kpi-sub" id="kpi-tax-sub">공제한도 2,000만 원 · 16.5% 적용</div>
+          </div>
+        </div>
+
+        <div id="calc-verdict" class="verdict-box" role="status" aria-live="polite">대출 원금 3억 원, 연 4.2%, 30년 기준 원금균등은 원리금균등보다 총이자를 38,613,548원 절감합니다. 다만 첫 달 상환액이 416,281원 더 높아 스트레스 DSR(+1.50%p)이 38.3%까지 올라가므로, 대출 한도와 초기 현금흐름에 맞춰 방식을 선택하세요.</div>
+
+        <div class="details-table" tabindex="0" role="region" aria-label="상환방식별 월 납입액·총이자·DSR·연말정산 상세 비교표">
+          <table>
+            <caption>3대 상환방식 상세 시뮬레이션 (체증식은 무음수상환 정액증가 모형 기준)</caption>
+            <thead>
+              <tr>
+                <th scope="col">상환 방식</th>
+                <th scope="col">첫 달 납입액</th>
+                <th scope="col">중반(50%) 월 납입</th>
+                <th scope="col">만기 마지막 달</th>
+                <th scope="col">전체 총 납부 이자</th>
+                <th scope="col">1년 차 이자 / 예상 환급</th>
+                <th scope="col">1년 차 DSR (약정 / 스트레스)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">원리금균등분할상환</th>
+                <td id="tbl-lvl-first">1,467,052원</td>
+                <td id="tbl-lvl-mid">1,467,052원</td>
+                <td id="tbl-lvl-last">1,467,052원</td>
+                <td id="tbl-lvl-interest">228,138,548원</td>
+                <td id="tbl-lvl-y1">12,502,528원 / 2,062,917원</td>
+                <td id="tbl-lvl-dsr">25.1% / 29.8%</td>
+              </tr>
+              <tr>
+                <th scope="row">원금균등분할상환</th>
+                <td id="tbl-eq-first">1,883,333원</td>
+                <td id="tbl-eq-mid">1,361,250원</td>
+                <td id="tbl-eq-last">836,250원</td>
+                <td id="tbl-eq-interest" class="num-good">189,525,000원</td>
+                <td id="tbl-eq-y1">12,407,500원 / 2,047,238원</td>
+                <td id="tbl-eq-dsr">32.0% / 38.3%</td>
+              </tr>
+              <tr>
+                <th scope="row">체증식분할상환</th>
+                <td id="tbl-grad-first">1,050,000원</td>
+                <td id="tbl-grad-mid">1,573,049원</td>
+                <td id="tbl-grad-last">2,099,019원</td>
+                <td id="tbl-grad-interest" class="num-danger">266,823,492원</td>
+                <td id="tbl-grad-y1">12,597,732원 / 2,078,626원</td>
+                <td id="tbl-grad-dsr">18.3% / 24.7%</td>
+              </tr>
+              <tr>
+                <th scope="row">소득공제 판정 결과</th>
+                <td colspan="6" id="tbl-deduction-status">연 2,000만 원 한도 적용 (취득 기준시가 5억 원 ≤ 6억 원 · 15년 이상 고정금리+비거치식 · 2026 기존 저당권)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="chart-box">
+          <p class="chart-title" id="chart-title">상환방식별 만기 누적 총 납부 이자 비교</p>
+          <svg viewBox="0 0 640 142" role="img" aria-labelledby="chart-title" xmlns="http://www.w3.org/2000/svg">
+            <text x="8" y="31" font-size="13" fill="#7ee787" font-weight="700">원금균등 (최저이자)</text>
+            <rect id="bar-equal" x="150" y="15" width="234" height="22" rx="5" fill="#2ea043" />
+            <text id="bar-equal-txt" x="394" y="31" font-size="13" fill="#e6edf3" font-weight="700">189,525,000원</text>
+
+            <text x="8" y="75" font-size="13" fill="#79c0ff" font-weight="700">원리금균등 (표준)</text>
+            <rect id="bar-level" x="150" y="59" width="282" height="22" rx="5" fill="#1f6feb" />
+            <text id="bar-level-txt" x="442" y="75" font-size="13" fill="#e6edf3" font-weight="700">228,138,548원</text>
+
+            <text x="8" y="119" font-size="13" fill="#ffa198" font-weight="700">체증식 (초기최저)</text>
+            <rect id="bar-graduated" x="150" y="103" width="330" height="22" rx="5" fill="#d9534f" />
+            <text id="bar-graduated-txt" x="490" y="119" font-size="13" fill="#e6edf3" font-weight="700">266,823,492원</text>
+          </svg>
+        </div>
+
+        <div id="calc-summary" class="emfls-calc-out" role="status" aria-live="polite"></div>
+
+        <div class="emfls-calc-actions">
+          <button type="button" id="copy-result-btn" class="emfls-copy-btn">계산 결과 복사</button>
+          <span id="copy-status" class="emfls-copy-status" role="status" aria-live="polite"></span>
+        </div>
+
+        <noscript>
+          <div class="emfls-noscript">
+            <strong>자바스크립트가 꺼져 있어 기본 시뮬레이션 결과를 표시합니다</strong> (대출 원금 3억 원 · 연 4.2% · 30년 만기 · 연소득 7,000만 원 · 스트레스 DSR +1.50%p · 취득 기준시가 5억 원 · 15년 이상 고정금리+비거치식 · 2026 기존 저당권 · 한계세율 15%(지방세 포함 16.5%)):<br>
+            ① <strong>원리금균등분할상환</strong>: 매월 1,467,052원 고정 · 총이자 228,138,548원 · 1년 차 이자 12,502,528원(예상 환급 2,062,917원) · 1년 차 DSR 25.1%(스트레스 29.8%).<br>
+            ② <strong>원금균등분할상환</strong>: 첫 달 1,883,333원 → 중반 1,361,250원 → 막달 836,250원 · 총이자 189,525,000원(원리금균등 대비 38,613,548원 절감) · 1년 차 이자 12,407,500원(예상 환급 2,047,238원) · 1년 차 DSR 32.0%(스트레스 38.3%).<br>
+            ③ <strong>체증식분할상환(정액증가 모형)</strong>: 첫 달 1,050,000원(매월 +2,922원 증가) → 중반 1,573,049원 → 막달 2,099,019원 · 총이자 266,823,492원(원리금균등 대비 +38,684,944원) · 1년 차 이자 12,597,732원(예상 환급 2,078,626원) · 1년 차 DSR 18.3%(스트레스 24.7%).<br>
+            ④ <strong>장기주택저당차입금 소득공제 한도</strong>: 2,000만 원 한도 충족 (15년 이상 고정금리 OR 비거치식은 1,800만 원, 기타 800만 원, 10~15년 미만 600만 원).
+          </div>
+        </noscript>
+      </section>
+
+      <aside class="emfls-next-check" aria-label="다음 필수 확인 계산기">
+        <h2>바로 이어서 점검할 주담대·DSR·절세 계산기</h2>
+        <p>방금 확인한 상환방식과 소득공제 결과를 바탕으로 대출 한도, 갈아타기 손익분기, 정책대출 자격까지 이어서 검산하세요.</p>
+        <div class="next-grid">
+          <a class="next-card" href="/kor/util/stress-dsr-3-mortgage-limit-refinance-2026/">
+            <strong>스트레스 DSR 3단계 주담대 한도 &rarr;</strong>
+            <span>수도권·지방 스트레스 가산금리와 신용대출 보유 시 실제 대출 가능 최대 한도를 계산합니다.</span>
+          </a>
+          <a class="next-card" href="/kor/util/mortgage-early-repayment-fee-refinance-breakeven-2026/">
+            <strong>주담대 중도상환수수료·갈아타기 손익분기 &rarr;</strong>
+            <span>금리 인하 대환 시 중도상환수수료를 회수하는 정확한 개월 수와 순절감액을 확인합니다.</span>
+          </a>
+          <a class="next-card" href="/kor/util/didimdol-mortgage-loan-limit-rate-2026/">
+            <strong>2026 디딤돌대출 한도·금리 계산기 &rarr;</strong>
+            <span>만 40세 미만 체증식 선택이 가능한 디딤돌·신생아 특례 대출 한도와 우대금리를 조회합니다.</span>
+          </a>
+        </div>
+      </aside>
+
+      <section class="section" id="deduction-table" aria-labelledby="deduction-heading">
+        <h2 id="deduction-heading">1. 2026~2027년 장기주택저당차입금 이자상환액 소득공제 한도표 (소득세법 제52조 제5항)</h2>
+        <p>근로소득이 있는 무주택 또는 1주택 보유 세대의 세대주(세대주가 주택 관련 공제를 받지 않으면 해당 주택에 실제 거주하는 근로소득 세대원 포함)가 <strong>취득 당시 기준시가 6억 원 이하</strong> 주택을 매수하며 소유권이전등기·보존등기일로부터 <strong>3개월 이내</strong>에 차입한 장기주택저당차입금은 연간 납부한 이자상환액을 아래 4단계 한도 내에서 근로소득금액에서 공제받습니다.</p>
+
+        <div class="details-table" tabindex="0" role="region" aria-label="소득세법 제52조 제5항 장기주택저당차입금 이자상환액 소득공제 한도표">
+          <table>
+            <caption>소득세법 제52조 제5항 장기주택저당차입금 이자상환액 연간 공제 한도 (2026~2027년 적용)</caption>
+            <thead>
+              <tr>
+                <th scope="col">상환기간</th>
+                <th scope="col">금리 · 분할상환 요건</th>
+                <th scope="col">연간 공제 한도</th>
+                <th scope="col">한계세율 15%(16.5%) 최대 환급</th>
+                <th scope="col">한계세율 24%(26.4%) 최대 환급</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">15년 이상</th>
+                <td><strong>고정금리 AND 비거치식 분할상환</strong> (모두 충족)</td>
+                <td class="num-good">2,000만 원</td>
+                <td>3,300,000원</td>
+                <td>5,280,000원</td>
+              </tr>
+              <tr>
+                <th scope="row">15년 이상</th>
+                <td><strong>고정금리 OR 비거치식 분할상환</strong> (하나만 충족)</td>
+                <td class="num-good">1,800만 원</td>
+                <td>2,970,000원</td>
+                <td>4,752,000원</td>
+              </tr>
+              <tr>
+                <th scope="row">15년 이상</th>
+                <td>기타 (변동금리 거치식 등)</td>
+                <td class="num-warn">800만 원</td>
+                <td>1,320,000원</td>
+                <td>2,112,000원</td>
+              </tr>
+              <tr>
+                <th scope="row">10년 이상 ~ 15년 미만</th>
+                <td>고정금리 OR 비거치식 분할상환</td>
+                <td class="num-warn">600만 원</td>
+                <td>990,000원</td>
+                <td>1,584,000원</td>
+              </tr>
+              <tr>
+                <th scope="row">10년 미만 / 미충족</th>
+                <td>10년 미만 차입금 또는 10~15년 미만 변동·거치식</td>
+                <td class="num-danger">0원 (공제 불가)</td>
+                <td>0원</td>
+                <td>0원</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout-warn">
+          <strong>2027년 1월 1일 시행 핵심 개정 — 실거주 요건 신설 및 기존 대출 3년 유예:</strong> 2026년 12월 2일 국회 본회의를 통과한 개정 소득세법에 따라 <strong>2027년 1월 1일 이후 이자 지급분(2027년 귀속 연말정산)</strong>부터는 <strong>차입자 본인이 해당 주택에 실제로 거주</strong>해야 이자상환액 소득공제를 받을 수 있습니다(당초 정부안 '세대원 전원'에서 '차입자 본인'으로 완화, 취학·질병 요양 등 부득이한 예외 인정). 단, <strong>2026년 12월 31일 이전 이미 저당권을 설정한 기존 차입자는 2027~2029년 과세기간(3년간) 종전 규정 유예</strong>가 적용됩니다.
+        </div>
+
+        <h3>실무에서 가장 많이 놓치는 5가지 소득공제 체크포인트</h3>
+        <ul>
+          <li><strong>취득 당시 기준시가 6억 원 이하 판정:</strong> 실거래가(매매가)가 아니라 취득 시점의 국토교통부 <strong>공동주택·개별주택 공시가격(기준시가)</strong> 기준입니다. 매매가가 7억~8억 원이었더라도 취득 당시 공시가격이 6억 원 이하라면 공제 대상입니다.</li>
+          <li><strong>대환대출(갈아타기) 공제 유지:</strong> 기존 은행이나 신규 은행이 기존 장기주택저당차입금 잔액을 <strong>직접 상환</strong>하고 저당권을 설정하며, 최초 차입일 합산 상환기간 15년 이상 요건을 유지하면 최초 취득 당시 기준시가 6억 원 이하 판정이 그대로 이어집니다. 대환 후 홈택스 간소화에 누락되는 경우가 잦으므로 은행에서 <strong>장기주택저당차입금 이자상환증명서</strong>를 발급해 확인하세요.</li>
+          <li><strong>주거용 오피스텔·상가주택 주의:</strong> 주거용 오피스텔은 세법상 주택이 아닌 준주택이므로 장기주택저당차입금 소득공제 대상에서 제외됩니다.</li>
+          <li><strong>주택자금공제 합산 종합한도:</strong> 주택임차차입금 원리금상환액 공제(전세대출) 및 주택마련저축 공제(청약저축)와 합산해 해당 장기주택저당차입금 공제 한도(최대 2,000만 원) 내에서 공제됩니다.</li>
+          <li><strong>실제 환급 한도:</strong> 연간 공제액은 실제 낸 이자와 법정 한도 중 적은 금액이며, 최종 환급액은 연간 기납부세액과 산출세액(결정세액 0원 도달 시 추가 환급 불가) 범위 내에서만 적용됩니다.</li>
+        </ul>
+      </section>
+
+      <section class="section" id="dsr-comparison" aria-labelledby="dsr-heading">
+        <h2 id="dsr-heading">2. 원리금균등 vs 원금균등 vs 체증식 — 총이자 · 초기 상환액 · 스트레스 DSR 3단계 비교</h2>
+        <p>주담대 상환방식을 고를 때는 단순히 총이자만 볼 것이 아니라 <strong>① 초기 월 현금흐름 부담</strong>, <strong>② 스트레스 DSR 3단계 대출 한도 영향</strong>, <strong>③ 보유 예정 기간(3~5년 내 매도·대환 여부)</strong>을 함께 따져야 합니다.</p>
+
+        <div class="details-table" tabindex="0" role="region" aria-label="원리금균등 원금균등 체증식 특성 비교표">
+          <table>
+            <caption>3대 주담대 분할상환 방식 핵심 구조 · DSR · 적합 차주 비교</caption>
+            <thead>
+              <tr>
+                <th scope="col">비교 항목</th>
+                <th scope="col">원리금균등분할상환</th>
+                <th scope="col">원금균등분할상환</th>
+                <th scope="col">체증식분할상환</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">매월 납입 구조</th>
+                <td>원금+이자 합계가 만기까지 매월 동일</td>
+                <td>매월 원금 동일, 남은 잔액 이자가 점차 감소</td>
+                <td>초기 납입액 최소, 회차별 납입액 점진 증가</td>
+              </tr>
+              <tr>
+                <th scope="row">초기 월 상환액</th>
+                <td>중간 (3억·4.2%·30년 월 146.7만 원)</td>
+                <td class="num-warn">가장 큼 (첫 달 188.3만 원 → 점차 감소)</td>
+                <td class="num-good">가장 적음 (첫 달 약 105.0만 원 수준)</td>
+              </tr>
+              <tr>
+                <th scope="row">만기 누적 총이자</th>
+                <td>중간 (약 2억 2,814만 원)</td>
+                <td class="num-good">가장 적음 (약 1억 8,953만 원 · 3,861만 절감)</td>
+                <td class="num-danger">가장 많음 (약 2억 6,682만 원 · +3,868만)</td>
+              </tr>
+              <tr>
+                <th scope="row">DSR 한도 유리성</th>
+                <td>표준 (체증식 다음으로 유리)</td>
+                <td class="num-warn">가장 불리 (초기 1년 원리금 최대 반영)</td>
+                <td class="num-good">가장 유리 (초기 1년 원리금 최소 반영)</td>
+              </tr>
+              <tr>
+                <th scope="row">선택 가능 상품</th>
+                <td>전 금융권 주담대 · 정책모기지 전체</td>
+                <td>전 금융권 주담대 · 정책모기지 전체</td>
+                <td>보금자리론(만 40세 미만·40년↓)·디딤돌(만 40세 미만 근로자·고정·30년↓)</td>
+              </tr>
+              <tr>
+                <th scope="row">추천 차주 유형</th>
+                <td>매월 고정 예산 관리가 필요한 직장인·맞벌이</td>
+                <td>초기 소득 여력이 충분하고 장기 실거주할 차주</td>
+                <td>초기 현금흐름·DSR 한도가 절실하거나 3~7년 내 갈아타기 계획이 있는 청년</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="notice">
+          <strong>2026년 스트레스 DSR 3단계와 실행 후 변경 불가 주의:</strong> 2026년 전 금융권 스트레스 DSR 3단계에서는 수도권·규제지역 주담대에 최대 <strong>3.0%p</strong> 수준의 가산금리가, 지방(비수도권) 주담대에는 <strong>0.75%p</strong> 유예 가산금리가 적용됩니다(신용대출은 잔액 1억 초과 시 1.5%p). 또한 보금자리론·디딤돌대출의 체증식 등 분할상환 방식은 <strong>대출 실행 후 변경이 불가</strong>하므로, 약정 전 10년·20년 차 상환액과 중도상환수수료 면제 시점(통상 3년)을 반드시 시뮬레이션하세요.
+        </div>
+      </section>
+
+      <section class="section faq-list" id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">주담대 상환방식 · 이자 소득공제 자주 묻는 질문 (FAQ)</h2>
+
+        <h3>원리금균등·원금균등·체증식 중 총이자와 초기 월 상환액 차이는 얼마나 되나요?</h3>
+        <p>대출 원금 3억 원, 연 4.2%, 30년 만기 기준으로 원금균등은 첫 달 1,883,333원으로 초기 부담이 가장 크지만 총이자가 189,525,000원으로 가장 적습니다. 원리금균등은 매월 1,467,052원 고정 납입에 총이자 228,138,548원이며, 정액증가 체증식 모형은 첫 달 1,050,000원으로 초기 부담이 가장 낮지만 총이자는 266,823,492원까지 커집니다. 즉 원금균등은 원리금균등보다 약 3,861만 원, 체증식보다 약 7,730만 원의 총이자를 줄입니다.</p>
+
+        <h3>2026~2027년 장기주택저당차입금 이자상환액 소득공제 한도는 어떻게 구분되나요?</h3>
+        <p>소득세법 제52조 제5항에 따라 취득 당시 기준시가 6억 원 이하 주택의 장기주택저당차입금은 상환기간과 금리·거치 요건별로 4단계 한도가 적용됩니다. 상환기간 15년 이상이면서 고정금리와 비거치식 분할상환을 모두 충족하면 연 2,000만 원, 둘 중 하나만 충족하면 연 1,800만 원, 15년 이상 기타 변동금리·거치식 등은 연 800만 원, 상환기간 10년 이상 15년 미만이면서 고정금리 또는 비거치식 분할상환이면 연 600만 원까지 공제됩니다.</p>
+
+        <h3>주택 매매가가 7억 원인데 공시가격(기준시가)이 6억 원 이하라면 소득공제가 가능한가요?</h3>
+        <p>네, 가능합니다. 장기주택저당차입금 이자상환액 소득공제의 주택 가격 요건은 실제 매매가(실거래가)가 아니라 주택 취득 당시(분양권은 분양권 취득 당시) 국토교통부가 고시하는 공동주택·개별주택 공시가격(기준시가) 6억 원 이하 여부로 판정합니다. 또한 무주택자뿐 아니라 1세대 1주택 세대주도 취득 당시 기준시가 6억 원 이하와 등기일 전후 3개월 이내 차입 요건을 충족하면 공제받을 수 있으나, 세법상 준주택인 주거용 오피스텔은 제외됩니다.</p>
+
+        <h3>2027년부터 시행되는 장기주택저당차입금 실거주 요건과 기존 대출 유예 기간은 어떻게 되나요?</h3>
+        <p>2026년 12월 2일 국회 본회의를 통과한 개정 소득세법에 따라 2027년 1월 1일 이후 이자 지급분(2027년 귀속 연말정산)부터는 차입자 본인이 해당 주택에 실제로 거주해야 이자상환액 소득공제를 받을 수 있습니다(취학·질병 요양 등 부득이한 예외 인정). 다만 2026년 12월 31일 이전에 이미 저당권을 설정한 기존 차입자는 2027~2029년 과세기간(3년) 동안 종전 규정을 적용받는 유예 경과조치가 마련되어 있으며, 2026년 귀속 연말정산은 종전 세대주 기준이 그대로 적용됩니다.</p>
+
+        <h3>스트레스 DSR 3단계에서 상환방식 선택이 주택담보대출 한도에 미치는 영향은 무엇인가요?</h3>
+        <p>은행업감독규정상 주택담보대출의 DSR은 실제 약정 상환방식에 따른 초기 연간 원리금 상환액을 연소득으로 나누어 산정합니다. 초기 원리금이 가장 작은 체증식이 대출 한도 확보에 가장 유리하고, 그다음 원리금균등, 초기 상환액이 가장 큰 원금균등 순으로 한도가 줄어듭니다. 2026년 스트레스 DSR 3단계는 수도권·규제지역 주담대에 최대 3.0%p 수준의 높은 가산금리를, 지방(비수도권) 주담대에는 0.75%p 유예 금리를 적용해 심사 한도를 산출합니다.</p>
+
+        <h3>보금자리론·디딤돌대출 체증식 분할상환 조건과 대환대출 시 소득공제 유지 요건은 무엇인가요?</h3>
+        <p>체증식 분할상환은 보금자리론의 경우 만 40세 미만 채무자(40년 만기까지 가능, 50년 만기 불가), 디딤돌대출은 만 40세 미만 근로소득자이면서 고정금리 선택 시(최대 30년) 이용할 수 있으며 대출 실행 후에는 상환방식을 변경할 수 없습니다. 한편 기존 주담대를 더 낮은 금리로 대환(갈아타기)하더라도 금융기관이 기존 잔액을 직접 상환해 저당권을 이전하고 최초 차입일 합산 상환기간 15년 이상 요건을 유지하면 최초 취득 당시 기준시가 6억 원 이하 판정이 이어져 기존 잔액 한도 내에서 소득공제를 계속 받을 수 있습니다.</p>
+      </section>
+
+      <section class="info-bottom" id="sources" aria-labelledby="sources-heading">
+        <h2 id="sources-heading">공식 법령 · 산정 근거 및 유의사항</h2>
+        <p>2026년 12월 20일 기준 현행 소득세법 제52조 제5항, 2026년 12월 2일 국회 본회의 통과 개정 소득세법(2027년 실거주 요건 및 2027~2029년 유예), 금융위원회 스트레스 DSR 3단계 기준 및 한국주택금융공사(HF) 분할상환 구조를 바탕으로 작성했습니다. 체증식 분할상환은 무음수상환 정액증가 모형(매월 원리금 일정액 증가)으로 산출한 모의 계산이며, 실제 금융기관 약정 일수·실행일 기준 회차별 금액은 한국주택금융공사(HF)·기금e든든 및 거래 은행 공식 상환예정표를 최종 확인하세요.</p>
+        <ul>
+          <li><a href="https://www.law.go.kr/" target="_blank" rel="noopener noreferrer">국가법령정보센터 (소득세법 제52조 제5항 장기주택저당차입금 이자상환액 공제)</a></li>
+          <li><a href="https://www.nts.go.kr/" target="_blank" rel="noopener noreferrer">국세청 연말정산 종합안내 (주택자금공제 한도·대환 요건)</a></li>
+          <li><a href="https://www.hf.go.kr/" target="_blank" rel="noopener noreferrer">한국주택금융공사 HF (보금자리론·디딤돌 체증식 분할상환 모의계산)</a></li>
+          <li><a href="https://www.fsc.go.kr/" target="_blank" rel="noopener noreferrer">금융위원회 (스트레스 DSR 3단계 시행 및 은행업감독규정 안내)</a></li>
+        </ul>
+      </section>
+
+      <section class="info-bottom" id="related" aria-labelledby="related-heading">
+        <h2 id="related-heading">함께 확인하면 좋은 주담대 · 연말정산 계산기 및 가이드</h2>
+        <p>주담대 이자 소득공제 세부 서류, 스트레스 DSR 한도, 중도상환수수료 대환 손익분기, 연말정산 통합 환급액까지 이어서 점검해 보세요.</p>
+        <div class="pills">
+          <a href="/kor/report/finance/mortgage-interest-deduction-2026-requirements-guide.html">주담대 이자 소득공제 6억·2,000만 요건 가이드</a>
+          <a href="/kor/report/finance/stress-dsr-3-mortgage-limit-refinance-2026-guide.html">스트레스 DSR 3단계 주담대 한도 가이드</a>
+          <a href="/kor/report/finance/mortgage-early-repayment-fee-refinance-breakeven-2026-guide.html">중도상환수수료 개편·갈아타기 손익분기 가이드</a>
+          <a href="/kor/report/finance/didimdol-mortgage-loan-2026-rate-limit-qualification-guide.html">2026~27 디딤돌·신생아 특례 대출 정리</a>
+          <a href="/kor/util/buy-house-mortgage-vs-jeonse-invest-10year-wealth-2026/">주담대 매수 vs 전세+투자 10년 자산 비교기</a>
+          <a href="/kor/util/kr-year-end-tax-refund-total-simulator-2026-2027/">2026 귀속 연말정산 환급금 통합 시뮬레이터</a>
+          <a href="/kor/report/finance/kr-p5-059-tax-deduction-2026.html">2026 귀속 연말정산 소득·세액공제 총정리</a>
+          <a href="/kor/util/real-estate-brokerage-fee-commission-2026/">부동산 중개수수료(복비) 상한요율 계산기</a>
+          <a href="/kor/util/finance-tax-2026/">2026 세금·연봉·부동산 계산기 전체 허브</a>
+        </div>
+      </section>
+    </div>
+
+    <aside class="emfls-ad-slot emfls-multiplex-slot" aria-label="광고">
+      <div class="ad-label">광고</div>
+      <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205" data-ad-format="autorelaxed" data-full-width-responsive="true"></ins>
+      <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+    </aside>
+  </article>
+
+  <footer class="site-footer">
+    <p>본 계산기는 2026~2027년 법령·금융 기준을 반영한 모의 시뮬레이터이며, 실제 대출 조건과 세액은 거래 금융기관 및 국세청 홈택스 최종 정산 결과를 확인하시기 바랍니다.</p>
+    <p><a href="/kor/util/finance-tax-2026/">세금·금융 계산기 허브</a> · <a href="/kor/util/">한국어 도구 전체</a> · <a href="/kor/privacy-policy.html">개인정보처리방침</a></p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var elPrincipal = document.getElementById('principalMan');
+  var elRate = document.getElementById('annualRate');
+  var elTerm = document.getElementById('termYears');
+  var elIncome = document.getElementById('annualIncomeMan');
+  var elStress = document.getElementById('stressRate');
+  var elBase = document.getElementById('propertyBaseMan');
+  var elCond = document.getElementById('deductionCondition');
+  var elRes = document.getElementById('residencyStatus');
+  var elTax = document.getElementById('marginalTaxRate');
+  var form = document.getElementById('mortgage-form');
+
+  var kpiLevelMonthly = document.getElementById('kpi-level-monthly');
+  var kpiLevelSub = document.getElementById('kpi-level-sub');
+  var kpiEqualSaving = document.getElementById('kpi-equal-saving');
+  var kpiEqualSub = document.getElementById('kpi-equal-sub');
+  var kpiGradFirst = document.getElementById('kpi-grad-first');
+  var kpiGradSub = document.getElementById('kpi-grad-sub');
+  var kpiRefundCard = document.getElementById('kpi-refund-card');
+  var kpiTaxRefund = document.getElementById('kpi-tax-refund');
+  var kpiTaxSub = document.getElementById('kpi-tax-sub');
+  var elVerdict = document.getElementById('calc-verdict');
+
+  var tblLvlFirst = document.getElementById('tbl-lvl-first');
+  var tblLvlMid = document.getElementById('tbl-lvl-mid');
+  var tblLvlLast = document.getElementById('tbl-lvl-last');
+  var tblLvlInterest = document.getElementById('tbl-lvl-interest');
+  var tblLvlY1 = document.getElementById('tbl-lvl-y1');
+  var tblLvlDsr = document.getElementById('tbl-lvl-dsr');
+
+  var tblEqFirst = document.getElementById('tbl-eq-first');
+  var tblEqMid = document.getElementById('tbl-eq-mid');
+  var tblEqLast = document.getElementById('tbl-eq-last');
+  var tblEqInterest = document.getElementById('tbl-eq-interest');
+  var tblEqY1 = document.getElementById('tbl-eq-y1');
+  var tblEqDsr = document.getElementById('tbl-eq-dsr');
+
+  var tblGradFirst = document.getElementById('tbl-grad-first');
+  var tblGradMid = document.getElementById('tbl-grad-mid');
+  var tblGradLast = document.getElementById('tbl-grad-last');
+  var tblGradInterest = document.getElementById('tbl-grad-interest');
+  var tblGradY1 = document.getElementById('tbl-grad-y1');
+  var tblGradDsr = document.getElementById('tbl-grad-dsr');
+  var tblDeductionStatus = document.getElementById('tbl-deduction-status');
+
+  var barEqual = document.getElementById('bar-equal');
+  var barLevel = document.getElementById('bar-level');
+  var barGraduated = document.getElementById('bar-graduated');
+  var barEqualTxt = document.getElementById('bar-equal-txt');
+  var barLevelTxt = document.getElementById('bar-level-txt');
+  var barGraduatedTxt = document.getElementById('bar-graduated-txt');
+
+  var elSummary = document.getElementById('calc-summary');
+  var btnCopy = document.getElementById('copy-result-btn');
+  var elCopyStatus = document.getElementById('copy-status');
+  var presetButtons = document.querySelectorAll('.preset-bar button[data-preset]');
+
+  if (!form || !elPrincipal || !elSummary) return;
+
+  function clamp(val, min, max, fallback) {
+    var n = Number(val);
+    if (!Number.isFinite(n)) return fallback;
+    if (n < min) return min;
+    if (n > max) return max;
+    return n;
+  }
+
+  function fmtWon(val) {
+    return Math.round(val).toLocaleString('ko-KR') + '원';
+  }
+
+  function fmtMan(valWon) {
+    var man = Math.round(valWon / 10000);
+    if (man >= 10000 && man % 10000 === 0) {
+      return (man / 10000).toLocaleString('ko-KR') + '억 원';
+    }
+    return man.toLocaleString('ko-KR') + '만 원';
+  }
+
+  function computeSchedule(principal, annualRate, termYears) {
+    var n = Math.max(12, Math.round(termYears * 12));
+    var r = annualRate / 100 / 12;
+    var midIdx = Math.floor(n / 2);
+
+    var lvlPmt = r === 0 ? principal / n : principal * r / (-Math.expm1(-n * Math.log1p(r)));
+    var lvlTotInt = Math.max(0, lvlPmt * n - principal);
+    var bal = principal;
+    var lvlY1Int = 0;
+    for (var m = 1; m <= 12 && m <= n; m += 1) {
+      var li = bal * r;
+      lvlY1Int += li;
+      bal -= (lvlPmt - li);
+    }
+    var lvlY1Pay = lvlPmt * Math.min(12, n);
+
+    var mp = principal / n;
+    var eqFirst = mp + principal * r;
+    var eqMid = mp + (principal - mp * (midIdx - 1)) * r;
+    var eqLast = mp + mp * r;
+    var eqTotInt = principal * r * (n + 1) / 2;
+    var eqY1Int = 0;
+    for (var k = 0; k < 12 && k < n; k += 1) {
+      eqY1Int += (principal - mp * k) * r;
+    }
+    var eqY1Pay = mp * Math.min(12, n) + eqY1Int;
+
+    var gA1 = 0;
+    var gD = 0;
+    if (r === 0) {
+      gA1 = 0;
+      gD = n > 1 ? (2 * principal) / (n * (n - 1)) : principal;
+    } else {
+      var aN = (-Math.expm1(-n * Math.log1p(r))) / r;
+      var discN = Math.pow(1 + r, -n);
+      var gradPv = (aN - n * discN) / r;
+      gA1 = principal * r;
+      gD = (principal * discN) / gradPv;
+    }
+    var gBal = principal;
+    var gTotInt = 0;
+    var gY1Int = 0;
+    var gY1Pay = 0;
+    for (var t = 1; t <= n; t += 1) {
+      var pmt = gA1 + (t - 1) * gD;
+      var gi = gBal * r;
+      gTotInt += gi;
+      if (t <= 12) {
+        gY1Int += gi;
+        gY1Pay += pmt;
+      }
+      gBal -= (pmt - gi);
+    }
+    var gMid = gA1 + (midIdx - 1) * gD;
+    var gLast = gA1 + (n - 1) * gD;
+
+    return {
+      n: n,
+      lvlPmt: lvlPmt,
+      lvlTotInt: lvlTotInt,
+      lvlY1Int: lvlY1Int,
+      lvlY1Pay: lvlY1Pay,
+      eqFirst: eqFirst,
+      eqMid: eqMid,
+      eqLast: eqLast,
+      eqTotInt: eqTotInt,
+      eqY1Int: eqY1Int,
+      eqY1Pay: eqY1Pay,
+      gA1: gA1,
+      gD: gD,
+      gMid: gMid,
+      gLast: gLast,
+      gTotInt: gTotInt,
+      gY1Int: gY1Int,
+      gY1Pay: gY1Pay
+    };
+  }
+
+  function computeDeduction(termYears, propertyBaseWon, cond, resStatus) {
+    var eligibleProp = propertyBaseWon <= 600000000;
+    var eligibleRes = resStatus !== 'new_2027_nonresident';
+    var cap = 0;
+    var reason = '';
+
+    if (!eligibleProp) {
+      cap = 0;
+      reason = '취득 기준시가 ' + fmtMan(propertyBaseWon) + ' > 6억 원 초과로 공제 제외';
+    } else if (!eligibleRes) {
+      cap = 0;
+      reason = '2027년 이후 신규 차입 · 비거주(실거주 요건 미충족)로 공제 제외';
+    } else if (termYears >= 15) {
+      if (cond === 'fixed_and_nongrace') {
+        cap = 20000000;
+        reason = '15년 이상 고정금리+비거치식 충족 (최대 2,000만 원)';
+      } else if (cond === 'fixed_or_nongrace') {
+        cap = 18000000;
+        reason = '15년 이상 고정금리 또는 비거치식 충족 (1,800만 원)';
+      } else {
+        cap = 8000000;
+        reason = '15년 이상 기타 변동금리·거치식 (800만 원)';
+      }
+    } else if (termYears >= 10) {
+      if (cond === 'fixed_and_nongrace' || cond === 'fixed_or_nongrace') {
+        cap = 6000000;
+        reason = '10~15년 미만 고정금리 또는 비거치식 충족 (600만 원)';
+      } else {
+        cap = 0;
+        reason = '10~15년 미만 변동금리·거치식은 소득공제 제외 (0원)';
+      }
+    } else {
+      cap = 0;
+      reason = '상환기간 10년 미만으로 공제 제외 (0원)';
+    }
+
+    var resNote = resStatus === 'existing_2026'
+      ? '2026 기존 저당권(2027~2029년 실거주 3년 유예)'
+      : (resStatus === 'new_2027_resident' ? '2027 신규 차입·본인 실거주 충족' : '2027 신규 차입·비거주');
+
+    return {
+      eligibleProp: eligibleProp,
+      eligibleRes: eligibleRes,
+      cap: cap,
+      reason: reason,
+      resNote: resNote
+    };
+  }
+
+  function updateBar(rectEl, txtEl, value, maxVal) {
+    var width = maxVal > 0 ? Math.max(16, Math.round((value / maxVal) * 330)) : 16;
+    if (rectEl) rectEl.setAttribute('width', String(width));
+    if (txtEl) {
+      txtEl.setAttribute('x', String(150 + width + 10));
+      txtEl.textContent = fmtWon(value);
+    }
+  }
+
+  function clearPresets() {
+    for (var i = 0; i < presetButtons.length; i += 1) {
+      presetButtons[i].setAttribute('aria-pressed', 'false');
+    }
+  }
+
+  function render() {
+    var principalMan = clamp(elPrincipal.value, 1000, 300000, 30000);
+    var annualRate = clamp(elRate.value, 0.5, 15.0, 4.2);
+    var termYears = clamp(elTerm.value, 10, 50, 30);
+    var incomeMan = clamp(elIncome.value, 1000, 100000, 7000);
+    var stressRate = clamp(elStress.value, 0, 5.0, 1.5);
+    var baseMan = clamp(elBase.value, 0, 500000, 50000);
+    var cond = elCond.value;
+    var resStatus = elRes.value;
+    var marginalRate = clamp(elTax.value, 0.06, 0.45, 0.15);
+
+    var principal = principalMan * 10000;
+    var income = incomeMan * 10000;
+    var propertyBaseWon = baseMan * 10000;
+    var effTaxRate = marginalRate * 1.1;
+
+    var baseSched = computeSchedule(principal, annualRate, termYears);
+    var stressSched = computeSchedule(principal, annualRate + stressRate, termYears);
+    var ded = computeDeduction(termYears, propertyBaseWon, cond, resStatus);
+
+    var lvlDsrBase = (baseSched.lvlY1Pay / income) * 100;
+    var lvlDsrStress = (stressSched.lvlY1Pay / income) * 100;
+    var eqDsrBase = (baseSched.eqY1Pay / income) * 100;
+    var eqDsrStress = (stressSched.eqY1Pay / income) * 100;
+    var gradDsrBase = (baseSched.gY1Pay / income) * 100;
+    var gradDsrStress = (stressSched.gY1Pay / income) * 100;
+
+    var lvlRefund = Math.min(baseSched.lvlY1Int, ded.cap) * effTaxRate;
+    var eqRefund = Math.min(baseSched.eqY1Int, ded.cap) * effTaxRate;
+    var gradRefund = Math.min(baseSched.gY1Int, ded.cap) * effTaxRate;
+
+    var saveVsLvl = baseSched.lvlTotInt - baseSched.eqTotInt;
+    var saveVsGrad = baseSched.gTotInt - baseSched.eqTotInt;
+    var gradExtraVsLvl = baseSched.gTotInt - baseSched.lvlTotInt;
+
+    kpiLevelMonthly.textContent = fmtWon(baseSched.lvlPmt);
+    kpiLevelSub.textContent = termYears + '년 매월 고정 · 스트레스 DSR ' + lvlDsrStress.toFixed(1) + '%';
+
+    kpiEqualSaving.textContent = '-' + fmtWon(saveVsLvl);
+    kpiEqualSub.textContent = '원리금 대비 (체증식 대비 -' + fmtWon(saveVsGrad) + ')';
+
+    kpiGradFirst.textContent = fmtWon(baseSched.gA1);
+    kpiGradSub.textContent = '매월 +' + fmtWon(baseSched.gD) + ' 증가 · 막달 ' + fmtWon(baseSched.gLast);
+
+    kpiTaxRefund.textContent = ded.cap > 0 ? ('+' + fmtWon(lvlRefund)) : '0원 (공제 제외)';
+    kpiTaxSub.textContent = ded.cap > 0
+      ? ('공제한도 ' + fmtMan(ded.cap) + ' · 지방세 포함 ' + (effTaxRate * 100).toFixed(1) + '%')
+      : ded.reason;
+
+    kpiRefundCard.classList.remove('kpi-card--good', 'kpi-card--warn');
+    kpiRefundCard.classList.add(ded.cap > 0 ? 'kpi-card--good' : 'kpi-card--warn');
+
+    tblLvlFirst.textContent = fmtWon(baseSched.lvlPmt);
+    tblLvlMid.textContent = fmtWon(baseSched.lvlPmt);
+    tblLvlLast.textContent = fmtWon(baseSched.lvlPmt);
+    tblLvlInterest.textContent = fmtWon(baseSched.lvlTotInt);
+    tblLvlY1.textContent = fmtWon(baseSched.lvlY1Int) + ' / ' + fmtWon(lvlRefund);
+    tblLvlDsr.textContent = lvlDsrBase.toFixed(1) + '% / ' + lvlDsrStress.toFixed(1) + '%';
+
+    tblEqFirst.textContent = fmtWon(baseSched.eqFirst);
+    tblEqMid.textContent = fmtWon(baseSched.eqMid);
+    tblEqLast.textContent = fmtWon(baseSched.eqLast);
+    tblEqInterest.textContent = fmtWon(baseSched.eqTotInt);
+    tblEqY1.textContent = fmtWon(baseSched.eqY1Int) + ' / ' + fmtWon(eqRefund);
+    tblEqDsr.textContent = eqDsrBase.toFixed(1) + '% / ' + eqDsrStress.toFixed(1) + '%';
+
+    tblGradFirst.textContent = fmtWon(baseSched.gA1);
+    tblGradMid.textContent = fmtWon(baseSched.gMid);
+    tblGradLast.textContent = fmtWon(baseSched.gLast);
+    tblGradInterest.textContent = fmtWon(baseSched.gTotInt);
+    tblGradY1.textContent = fmtWon(baseSched.gY1Int) + ' / ' + fmtWon(gradRefund);
+    tblGradDsr.textContent = gradDsrBase.toFixed(1) + '% / ' + gradDsrStress.toFixed(1) + '%';
+
+    tblDeductionStatus.textContent = (ded.cap > 0 ? ('연 ' + fmtMan(ded.cap) + ' 한도 적용') : '소득공제 0원 (적용 불가)') +
+      ' — ' + ded.reason + ' · ' + ded.resNote;
+
+    var maxInt = Math.max(baseSched.eqTotInt, baseSched.lvlTotInt, baseSched.gTotInt, 1);
+    updateBar(barEqual, barEqualTxt, baseSched.eqTotInt, maxInt);
+    updateBar(barLevel, barLevelTxt, baseSched.lvlTotInt, maxInt);
+    updateBar(barGraduated, barGraduatedTxt, baseSched.gTotInt, maxInt);
+
+    var alerts = [];
+    elVerdict.classList.remove('is-warn', 'is-danger');
+    if (ded.cap === 0) {
+      elVerdict.classList.add('is-danger');
+      alerts.push('[소득공제 제외 주의] ' + ded.reason + '.');
+    }
+    if (eqDsrStress > 40 || lvlDsrStress > 40) {
+      if (ded.cap > 0) elVerdict.classList.add('is-warn');
+      alerts.push('[DSR 40% 초과 경고] 스트레스 금리(+' + stressRate.toFixed(2) + '%p) 적용 시 원금균등 DSR ' + eqDsrStress.toFixed(1) + '%, 원리금균등 DSR ' + lvlDsrStress.toFixed(1) + '%로 1금융권 DSR 40% 한도를 넘습니다(체증식 ' + gradDsrStress.toFixed(1) + '%).');
+    }
+    if (termYears >= 50) {
+      if (ded.cap > 0 && eqDsrStress <= 40 && lvlDsrStress <= 40) elVerdict.classList.add('is-warn');
+      alerts.push('[50년 만기 체증식 유의] 보금자리론 체증식은 40년 만기까지, 디딤돌 체증식은 30년 만기까지만 선택 가능합니다.');
+    }
+    var baseMsg = '대출 원금 ' + fmtMan(principal) + ', 연 ' + annualRate.toFixed(2) + '%, ' + termYears + '년 기준 원금균등은 원리금균등보다 총이자를 ' + fmtWon(saveVsLvl) + ' 절감합니다(체증식 대비 ' + fmtWon(saveVsGrad) + ' 절감). 첫 달 상환액은 원금균등이 원리금균등보다 ' + fmtWon(baseSched.eqFirst - baseSched.lvlPmt) + ' 더 높습니다.';
+    elVerdict.textContent = alerts.length > 0 ? (alerts.join(' ') + ' ' + baseMsg) : baseMsg;
+
+    var lines = [
+      '[2026~27 주담대 상환방식 & 이자 소득공제 요약]',
+      '입력 조건: 원금 ' + fmtMan(principal) + ' · 금리 연 ' + annualRate.toFixed(2) + '% · 만기 ' + termYears + '년 · 연소득 ' + fmtMan(income) + ' · 스트레스 +' + stressRate.toFixed(2) + '%p',
+      '1) 원리금균등: 매월 ' + fmtWon(baseSched.lvlPmt) + ' 고정 · 총이자 ' + fmtWon(baseSched.lvlTotInt) + ' · 1년 차 이자 ' + fmtWon(baseSched.lvlY1Int) + ' · 스트레스 DSR ' + lvlDsrStress.toFixed(1) + '%',
+      '2) 원금균등: 첫 달 ' + fmtWon(baseSched.eqFirst) + ' → 중반 ' + fmtWon(baseSched.eqMid) + ' → 막달 ' + fmtWon(baseSched.eqLast) + ' · 총이자 ' + fmtWon(baseSched.eqTotInt) + ' (원리금 대비 -' + fmtWon(saveVsLvl) + ') · 스트레스 DSR ' + eqDsrStress.toFixed(1) + '%',
+      '3) 체증식(정액증가): 첫 달 ' + fmtWon(baseSched.gA1) + ' (월 +' + fmtWon(baseSched.gD) + ') → 막달 ' + fmtWon(baseSched.gLast) + ' · 총이자 ' + fmtWon(baseSched.gTotInt) + ' (원리금 대비 +' + fmtWon(gradExtraVsLvl) + ') · 스트레스 DSR ' + gradDsrStress.toFixed(1) + '%',
+      '4) 소득세법 제52조 제5항 공제: 기준시가 ' + fmtMan(propertyBaseWon) + ' · 적용 한도 ' + fmtMan(ded.cap) + ' (' + ded.reason + ')',
+      '5) 첫해 예상 환급액(한계세율 ' + Math.round(marginalRate * 100) + '%, 지방세 포함 ' + (effTaxRate * 100).toFixed(1) + '%): 원리금균등 ' + fmtWon(lvlRefund) + ' / 원금균등 ' + fmtWon(eqRefund) + ' / 체증식 ' + fmtWon(gradRefund),
+      '※ 실제 환급액은 주택자금공제 합산 종합한도 및 연간 기납부세액·결정세액 범위 내에서 적용됩니다.'
+    ];
+    elSummary.textContent = lines.join('\n');
+    if (elCopyStatus) elCopyStatus.textContent = '';
+  }
+
+  var presets = {
+    std300: { principalMan: 30000, annualRate: 4.2, termYears: 30, annualIncomeMan: 7000, stressRate: 1.5, propertyBaseMan: 50000, deductionCondition: 'fixed_and_nongrace', residencyStatus: 'existing_2026', marginalTaxRate: '0.15' },
+    metro500: { principalMan: 50000, annualRate: 4.5, termYears: 30, annualIncomeMan: 9000, stressRate: 3.0, propertyBaseMan: 58000, deductionCondition: 'fixed_or_nongrace', residencyStatus: 'existing_2026', marginalTaxRate: '0.24' },
+    didim300: { principalMan: 30000, annualRate: 3.3, termYears: 30, annualIncomeMan: 6000, stressRate: 0, propertyBaseMan: 45000, deductionCondition: 'fixed_and_nongrace', residencyStatus: 'new_2027_resident', marginalTaxRate: '0.15' },
+    ineligible400: { principalMan: 40000, annualRate: 4.2, termYears: 30, annualIncomeMan: 8000, stressRate: 1.5, propertyBaseMan: 70000, deductionCondition: 'fixed_and_nongrace', residencyStatus: 'new_2027_nonresident', marginalTaxRate: '0.24' }
+  };
+
+  function applyPreset(key) {
+    var p = presets[key];
+    if (!p) return;
+    elPrincipal.value = String(p.principalMan);
+    elRate.value = String(p.annualRate);
+    elTerm.value = String(p.termYears);
+    elIncome.value = String(p.annualIncomeMan);
+    elStress.value = String(p.stressRate);
+    elBase.value = String(p.propertyBaseMan);
+    elCond.value = p.deductionCondition;
+    elRes.value = p.residencyStatus;
+    elTax.value = p.marginalTaxRate;
+    for (var i = 0; i < presetButtons.length; i += 1) {
+      presetButtons[i].setAttribute('aria-pressed', presetButtons[i].dataset.preset === key ? 'true' : 'false');
+    }
+    render();
+  }
+
+  for (var j = 0; j < presetButtons.length; j += 1) {
+    (function (btn) {
+      btn.addEventListener('click', function () {
+        applyPreset(btn.dataset.preset);
+      });
+    })(presetButtons[j]);
+  }
+
+  var controls = [elPrincipal, elRate, elTerm, elIncome, elStress, elBase, elCond, elRes, elTax];
+  for (var c = 0; c < controls.length; c += 1) {
+    controls[c].addEventListener('input', function () { clearPresets(); render(); });
+    controls[c].addEventListener('change', function () { clearPresets(); render(); });
+  }
+
+  if (btnCopy && elCopyStatus) {
+    btnCopy.addEventListener('click', function () {
+      var text = elSummary.textContent || '';
+      if (!text) return;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(function () {
+          elCopyStatus.textContent = '계산 결과를 복사했습니다.';
+        }).catch(function () {
+          elCopyStatus.textContent = '복사에 실패했습니다. 결과 영역을 직접 선택해 복사해 주세요.';
+        });
+      } else {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          elCopyStatus.textContent = '계산 결과를 복사했습니다.';
+        } catch (err) {
+          elCopyStatus.textContent = '복사에 실패했습니다. 결과 영역을 직접 선택해 복사해 주세요.';
         }
-      </script>
-    </div>
-<!-- EMFLS_NEXT_CHECK_V1_START -->
-<aside class="emfls-next-check" aria-label="다음 필수 확인 계산기" style="box-sizing:border-box;max-width:100%;margin:20px 0 8px;padding:16px;border:1px solid #bfdbfe;border-left:4px solid #2563eb;border-radius:12px;background:#eff6ff;">
-  <div style="font-size:0.98rem;font-weight:700;color:#0f172a;margin:0 0 4px;">다음 필수 확인 계산기 (Next Check)</div>
-  <p style="margin:0 0 12px;font-size:0.86rem;color:#334155;line-height:1.45;">방금 계산한 결과를 바탕으로 바로 이어서 점검하세요:</p>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
-    <a href="/kor/util/stress-dsr-3-mortgage-limit-refinance-2026/" style="display:block;box-sizing:border-box;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;text-decoration:none;background:#ffffff;color:#0f172a;transition:border-color .15s;"><strong style="display:block;font-size:0.95rem;color:#1d4ed8;margin-bottom:4px;line-height:1.35;">스트레스 DSR 주담대 한도 &rarr;</strong><span style="display:block;font-size:0.84rem;color:#475569;line-height:1.4;">원리금균등·원금균등 선택에 따른 월 상환액과 대출 최대 한도를 확인하세요.</span></a>
-    <a href="/kor/util/mortgage-early-repayment-fee-refinance-breakeven-2026/" style="display:block;box-sizing:border-box;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;text-decoration:none;background:#ffffff;color:#0f172a;transition:border-color .15s;"><strong style="display:block;font-size:0.95rem;color:#1d4ed8;margin-bottom:4px;line-height:1.35;">주담대 갈아타기 손익분기 &rarr;</strong><span style="display:block;font-size:0.84rem;color:#475569;line-height:1.4;">금리 인하 시 중도상환수수료를 내고 대환하는 것이 이득인지 계산하세요.</span></a>
-  </div>
-</aside>
-<!-- EMFLS_NEXT_CHECK_V1_END -->
+      }
+    });
+  }
 
-
-    <!-- Summary Box -->
-    <div class="summary-box">
-      <span class="badge badge-mortgage">30년 주담대 상환비교</span>
-      <h2>상환방식별 월 납입액 & 총 이자</h2>
-      <div class="result-grid">
-        <div class="result-item">
-          <div class="label">원리금균등 (매월 고정 납입)</div>
-          <div class="val" id="res-level-monthly">1,467,000원 / 월</div>
-        </div>
-        <div class="result-item">
-          <div class="label">원금균등 선택 시 절감 총이자</div>
-          <div class="val" id="res-saving" style="color: var(--success);">-39,000,000원 절감</div>
-        </div>
-        <div class="result-item">
-          <div class="label">체증식 (초기 최저 납입)</div>
-          <div class="val" id="res-graduated-first" style="font-size: 1.1rem;">953,000원 / 초기월</div>
-        </div>
-        <div class="result-item">
-          <div class="label">연말정산 예상 환급액 (첫해)</div>
-          <div class="val" id="res-refund" style="color: var(--success); font-size: 1.1rem;">+2,060,000원 환급</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Loss Aversion Warning Box -->
-    <div class="warning-box">
-      <strong>⚠️ 무심코 선택한 '원리금균등', 원금균등보다 수천만 원 이자를 더 냅니다!</strong><br />
-      대출 3억 원 기준 <strong>원금균등</strong>을 선택하면 원금을 매월 빠르게 갚아 30년 동안 <strong>약 3,900만 원 이상의 이자를 아낄 수 있습니다</strong>. 또한 15년 이상 고정금리·비거치식 상품을 선택하면 연간 최대 <strong>2,000만 원 소득공제(연말정산 100만~500만 원 환급)</strong>를 챙길 수 있습니다.
-    </div>
-
-    <!-- Calculator Card -->
-    <div class="calculator-card">
-      <form id="mortgage-form">
-        <div class="form-group">
-          <label for="principal">대출 원금 (원)</label>
-          <input inputmode="decimal" type="number" id="principal" class="form-control" value="300000000" min="10000000" step="10000000" />
-          <div class="helper-text">주택담보대출 실행 총금액.</div>
-        </div>
-
-        <div class="form-group">
-          <label for="annualRate">대출 금리 (연 %)</label>
-          <input inputmode="decimal" type="number" id="annualRate" class="form-control" value="4.2" min="1.0" max="15.0" step="0.1" />
-          <div class="helper-text">적용 약정 대출 금리.</div>
-        </div>
-
-        <div class="form-group">
-          <label for="termYears">대출 기간 (년)</label>
-          <select id="termYears" class="form-control">
-            <option value="10">10년 (120개월)</option>
-            <option value="15">15년 (180개월)</option>
-            <option value="20">20년 (240개월)</option>
-            <option value="30" selected>30년 (360개월)</option>
-            <option value="40">40년 (480개월)</option>
-            <option value="50">50년 (600개월)</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="propertyBaseValue">취득 당시 주택 기준시가 (원)</label>
-          <input inputmode="decimal" type="number" id="propertyBaseValue" class="form-control" value="500000000" min="0" step="50000000" />
-          <div class="helper-text">장기주택저당차입금 소득공제 요건: 취득 당시 기준시가 6억 원 이하.</div>
-        </div>
-
-        <div class="form-group">
-          <label for="deductionType">소득공제 대출 상품 유형</label>
-          <select id="deductionType" class="form-control">
-            <option value="fixed_non_grace_15y" selected>15년 이상 + 고정금리 & 비거치식 (한도 2,000만 원)</option>
-            <option value="fixed_or_non_grace_15y">15년 이상 + 고정금리 OR 비거치식 (한도 1,500만 원)</option>
-            <option value="fixed_or_non_grace_10y">10년~15년 + 고정금리 OR 비거치식 (한도 600만 원)</option>
-            <option value="other_15y">15년 이상 기타 (변동금리 거치식 등 - 한도 800만 원)</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="marginalTaxRate">소득세 한계세율 (과세표준 구간)</label>
-          <select id="marginalTaxRate" class="form-control">
-            <option value="0.06">6% (과표 1,400만 이하 직장인)</option>
-            <option value="0.15" selected>15% (과표 1,400만~5,000만 - 연봉 4~7천)</option>
-            <option value="0.24">24% (과표 5,000만~8,800만 - 연봉 7천~1.1억)</option>
-            <option value="0.35">35% (과표 8,800만~1.5억 - 연봉 1.1억 이상)</option>
-          </select>
-        </div>
-      </form>
-
-      <!-- Detailed Breakdown Table -->
-      <table class="statutory-table">
-        <thead>
-          <tr>
-            <th>상환 방식</th>
-            <th>월 납입액</th>
-            <th>총 납부 이자</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>원리금균등분할상환</td>
-            <td id="res-level-monthly">1,467,000원</td>
-            <td id="res-level-interest">228,120,000원</td>
-          </tr>
-          <tr>
-            <td>원금균등분할상환</td>
-            <td id="res-equal-first">1,883,000원 (첫달)</td>
-            <td id="res-equal-interest" style="font-weight: 700; color: var(--success);">189,520,000원</td>
-          </tr>
-          <tr>
-            <td>체증식분할상환</td>
-            <td id="res-graduated-first">953,000원</td>
-            <td id="res-graduated-interest" style="color: var(--danger);">262,330,000원</td>
-          </tr>
-          <tr>
-            <td>장기주택저당차입금 소득공제 한도</td>
-            <td colspan="2" id="res-deduction-cap">2,000만 원 한도 (기준시가 6억 이하 충족)</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <!-- SVG Breakdown Chart -->
-      <div style="margin-top: 1.5rem; text-align: center;">
-        <h4 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: #334155;">상환방식별 총 납부 이자 비교 (30년 누적)</h4>
-        <svg viewBox="0 0 400 130" style="width: 100%; max-width: 460px; height: auto; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px;">
-          <!-- Equal Principal -->
-          <text x="10" y="32" font-size="12" fill="#16a34a" font-weight="700">원금균등 (최저이자)</text>
-          <rect id="bar-equal" x="130" y="18" width="180" height="20" rx="4" fill="#16a34a" />
-          
-          <!-- Level -->
-          <text x="10" y="72" font-size="12" fill="#0284c7" font-weight="600">원리금균등 (표준)</text>
-          <rect id="bar-level" x="130" y="58" width="220" height="20" rx="4" fill="#0284c7" />
-
-          <!-- Graduated -->
-          <text x="10" y="112" font-size="12" fill="#dc2626" font-weight="600">체증식 (최고이자)</text>
-          <rect id="bar-graduated" x="130" y="98" width="255" height="20" rx="4" fill="#f87171" />
-        </svg>
-      </div>
-    </div>
-
-    <!-- FAQ Section -->
-    <section class="faq-section">
-      <h2 style="font-size: 1.3rem; margin-bottom: 1rem; color: #0f172a;">주담대 상환방식 자주 묻는 질문 (FAQ)</h2>
-      
-      <div class="faq-item">
-        <div class="faq-question">Q. 중도에 여유 자금이 생기면 원금을 갚는 것이 무조건 유리한가요?</div>
-        <div class="faq-answer">
-          네, 주택담보대출은 원금이 줄어들면 매월 발생하는 이자도 즉시 감소하므로 중도상환수수료 면제 시점(통상 3년 경과 후) 이후에는 원금을 일부라도 조기 상환하는 것이 가장 확실한 재테크입니다.
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <div class="faq-question">Q. 디딤돌 대출이나 보금자리론에서도 체증식 상환이 가능한가요?</div>
-        <div class="faq-answer">
-          네, 한국주택금융공사의 보금자리론과 디딤돌 대출에서는 만 39세 이하 신혼부부 및 청년 가구에 한해 체증식 분할상환 옵션을 제공하고 있습니다.
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <div class="faq-question">Q. 오피스텔 주택담보대출도 소득공제를 받을 수 있나요?</div>
-        <div class="faq-answer">
-          아닙니다. 주거용 오피스텔은 세법상 주택이 아닌 준주택으로 분류되므로 장기주택저당차입금 이자상환액 소득공제 대상에서 제외됩니다.
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <div class="faq-question">Q. 분양권 상태에서 중도금 대출을 받다가 잔금대출로 전환한 경우도 공제되나요?</div>
-        <div class="faq-answer">
-          소유권 이전 등기일로부터 3개월 이내에 차입한 장기주택저당차입금으로 전환하거나 분양권 차입금을 대환한 경우 세법 요건 충족 시 정상 소득공제를 받을 수 있습니다.
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <div class="faq-question">Q. 고정금리와 변동금리 중 소득공제 한도 차이는 왜 발생하나요?</div>
-        <div class="faq-answer">
-          정부는 가계부채의 질적 구조 개선(금리 변동 위험 완화)을 유도하기 위해 고정금리이면서 거치기간이 없는 비거치식 분할상환 대출에 최대 한도(2,000만 원) 혜택을 집중 부여하고 있습니다.
-        </div>
-      </div>
-    </section>
-    <!-- Ad Slot 2 (Bottom) -->
-    <div class="ad-container">
-      <ins class="adsbygoogle"
-           style="display:block; text-align:center; min-height: 250px"
-           data-ad-layout="in-article"
-           data-ad-format="fluid"
-           data-ad-client="ca-pub-8830524482034754"
-           data-ad-slot="6016035748"></ins>
-      <script>
-        if (!['127.0.0.1', 'localhost', ''].includes(window.location.hostname)) {
-          if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (adsbygoogle = window.adsbygoogle || []).push({}); }
-        }
-      </script>
-    </div>
-
-    <!-- Internal Navigation Hub -->
-    <div class="internal-nav">
-      <strong>관련 부동산 & 절세 계산기:</strong>
-      <ul>
-        <li><a href="/kor/util/finance-tax-2026/">2026 세금·연봉·부동산 계산기 모음 허브</a></li>
-        <li><a href="/kor/util/mortgage-early-repayment-fee-refinance-breakeven-2026/">주담대 중도상환수수료 & 갈아타기 손익분기 계산기</a></li>
-        <li><a href="/kor/util/stress-dsr-3-mortgage-limit-refinance-2026/">스트레스 DSR 3단계 대출 한도 계산기</a></li>
-        <li><a href="/kor/util/real-estate-brokerage-fee-commission-2026/">2026 부동산 중개수수료(복비) 상한요율 계산기</a></li>
-      </ul>
-    </div>
-  </div>
-
-  <script type="module" src="./app.js"></script>
-
-<!-- EMFLS_CLUSTER_MESH_V1_START -->
-<section class="panel emfls-cluster-mesh" aria-labelledby="cluster-mesh-title" style="margin-top:24px;">
-  <h2 id="cluster-mesh-title" style="margin-top:0;margin-bottom:8px;font-size:1.25rem;color:#0f172a;">2026 대한민국 세무·금융·복지 핵심 계산기</h2>
-  <p style="margin:0 0 16px;color:#475569;font-size:0.92rem;">2026년도 국세청·고용노동부 기준 연계 계산 도구:</p>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:16px;">
-    <a href="/kor/util/multi-house-capital-gains-tax-2026-2027-reform/" class="emfls-mesh-card" style="display:block;padding:12px 14px;border:1px solid #e2e8f0;border-radius:12px;text-decoration:none;color:#1e293b;background:#f8fafc;box-shadow:0 1px 3px rgba(0,0,0,0.04);transition:border-color .15s,box-shadow .15s;">
-      <span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:0.75rem;font-weight:700;padding:2px 8px;border-radius:6px;margin-bottom:6px;">2026 국세청·고용부</span>
-      <strong style="display:block;font-size:0.92rem;color:#0f172a;line-height:1.35;margin-bottom:4px;">2026~2027 다주택자 양도세 중과(+20%/30%p) vs 세제개편안 완화(+5%/10%p) 소급 환급 계산기</strong>
-      <span style="display:block;font-size:0.82rem;color:#64748b;line-height:1.4;">2026년 5월 다주택자 양도소득세 중과유예 일몰 종료에 따른 법정 중과세율(+20%/30%p)과 2026.8 세제개편안 단계별 한시 완화(+5%/10%p) 세액 비...</span>
-    </a>
-    <a href="/kor/util/national-pension-early-vs-delayed-breakeven-2026/" class="emfls-mesh-card" style="display:block;padding:12px 14px;border:1px solid #e2e8f0;border-radius:12px;text-decoration:none;color:#1e293b;background:#f8fafc;box-shadow:0 1px 3px rgba(0,0,0,0.04);transition:border-color .15s,box-shadow .15s;">
-      <span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:0.75rem;font-weight:700;padding:2px 8px;border-radius:6px;margin-bottom:6px;">2026 국세청·고용부</span>
-      <strong style="display:block;font-size:0.92rem;color:#0f172a;line-height:1.35;margin-bottom:4px;">2026 국민연금 조기수령 vs 연기연금 손익분기 나이 계산기 (조기 -30%·연기 +36%·건보 피부양자 탈락 경보)</strong>
-      <span style="display:block;font-size:0.82rem;color:#64748b;line-height:1.4;">2026년 국민연금 조기수령(1년당 -6%, 최대 -30%) vs 정상수령(만 65세) vs 연기연금(1년당 +7.2%, 최대 +36%) 손익분기 나이(76세/84세...</span>
-    </a>
-    <a href="/kor/util/nhis-medical-out-of-pocket-cap-refund-2026/" class="emfls-mesh-card" style="display:block;padding:12px 14px;border:1px solid #e2e8f0;border-radius:12px;text-decoration:none;color:#1e293b;background:#f8fafc;box-shadow:0 1px 3px rgba(0,0,0,0.04);transition:border-color .15s,box-shadow .15s;">
-      <span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:0.75rem;font-weight:700;padding:2px 8px;border-radius:6px;margin-bottom:6px;">2026 국세청·고용부</span>
-      <strong style="display:block;font-size:0.92rem;color:#0f172a;line-height:1.35;margin-bottom:4px;">2026년 국민건강보험 본인부담상한제 계산기 | 소득 1~10분위 연간 병원비 초과 환급금</strong>
-      <span style="display:block;font-size:0.82rem;color:#64748b;line-height:1.4;">2026년 보건복지부 확정 건강보험 본인부담상한제 1~10분위 상한액(1분위 90만·10분위 843만 원, 요양병원 120일 초과 기준) 급여 본인부담금 초과 환급금...</span>
-    </a>
-    <a href="/kor/util/nhis-regional-subscriber-premium-2026/" class="emfls-mesh-card" style="display:block;padding:12px 14px;border:1px solid #e2e8f0;border-radius:12px;text-decoration:none;color:#1e293b;background:#f8fafc;box-shadow:0 1px 3px rgba(0,0,0,0.04);transition:border-color .15s,box-shadow .15s;">
-      <span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:0.75rem;font-weight:700;padding:2px 8px;border-radius:6px;margin-bottom:6px;">2026 국세청·고용부</span>
-      <strong style="display:block;font-size:0.92rem;color:#0f172a;line-height:1.35;margin-bottom:4px;">2026 건강보험 지역가입자 보험료 계산기 (요율 7.19%·재산점수 211.5원·1억 공제·자동차 폐지)</strong>
-      <span style="display:block;font-size:0.82rem;color:#64748b;line-height:1.4;">2026년 개정 국민건강보험 지역가입자 보험료율 7.19%, 부과점수당 211.5원, 재산세 과표 1억 원 기본공제, 자동차 보험료 폐지 및 퇴직자 임의계속가입 절세...</span>
-    </a>
-  </div>
-  <div style="margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0;text-align:center;">
-    <a href="/util/2026-global-tax-finance-calculators/" style="display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:0.92rem;color:#1d4ed8;text-decoration:none;padding:8px 16px;border-radius:8px;background:#eff6ff;">
-      <span>2026 글로벌 세무·금융·복지 계산기 전수 보기 &rarr;</span>
-    </a>
-  </div>
-</section>
-<!-- EMFLS_CLUSTER_MESH_V1_END -->
+  render();
+})();
+</script>
 </body>
 </html>
