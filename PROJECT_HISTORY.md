@@ -1,3 +1,9 @@
+## 2026-12-21 — Track_G dead-slot restore and top-page leak repair
+
+- Replaced dead auto slots `5182890312`/`1598987855` with active `6016035748` on 179 Track_G pages, and removed 144 dead ads that sat after `</footer>`.
+- On bishop, equip, crimson starter, beginner tips, and weekend travel: added 3-second checkers, retitled the leak pages, and pointed funnels back to Track_G guides.
+- Removed the crimson-only `effectivecpmnetwork` redirect scripts. Track_A, shared frozen files, `scripts/`, and `ca-2026` were left untouched.
+
 ## 2026-12-21 — Track_G unlocked Korean pages: ad-label Koreanization and in-lane funnels
 
 - Updated 4,398 unlocked Korean Track_G pages: leftover `Advertisement` labels became `광고`, and finance/calculator hubs on lifestyle pages were retargeted to same-lane guides.

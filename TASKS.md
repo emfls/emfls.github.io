@@ -1,3 +1,7 @@
+- [x] 2026-12-21 Track_G dead-slot restore and top-page leak repair
+  - Scope: Track_G only. Dead slots restored or removed after footer; bishop/equip/crimson/beginner/weekend pages got checkers, titles, and in-lane funnels. Crimson redirect scripts removed.
+  - Next: measure post-change RPM/dwell on bishop and crimson after the 12-24 checkpoint. `ca-2026` stays unstaged.
+
 - [x] 2026-12-21 Track_G unlocked Korean pages: leftover English ad labels → `광고`, offtopic finance funnels → same-lane guides
   - Scope: unlocked `kor/` pages inside Track_G only. `protectedWinners`, Track_A, locale pages, `scripts/`, and `ca-2026` left unchanged.
   - Next: locked Track_G winners still hold almost all Track_G traffic; editing them needs a scripts/guard registration window.
