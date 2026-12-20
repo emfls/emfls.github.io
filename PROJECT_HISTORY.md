@@ -1,3 +1,9 @@
+## 2026-12-20 — Wave 63 top-200 locked-page ad-label Koreanization and dark recirc contrast
+
+- Updated 144 of the top 200 `protectedWinners` by GA4 views: remaining Korean `Advertisement`/`Advertisements`/`ADVERTISEMENT` labels and `aria-label`s became `광고`, and light `#f8fafc` mid-recirc/funnel boxes on dark pages were restyled to the existing dark recirc palette.
+- Left English/Japanese/Chinese/Spanish locale pages, ad slots, GA4, canonical URLs, and `dateModified` unchanged. Did not stage the pre-existing dirty `util/ca-2026-cra-tax-rrsp-tfsa-real-estate-calculators/index.html`.
+- Registered exact Wave 63 blob pairs in `scripts/content_launch_guard.py`.
+
 ## 2026-11-16 — Wave 5C 10-page High-CPC Seasonal Tax, Scholarship, Card & Auto-CSAT CTR remediation via Antigravity built-in Claude swarm
 
 - Updated 10 non-protected AdSense-enabled high-CPC Korean pages (`kor/report/gov/{2027-national-scholarship-first-semester-five-income-brackets-application,donation-tax-credit-2026-religious-general-political-carryover-receipts,education-tax-credit-2026-elementary-arts-college-income-uniform,elementary-school-2027-enrollment-notice-gov24-orientation,card-point-integrated-lookup-bank-transfer-hcoin-2026,business-registration-certificate-hometax-gov24-pdf-2026,car-registration-certificate-reissue-car365-gov24-free-vs-600-2026,card-loss-one-stop-report-reissue-60day-2026}.html`, `kor/report/car/ev-double-parking-neutral-n-mode-ioniq5-ev6-2026.html`, `kor/report/seasonal/2027-csat-results-dec11-objection-score-report-2026.html`) via parallel `1 file = 1 worker` Antigravity built-in Claude (`claude-sonnet-5-5-high`) swarm workers (respecting `protectedWinners` boundary).
