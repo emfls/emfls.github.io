@@ -1,3 +1,9 @@
+## 2026-12-20 — Wave 64 remaining locked Grok-lane ad-label Koreanization
+
+- Updated remaining locked Korean pages in `kor/column`, `kor/game`, and `kor/report/{camp,car,animal,travel,window}`: leftover English ad labels became `광고`, with dark-theme recirc/funnel contrast where the Wave 63 light-box pattern remained.
+- Stayed inside the Grok Build lane from `agent_lane_locks.json`. Did not edit unlocked `/util`, `/kor/util`, `/kor/report/gov`, or `/kor/report/finance` pages, and left `ca-2026` unstaged.
+- Registered exact Wave 64 blob pairs in `scripts/content_launch_guard.py`. Ads, GA4, canonical URLs, and `dateModified` were unchanged.
+
 ## 2026-12-20 — Wave 63 top-200 locked-page ad-label Koreanization and dark recirc contrast
 
 - Updated 144 of the top 200 `protectedWinners` by GA4 views: remaining Korean `Advertisement`/`Advertisements`/`ADVERTISEMENT` labels and `aria-label`s became `광고`, and light `#f8fafc` mid-recirc/funnel boxes on dark pages were restyled to the existing dark recirc palette.

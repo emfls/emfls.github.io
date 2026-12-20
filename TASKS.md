@@ -1,3 +1,7 @@
+- [x] 2026-12-20 Wave 64 remaining locked Grok-lane pages: leftover English ad labels → `광고`
+  - Scope: locked pages under `kor/column`, `kor/game`, `kor/report/{camp,car,animal,travel,window}` only. Unlocked util/gov/finance left to the AGY lane. `ca-2026` unstaged.
+  - Guard: exact `APPROVED_OWNER_WAVE64_GROKLANE_20261220_TRANSITIONS` blob pairs.
+
 - [x] 2026-12-20 Wave 63 top-200 locked Korean pages: leftover English ad labels → `광고`, dark-theme recirc/funnel contrast
   - Scope: GA4 top 200 `protectedWinners` on `emfls.github.io` only. Locale pages kept their existing language labels. No click-inducement, no `dateModified` bump, `ca-2026` dirty file unstaged.
   - Guard: exact `APPROVED_OWNER_WAVE63_TOP200_20261220_TRANSITIONS` blob pairs.
