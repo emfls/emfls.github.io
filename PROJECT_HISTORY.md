@@ -1,3 +1,9 @@
+## 2026-12-21 — Track_G unlocked Korean pages: ad-label Koreanization and in-lane funnels
+
+- Updated 4,398 unlocked Korean Track_G pages: leftover `Advertisement` labels became `광고`, and finance/calculator hubs on lifestyle pages were retargeted to same-lane guides.
+- Left `protectedWinners`, Track_A paths, locale pages, `scripts/`, and the dirty `ca-2026` file untouched. Winner edits stay blocked while `scripts/` is frozen, so the high-traffic locked Track_G pages were not changed.
+- Ads, GA4, canonical URLs, and `dateModified` were unchanged.
+
 ## 2026-12-20 — Wave 64 remaining locked Grok-lane ad-label Koreanization
 
 - Updated remaining locked Korean pages in `kor/column`, `kor/game`, and `kor/report/{camp,car,animal,travel,window}`: leftover English ad labels became `광고`, with dark-theme recirc/funnel contrast where the Wave 63 light-box pattern remained.

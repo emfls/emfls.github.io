@@ -1,3 +1,7 @@
+- [x] 2026-12-21 Track_G unlocked Korean pages: leftover English ad labels → `광고`, offtopic finance funnels → same-lane guides
+  - Scope: unlocked `kor/` pages inside Track_G only. `protectedWinners`, Track_A, locale pages, `scripts/`, and `ca-2026` left unchanged.
+  - Next: locked Track_G winners still hold almost all Track_G traffic; editing them needs a scripts/guard registration window.
+
 - [x] 2026-12-20 Wave 64 remaining locked Grok-lane pages: leftover English ad labels → `광고`
   - Scope: locked pages under `kor/column`, `kor/game`, `kor/report/{camp,car,animal,travel,window}` only. Unlocked util/gov/finance left to the AGY lane. `ca-2026` unstaged.
   - Guard: exact `APPROVED_OWNER_WAVE64_GROKLANE_20261220_TRANSITIONS` blob pairs.
