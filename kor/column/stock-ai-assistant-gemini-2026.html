@@ -3,265 +3,952 @@
 <head>
   <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
   <link rel="preconnect" href="https://googleads.g.doubleclick.net" crossorigin>
-
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>구글 제미나이로 나만의 AI 주식 비서 만들기 — emfls 칼럼</title>
-<meta name="description" content="구글 제미나이 Gems로 투자 전담 AI 구축법, 애널리스트·리스크 관리자 역할 부여, LLM 교차 검증 전략, AI 투자 비서 활용 가이드.">
-<meta name="keywords" content="구글 제미나이, AI 투자 비서, Gemini Gems, 주식 AI, ChatGPT 투자, AI 주식 분석, 개인 투자 AI">
-<link rel="canonical" href="https://emfls.github.io/kor/column/stock-ai-assistant-gemini-2026.html">
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-QP5Q67GE5B');</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"구글 제미나이로 나만의 AI 주식 비서 만들기","description":"구글 제미나이 Gems로 투자 전담 AI 구축법, 애널리스트·리스크 관리자 역할 부여, LLM 교차 검증 전략, AI 투자 비서 활용 가이드.","author":{"@type":"Organization","name":"emfls.github.io"},"publisher":{"@type":"Organization","name":"emfls.github.io","logo":{"@type":"ImageObject","url":"https://emfls.github.io/icon.png"}},"datePublished":"2026-05-23","dateModified":"2026-05-23","mainEntityOfPage":{"@type":"WebPage","@id":"https://emfls.github.io/kor/column/stock-ai-assistant-gemini-2026.html"}}</script>
-
-<style>*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#0d1117;color:#e6edf3;line-height:1.78}
-.wrap{max-width:860px;margin:0 auto;padding:16px}
-.site-header{background:linear-gradient(90deg,#4e54c8,#8f94fb);padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
-.site-header .logo{color:#fff;font-weight:800;font-size:1.1rem;text-decoration:none}
-
-.bc{font-size:.8rem;color:#8b949e;margin-bottom:14px}
-.bc a{color:#58a6ff;text-decoration:none}
-.hero{background:linear-gradient(135deg,#0d1117 0%,#161b22 40%,#1a1f2e 100%);border:1px solid #30363d;border-radius:16px;padding:52px 32px 44px;text-align:center;margin-bottom:24px;position:relative;overflow:hidden}
-.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:radial-gradient(circle,rgba(88,166,255,.18) 0%,transparent 70%);pointer-events:none}
-.hero .badge{display:inline-block;padding:4px 14px;border-radius:20px;font-size:.78rem;font-weight:700;letter-spacing:.5px;margin-bottom:16px}
-.badge-ai{background:#388bfd22;color:#58a6ff;border:1px solid #388bfd55}
-.badge-economy{background:#23863622;color:#56d364;border:1px solid #23863644}
-.badge-tech{background:#6e401522;color:#ffa657;border:1px solid #6e401544}
-.badge-society{background:#6e40aa22;color:#d2a8ff;border:1px solid #6e40aa44}
-.hero h1{font-size:clamp(1.35rem,3.5vw,2rem);font-weight:800;line-height:1.3;margin-bottom:14px;background:linear-gradient(90deg,#e6edf3,#58a6ff,#e6edf3);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.hero .sub{font-size:.95rem;color:#8b949e;max-width:580px;margin:0 auto 20px}
-.hero-meta{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;font-size:.8rem;color:#6e7681;margin-top:18px}
-.hero-meta span{display:flex;align-items:center;gap:4px}
-.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:24px 26px;margin-bottom:18px}
-.card h2{font-size:1.05rem;font-weight:700;color:#58a6ff;border-bottom:1px solid #21262d;padding-bottom:10px;margin-bottom:16px}
-.card p{font-size:.9rem;color:#c9d1d9;line-height:1.85;margin-bottom:12px}
-.card p:last-child{margin-bottom:0}
-.card strong{color:#e6edf3}
-.callout{border-radius:8px;padding:16px 20px;margin:14px 0;font-size:.88rem}
-.callout-blue{background:#388bfd15;border-left:3px solid #58a6ff}
-.callout-orange{background:#ff7b0015;border-left:3px solid #ffa657}
-.callout-green{background:#23863615;border-left:3px solid #56d364}
-.callout-purple{background:#6e40aa18;border-left:3px solid #d2a8ff}
-.callout p{margin-bottom:6px;color:#c9d1d9}
-.callout p:last-child{margin-bottom:0}
-.callout .callout-title{font-weight:700;color:#e6edf3;margin-bottom:8px;font-size:.9rem}
-.tbl{width:100%;border-collapse:collapse;font-size:.84rem;margin:14px 0}
-.tbl th{background:#21262d;padding:10px 14px;text-align:left;color:#8b949e;font-weight:600;font-size:.78rem;letter-spacing:.4px}
-.tbl td{padding:10px 14px;border-bottom:1px solid #21262d;color:#c9d1d9;vertical-align:top;line-height:1.6}
-.tbl tr:last-child td{border-bottom:none}
-.tbl .hl{color:#58a6ff;font-weight:600}
-.tbl .hl2{color:#f78166;font-weight:600}
-.steps{list-style:none;counter-reset:step;margin:10px 0}
-.steps li{counter-increment:step;display:flex;gap:14px;margin-bottom:14px;align-items:flex-start}
-.steps li::before{content:counter(step);background:#388bfd33;color:#58a6ff;font-weight:700;font-size:.8rem;min-width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
-.steps li p{font-size:.88rem;color:#c9d1d9;line-height:1.75;margin:0}
-.steps li strong{color:#e6edf3}
-.conclusion{background:linear-gradient(135deg,#161b22,#1a1f2e);border:1px solid #388bfd44;border-radius:12px;padding:28px;margin-bottom:18px}
-.conclusion h2{font-size:1.1rem;font-weight:700;color:#58a6ff;margin-bottom:14px}
-.conclusion p{font-size:.9rem;color:#c9d1d9;line-height:1.85;margin-bottom:10px}
-.conclusion p:last-child{margin-bottom:0}
-footer{text-align:center;font-size:.8rem;color:#6e7681;padding:20px 0 32px;border-top:1px solid #21262d;margin-top:8px}
-footer a{color:#58a6ff;text-decoration:none}</style>
-  <style id="emfls-responsive-guard">
-    *, *::before, *::after { box-sizing: border-box; }
-    img, canvas, svg, video { max-width: 100%; height: auto; }
-    body, html { overflow-x: hidden; }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>구글 제미나이 AI 주식 비서·공시 검증 가이드 2026 | emfls</title>
+  <meta name="description" content="구글 제미나이 Gems·AI Studio Search Grounding과 금융감독원 Open DART·KRX·SEC EDGAR 10-K를 연동해 환각을 막는 2026 AI 주식 비서 구축 가이드. 팩트체크 신뢰도 점검기와 자본시장법 경계를 정리합니다.">
+  <meta name="keywords" content="구글 제미나이,AI 주식 비서,Gemini Gems,Google AI Studio,Search Grounding,Open DART,KRX,SEC EDGAR 10-K,주식 팩트체크,자본시장법 투자자문업">
+  <meta name="robots" content="index,follow">
+  <meta name="author" content="emfls 금융·테크 리서치팀">
+  <meta property="article:published_time" content="2026-05-23">
+  <meta property="article:modified_time" content="2026-12-20">
+  <meta name="last-modified" content="2026-12-20">
   <meta name="google-adsense-account" content="ca-pub-8830524482034754">
-  <meta property="og:description" content="구글 제미나이로 나만의 AI 주식 비서를 만드는 법을 소개합니다. AI를 활용해 투자의 효율성을 높이세요.">
+  <meta property="og:title" content="구글 제미나이 AI 주식 비서·공시 검증 가이드 2026 | emfls">
+  <meta property="og:description" content="구글 제미나이 Gems·AI Studio Search Grounding과 금융감독원 Open DART·KRX·SEC EDGAR 10-K를 연동해 환각을 막는 2026 AI 주식 비서 구축 가이드. 팩트체크 신뢰도 점검기와 자본시장법 경계를 정리합니다.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://emfls.github.io/kor/column/stock-ai-assistant-gemini-2026.html">
+  <meta property="og:site_name" content="emfls.github.io">
+  <meta property="og:image" content="https://emfls.github.io/thumbnail.png">
+  <meta property="og:image:width" content="1820">
+  <meta property="og:image:height" content="1428">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="구글 제미나이 AI 주식 비서·공시 검증 가이드 2026 | emfls">
+  <meta name="twitter:description" content="구글 제미나이 Gems·AI Studio Search Grounding과 금융감독원 Open DART·KRX·SEC EDGAR 10-K를 연동해 환각을 막는 2026 AI 주식 비서 구축 가이드. 팩트체크 신뢰도 점검기와 자본시장법 경계를 정리합니다.">
+  <meta name="twitter:image" content="https://emfls.github.io/thumbnail.png">
+  <link rel="canonical" href="https://emfls.github.io/kor/column/stock-ai-assistant-gemini-2026.html">
+  <link rel="icon" href="https://emfls.github.io/favicon.ico" type="image/x-icon">
   <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "홈",
-      "item": "https://emfls.github.io/"
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "구글 제미나이 AI 주식 비서·공시 검증 가이드 2026 | emfls",
+    "description": "구글 제미나이 Gems·AI Studio Search Grounding과 금융감독원 Open DART·KRX·SEC EDGAR 10-K를 연동해 환각을 막는 2026 AI 주식 비서 구축 가이드. 팩트체크 신뢰도 점검기와 자본시장법 경계를 정리합니다.",
+    "author": {
+      "@type": "Organization",
+      "name": "emfls 금융·테크 리서치팀"
     },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "column",
-      "item": "https://emfls.github.io/kor/column/"
+    "publisher": {
+      "@type": "Organization",
+      "name": "emfls.github.io",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://emfls.github.io/favicon.ico"
+      }
     },
-    {
-      "@type": "ListItem",
-      "position": 3,
-      "name": "구글 제미나이로 나만의 AI 주식 비서 만들기 — emfls 칼럼",
-      "item": "https://emfls.github.io/kor/column/stock-ai-assistant-gemini-2026.html"
+    "image": {
+      "@type": "ImageObject",
+      "url": "https://emfls.github.io/thumbnail.png",
+      "width": 1820,
+      "height": 1428
+    },
+    "datePublished": "2026-05-23",
+    "dateModified": "2026-12-20",
+    "inLanguage": "ko",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://emfls.github.io/kor/column/stock-ai-assistant-gemini-2026.html"
     }
-  ]
-}
+  }
   </script>
   <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "구글 제미나이의 Gems 기능은 무엇인가요?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Gems는 구글 제미나이에서 특정 역할과 행동 규칙을 사전 설정한 커스텀 AI 에이전트입니다."
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "홈",
+        "item": "https://emfls.github.io/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "칼럼",
+        "item": "https://emfls.github.io/kor/column/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "구글 제미나이 AI 주식 비서·공시 검증 가이드 2026",
+        "item": "https://emfls.github.io/kor/column/stock-ai-assistant-gemini-2026.html"
       }
-    },
-    {
-      "@type": "Question",
-      "name": "AI 투자 비서의 역할은 무엇인가요?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "AI 투자 비서는 수석 애널리스트, 리스크 관리자, 포트폴리오 코치와 같은 다양한 역할을 수행하여 투자 분석 및 조언을 제공합니다."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "AI의 교차 검증이란 무엇인가요?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "AI의 교차 검증은 동일한 질문을 여러 AI 모델에 질의하여 공통된 응답을 기반으로 신뢰할 수 있는 인사이트를 도출하는 방식입니다."
-      }
-    }
-  ]
-}
+    ]
+  }
   </script>
-  <style id="emfls-opt1-style">
-#emfls-opt1-funnel{box-sizing:border-box;width:100%;max-width:100%;margin:28px 0;padding:18px 20px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;color:#0f172a}
-#emfls-opt1-funnel *{box-sizing:border-box}
-#emfls-opt1-funnel h2,#emfls-opt1-funnel h3{margin:0 0 12px;font-size:1.05rem;line-height:1.4;color:#0f172a}
-.emfls-opt1-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.emfls-opt1-card{display:block;padding:12px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;text-decoration:none;color:#0f172a;font-size:.93rem;line-height:1.45;min-width:0;overflow-wrap:anywhere}
-.emfls-opt1-card:hover{border-color:#2563eb;background:#eff6ff}
-.emfls-opt1-badge{display:inline-block;font-size:.74rem;font-weight:700;padding:2px 7px;border-radius:999px;margin-bottom:5px}
-.emfls-opt1-badge.calc{background:#dbeafe;color:#1e40af}
-.emfls-opt1-badge.guide{background:#dcfce7;color:#166534}
-.emfls-opt1-title{display:block;font-weight:600;color:#0f172a}
-@media (max-width:640px){.emfls-opt1-grid{grid-template-columns:1fr}}
-</style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "구글 제미나이 Gems와 Google AI Studio의 차이는 무엇인가요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Gemini Gems는 제미나이 앱과 Google Workspace 사이드 패널(Docs·Sheets·Drive)에 반복 역할과 지침을 저장해 쓰는 일상 리서치용 비서입니다. 반면 Google AI Studio는 긴 사업보고서·10-K 원문을 첨부하고 Grounding with Google Search(google_search)와 출력 설정을 세밀하게 제어하는 검증 환경입니다."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Google Search Grounding을 켜면 주식 수치 환각이 완전히 사라지나요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "아닙니다. Search Grounding은 실시간 검색 결과와 출처 메타데이터(groundingMetadata·groundingChunks)로 기억 기반 환각을 줄여주지만, 2차 블로그 요약이나 지연 시세가 섞일 수 있습니다. 핵심 실적과 공시는 반드시 Open DART 또는 SEC EDGAR 원문과 대조해야 합니다."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "국내·미국 기업 1차 공시 원문은 어디서 무료로 확보하나요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "국내 상장사 공시·재무제표는 금융감독원 Open DART(일 20,000건 무료), 공식 종가는 KRX 정보데이터시스템과 공공데이터포털 API를 이용합니다. 미국 10-K·10-Q·XBRL 데이터는 SEC EDGAR API에서 유료 키 없이 User-Agent(이름·이메일) 선언과 초당 10회 이하 규칙만 지키면 무료 조회할 수 있습니다."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "제미나이 무료 티어에 내 주식 보유 내역이나 계좌 캡처를 올려도 되나요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "권장하지 않습니다. Google Gemini Developer API 공식 정책상 무료 티어 입력은 제품 개선에 활용될 수 있고, 유료 티어(Paid Tier)에서 학습 제외 기준이 적용됩니다. 계좌번호·실명·보유 수량 원문이나 미공개 정보는 업로드하지 말고 비중(%) 단위로 익명화해 질의하십시오."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "제미나이·클로드·ChatGPT 교차 검증은 어떻게 해야 효과적인가요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "동일한 Open DART·10-K 발췌문과 기준일을 세 모델에 함께 제공하고 리스크 요인과 재무 수치의 불일치 항목을 대조해야 합니다. 모델 간 합의보다 의견이 갈리는 지점을 1차 공시 원문과 기업 IR 자료로 직접 확인하는 과정이 핵심입니다."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "제미나이 AI 주식 비서 리포트를 지인이나 오픈채팅방에 공유·판매해도 되나요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "주의해야 합니다. 본인 학습과 자가 점검 목적은 가능하지만, 자본시장법 제6조·제101조상 대가를 받고 불특정 다수에게 투자 조언을 제공하거나 오픈채팅·메신저로 1:1 맞춤형 매매 리딩을 운영하면 미신고 유사투자자문업 또는 무등록 투자자문업 처벌 대상이 될 수 있습니다."
+        }
+      }
+    ]
+  }
+  </script>
+  <script>
+  if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+    var ga = document.createElement('script');
+    ga.async = true;
+    ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B';
+    document.head.appendChild(ga);
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-QP5Q67GE5B');
+  }
+  </script>
+  <script>
+  if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+    s.crossOrigin = 'anonymous';
+    document.head.appendChild(s);
+  }
+  </script>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html,body{max-width:100%;overflow-x:clip}
+    body{font:400 16px/1.76 'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#0d1117;color:#e6edf3}
+    img,svg,iframe{max-width:100%;height:auto}
+    .adsbygoogle,div[id^="aswift_"],iframe[id^="aswift_"]{max-width:100%!important;overflow:hidden!important}
+    .site-header{background:linear-gradient(90deg,#1a2744,#1d4ed8);padding:14px 24px}
+    .logo{color:#fff;font-weight:800;font-size:1.1rem;text-decoration:none}
+    .wrap{max-width:860px;margin:0 auto;padding:18px 16px;overflow-wrap:anywhere}
+    .breadcrumb,.hero-meta,.footer-links{display:flex;flex-wrap:wrap;gap:8px;font-size:.84rem;color:#a6b5c5}
+    .hero-meta,.footer-links{justify-content:center}
+    .breadcrumb{margin-bottom:14px}
+    a{color:#79c0ff;text-decoration:underline;text-underline-offset:2px}
+    .breadcrumb a,.verification a,footer a,.related-card{text-decoration:none}
+    .hero{background:linear-gradient(135deg,#0d1117,#141f33);border:1px solid #30363d;border-radius:16px;padding:32px 22px 26px;text-align:center;margin-bottom:20px}
+    .badge-ai,.step-badge,.related-badge{display:inline-block;background:#172554;color:#93c5fd;border:1px solid #3b82f6;font-weight:700;border-radius:999px}
+    .badge-ai{padding:4px 14px;font-size:.8rem;margin-bottom:12px}
+    .step-badge{border-radius:6px;font-size:.76rem;padding:2px 9px;margin:12px 0 6px}
+    .related-badge{font-size:.75rem;padding:2px 8px;margin-bottom:6px}
+    h1{font-size:clamp(1.36rem,3.4vw,1.9rem);font-weight:800;line-height:1.35;margin-bottom:10px;color:#e6edf3}
+    .sub{font-size:.93rem;color:#c9d1d9;max-width:660px;margin:0 auto 12px}
+    .verification{margin-top:12px;padding-top:10px;border-top:1px solid #263040;font-size:.84rem;color:#c9d1d9}
+    .hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+    .stat,.emfls-field,.emfls-check-group,.related-card,.code-box,.emfls-tool-out{background:#0d1117;border:1px solid #30363d;border-radius:10px}
+    .stat{padding:12px 10px}
+    .num{font-size:1.32rem;font-weight:800;color:#79c0ff}
+    .label,.related-desc,.field-hint{font-size:.8rem;color:#b1c0cf;line-height:1.48}
+    .card,.emfls-tool,.conclusion{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:22px 24px;margin-bottom:18px;min-width:0}
+    .summary,.emfls-tool{border-left:4px solid #58a6ff}
+    .conclusion{background:linear-gradient(135deg,#161b22,#131e30);border-color:#2c4a75}
+    h2{font-size:1.08rem;font-weight:700;color:#79c0ff;border-bottom:1px solid #263040;padding-bottom:9px;margin-bottom:12px}
+    h3{font-size:.97rem;color:#e6edf3;margin:8px 0 8px}
+    .card p,.conclusion p,.emfls-tool-desc{font-size:.92rem;color:#c9d1d9;margin-bottom:10px}
+    .card p:last-child,.conclusion p:last-child{margin-bottom:0}
+    strong{color:#e6edf3}
+    code{background:#1f2937;color:#e2e8f0;padding:1px 5px;border-radius:4px;font-size:.84em;font-family:ui-monospace,Menlo,monospace}
+    .callout{border-radius:8px;padding:13px 16px;margin:12px 0;font-size:.89rem}
+    .c-blue{background:#152236;border-left:3px solid #58a6ff}
+    .c-green{background:#12261e;border-left:3px solid #4ade80}
+    .c-orange{background:#2a2114;border-left:3px solid #fbbf24}
+    .c-red{background:#2d191d;border-left:3px solid #f87171}
+    .callout p{margin-bottom:5px;color:#d6dde6}
+    .callout p:last-child{margin-bottom:0}
+    .callout-title{font-weight:700;color:#fff;margin-bottom:5px}
+    .code-box{padding:12px 14px;margin:11px 0;font:400 .83rem/1.64 ui-monospace,Menlo,monospace;color:#e2e8f0;white-space:pre-wrap;word-break:break-word}
+    .table-wrap{width:100%;overflow-x:auto;margin:12px 0;border:1px solid #30363d;border-radius:8px}
+    table.responsive{width:100%;border-collapse:collapse;font-size:.85rem;min-width:480px}
+    table.responsive th{background:#21262d;padding:9px 11px;text-align:left;color:#e2e8f0;border-bottom:1px solid #30363d}
+    table.responsive td{padding:9px 11px;border-bottom:1px solid #263040;color:#d0d8e2;vertical-align:top}
+    table.responsive tr:last-child td{border-bottom:none}
+    .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.75rem;font-weight:700;white-space:nowrap}
+    .p-good{background:#143324;color:#86efac;border:1px solid #2e6b44}
+    .p-warn{background:#3b2a0f;color:#fcd34d;border:1px solid #8a622a}
+    .p-risk{background:#3d1b20;color:#fca5a5;border:1px solid #993b44}
+    .bullet-list,.source-list{padding-left:20px;margin:10px 0;color:#c9d1d9;font-size:.9rem}
+    .bullet-list li,.source-list li{margin-bottom:7px}
+    .emfls-group-label{font-size:.85rem;font-weight:700;color:#e6edf3;margin:11px 0 6px;display:block}
+    .emfls-tab-row,.emfls-tool-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+    .emfls-tab-btn,.emfls-reset-btn{padding:8px 12px;border-radius:8px;border:1px solid #3b4656;background:#0d1117;color:#e6edf3;font:600 .84rem/1.25 inherit;cursor:pointer}
+    .emfls-tab-btn[aria-pressed="true"]{background:#1d4ed8;border-color:#93c5fd;color:#fff}
+    .emfls-form-grid,.related-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:11px 0}
+    .emfls-field{padding:10px 12px;display:flex;flex-direction:column;gap:5px}
+    .emfls-field label{font-size:.82rem;font-weight:700;color:#cbd5e1}
+    .emfls-field input,.emfls-field select{width:100%;padding:8px 10px;border-radius:7px;border:1px solid #414d5e;background:#161b22;color:#e6edf3;font:500 .87rem/1.3 inherit}
+    .emfls-check-group{padding:11px 13px;margin:11px 0}
+    .emfls-check-group legend{font-size:.85rem;font-weight:700;color:#93c5fd;padding:0 5px}
+    .emfls-check-item{display:flex;align-items:flex-start;gap:9px;padding:6px 0;font-size:.86rem;color:#d0d8e2;cursor:pointer}
+    .emfls-check-item input{margin-top:3px;width:16px;height:16px;flex:0 0 16px;accent-color:#58a6ff}
+    .emfls-tool-out{border-color:#3b6ea5;padding:14px 16px;margin-top:12px;font-size:.89rem;line-height:1.74;color:#e6edf3;white-space:pre-line}
+    .emfls-copy-btn{padding:9px 14px;border-radius:8px;border:1px solid #60a5fa;background:#1e40af;color:#fff;font:700 .85rem/1.25 inherit;cursor:pointer}
+    button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #79c0ff;outline-offset:2px}
+    #faq details{margin:9px 0;padding:12px 14px;border:1px solid #30363d;border-radius:8px;background:#111720}
+    #faq summary{font-weight:700;cursor:pointer;font-size:.92rem;color:#e6edf3}
+    #faq details p{margin:8px 0 0;color:#d0d8e2;font-size:.9rem}
+    .related-card{display:block;padding:13px 15px;color:#e6edf3}
+    .related-card:hover{border-color:#79c0ff;background:#131c29}
+    .related-title{display:block;font-size:.92rem;font-weight:700;color:#e6edf3;margin-bottom:4px}
+    .related-foot{margin-top:10px;font-size:.85rem;color:#b1c0cf}
+    footer.site-footer{max-width:860px;margin:8px auto 0;text-align:center;font-size:.84rem;color:#a6b5c5;padding:18px 16px 30px;border-top:1px solid #263040}
+    .footer-links{margin-top:7px}
+    @media(max-width:639px){.wrap{padding:12px}.hero{padding:24px 15px}.card,.emfls-tool,.conclusion{padding:16px 15px}.hero-stats,.emfls-form-grid,.related-grid{grid-template-columns:1fr}}
+  </style>
 </head>
 <body>
 <header class="site-header">
-  <a class="logo" href="https://emfls.github.io">emfls</a>
+  <a class="logo" href="/">emfls</a>
 </header>
-</div>
-<div class="wrap">
-  <div class="bc"><a href="/kor/column/">칼럼 목록</a> / AI·기술 / 구글 제미나이로 나만의 AI 주식 비서 만들기</div>
-  <div class="hero">
-    <div class="badge badge-ai">AI·기술</div>
-    <h1>구글 제미나이로 나만의 AI 주식 비서 만들기<br><span class="h1-sub">나만의 AI 투자 파트너</span></h1>
-    <p class="sub">나만의 AI 투자 파트너 — 제미나이 Gems로 24시간 일하는 주식 비서를 만드는 법.</p>
-    <div class="hero-meta">
-      <span>📅 2026.05.23</span>
-      <span>⏱ 약 7분</span>
-      <span>✍  emfls</span>
-    </div>
-  </div>
-<!-- EMFLS_AUTO_ATF_SLOT -->
-<aside class="emfls-ad-slot" aria-label="Advertisement" style="box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:280px;margin:24px 0;text-align:center;clear:both">
-<div style="font:12px/20px system-ui,sans-serif;color:#65758b;margin-bottom:8px">Advertisement</div>
-    <!-- Wave 6 Vignette & Session Booster: 100% E-E-A-T Intent Matching Calculator Funnel -->
-    <div style="background:linear-gradient(135deg,#161b22 0%,#1c2128 100%);border:1px solid #388bfd55;border-radius:12px;padding:22px 24px;margin:24px 0 20px 0;box-shadow:0 4px 14px rgba(0,0,0,0.35);">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
-            <span style="background:#238636;color:#ffffff;font-size:0.75rem;font-weight:700;padding:3px 9px;border-radius:6px;letter-spacing:0.3px;">추천 투자 도구</span>
-            <span style="font-size:0.82rem;color:#8b949e;">⚡ 실시간 복리 이자 계산기 연동 · 100% 무료</span>
-        </div>
-        <h3 style="font-size:1.1rem;font-weight:700;color:#58a6ff;margin:0 0 8px 0;line-height:1.4;">📈 단순 저축 vs 적립식 복리 투자 격차 시뮬레이션</h3>
-        <p style="font-size:0.88rem;color:#c9d1d9;line-height:1.6;margin:0 0 16px 0;">인플레이션으로 인한 화폐 가치 하락 손실을 방어하고, 매월 적립식 투자 시 발생하는 장기 복리 수익 격차를 사전에 직접 점검하세요.</p>
-        <a href="/kor/util/compound-interest/" style="display:inline-flex;align-items:center;justify-content:center;background:#238636;color:#ffffff;font-size:0.92rem;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none;box-shadow:0 2px 8px rgba(35,134,54,0.3);transition:background .2s ease;">적립식 투자 복리 수익 및 자산 격차 확인하기 →</a>
-    </div>
-<ins class="adsbygoogle" style="display:block;text-align:center;min-height:280px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
-<script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (adsbygoogle = window.adsbygoogle || []).push({}); }</script>
-</aside>
 
-
-  <div class="card">
-    <h2>🤖 AI 투자 비서의 등장 배경</h2>
-    <p>정보의 과부하가 일상인 현대 주식 시장에서 개인 투자자가 신뢰도 높은 데이터를 선별하고 복잡한 금융 용어를 직관적으로 이해하기란 쉽지 않습니다. 최근 <strong>구글 제미나이(Gemini)의 Gems 기능</strong> 등 맞춤형 AI 챗봇 설정 툴이 대중화되면서, 개인이 직접 투자 전담 AI 파이프라인을 구축할 수 있는 시대가 열렸습니다.</p>
-    <p>Gems는 제미나이에서 특정 역할과 행동 규칙을 사전 설정한 '커스텀 AI 에이전트'입니다. "20년 경력 수석 애널리스트"나 "리스크 관리 전문가" 역할을 부여하면, 매번 맥락을 설명할 필요 없이 바로 전문적인 분석을 받을 수 있습니다.</p>
-    <div class="callout callout-blue">
-      <div class="callout-title">📌 Gems 시작하는 법</div>
-      <p>gemini.google.com → 좌측 메뉴 'Gems' → '새 Gem 만들기' → 이름·역할·행동 규칙 입력 → 저장. 무료 계정도 기본 Gems 기능 사용 가능합니다.</p>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>🎭 AI 투자 비서 3가지 역할 설정</h2>
-    <ul class="steps">
-      <li><p><strong>수석 애널리스트 역할:</strong> "당신은 20년 경력의 수석 주식 애널리스트입니다. 주요 기업의 공시와 공식 자료만을 기준으로 분석하고, 뇌피셜(주관적 추정)은 배제합니다. 가치 분석(Fundamental)과 차트 추세(Technical)를 균형 있게 적용하되, 자기소개는 생략하고 바로 분석부터 시작하세요."</p></li>
-      <li><p><strong>리스크 관리자 역할:</strong> "당신은 투자 리스크 전문가입니다. 특정 종목이나 시장 진입 시, 발생 가능한 최악의 시나리오 3가지를 냉정하게 경고하고 리포트를 작성합니다. 확증 편향과 낙관론을 강력하게 제어하는 브레이크 역할을 합니다."</p></li>
-      <li><p><strong>포트폴리오 코치 역할:</strong> "당신은 자산 배분 전문 코치입니다. 사용자의 나이·투자 기간·리스크 허용 범위를 먼저 파악하고, 그에 맞는 ETF·채권·현금 비중을 구체적으로 제안합니다."</p></li>
-    </ul>
-  </div>
-
-  <div class="card">
-    <h2>🔀 교차 검증 전략 — AI를 AI로 검증하기</h2>
-    <p>단일 AI 챗봇의 답변만 맹신하는 것은 고위험 자산 투자 시장에서 매우 위험합니다. 동일한 질문을 <strong>구글 제미나이·오픈AI ChatGPT·앤트로픽 클로드</strong> 세 곳에 동시에 질의한 뒤, 세 모델이 공통적으로 유효하다고 도출한 영역만을 선별해 투자 아이디어로 채택하는 방식이 가장 효과적입니다.</p>
-    <p>세 모델이 서로 다른 답을 내면, 그 불일치 자체가 "아직 확실하지 않은 영역"이라는 신호입니다. 모두 동의하는 부분만이 실제로 신뢰할 수 있는 인사이트입니다.</p>
-    <div class="callout callout-green">
-      <div class="callout-title">✅ 교차 검증 실전 예시</div>
-      <p>질문: "삼성전자 2026년 하반기 전망을 분석해줘"<br>→ Gemini·ChatGPT·Claude 동시 질의 → 세 가지 답변 비교 → 공통 언급된 위험 요소와 기회 요소만 추출 → 투자 판단 근거로 활용</p>
-    </div>
-  </div>
-<!-- EMFLS_AUTO_INARTICLE_SLOT -->
-<aside class="emfls-ad-slot" aria-label="Advertisement" style="box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:250px;margin:24px 0;text-align:center;clear:both">
-<div style="font:12px/20px system-ui,sans-serif;color:#65758b;margin-bottom:8px">Advertisement</div>
-<ins class="adsbygoogle" style="display:block;text-align:center;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-layout="in-article" data-ad-format="fluid" data-ad-slot="3423411629"></ins>
-<script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (adsbygoogle = window.adsbygoogle || []).push({}); }</script>
-</aside>
-
-
-  <div class="card">
-    <h2>📊 AI 투자 비서 활용 매트릭스</h2>
-    <table class="tbl">
-      <tr><th>투자 단계</th><th>AI 활용 방법</th><th>추천 도구</th></tr>
-      <tr><td class="hl">종목 발굴</td><td>"이런 조건의 종목을 찾아줘" 스크리닝 아이디어 생성</td><td>Gemini·Perplexity</td></tr>
-      <tr><td class="hl">기업 분석</td><td>사업보고서 요약·재무제표 해석·경쟁사 비교</td><td>Claude (긴 문서 처리 우수)</td></tr>
-      <tr><td class="hl">리스크 점검</td><td>매수 전 "최악 시나리오 3가지" 질의</td><td>ChatGPT-4o·Claude</td></tr>
-      <tr><td class="hl">뉴스 해석</td><td>어닝 발표·금리 결정 뉴스 즉각 분석</td><td>Gemini (실시간 검색 연동)</td></tr>
-      <tr><td class="hl">포트폴리오 리뷰</td><td>월 1회 보유 종목 리밸런싱 제안 요청</td><td>Claude·ChatGPT</td></tr>
-    </table>
-  </div>
-  
-<div class="conclusion">
-    <h2>💡 핵심 결론 — AI 비서는 보조 도구, 최종 판단은 내가 합니다</h2>
-    <p>구글 제미나이 Gems로 나만의 AI 투자 비서를 만드는 것은 정보 처리 속도와 분석 깊이를 높이는 강력한 도구입니다. 하지만 AI는 과거 데이터 기반의 패턴 인식에 강하고, 예측 불가능한 블랙스완 이벤트에는 취약합니다.</p>
-    <p>AI 비서를 '최종 결정자'가 아닌 '정보 분석 보조자'로 활용하세요. 세 가지 AI의 교차 검증으로 편향을 줄이고, 최종 투자 판단은 반드시 본인이 내리는 것이 올바른 AI 투자 비서 활용법입니다.</p>
-  </div>
-</div>
-  <script>
-  if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
-    const adScript = document.createElement('script');
-    adScript.async = true;
-    adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
-    adScript.crossOrigin = 'anonymous';
-    document.head.append(adScript);
-  }
-  </script>
-</div>
-
-<!-- fifth-hundred-ga4-priority-2026-08-11 -->
-<style>.adsbygoogle,div[id^="aswift_"]{max-width:100%!important;overflow:hidden}</style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","dateModified":"2026-08-11","url":"https://emfls.github.io/kor/column/stock-ai-assistant-gemini-2026.html"}</script>
-<section data-trust-category="article" style="max-width:860px;margin:24px auto;padding:20px;border:1px solid #dbe3ee;border-radius:12px;background:#f8fafc;color:#263238;line-height:1.7">
-  <h2 style="margin-top:0">작성 시점과 적용 범위를 확인하세요</h2>
-  <p>2026년 8월 11일에 재검토한 일반 정보입니다. 법령, 정책, 제품, 가격과 서비스 조건은 바뀔 수 있으므로 중요한 판단 전 최신 공식 자료와 원문을 직접 확인하세요.</p>
-  <p><a href="/kor/column/">관련 정보</a></p>
-</section>
-
-<section id="emfls-opt1-funnel" aria-label="관련 계산기 및 추천 가이드">
-  <h2>함께 쓰면 좋은 2026 계산기 · 관련 가이드</h2>
-  <div class="emfls-opt1-grid"><a class="emfls-opt1-card" href="/kor/util/kr-year-end-tax-refund-total-simulator-2026-2027/"><span class="emfls-opt1-badge calc">무료 계산기</span><span class="emfls-opt1-title">2026·2027 연말정산 환급액 시뮬레이터 →</span></a><a class="emfls-opt1-card" href="/kor/util/nhis-medical-out-of-pocket-cap-refund-2026/"><span class="emfls-opt1-badge calc">무료 계산기</span><span class="emfls-opt1-title">건강보험 본인부담상한제 환급액 계산기 →</span></a><a class="emfls-opt1-card" href="/kor/report/gov/national-health-checkup-2026-even-birth-year-deadline-hospital.html"><span class="emfls-opt1-badge guide">관련 핵심 가이드</span><span class="emfls-opt1-title">2026 국가건강검진 대상자 조회·마감 →</span></a><a class="emfls-opt1-card" href="/kor/report/travel/weekend-travel-korea-2026.html"><span class="emfls-opt1-badge guide">관련 핵심 가이드</span><span class="emfls-opt1-title">주말 당일·1박 국내 여행지 TOP 15 →</span></a></div>
-</section>
-<!-- EMFLS_MULTIPLEX_START -->
-<aside class="emfls-ad-slot emfls-multiplex-slot" aria-label="Advertisement" style="box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:280px;margin:28px 0;text-align:center;overflow:hidden;clear:both;">
-  <div style="font:12px/20px system-ui,sans-serif;color:#64748b;margin-bottom:8px;">Advertisements</div>
-  <ins class="adsbygoogle" style="display:block;min-height:280px;width:100%;max-width:100%" data-ad-format="autorelaxed" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205"></ins>
+<aside class="emfls-ad-slot emfls-slot-top" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:860px;min-width:0;min-height:250px;margin:20px auto;padding:0 16px;text-align:center;clear:both;">
+  <div style="font:12px/20px system-ui,sans-serif;color:#a6b5c5;margin-bottom:6px;">광고</div>
+  <ins class="adsbygoogle" style="display:block;text-align:center;min-height:250px;width:100%;max-width:100%;" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
   <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
 </aside>
-<!-- EMFLS_MULTIPLEX_END -->
 
+<main class="wrap">
+  <nav class="breadcrumb" aria-label="breadcrumb">
+    <a href="/">홈</a>
+    <span aria-hidden="true">›</span>
+    <a href="/kor/column/">칼럼</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">구글 제미나이 AI 주식 비서·공시 검증 가이드 2026</span>
+  </nav>
+
+  <section class="hero" aria-label="문서 개요">
+    <span class="badge-ai">AI 주식 리서치 · 공식 공시 검증 · 2026 검증판</span>
+    <h1>구글 제미나이 AI 주식 비서 구축·공시 검증 가이드 (2026)</h1>
+    <p class="sub">Google Gemini Gems·Workspace·AI Studio Search Grounding과 금융감독원 Open DART·KRX·미국 SEC EDGAR 10-K를 결합해 환각 없는 개인 투자 리서치 비서를 설계하는 실전 기준</p>
+    <div class="hero-meta">
+      <span>최초 발행: <time datetime="2026-05-23">2026.05.23</time></span>
+      <span>최종 검증: <time datetime="2026-12-20">2026.12.20</time></span>
+      <span>작성: emfls 금융·테크 리서치팀</span>
+      <span>읽는 시간: 약 9분</span>
+    </div>
+    <div class="verification">
+      <p>공식 문서·법령 대조 기준일: <time datetime="2026-12-20">2026-12-20</time> (Google AI · Open DART · KRX · SEC EDGAR · 국가법령정보센터)</p>
+      <p><a href="/kor/contact.html#methodology">편집 기준 및 검증 방법론</a> · <a href="/kor/terms.html#disclaimer">면책 고지</a> · <a href="#sources">공식 출처 5건</a></p>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="num">20,000건/일</div>
+        <div class="label">Open DART 공식 무료 한도<br>KRX API 2027.01 공공데이터 전환</div>
+      </div>
+      <div class="stat">
+        <div class="num">10회/초</div>
+        <div class="label">SEC EDGAR Fair Access 상한<br>User-Agent 이름·이메일 필수</div>
+      </div>
+      <div class="stat">
+        <div class="num">1차 원문</div>
+        <div class="label">환각 차단 제1원칙<br>공시 원문 주입 + Grounding 대조</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card summary">
+    <h2>핵심 요약 — 제미나이 주식 비서는 '예측기'가 아니라 '공시 검증기'로 설계해야 합니다</h2>
+    <p>제미나이에 막연히 종목 전망을 물으면 시점이 어긋난 실적이나 2차 블로그 요약이 섞입니다. 2026년 안전한 활용법은 <strong>① 1차 공시 원문(Open DART·SEC EDGAR 10-K/10-Q) 직접 첨부</strong>, <strong>② Gemini Gems·AI Studio 가드레일 고정</strong>, <strong>③ Search Grounding 출처 검수 및 다중 AI 교차 검증</strong>의 3단 구조입니다. 수치 계산(PER·성장률·세금)은 Google Sheets나 파이썬에서 끝내고 해석만 AI에 맡기십시오.</p>
+    <div class="callout c-blue">
+      <div class="callout-title">2026 제미나이 AI 주식 리서치 4단계 파이프라인</div>
+      <p><strong>① 1차 공시·종가 확보</strong>(Open DART·KRX·SEC EDGAR) → <strong>② Gems/AI Studio 역할·금지 규칙 실행</strong> → <strong>③ Search Grounding 출처 대조·교차 검증</strong>(<code>groundingChunks</code> + Claude·ChatGPT) → <strong>④ 세무·리스크 점검 후 본인 결정</strong></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>1. 2026 구글 제미나이 투자 리서치 환경 비교 — Gems · Workspace · AI Studio · API</h2>
+    <p>제미나이는 같은 모델 계열이라도 실행 환경에 따라 <strong>문서 첨부 용량, 실시간 검색 근거(Grounding) 제어, 그리고 입력 데이터의 학습 활용 여부</strong>가 다릅니다. 리서치 목적과 보안 수준에 맞는 환경을 먼저 구분해야 합니다.</p>
+    <div class="table-wrap">
+      <table class="responsive">
+        <thead>
+          <tr>
+            <th>구글 실행 환경</th>
+            <th>2026 핵심 기능</th>
+            <th>데이터 학습·보안 경계</th>
+            <th>주식 리서치 권장 용도</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Gemini 앱 Custom Gems &amp; Workspace 사이드 패널</strong></td>
+            <td>반복 지침·페르소나 저장, Google Docs·Sheets·Drive 사이드 패널 연동, 워크플로 연결형 <strong>Gemini skills</strong> 확장</td>
+            <td><span class="pill p-warn">계정 설정 확인</span><br>개인 무료·유료 설정과 Workspace 기업 약관 차이 확인 필수</td>
+            <td>종목별 리서치 메모 정리, Sheets 재무표 요약, 정례 리스크 체크리스트 실행</td>
+          </tr>
+          <tr>
+            <td><strong>Google AI Studio (무료 티어)</strong></td>
+            <td>최대 1M 토큰급 대용량 컨텍스트, 우측 Tools에서 <strong>Grounding with Google Search</strong> 토글, 시스템 지침·온도 세밀 제어</td>
+            <td><span class="pill p-risk">학습 활용 가능</span><br>공식 가격 정책상 무료 티어 입력은 Google 제품 개선에 사용 가능</td>
+            <td>공개된 Open DART PDF·SEC 10-K 원문 분석, 프롬프트 시제품 검증</td>
+          </tr>
+          <tr>
+            <td><strong>Gemini Developer API (유료 티어)</strong></td>
+            <td>네이티브 <code>google_search</code> 그라운딩 도구(<code>groundingMetadata</code> 반환), Context Caching, Batch API 약 50% 할인</td>
+            <td><span class="pill p-good">학습 미사용</span><br>유료 티어는 Google 모델 학습에 미사용, 월 무료 검색 풀 초과 시 쿼리당 과금</td>
+            <td>정기 공시 JSON 자동 요약, 개인 포트폴리오 리서치 파이프라인 상시 운영</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout c-green">
+      <div class="callout-title">Search Grounding(google_search) 핵심 체크포인트</div>
+      <p>구글 개발자 문서 기준 구형 <code>google_search_retrieval</code> 대신 네이티브 <code>google_search</code> 도구가 표준입니다. 응답에 함께 반환되는 <code>groundingMetadata</code>의 검색 쿼리(<code>webSearchQueries</code>)와 인용 출처(<code>groundingChunks</code>)를 열어 <strong>기업 IR·공시 원문인지, 단순 2차 블로그인지</strong> 확인하는 습관이 필수입니다.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. 국내·미국 1차 공식 공시·시세 데이터 연동 및 Gems 3대 역할 설계</h2>
+    <p>AI 주식 비서의 신뢰도는 프롬프트 문장력보다 <strong>어떤 1차 데이터를 입력했는가</strong>에서 결정됩니다. 국내 상장사는 <strong>Open DART·KRX</strong>, 미국 상장사는 <strong>SEC EDGAR</strong>를 원문 기준으로 삼고, 2026년 말 기준 서비스 전환 일정까지 반영해야 파이프라인이 끊기지 않습니다.</p>
+    <div class="table-wrap">
+      <table class="responsive">
+        <thead>
+          <tr>
+            <th>공식 데이터 소스</th>
+            <th>주요 제공 원문</th>
+            <th>공식 한도·이용 규칙</th>
+            <th>2026~2027 실무 주의사항</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>금융감독원 Open DART</strong><br>(opendart.fss.or.kr)</td>
+            <td>사업·반기·분기보고서, 연결·별도 재무제표, 배당, 자기주식, 주요사항·지분공시</td>
+            <td><span class="pill p-good">일 20,000건 무료</span><br>인증키 발급 후 JSON/XML 조회, 1회 최대 100개사</td>
+            <td>한도 초과 시 <code>-020</code>, 100개사 초과 시 <code>-021</code> 반환. 고유번호 미지정 검색은 3개월 제한.</td>
+          </tr>
+          <tr>
+            <td><strong>한국거래소 KRX · 공공데이터포털</strong><br>(data.krx.co.kr / data.go.kr)</td>
+            <td>KOSPI·KOSDAQ 공식 장마감(EOD) 종가, 지수, 시가총액, 거래대금</td>
+            <td><span class="pill p-warn">API 전환 유의</span><br>KRX 자체 Open API(일 10,000건)는 2026-12-25 신규 발급 중단·2027-01-29 종료</td>
+            <td>신규 자동화 연동은 <strong>공공데이터포털(data.go.kr)</strong> KRX 데이터셋 인증키로 설계하고 실시간 체결은 증권사 HTS/MTS 확인.</td>
+          </tr>
+          <tr>
+            <td><strong>미국 SEC EDGAR API</strong><br>(sec.gov)</td>
+            <td>10-K(연례보고서), 10-Q(분기보고서), 8-K(수시공시), XBRL Company Facts JSON</td>
+            <td><span class="pill p-good">초당 10회 · 무료</span><br>유료 키 불필요, HTTP <code>User-Agent: 이름 이메일</code> 헤더 필수</td>
+            <td>Fair Access 상한(10 req/sec) 초과 또는 User-Agent 누락 시 IP 일시 차단. 회계연도(FY) 종료월 차이 확인 필수.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <span class="step-badge">STEP 1 · 역할 분리와 금지 규칙</span>
+    <h3>실전 제미나이 Gems 3대 역할 프롬프트 구조</h3>
+    <p>하나의 Gem에 "매수 근거와 리스크를 같이 써 줘"라고 지시하면 긍정 편향으로 흐르기 쉽습니다. <strong>① 공시 팩트 추출 애널리스트</strong>(첨부 원문 수치·페이지·접수번호 인용 전용), <strong>② 리스크·반론 감시관</strong>(실적 둔화·차입 증가·지분 희석 최악 시나리오 3건 도출), <strong>③ 교차 검증 비교관</strong>(Gemini·Claude·ChatGPT 답변 중 불일치 항목만 표로 분리)으로 역할을 나누어 운영하십시오.</p>
+    <div class="code-box">[제미나이 DART/10-K 팩트 추출 Gem 지침]
+1. 첨부한 Open DART·SEC 10-K/10-Q 원문의 수치와 기준일만 인용한다.
+2. 원문 밖 주가·목표주가·PER·컨센서스는 생성하지 않는다.
+3. 모든 수치에 [연결/별도 · 통화 · 단위 · 제출일]을 병기한다.
+4. 강점과 같은 비중으로 [리스크 3건]과 [원문 주석 확인 항목]을 제시한다.
+5. 매수·매도 추천을 금지하고 최종 판단은 본인 책임임을 명시한다.</div>
+
+    <span class="step-badge">STEP 2 · 다중 AI 교차 검증</span>
+    <h3>'다수결 맹신' 대신 '불일치 항목 원문 대조'</h3>
+    <p>제미나이·클로드·ChatGPT가 같은 답을 내도 옛 기사를 공통 학습했다면 오류가 반복됩니다. 교차 검증의 핵심은 <strong>세 모델이 다르게 해석한 수치·회계 주석·규제 리스크만 추려 1차 공시 원문으로 직접 대조하는 것</strong>입니다.</p>
+  </section>
+
+  <section id="factcheck-tool" class="emfls-tool" aria-labelledby="factcheck-tool-title">
+    <h2 id="factcheck-tool-title">3. DART·10-K 팩트체크 신뢰도 점수 &amp; 투자 리서치 검증 체크리스트</h2>
+    <p class="emfls-tool-desc">현재 사용 중인 제미나이 환경, 1차 공시 원문 첨부 여부, 교차 검증 방식, 공시 기준일 경과와 8대 검증 체크리스트를 선택하면 <strong>팩트체크 신뢰도 점수(100점 만점)</strong>, <strong>환각 위험 경보</strong>, <strong>보완 우선순위</strong>를 브라우저에서 즉시 산출합니다. (입력 내용은 외부 서버로 전송되지 않습니다.)</p>
+
+    <span class="emfls-group-label" id="fc-preset-label">빠른 시나리오 프리셋</span>
+    <div class="emfls-tab-row" role="group" aria-labelledby="fc-preset-label">
+      <button type="button" class="emfls-tab-btn" data-preset="kr_dart" aria-pressed="true">국내 상장사 (Open DART + KRX)</button>
+      <button type="button" class="emfls-tab-btn" data-preset="us_10k" aria-pressed="false">미국 주식 (SEC 10-K + Grounding)</button>
+      <button type="button" class="emfls-tab-btn" data-preset="theme_risk" aria-pressed="false">뉴스·테마주 (원문 미첨부 위험 점검)</button>
+    </div>
+
+    <div class="emfls-form-grid">
+      <div class="emfls-field">
+        <label for="fc-market">분석 대상 시장</label>
+        <select id="fc-market">
+          <option value="kr" selected>국내 상장사 (Open DART · KRX)</option>
+          <option value="us">미국 상장사 (SEC EDGAR 10-K/10-Q)</option>
+          <option value="mixed">한·미 피어 비교 (DART + SEC 병행)</option>
+        </select>
+        <span class="field-hint">1차 공시 원문 기준 기관 결정</span>
+      </div>
+      <div class="emfls-field">
+        <label for="fc-env">제미나이 실행 환경</label>
+        <select id="fc-env">
+          <option value="aistudio_grounding" selected>Google AI Studio + Search Grounding</option>
+          <option value="gems_workspace">Gemini Gems + Workspace(Docs·Sheets)</option>
+          <option value="api_paid">Gemini API 유료 티어 + JSON 주입</option>
+          <option value="basic_chat">일반 무료 채팅 (단순 질의)</option>
+        </select>
+        <span class="field-hint">유료 API는 학습 제외·지침 제어 우수</span>
+      </div>
+      <div class="emfls-field">
+        <label for="fc-primary">1차 공시 원문 첨부 상태</label>
+        <select id="fc-primary">
+          <option value="primary_exact" selected>공식 원문 첨부 (DART/10-K PDF·XBRL·JSON)</option>
+          <option value="grounding_only">Search Grounding 검색 근거만 사용</option>
+          <option value="memory_only">원문·검색 없이 모델 기억에만 의존</option>
+        </select>
+        <span class="field-hint">원문 미첨부 시 점수 상한 55점 캡 적용</span>
+      </div>
+      <div class="emfls-field">
+        <label for="fc-cross">교차 검증 수준</label>
+        <select id="fc-cross">
+          <option value="3">3개 모델 대조 + 시트/코드 수치 검증</option>
+          <option value="2" selected>2개 모델 대조 (Gemini + Claude/ChatGPT)</option>
+          <option value="1">단일 모델 단독 질의 (Gemini만 사용)</option>
+        </select>
+        <span class="field-hint">불일치 항목 원문 대조 여부 반영</span>
+      </div>
+      <div class="emfls-field">
+        <label for="fc-age">공시·재무 기준일 경과 (일)</label>
+        <input id="fc-age" type="number" min="0" max="365" step="1" value="14">
+        <span class="field-hint">90일 초과 시 최신 분기보고서 대조 권고</span>
+      </div>
+      <div class="emfls-field">
+        <label for="fc-scope">중점 검증 영역</label>
+        <select id="fc-scope">
+          <option value="earnings" selected>실적·재무건전성 (매출·영업이익·부채)</option>
+          <option value="valuation_tax">밸류에이션·배당·양도세/금융소득세</option>
+          <option value="event_risk">유상증자·CB·소송·규제 수시공시</option>
+        </select>
+        <span class="field-hint">우선 확인할 공시·세무 항목 안내</span>
+      </div>
+    </div>
+
+    <fieldset class="emfls-check-group">
+      <legend>DART · 10-K 필수 팩트체크 (항목당 5점 · 40점)</legend>
+      <label class="emfls-check-item">
+        <input type="checkbox" class="fc-chk" data-key="filingId" checked>
+        <span>Open DART 접수번호 또는 SEC 10-K/10-Q 제출일·원문 링크를 직접 확인했다</span>
+      </label>
+      <label class="emfls-check-item">
+        <input type="checkbox" class="fc-chk" data-key="unitBasis" checked>
+        <span>매출·영업이익·EPS의 통화·단위(백만/억/조)·연결/별도 기준을 원문 표와 대조했다</span>
+      </label>
+      <label class="emfls-check-item">
+        <input type="checkbox" class="fc-chk" data-key="calcSplit" checked>
+        <span>PER·성장률·영업이익률·비중 계산을 AI 암산이 아닌 시트·코드로 검증했다</span>
+      </label>
+      <label class="emfls-check-item">
+        <input type="checkbox" class="fc-chk" data-key="groundingClick" checked>
+        <span>Search Grounding 출처(groundingChunks)를 열어 1차 공시·IR인지 확인했다</span>
+      </label>
+      <label class="emfls-check-item">
+        <input type="checkbox" class="fc-chk" data-key="officialPrice" checked>
+        <span>현재가·시총은 증권사 HTS/MTS 또는 KRX·공공데이터포털 공식 종가로 대조했다</span>
+      </label>
+      <label class="emfls-check-item">
+        <input type="checkbox" class="fc-chk" data-key="privacyGuard" checked>
+        <span>무료 채팅·AI Studio에 계좌번호·보유 수량·미공개 정보를 입력하지 않았다</span>
+      </label>
+      <label class="emfls-check-item">
+        <input type="checkbox" class="fc-chk" data-key="bearCase">
+        <span>최악 시나리오 3가지(수요 둔화·차입·지분 희석)를 리스크 Gem으로 별도 점검했다</span>
+      </label>
+      <label class="emfls-check-item">
+        <input type="checkbox" class="fc-chk" data-key="complianceSelf">
+        <span>자가 참고 전용으로만 쓰며 타인 유료 배포·오픈채팅 리딩·자동 주문을 하지 않는다</span>
+      </label>
+    </fieldset>
+
+    <div id="factcheck-result-text" class="emfls-tool-out" role="status" aria-live="polite">DART·10-K 팩트체크 신뢰도 점수를 계산하는 중입니다...</div>
+
+    <div class="emfls-tool-actions">
+      <button type="button" class="emfls-copy-btn" data-copy-target="factcheck-result-text">검증 리포트 복사</button>
+      <button type="button" id="fc-reset-btn" class="emfls-reset-btn">기본값 초기화</button>
+    </div>
+
+    <noscript>
+      <div class="callout c-blue" style="margin-top:14px;">
+        <div class="callout-title">자바스크립트 미사용 환경용 DART·10-K 팩트체크 신뢰도 기준표</div>
+        <p>신뢰도 점수는 원문 근거력(30점) + 검증·교차 구조(20점) + 최신성(10점) + 8대 체크리스트(40점)의 합계 100점 만점으로 산정하며, 1차 원문과 검색 근거 없이 모델 기억에만 의존하면 최대 55점 상한이 적용됩니다.</p>
+        <div class="table-wrap">
+          <table class="responsive">
+            <thead>
+              <tr>
+                <th>등급 (점수 구간)</th>
+                <th>신뢰도 판정</th>
+                <th>필수 후속 조치</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>A등급 (85~100점)</strong></td>
+                <td>1차 공시 원문 기반 검증 우수</td>
+                <td>매매 전 증권사 실시간 호가·세금(양도세·배당세)만 최종 확인</td>
+              </tr>
+              <tr>
+                <td><strong>B등급 (65~84점)</strong></td>
+                <td>보완 후 리서치 참고 가능</td>
+                <td>미체크 항목(반대 시나리오·단위 대조·출처 클릭) 보완 후 활용</td>
+              </tr>
+              <tr>
+                <td><strong>C등급 (40~64점)</strong></td>
+                <td>환각·시차 왜곡 위험 높음</td>
+                <td>Open DART 또는 SEC EDGAR 원문 PDF/JSON 첨부 후 재검증 필수</td>
+              </tr>
+              <tr>
+                <td><strong>D등급 (0~39점)</strong></td>
+                <td>실전 투자 판단 사용 금지</td>
+                <td>원문 확보·수치 코드 검증·프라이버시 격리부터 전면 재구성</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </noscript>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:860px;min-width:0;min-height:250px;margin:24px auto;text-align:center;clear:both;">
+    <div style="font:12px/20px system-ui,sans-serif;color:#a6b5c5;margin-bottom:6px;">광고</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%;" data-ad-client="ca-pub-8830524482034754" data-ad-slot="5182890312" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+  </aside>
+
+  <section id="methodology" class="card">
+    <h2>4. 방법론 및 계산 방법 — 팩트체크 신뢰도 산정 기준</h2>
+    <p>본 가이드와 점검기는 <a href="/kor/contact.html#methodology">편집 기준 및 검증 방법론</a>에 따라 2026년 12월 20일 공식 개발자 문서(Google AI·Open DART·KRX·SEC EDGAR)와 자본시장법 원문을 대조해 작성했습니다. 신뢰도 점수는 다음 <strong>계산 방법</strong>으로 산출합니다.</p>
+    <ul class="bullet-list">
+      <li><strong>점수 계산 방법(100점 만점):</strong> ① 원문 근거력(30점: 원문 첨부 30 · Grounding 단독 16 · 기억 의존 4) + ② 검증 구조(20점: 유료 API 10·AI Studio 9·Gems 8·무료 채팅 4 + 교차 3모델 10·2모델 7·단일 3) + ③ 최신성(10점: 30일 이내 10 · 90일 이내 7 · 180일 이내 4 · 초과 1) + ④ 8대 체크리스트(항목당 5점 · 40점).</li>
+      <li><strong>원문 미첨부 상한 방법론:</strong> 원문·검색 근거 없는 <code>memory_only</code> 상태는 최종 점수를 <strong>최대 55점</strong>으로 제한하고 환각 경보를 표시합니다.</li>
+      <li><strong>세무 연계 검증:</strong> 미국 주식 매도 전 <a href="/kor/util/overseas-stock-tax-calculator/">해외주식 양도소득세 계산기</a>(연 250만 원 공제·22%)와 배당 확대 전 <a href="/kor/util/financial-income-comprehensive-tax-dividend-isa-2026/">2026 금융소득종합과세·고배당 분리과세 계산기</a>에서 세후 영향을 함께 점검하십시오.</li>
+    </ul>
+  </section>
+
+  <section id="limitations" class="card">
+    <h2>5. 한계 및 주의사항 — 환각 검증·보안 경계·자본시장법 비자문 원칙</h2>
+    <p>구글 제미나이 AI 주식 비서를 실전 리서치에 투입할 때는 아래 5가지 <strong>한계와 주의사항</strong>을 반드시 점검해야 합니다. 특히 무료 티어 데이터 정책과 자본시장법 규제 경계를 넘어서면 자산 손실뿐 아니라 법적 문제로 이어질 수 있습니다.</p>
+    <div class="table-wrap">
+      <table class="responsive">
+        <thead>
+          <tr>
+            <th>위험 영역</th>
+            <th>핵심 한계 및 발생 원인</th>
+            <th>필수 검증 체크 및 안전장치</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>재무 단위·회계 기준 오독</strong></td>
+            <td>백만 원·억 원·조 원, 연결·별도, 희석 EPS·기본 EPS, 미국 회계연도(FY) 종료월을 AI가 혼동할 수 있음</td>
+            <td>Open DART·10-K 재무제표 원문 상단 단위 표기를 직접 확인하고 비율·성장률은 시트·코드로 별도 산출</td>
+          </tr>
+          <tr>
+            <td><strong>Grounding 출처 오염·시차</strong></td>
+            <td>Search Grounding 결과에 2차 커뮤니티 글, 수정 전 잠정치, 15~20분 지연 시세가 포함될 수 있음</td>
+            <td><code>groundingChunks</code> URL을 클릭해 1차 공시·IR 원문만 채택하고 주가는 증권사 HTS/MTS·KRX로 재확인</td>
+          </tr>
+          <tr>
+            <td><strong>무료 티어 프라이버시 유출</strong></td>
+            <td>Gemini API·AI Studio 무료 티어 입력 데이터는 공식 약관상 제품 개선에 활용될 수 있음</td>
+            <td>계좌번호·실명·보유 수량·미공개 중요정보 입력 금지, 민감 분석은 비중(%) 익명화 또는 유료 티어 분리</td>
+          </tr>
+          <tr>
+            <td><strong>API 정책 변경·차단 위험</strong></td>
+            <td>KRX 자체 Open API(<code>openapi.krx.co.kr</code>) 2027-01-29 종료 예정, SEC EDGAR 초당 10회 초과 시 차단</td>
+            <td>KRX 연동은 공공데이터포털(<code>data.go.kr</code>)로 전환하고 SEC 요청은 User-Agent 선언·호출 지연 적용</td>
+          </tr>
+          <tr>
+            <td><strong>자본시장법 규제 경계 위반</strong></td>
+            <td>제미나이 리포트를 타인에게 유료 제공하거나 오픈채팅·1:1 맞춤형 매매 리딩 운영 시 제6조(무등록 투자자문업)·제101조(유사투자자문업 미신고) 위반 소지</td>
+            <td>본인 학습·자가 점검 전용으로만 유지, 타인 대상 유료 배포·종목 매수/매도 시점 추천·자동 주문 API 연동 금지</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout c-red">
+      <div class="callout-title">투자 비자문(Non-Advisory) 및 법적 면책 고지</div>
+      <p>본 문서는 개인 투자자가 AI 도구와 공식 공시 자료를 안전하게 대조·학습하도록 돕기 위한 일반 정보 및 기술 가이드이며, 특정 금융투자상품의 매수·매도 권유, 투자자문 또는 유사투자자문 서비스가 아닙니다. 모든 투자 판단과 세무·법률 준수 책임은 이용자 본인에게 있으며, 상세 기준은 <a href="/kor/terms.html#disclaimer">면책 고지</a>와 국가법령정보센터 원문을 확인하시기 바랍니다.</p>
+    </div>
+  </section>
+
+  <section class="conclusion">
+    <h2>핵심 정리 — 제미나이는 공시 분석 가속기, 최종 검증과 판단은 투자자 본인</h2>
+    <p>2026년 구글 제미나이로 나만의 AI 주식 비서를 구축하는 핵심은 화려한 예측 프롬프트가 아니라 <strong>공식 1차 원문(Open DART·KRX·SEC EDGAR 10-K) + 역할이 분리된 Gems·Search Grounding + 수치 코드 검증 + 자본시장법 자가 활용 경계</strong>의 조합입니다. 위 팩트체크 신뢰도 점검기에서 85점(A등급) 이상을 충족하는 습관을 들이면 AI의 속도는 취하면서도 환각과 확증 편향 위험을 체계적으로 줄일 수 있습니다.</p>
+  </section>
+
+  <section id="sources" class="card">
+    <h2>6. 공식 출처 및 참고 법령</h2>
+    <ol class="source-list">
+      <li><strong>Google AI for Developers (Gemini API 공식 문서)</strong> — <a href="https://ai.google.dev/gemini-api/docs/grounding" target="_blank" rel="noopener noreferrer">Grounding with Google Search 공식 가이드</a> · <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">Gemini API Pricing &amp; Data Policy</a>: 네이티브 <code>google_search</code> 그라운딩 도구·<code>groundingMetadata</code> 출처 구조, 무료·유료 티어 데이터 학습 경계 및 Batch 할인 기준 확인 출처.</li>
+      <li><strong>금융감독원 전자공시시스템 (Open DART)</strong> — <a href="https://opendart.fss.or.kr/" target="_blank" rel="noopener noreferrer">Open DART 공식 포털</a>: 국내 상장사 정기보고서·재무제표·주요사항·지분공시 JSON/XML API 및 인증키당 기본 일 20,000건 호출 한도 확인 출처.</li>
+      <li><strong>한국거래소 (KRX 정보데이터시스템)</strong> — <a href="https://data.krx.co.kr/" target="_blank" rel="noopener noreferrer">KRX 정보데이터시스템 공식 포털</a>: KOSPI·KOSDAQ 공식 장마감 시세·지수 데이터 기준 및 KRX Open API의 공공데이터포털(<code>data.go.kr</code>) 통합 전환 일정(2026-12-25 신규 발급 중단, 2027-01-29 종료) 확인 출처.</li>
+      <li><strong>미국 증권거래위원회 (SEC EDGAR)</strong> — <a href="https://www.sec.gov/edgar/sec-api-documentation" target="_blank" rel="noopener noreferrer">SEC EDGAR API Documentation</a>: 미국 상장사 10-K·10-Q·XBRL Company Facts 무료 JSON API, <code>User-Agent</code> 헤더 선언 의무 및 IP당 초당 10회 Fair Access 제한 확인 출처.</li>
+      <li><strong>법제처 국가법령정보센터</strong> — <a href="https://www.law.go.kr/법령/자본시장과금융투자업에관한법률" target="_blank" rel="noopener noreferrer">자본시장과 금융투자업에 관한 법률</a>: 제6조(금융투자업·투자자문업 등록) 및 제101조(유사투자자문업 신고) 기준에 따른 개인 자가 리서치와 타인 배포·유료 리딩 규제 경계 확인 출처.</li>
+    </ol>
+  </section>
+
+  <section id="faq" class="card">
+    <h2>자주 묻는 질문 (FAQ)</h2>
+    <details open>
+      <summary>구글 제미나이 Gems와 Google AI Studio의 차이는 무엇인가요?</summary>
+      <p>Gemini Gems는 제미나이 앱과 Google Workspace 사이드 패널(Docs·Sheets·Drive)에 반복 역할과 지침을 저장해 쓰는 일상 리서치용 비서입니다. 반면 Google AI Studio는 긴 사업보고서·10-K 원문을 첨부하고 Grounding with Google Search(google_search)와 출력 설정을 세밀하게 제어하는 검증 환경입니다.</p>
+    </details>
+    <details>
+      <summary>Google Search Grounding을 켜면 주식 수치 환각이 완전히 사라지나요?</summary>
+      <p>아닙니다. Search Grounding은 실시간 검색 결과와 출처 메타데이터(groundingMetadata·groundingChunks)로 기억 기반 환각을 줄여주지만, 2차 블로그 요약이나 지연 시세가 섞일 수 있습니다. 핵심 실적과 공시는 반드시 Open DART 또는 SEC EDGAR 원문과 대조해야 합니다.</p>
+    </details>
+    <details>
+      <summary>국내·미국 기업 1차 공시 원문은 어디서 무료로 확보하나요?</summary>
+      <p>국내 상장사 공시·재무제표는 금융감독원 Open DART(일 20,000건 무료), 공식 종가는 KRX 정보데이터시스템과 공공데이터포털 API를 이용합니다. 미국 10-K·10-Q·XBRL 데이터는 SEC EDGAR API에서 유료 키 없이 User-Agent(이름·이메일) 선언과 초당 10회 이하 규칙만 지키면 무료 조회할 수 있습니다.</p>
+    </details>
+    <details>
+      <summary>제미나이 무료 티어에 내 주식 보유 내역이나 계좌 캡처를 올려도 되나요?</summary>
+      <p>권장하지 않습니다. Google Gemini Developer API 공식 정책상 무료 티어 입력은 제품 개선에 활용될 수 있고, 유료 티어(Paid Tier)에서 학습 제외 기준이 적용됩니다. 계좌번호·실명·보유 수량 원문이나 미공개 정보는 업로드하지 말고 비중(%) 단위로 익명화해 질의하십시오.</p>
+    </details>
+    <details>
+      <summary>제미나이·클로드·ChatGPT 교차 검증은 어떻게 해야 효과적인가요?</summary>
+      <p>동일한 Open DART·10-K 발췌문과 기준일을 세 모델에 함께 제공하고 리스크 요인과 재무 수치의 불일치 항목을 대조해야 합니다. 모델 간 합의보다 의견이 갈리는 지점을 1차 공시 원문과 기업 IR 자료로 직접 확인하는 과정이 핵심입니다.</p>
+    </details>
+    <details>
+      <summary>제미나이 AI 주식 비서 리포트를 지인이나 오픈채팅방에 공유·판매해도 되나요?</summary>
+      <p>주의해야 합니다. 본인 학습과 자가 점검 목적은 가능하지만, 자본시장법 제6조·제101조상 대가를 받고 불특정 다수에게 투자 조언을 제공하거나 오픈채팅·메신저로 1:1 맞춤형 매매 리딩을 운영하면 미신고 유사투자자문업 또는 무등록 투자자문업 처벌 대상이 될 수 있습니다.</p>
+    </details>
+  </section>
+
+  <section class="card related-content" id="related-posts">
+    <h2>함께 쓰면 좋은 주식 리포트 · 세금 계산기 · AI 자동화 가이드</h2>
+    <div class="related-grid">
+      <a class="related-card" href="/kor/util/overseas-stock-tax-calculator/">
+        <span class="related-badge">무료 계산기</span>
+        <span class="related-title">해외주식 양도소득세 계산기 2026</span>
+        <span class="related-desc">미국 주식 리서치·매도 전 연 250만 원 기본공제와 22% 양도세·손익통산 세액을 계산합니다.</span>
+      </a>
+      <a class="related-card" href="/kor/util/financial-income-comprehensive-tax-dividend-isa-2026/">
+        <span class="related-badge">세무 계산기</span>
+        <span class="related-title">2026 금융소득종합과세·고배당 분리과세 계산기</span>
+        <span class="related-desc">이자·배당 2천만 원 초과 시 종합과세·건강보험료 영향과 ISA 절세 효과를 시뮬레이션합니다.</span>
+      </a>
+      <a class="related-card" href="/kor/util/finance-tax-2026/">
+        <span class="related-badge">금융 계산기 허브</span>
+        <span class="related-title">2026 세무·금융 법정 계산기 88종 모음</span>
+        <span class="related-desc">배당세·양도세·복리·대출 이자 등 투자 실행 전 점검할 공식 계산기를 한곳에서 확인합니다.</span>
+      </a>
+      <a class="related-card" href="/kor/report/stock/">
+        <span class="related-badge">국내 주식 리포트</span>
+        <span class="related-title">2026~2027 한국 주식 20대 핵심 종목 분석</span>
+        <span class="related-desc">KOSPI·KOSDAQ 대표 종목의 PER·배당·실적 핵심 지표를 DART 공시 관점으로 비교합니다.</span>
+      </a>
+      <a class="related-card" href="/kor/report/stock/us/">
+        <span class="related-badge">미국 주식 리포트</span>
+        <span class="related-title">미국 주식 60개 종목 분석 2026~2027</span>
+        <span class="related-desc">NYSE·NASDAQ 주요 빅테크·배당주의 10-K 실적·밸류에이션 핵심 리포트를 정리합니다.</span>
+      </a>
+      <a class="related-card" href="/kor/column/claude-stock-portfolio-kakao-2026.html">
+        <span class="related-badge">AI 브리핑 칼럼</span>
+        <span class="related-title">클로드 주식 포트폴리오 카톡 아침 브리핑 가이드 2026</span>
+        <span class="related-desc">Claude API·MCP·Open DART·카카오톡 나에게 보내기로 매일 오전 7시 브리핑을 구축합니다.</span>
+      </a>
+    </div>
+    <p class="related-foot">더 보기: <a href="/kor/column/">칼럼 전체 목록</a> · <a href="/kor/report/">리포트 허브</a> · <a href="/kor/contact.html#methodology">편집 기준 및 검증 방법론</a></p>
+  </section>
+
+  <!-- EMFLS_MULTIPLEX_START -->
+  <aside class="emfls-ad-slot emfls-multiplex-slot" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:280px;margin:28px 0;text-align:center;overflow:hidden;clear:both;">
+    <div style="font:12px/20px system-ui,sans-serif;color:#a6b5c5;margin-bottom:8px;">광고</div>
+    <ins class="adsbygoogle" style="display:block;min-height:280px;width:100%;max-width:100%;" data-ad-format="autorelaxed" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205"></ins>
+    <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+  </aside>
+  <!-- EMFLS_MULTIPLEX_END -->
+</main>
+
+<footer class="site-footer">
+  <p>© 2026 <a href="/">emfls</a> | AI·경제·테크 인사이트 칼럼</p>
+  <p class="footer-links">
+    <a href="/kor/column/">← 칼럼 목록으로</a>
+    <span aria-hidden="true">·</span>
+    <a href="/kor/report/">리포트 허브</a>
+    <span aria-hidden="true">·</span>
+    <a href="/kor/contact.html#methodology">편집 기준 및 검증 방법론</a>
+    <span aria-hidden="true">·</span>
+    <a href="/kor/terms.html#disclaimer">면책 고지</a>
+    <span aria-hidden="true">·</span>
+    <a href="/kor/privacy-policy.html">개인정보처리방침</a>
+  </p>
+</footer>
+
+<script>
+(() => {
+  const MARKET_META = {
+    kr: { label: '국내 상장사 (Open DART · KRX)', primarySource: 'Open DART 사업·분기보고서 + KRX/공공데이터포털 공식 종가' },
+    us: { label: '미국 상장사 (SEC EDGAR 10-K/10-Q)', primarySource: 'SEC EDGAR 10-K/10-Q·XBRL Company Facts (User-Agent 선언·초당 10회 이하)' },
+    mixed: { label: '한·미 피어 비교 (DART + SEC 병행)', primarySource: 'Open DART + SEC EDGAR 동시 대조 (통화·회계기준 K-IFRS/US GAAP 차이 확인)' }
+  };
+
+  const ENV_META = {
+    api_paid: { label: 'Gemini API 유료 티어 + JSON 주입', pts: 10, privacyNote: '유료 티어 기준 모델 학습 제외 정책 적용' },
+    aistudio_grounding: { label: 'Google AI Studio + Search Grounding', pts: 9, privacyNote: '무료 티어는 제품 개선에 활용 가능 — 공개 공시만 입력 권장' },
+    gems_workspace: { label: 'Gemini Gems + Workspace(Docs·Sheets)', pts: 8, privacyNote: '개인·기업 Workspace 데이터 보호 설정 사전 확인 필요' },
+    basic_chat: { label: '일반 무료 채팅 (단순 질의)', pts: 4, privacyNote: '가드레일 미고정·학습 활용 가능 — 개인 계좌·미공개 정보 입력 금지' }
+  };
+
+  const PRIMARY_META = {
+    primary_exact: { label: '1차 공식 원문 직접 첨부 (PDF·XBRL·JSON)', pts: 30, cap: 100 },
+    grounding_only: { label: 'Search Grounding 검색 근거만 사용', pts: 16, cap: 84 },
+    memory_only: { label: '원문·검색 없이 모델 기억에만 의존', pts: 4, cap: 55 }
+  };
+
+  const CROSS_META = {
+    '3': { label: '3개 모델 교차 검증 + 시트/코드 수치 검증', pts: 10 },
+    '2': { label: '2개 모델 대조 (Gemini + Claude/ChatGPT)', pts: 7 },
+    '1': { label: '단일 모델 단독 질의', pts: 3 }
+  };
+
+  const SCOPE_GUIDANCE = {
+    earnings: '매출·영업이익·영업현금흐름·부채비율의 연결/별도 기준과 단위를 원문 주석까지 대조하십시오.',
+    valuation_tax: '매도·배당 전 해외주식 양도소득세(연 250만 원 공제·22%) 및 금융소득종합과세(2천만 원 기준) 세후 효과를 점검하십시오.',
+    event_risk: '유상증자·전환사채(CB)·소송·규제 공시는 Open DART 주요사항보고서 또는 SEC Form 8-K 원문 접수일을 최우선 확인하십시오.'
+  };
+
+  const CHECK_TIPS = {
+    filingId: 'Open DART 접수번호 또는 SEC 10-K/10-Q 제출일·원문 링크 확인',
+    unitBasis: '통화(KRW/USD)·단위(백만/억/조)·연결/별도 기준 대조',
+    calcSplit: 'PER·성장률·영업이익률의 시트/코드 사전 계산 분리',
+    groundingClick: 'Google Search Grounding 출처(groundingChunks) 원문 클릭 검수',
+    officialPrice: '증권사 HTS/MTS 또는 KRX·공공데이터포털 공식 종가 대조',
+    privacyGuard: '무료 티어 내 개인 계좌·실명·미공개 정보 입력 차단',
+    bearCase: '최악 시나리오 3가지(리스크·반론 Gem) 별도 점검',
+    complianceSelf: '자본시장법 제6조·제101조 자가 참고 전용 및 비자문 경계 준수'
+  };
+
+  const PRESETS = {
+    kr_dart: {
+      market: 'kr', env: 'aistudio_grounding', primary: 'primary_exact', cross: '2', age: 14, scope: 'earnings',
+      checks: ['filingId', 'unitBasis', 'calcSplit', 'groundingClick', 'officialPrice', 'privacyGuard']
+    },
+    us_10k: {
+      market: 'us', env: 'api_paid', primary: 'primary_exact', cross: '3', age: 21, scope: 'valuation_tax',
+      checks: ['filingId', 'unitBasis', 'calcSplit', 'groundingClick', 'officialPrice', 'privacyGuard', 'bearCase', 'complianceSelf']
+    },
+    theme_risk: {
+      market: 'kr', env: 'basic_chat', primary: 'memory_only', cross: '1', age: 120, scope: 'event_risk',
+      checks: ['officialPrice', 'privacyGuard']
+    }
+  };
+
+  const marketEl = document.getElementById('fc-market');
+  const envEl = document.getElementById('fc-env');
+  const primaryEl = document.getElementById('fc-primary');
+  const crossEl = document.getElementById('fc-cross');
+  const ageEl = document.getElementById('fc-age');
+  const scopeEl = document.getElementById('fc-scope');
+  const outEl = document.getElementById('factcheck-result-text');
+  const resetBtn = document.getElementById('fc-reset-btn');
+  const presetBtns = Array.from(document.querySelectorAll('.emfls-tab-btn[data-preset]'));
+  const checks = Array.from(document.querySelectorAll('.fc-chk'));
+
+  if (!marketEl || !envEl || !primaryEl || !outEl) return;
+
+  function clamp(num, min, max, fallback) {
+    const n = Number(num);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(max, Math.max(min, n));
+  }
+
+  function freshnessPoints(days) {
+    if (days <= 30) return 10;
+    if (days <= 90) return 7;
+    if (days <= 180) return 4;
+    return 1;
+  }
+
+  function gradeLabel(score) {
+    if (score >= 85) return 'A등급 (1차 원문 기반 검증 우수 — 매매 전 호가·세금만 최종 확인)';
+    if (score >= 65) return 'B등급 (보완 후 리서치 참고 가능 — 미체크 항목 보강 권장)';
+    if (score >= 40) return 'C등급 (환각·시차 왜곡 위험 높음 — 1차 공시 원문 첨부 후 재검증 필수)';
+    return 'D등급 (실전 투자 판단 사용 금지 — 원문 확보·검증 절차 전면 재구성 필요)';
+  }
+
+  function render() {
+    const market = MARKET_META[marketEl.value] || MARKET_META.kr;
+    const env = ENV_META[envEl.value] || ENV_META.aistudio_grounding;
+    const primary = PRIMARY_META[primaryEl.value] || PRIMARY_META.primary_exact;
+    const cross = CROSS_META[crossEl.value] || CROSS_META['2'];
+    const age = Math.round(clamp(ageEl.value, 0, 365, 14));
+    const scopeTip = SCOPE_GUIDANCE[scopeEl.value] || SCOPE_GUIDANCE.earnings;
+
+    let checkedCount = 0;
+    const missing = [];
+    const checkedKeys = {};
+    checks.forEach((cb) => {
+      const key = cb.dataset.key;
+      if (cb.checked) {
+        checkedCount += 1;
+        checkedKeys[key] = true;
+      } else {
+        const tip = CHECK_TIPS[key];
+        if (tip) missing.push(tip);
+      }
+    });
+
+    const freshPts = freshnessPoints(age);
+    const checkPts = checkedCount * 5;
+    const structPts = env.pts + cross.pts;
+    const rawScore = primary.pts + structPts + freshPts + checkPts;
+    const finalScore = Math.min(rawScore, primary.cap);
+    const capped = rawScore > primary.cap;
+
+    const warnings = [];
+    if (primaryEl.value === 'memory_only') {
+      warnings.push('원문·검색 근거 미첨부: 환각 위험으로 신뢰도 상한 55점 캡 적용');
+    } else if (primaryEl.value === 'grounding_only') {
+      warnings.push('검색 근거 단독 사용: 2차 블로그 혼입 방지를 위해 1차 공시 PDF/JSON 보강 권장');
+    }
+    if (age > 90) {
+      warnings.push('기준일 ' + age + '일 경과: 직전 분기 이후 신규 공시(분기보고서·8-K·주요사항보고서) 대조 필수');
+    }
+    if (!checkedKeys.privacyGuard && (envEl.value === 'basic_chat' || envEl.value === 'aistudio_grounding')) {
+      warnings.push('프라이버시 경보: 무료 티어 환경에서는 개인 계좌·보유 수량 원문 업로드를 차단하십시오');
+    }
+    if (!checkedKeys.complianceSelf) {
+      warnings.push('법규 경보: 자본시장법 제6조·제101조상 타인 유료 배포·양방향 리딩 금지 경계를 확인하십시오');
+    }
+
+    const lines = [
+      '[2026 제미나이 DART·10-K 팩트체크 신뢰도 점검 결과]',
+      '종합 신뢰도 점수: ' + finalScore + ' / 100점' + (capped ? ' (원점수 ' + rawScore + '점 → 상한 ' + primary.cap + '점 캡 적용)' : ''),
+      '등급 판정: ' + gradeLabel(finalScore),
+      '',
+      '[세부 항목 점수]',
+      '- 1차 원문 근거력: ' + primary.pts + ' / 30점 (' + primary.label + ')',
+      '- 검증·교차 구조: ' + structPts + ' / 20점 (' + env.label + ' + ' + cross.label + ')',
+      '- 최신성·시차 방어: ' + freshPts + ' / 10점 (기준일 경과 ' + age + '일)',
+      '- 8대 팩트체크 이행: ' + checkPts + ' / 40점 (' + checkedCount + ' / ' + checks.length + '항목 완료)',
+      '',
+      '[권장 1차 원문 및 보안 안내]',
+      '대상 시장 원문: ' + market.primarySource,
+      '환경 보안 메모: ' + env.privacyNote,
+      '영역별 점검 포인트: ' + scopeTip,
+      '',
+      '[위험 경보 및 우선 보완 항목]',
+      warnings.length ? '경보: ' + warnings.join(' | ') : '경보: 핵심 원문·최신성·보안 경보 없음 (최종 매매 전 증권사 호가·원문 재확인 유지)',
+      missing.length ? '미체크 보완(' + missing.length + '건): ' + missing.join(' / ') : '8대 필수 팩트체크를 모두 완료했습니다.'
+    ];
+
+    outEl.textContent = lines.join('\n');
+  }
+
+  function applyPreset(key) {
+    const p = PRESETS[key];
+    if (!p) return;
+    marketEl.value = p.market;
+    envEl.value = p.env;
+    primaryEl.value = p.primary;
+    crossEl.value = p.cross;
+    ageEl.value = String(p.age);
+    scopeEl.value = p.scope;
+    const allow = new Set(p.checks);
+    checks.forEach((cb) => {
+      cb.checked = allow.has(cb.dataset.key);
+    });
+    presetBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.preset === key));
+    });
+    render();
+  }
+
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyPreset(btn.dataset.preset);
+    });
+  });
+
+  [marketEl, envEl, primaryEl, crossEl, ageEl, scopeEl].forEach((el) => {
+    el.addEventListener('input', render);
+    el.addEventListener('change', render);
+  });
+
+  checks.forEach((cb) => {
+    cb.addEventListener('change', render);
+  });
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      applyPreset('kr_dart');
+    });
+  }
+
+  document.querySelectorAll('.emfls-copy-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.dataset.copyTarget;
+      const el = targetId ? document.getElementById(targetId) : null;
+      const txt = el ? el.textContent.trim() : '';
+      if (!txt) return;
+      const done = () => {
+        btn.textContent = '복사 완료';
+        setTimeout(() => {
+          btn.textContent = '검증 리포트 복사';
+        }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done).catch(() => {});
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'absolute';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          done();
+        } catch (e) {}
+        ta.remove();
+      }
+    });
+  });
+
+  render();
+})();
+</script>
 </body>
 </html>

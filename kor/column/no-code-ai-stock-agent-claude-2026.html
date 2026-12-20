@@ -3,347 +3,1005 @@
 <head>
   <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
   <link rel="preconnect" href="https://googleads.g.doubleclick.net" crossorigin>
-
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>코딩 없이 말 한마디로 주식 AI 에이전트 팀 만드는 법 | emfls</title>
-<meta name="description" content="Claude 채팅창 대화만으로 주식 분석 AI 에이전트 팀을 구축하는 전체 과정. Anthropic 공식 형식으로 오케스트레이터+서브에이전트 7개를 만들고 코워크(Claude Code)에 연동해 방산주를 분석하는 실전 가이드.">
-<meta name="keywords" content="AI에이전트만들기,클로드에이전트,코딩없이AI,주식에이전트,코워크,ClaudeCode,오케스트레이터,서브에이전트,방산주분석,Anthropic에이전트가이드">
-<meta name="robots" content="index,follow">
-<meta property="og:title" content="코딩 없이 말 한마디로 주식 AI 에이전트 팀 만드는 법">
-<meta property="og:description" content="Claude 채팅 대화만으로 주식 분석 에이전트 7개를 구축하고 코워크에 연동해 방산주를 자동 분석하는 실전 가이드.">
-<meta property="og:type" content="article">
-<meta property="og:url" content="https://emfls.github.io/kor/column/no-code-ai-stock-agent-claude-2026.html">
-<link rel="canonical" href="https://emfls.github.io/kor/column/no-code-ai-stock-agent-claude-2026.html">
-<link rel="icon" href="https://emfls.github.io/favicon.ico" type="image/x-icon">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"코딩 없이 말 한마디로 주식 AI 에이전트 팀 만드는 법","description":"Claude 채팅 대화만으로 주식 분석 AI 에이전트 팀을 구축하고 코워크(Claude Code)에 연동해 방산주를 자동 분석하는 실전 가이드.","author":{"@type":"Organization","name":"emfls.github.io"},"datePublished":"2026-06-01","inLanguage":"ko"}
-</script>
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-QP5Q67GE5B');</script>
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#0d1117;color:#e6edf3;line-height:1.78}
-.wrap{max-width:860px;margin:0 auto;padding:16px}
-.site-header{background:linear-gradient(90deg,#1a1f35,#2d3561);padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
-.site-header .logo{color:#fff;font-weight:800;font-size:1.1rem;text-decoration:none}
-.bc{font-size:.8rem;color:#8b949e;margin-bottom:14px}
-.bc a{color:#58a6ff;text-decoration:none}
-.hero{background:linear-gradient(135deg,#0d1117 0%,#161b22 40%,#0d1f35 100%);border:1px solid #30363d;border-radius:16px;padding:52px 32px 44px;text-align:center;margin-bottom:24px;position:relative;overflow:hidden}
-.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:radial-gradient(circle,rgba(88,166,255,.13) 0%,transparent 70%);pointer-events:none}
-.hero .badge{display:inline-block;padding:4px 14px;border-radius:20px;font-size:.78rem;font-weight:700;letter-spacing:.5px;margin-bottom:16px}
-.badge-ai{background:#388bfd22;color:#58a6ff;border:1px solid #388bfd55}
-.badge-economy{background:#23863622;color:#56d364;border:1px solid #23863644}
-.badge-tech{background:#6e401522;color:#ffa657;border:1px solid #6e401544}
-.hero h1{font-size:clamp(1.35rem,3.5vw,2rem);font-weight:800;line-height:1.3;margin-bottom:14px;background:linear-gradient(90deg,#e6edf3,#58a6ff,#e6edf3);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.h1-sub{font-size:.72em;font-weight:600;-webkit-text-fill-color:rgba(230,237,243,0.75);color:rgba(230,237,243,0.75);background:none;letter-spacing:-.2px;display:block;margin-top:6px}
-.hero-meta{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;font-size:.8rem;color:#6e7681;margin-top:18px}
-.hero-meta span{display:flex;align-items:center;gap:4px}
-.hero-stats{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-top:24px}
-.hero-stats .stat{text-align:center}
-.hero-stats .num{font-size:1.6rem;font-weight:800;color:#58a6ff;line-height:1.1}
-.hero-stats .label{font-size:.72rem;color:#8b949e;margin-top:4px}
-.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:24px 26px;margin-bottom:18px}
-.card h2{font-size:1.05rem;font-weight:700;color:#58a6ff;border-bottom:1px solid #21262d;padding-bottom:10px;margin-bottom:16px}
-.card p{font-size:.9rem;color:#c9d1d9;line-height:1.85;margin-bottom:12px}
-.card p:last-child{margin-bottom:0}
-.card strong{color:#e6edf3}
-.callout{border-radius:8px;padding:16px 20px;margin:14px 0;font-size:.88rem}
-.callout-blue{background:#388bfd15;border-left:3px solid #58a6ff}
-.callout-green{background:#23863615;border-left:3px solid #56d364}
-.callout-orange{background:#ff7b0015;border-left:3px solid #ffa657}
-.callout-red{background:#f7816615;border-left:3px solid #f78166}
-.callout p{margin-bottom:6px;color:#c9d1d9}
-.callout p:last-child{margin-bottom:0}
-.callout .callout-title{font-weight:700;color:#e6edf3;margin-bottom:8px;font-size:.9rem}
-.tbl{width:100%;border-collapse:collapse;font-size:.84rem;margin:14px 0}
-.tbl th{background:#21262d;padding:10px 14px;text-align:left;color:#8b949e;font-weight:600;font-size:.78rem;letter-spacing:.4px}
-.tbl td{padding:10px 14px;border-bottom:1px solid #21262d;color:#c9d1d9;vertical-align:top;line-height:1.6}
-.tbl tr:last-child td{border-bottom:none}
-.tbl .hl{color:#58a6ff;font-weight:600}.tbl .hl2{color:#56d364;font-weight:600}
-.conclusion{background:linear-gradient(135deg,#161b22,#0d1f35);border:1px solid #388bfd44;border-radius:12px;padding:28px;margin-bottom:18px}
-.conclusion h2{font-size:1rem;font-weight:700;color:#58a6ff;margin-bottom:12px}
-.conclusion p{font-size:.9rem;color:#c9d1d9;line-height:1.85;margin-bottom:10px}
-.conclusion p:last-child{margin-bottom:0}
-footer{text-align:center;padding:28px;color:#6e7681;font-size:.78rem;border-top:1px solid #21262d;margin-top:20px}
-footer a{color:#58a6ff;text-decoration:none}
-@media(max-width:600px){.wrap{padding:12px}.hero{padding:36px 18px 30px}.card{padding:18px}.hero-stats{gap:16px}.hero-stats .num{font-size:1.3rem}}
-</style>
-
-  <script>
-  if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
-    const adScript = document.createElement('script');
-    adScript.async = true;
-    adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
-    adScript.crossOrigin = 'anonymous';
-    document.head.append(adScript);
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>노코드 클로드 주식 AI 에이전트 팀 구축 가이드 2026 | emfls</title>
+  <meta name="description" content="코딩 없이 Claude Projects·Skills·서브에이전트·MCP·Artifacts로 주식 리서치 AI 에이전트 팀을 설계하는 2026 가이드. Open DART·KRX 교차검증, 월간 비용 진단기와 자본시장법 경계를 정리합니다.">
+  <meta name="keywords" content="노코드 AI 에이전트,클로드 주식 에이전트,Claude Projects,Agent Skills,SKILL.md,Claude Code 서브에이전트,MCP 커넥터,Claude Artifacts,Open DART,KRX 정보데이터시스템,자본시장법 유사투자자문업">
+  <meta name="robots" content="index,follow">
+  <meta name="author" content="emfls 금융·테크 리서치팀">
+  <meta property="article:published_time" content="2026-06-01">
+  <meta property="article:modified_time" content="2026-12-20">
+  <meta name="last-modified" content="2026-12-20">
+  <meta name="google-adsense-account" content="ca-pub-8830524482034754">
+  <meta property="og:title" content="노코드 클로드 주식 AI 에이전트 팀 구축 가이드 2026 | emfls">
+  <meta property="og:description" content="코딩 없이 Claude Projects·Skills·서브에이전트·MCP·Artifacts로 주식 리서치 AI 에이전트 팀을 설계하는 2026 가이드. Open DART·KRX 교차검증, 월간 비용 진단기와 자본시장법 경계를 정리합니다.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://emfls.github.io/kor/column/no-code-ai-stock-agent-claude-2026.html">
+  <meta property="og:site_name" content="emfls.github.io">
+  <meta property="og:image" content="https://emfls.github.io/thumbnail.png">
+  <meta property="og:image:width" content="1820">
+  <meta property="og:image:height" content="1428">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="노코드 클로드 주식 AI 에이전트 팀 구축 가이드 2026 | emfls">
+  <meta name="twitter:description" content="코딩 없이 Claude Projects·Skills·서브에이전트·MCP·Artifacts로 주식 리서치 AI 에이전트 팀을 설계하는 2026 가이드. Open DART·KRX 교차검증, 월간 비용 진단기와 자본시장법 경계를 정리합니다.">
+  <meta name="twitter:image" content="https://emfls.github.io/thumbnail.png">
+  <link rel="canonical" href="https://emfls.github.io/kor/column/no-code-ai-stock-agent-claude-2026.html">
+  <link rel="icon" href="https://emfls.github.io/favicon.ico" type="image/x-icon">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "노코드 클로드 주식 AI 에이전트 팀 구축 가이드 2026 | emfls",
+    "description": "코딩 없이 Claude Projects·Skills·서브에이전트·MCP·Artifacts로 주식 리서치 AI 에이전트 팀을 설계하는 2026 가이드. Open DART·KRX 교차검증, 월간 비용 진단기와 자본시장법 경계를 정리합니다.",
+    "author": {
+      "@type": "Organization",
+      "name": "emfls 금융·테크 리서치팀"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "emfls.github.io",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://emfls.github.io/favicon.ico"
+      }
+    },
+    "image": {
+      "@type": "ImageObject",
+      "url": "https://emfls.github.io/thumbnail.png",
+      "width": 1820,
+      "height": 1428
+    },
+    "datePublished": "2026-06-01",
+    "dateModified": "2026-12-20",
+    "inLanguage": "ko",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://emfls.github.io/kor/column/no-code-ai-stock-agent-claude-2026.html"
+    }
   }
   </script>
-  <style id="emfls-responsive-guard">
-    *, *::before, *::after { box-sizing: border-box; }
-    img, canvas, svg, video { max-width: 100%; height: auto; }
-    body, html { overflow-x: hidden; }
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "홈",
+        "item": "https://emfls.github.io/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "칼럼",
+        "item": "https://emfls.github.io/kor/column/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "노코드 클로드 주식 AI 에이전트 팀 구축 가이드 2026",
+        "item": "https://emfls.github.io/kor/column/no-code-ai-stock-agent-claude-2026.html"
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "코딩을 전혀 몰라도 클로드(Claude)로 주식 분석 AI 에이전트 팀을 만들 수 있나요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "가능합니다. 입문 단계에서는 Claude Projects에 사업보고서·재무 요약 파일과 분석 지침을 올려 코딩 0줄로 시작하고, 시각 보고서는 Artifacts로 바로 만들 수 있습니다. 역할 분담이 필요해지면 Claude에게 Anthropic 공식 규격에 맞춘 .claude/agents/ 마크다운 파일과 SKILL.md 생성을 자연어로 요청해 서브에이전트 팀으로 확장합니다."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Claude Projects, Agent Skills, 서브에이전트, MCP, Artifacts는 각각 무엇이 다른가요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Projects는 참고 문서와 공통 지침을 묶는 작업 공간이고, Agent Skills(SKILL.md)는 필요할 때만 단계적으로 불러오는 업무 절차서(점진적 공개)입니다. 서브에이전트는 .claude/agents/ 마크다운 파일로 독립 컨텍스트에서 역할을 분담해 병렬 조사하는 전문 팀원이며, MCP는 Open DART·외부 API를 표준 연결하고 Artifacts는 표·대시보드를 인터랙티브 화면으로 렌더링합니다."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "서브에이전트 마크다운 파일의 YAML 프런트매터에는 어떤 공식 항목을 넣어야 하나요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Anthropic Claude Code 공식 문서 기준으로 고유 식별자(name), 위임 시점을 판단하는 설명(description), 허용 도구 화이트리스트(tools), 실행 모델(model), 사전 로드 스킬(skills), 세션 기억 범위(memory)를 YAML 프런트매터에 정의합니다. 특히 주식 리서치 에이전트는 tools를 읽기·조회 도구로 제한해 의도치 않은 파일 수정이나 외부 실행을 막아야 합니다."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "주식 AI 에이전트 팀 운영 시 월 구독(Pro·Max)과 API 종량제 중 무엇이 유리한가요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "월 10~15회 내외 개인 종목 리서치에 Projects·Artifacts·Claude Code를 함께 쓰려면 월 $20(연 결제 시 월 약 $17) Claude Pro 구독이 가장 단순하고 예측 가능합니다. 반면 정형 리포트를 자동 배치로 돌린다면 Claude Sonnet 5.5 API(입력 $2.00/MTok, 출력 $10.00/MTok)와 5분 프롬프트 캐싱(읽기 0.1배 이하)을 조합할 때 월 수 달러 이하로도 운영할 수 있습니다."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "AI 에이전트가 종목 주가나 실적을 잘못 계산하는 환각(Hallucination)은 어떻게 줄이나요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "LLM이 기억으로 매출·PER·종가를 추론하지 못하게 막아야 합니다. 국내 상장사 공시·재무제표는 금융감독원 Open DART(일 20,000건 한도), 장마감 확정 시세·밸류에이션 지표는 한국거래소 KRX 정보데이터시스템(data.krx.co.kr) 공식 자료를 입력 근거로 삼고, 출력에 기준일·접수번호·원문 URL을 필수 병기한 뒤 매매 전 증권사 앱과 원문을 직접 대조하십시오."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "직접 만든 주식 분석 AI 에이전트 보고서를 타인에게 공유하거나 유료 판매해도 되나요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "개인 자가 리서치(Self-Research) 용도로만 쓰는 것은 문제없지만, 타인에게 대가를 받고 불특정 다수에게 종목 분석·매매 의견을 제공하면 자본시장법 제101조 미신고 유사투자자문업에 해당할 수 있습니다. 나아가 오픈채팅방·1:1 맞춤형 매수·매도 조언으로 확장하면 자본시장법 제6조 무등록 투자자문업 처벌 대상이 될 수 있으므로 개인 참고 경계를 엄격히 지켜야 합니다."
+        }
+      }
+    ]
+  }
+  </script>
+  <script>
+  if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+    var ga = document.createElement('script');
+    ga.async = true;
+    ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B';
+    document.head.appendChild(ga);
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-QP5Q67GE5B');
+  }
+  </script>
+  <script>
+  if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
+    s.crossOrigin = 'anonymous';
+    document.head.appendChild(s);
+  }
+  </script>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html,body{max-width:100%;overflow-x:clip}
+    body{font:400 16px/1.76 'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#0d1117;color:#e6edf3}
+    img,svg,iframe{max-width:100%;height:auto}
+    .adsbygoogle,div[id^="aswift_"],iframe[id^="aswift_"]{max-width:100%!important;overflow:hidden!important}
+    .site-header{background:linear-gradient(90deg,#1a2744,#1d4ed8);padding:14px 24px}
+    .logo{color:#fff;font-weight:800;font-size:1.1rem;text-decoration:none}
+    .wrap{max-width:860px;margin:0 auto;padding:18px 16px;overflow-wrap:anywhere}
+    .breadcrumb,.hero-meta,.footer-links{display:flex;flex-wrap:wrap;gap:8px;font-size:.84rem;color:#a6b5c5}
+    .hero-meta,.footer-links{justify-content:center}
+    .breadcrumb{margin-bottom:14px}
+    a{color:#79c0ff;text-decoration:underline;text-underline-offset:2px}
+    .breadcrumb a,.verification a,footer a,.related-card{text-decoration:none}
+    .hero{background:linear-gradient(135deg,#0d1117,#141f33);border:1px solid #30363d;border-radius:16px;padding:32px 22px 26px;text-align:center;margin-bottom:20px}
+    .badge-ai,.step-badge,.related-badge{display:inline-block;background:#172554;color:#93c5fd;border:1px solid #3b82f6;font-weight:700;border-radius:999px}
+    .badge-ai{padding:4px 14px;font-size:.8rem;margin-bottom:12px}
+    .step-badge{border-radius:6px;font-size:.76rem;padding:2px 9px;margin:12px 0 6px}
+    .related-badge{font-size:.75rem;padding:2px 8px;margin-bottom:6px}
+    h1{font-size:clamp(1.36rem,3.4vw,1.9rem);font-weight:800;line-height:1.35;margin-bottom:10px;color:#f0f6fc}
+    .sub{font-size:.93rem;color:#c9d1d9;max-width:670px;margin:0 auto 12px}
+    .verification{margin-top:12px;padding-top:10px;border-top:1px solid #263040;font-size:.84rem;color:#c9d1d9}
+    .hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+    .stat,.emfls-field,.emfls-check-group,.related-card,.code-box,.emfls-tool-out{background:#0d1117;border:1px solid #30363d;border-radius:10px}
+    .stat{padding:12px 10px}
+    .num{font-size:1.34rem;font-weight:800;color:#79c0ff}
+    .label,.related-desc,.field-hint{font-size:.8rem;color:#b1c0cf;line-height:1.48}
+    .card,.emfls-tool,.conclusion{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:22px 24px;margin-bottom:18px;min-width:0}
+    .summary,.emfls-tool{border-left:4px solid #58a6ff}
+    .conclusion{background:linear-gradient(135deg,#161b22,#131e30);border-color:#2c4a75}
+    h2{font-size:1.08rem;font-weight:700;color:#79c0ff;border-bottom:1px solid #263040;padding-bottom:9px;margin-bottom:12px}
+    h3,.related-title,#faq summary{color:#f0f6fc;font-weight:700}
+    h3{font-size:.97rem;margin:8px 0}
+    .card p,.conclusion p,.emfls-tool-desc{font-size:.92rem;color:#c9d1d9;margin-bottom:10px}
+    .card p:last-child,.conclusion p:last-child,.callout p:last-child{margin-bottom:0}
+    strong{color:#f0f6fc}
+    code{background:#21262d;color:#e6edf3;padding:1px 5px;border-radius:4px;font-family:ui-monospace,Menlo,monospace;font-size:.86em}
+    .callout{border-radius:8px;padding:13px 16px;margin:12px 0;font-size:.89rem}
+    .c-blue{background:#152236;border-left:3px solid #58a6ff}
+    .c-green{background:#12261e;border-left:3px solid #4ade80}
+    .c-orange{background:#2a2114;border-left:3px solid #fbbf24}
+    .c-red{background:#2d191d;border-left:3px solid #f87171}
+    .callout p{margin-bottom:5px;color:#d6dde6}
+    .callout-title{font-weight:700;color:#fff;margin-bottom:5px}
+    .code-box{padding:12px 14px;margin:11px 0;font:400 .83rem/1.6 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word}
+    .table-wrap{width:100%;overflow-x:auto;margin:12px 0;border:1px solid #30363d;border-radius:8px}
+    table.responsive{width:100%;border-collapse:collapse;font-size:.85rem;min-width:500px}
+    table.responsive th{background:#21262d;padding:9px 11px;text-align:left;color:#e2e8f0;border-bottom:1px solid #30363d}
+    table.responsive td{padding:9px 11px;border-bottom:1px solid #263040;color:#d0d8e2;vertical-align:top}
+    table.responsive tr:last-child td{border-bottom:none}
+    .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.75rem;font-weight:700;white-space:nowrap}
+    .p-good{background:#143324;color:#86efac;border:1px solid #2e6b44}
+    .p-warn{background:#3b2a0f;color:#fcd34d;border:1px solid #8a622a}
+    .p-risk{background:#3d1b20;color:#fca5a5;border:1px solid #993b44}
+    .bullet-list,.source-list{padding-left:20px;margin:10px 0;color:#c9d1d9;font-size:.9rem}
+    .bullet-list li,.source-list li{margin-bottom:7px}
+    .emfls-group-label{font-size:.85rem;font-weight:700;margin:11px 0 6px;display:block}
+    .emfls-tab-row,.emfls-tool-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+    .emfls-tab-btn,.emfls-reset-btn{padding:8px 12px;border-radius:8px;border:1px solid #3b4656;background:#0d1117;color:#e6edf3;font:600 .84rem/1.25 inherit;cursor:pointer}
+    .emfls-tab-btn[aria-pressed="true"]{background:#1d4ed8;border-color:#93c5fd;color:#fff}
+    .emfls-form-grid,.related-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:11px 0}
+    .emfls-field{padding:10px 12px;display:flex;flex-direction:column;gap:5px}
+    .emfls-field label{font-size:.82rem;font-weight:700;color:#cbd5e1}
+    .emfls-field input,.emfls-field select{width:100%;padding:8px 10px;border-radius:7px;border:1px solid #414d5e;background:#161b22;color:#e6edf3;font:500 .87rem/1.3 inherit}
+    .emfls-check-group{padding:11px 13px;margin:11px 0}
+    .emfls-check-group legend{font-size:.85rem;font-weight:700;color:#93c5fd;padding:0 5px}
+    .emfls-check-item{display:flex;align-items:flex-start;gap:9px;padding:6px 0;font-size:.86rem;color:#d0d8e2;cursor:pointer}
+    .emfls-check-item input{margin-top:3px;width:16px;height:16px;flex:0 0 16px;accent-color:#58a6ff}
+    .emfls-tool-out{border-color:#3b6ea5;padding:14px 16px;margin-top:12px;font-size:.89rem;line-height:1.74;white-space:pre-line}
+    .emfls-copy-btn{padding:9px 14px;border-radius:8px;border:1px solid #60a5fa;background:#1e40af;color:#fff;font:700 .85rem/1.25 inherit;cursor:pointer}
+    button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #79c0ff;outline-offset:2px}
+    #faq details{margin:9px 0;padding:12px 14px;border:1px solid #30363d;border-radius:8px;background:#111720}
+    #faq summary{cursor:pointer;font-size:.92rem}
+    #faq details p{margin:8px 0 0;color:#d0d8e2;font-size:.9rem}
+    .related-card{display:block;padding:13px 15px;color:#e6edf3}
+    .related-card:hover{border-color:#79c0ff;background:#131c29}
+    .related-title{display:block;font-size:.92rem;margin-bottom:4px}
+    .related-foot{margin-top:10px;font-size:.85rem;color:#b1c0cf}
+    footer.site-footer{max-width:860px;margin:8px auto 0;text-align:center;font-size:.84rem;color:#a6b5c5;padding:18px 16px 30px;border-top:1px solid #263040}
+    .footer-links{margin-top:7px}
+    @media(max-width:639px){.wrap{padding:12px}.hero{padding:24px 15px}.card,.emfls-tool,.conclusion{padding:16px 15px}.hero-stats,.emfls-form-grid,.related-grid{grid-template-columns:1fr}}
   </style>
-  <meta name="google-adsense-account" content="ca-pub-8830524482034754">
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "홈",
-      "item": "https://emfls.github.io/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "column",
-      "item": "https://emfls.github.io/kor/column/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 3,
-      "name": "코딩 없이 말 한마디로 주식 AI 에이전트 팀 만드는 법 | emfls",
-      "item": "https://emfls.github.io/kor/column/no-code-ai-stock-agent-claude-2026.html"
-    }
-  ]
-}
-  </script>
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "AI 에이전트를 만들기 위한 코딩 지식이 필요한가요?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "필요 없습니다. Claude를 이용하면 단 하나의 채팅 대화창만으로 AI 에이전트를 만들 수 있습니다."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Claude를 사용하여 어떤 종류의 AI 에이전트를 만들 수 있나요?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "주식 분석을 위한 AI 에이전트 팀을 생성할 수 있으며, 여러 서브에이전트를 포함한 복잡한 분석이 가능합니다."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "AI 에이전트를 생성하는 과정은 어떻게 되나요?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Claude에게 명령어를 입력하고, 생성된 마크다운 파일을 다운로드하여 코워크와 연동하면 됩니다."
-      }
-    }
-  ]
-}
-  </script>
 </head>
 <body>
 <header class="site-header">
-  <a class="logo" href="https://emfls.github.io">emfls</a>
+  <a class="logo" href="/">emfls</a>
 </header>
-<div class="wrap">
-  <div class="bc"><a href="https://emfls.github.io">홈</a> › <a href="https://emfls.github.io/kor/column/">칼럼</a> › AI·기술</div>
 
-  <div class="hero">
-    <span class="badge badge-ai">🤖 AI·기술</span>
-    <h1>코딩 없이 말 한마디로 주식 AI 에이전트 팀 만드는 법<span class="h1-sub">Claude 채팅 대화만으로 오케스트레이터+서브에이전트 7개 구축 실전 가이드</span></h1>
+<aside class="emfls-ad-slot emfls-slot-top" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:860px;min-width:0;min-height:250px;margin:20px auto;padding:0 16px;text-align:center;clear:both;">
+  <div style="font:12px/20px system-ui,sans-serif;color:#a6b5c5;margin-bottom:6px;">광고</div>
+  <ins class="adsbygoogle" style="display:block;text-align:center;min-height:250px;width:100%;max-width:100%;" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+
+<main class="wrap">
+  <nav class="breadcrumb" aria-label="breadcrumb">
+    <a href="/">홈</a>
+    <span aria-hidden="true">›</span>
+    <a href="/kor/column/">칼럼</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">노코드 클로드 주식 AI 에이전트 팀 구축 가이드 2026</span>
+  </nav>
+
+  <section class="hero" aria-label="문서 개요">
+    <span class="badge-ai">AI 에이전트 · 노코드 리서치 · 2026 공식 규격 검증</span>
+    <h1>노코드 클로드 주식 AI 에이전트 팀 구축 가이드 (2026)</h1>
+    <p class="sub">Anthropic 공식 Claude Projects · Agent Skills(SKILL.md) · Claude Code 서브에이전트(.claude/agents/) · MCP · Artifacts를 조합해 코딩 없이 검증 가능한 개인 주식 리서치 팀을 설계하는 실전 가이드</p>
     <div class="hero-meta">
-      <span>📅 2026.06.01</span>
-      <span>⏱️ 10분 읽기</span>
-      <span>✍️ emfls</span>
+      <span>최초 발행: <time datetime="2026-06-01">2026.06.01</time></span>
+      <span>최종 검증: <time datetime="2026-12-20">2026.12.20</time></span>
+      <span>작성: emfls 금융·테크 리서치팀</span>
+      <span>읽는 시간: 약 10분</span>
+    </div>
+    <div class="verification">
+      <p>공식 문서·법령 대조 기준일: <time datetime="2026-12-20">2026-12-20</time> (Anthropic Docs · Open DART · KRX 정보데이터시스템 · 국가법령정보센터)</p>
+      <p><a href="/kor/contact.html#methodology">편집 기준 및 검증 방법론</a> · <a href="/kor/terms.html#disclaimer">면책 고지</a> · <a href="#sources">공식 출처 5건</a></p>
     </div>
     <div class="hero-stats">
-      <div class="stat"><div class="num">7개</div><div class="label">생성되는 에이전트 파일 수</div></div>
-      <div class="stat"><div class="num">0줄</div><div class="label">필요한 코딩 라인 수</div></div>
-      <div class="stat"><div class="num">6개</div><div class="label">병렬 투입 서브에이전트</div></div>
+      <div class="stat">
+        <div class="num">0줄 → .md</div>
+        <div class="label">Projects 노코드 입문부터<br>자연어 서브에이전트 확장까지</div>
+      </div>
+      <div class="stat">
+        <div class="num">3단계 로드</div>
+        <div class="label">Agent Skills 점진적 공개<br>컨텍스트·토큰 낭비 차단</div>
+      </div>
+      <div class="stat">
+        <div class="num">교차 검증</div>
+        <div class="label">Open DART · KRX 공식 근거<br>조회 전용 · 개인 연구 경계</div>
+      </div>
     </div>
-  </div>
+  </section>
 
-</div><!-- /hero -->
-
-<div class="wrap">
-
-  <div class="card">
-    <h2>AI 에이전트, 코딩 없이 만들 수 있다</h2>
-    <p>AI 에이전트라는 말을 들으면 많은 사람이 "파이썬 설치부터 해야 하는 거 아냐?"라고 생각합니다. SDK 설정, API 키 발급, 코드 작성 — 이 과정에서 대부분 포기하게 됩니다. 하지만 Anthropic의 Claude를 이용하면 단 하나의 채팅창 대화만으로 완전한 AI 에이전트 팀을 만들어낼 수 있습니다.</p>
-    <p>핵심은 <strong>Claude에게 "엔트로픽 공식 에이전트 가이드에 따라 만들어줘"</strong>라고 한 마디만 하는 것입니다. 그러면 Claude가 Anthropic의 공식 문서를 참조해 에이전트 마크다운 파일을 직접 생성해줍니다. 코드는 단 한 줄도 필요하지 않습니다.</p>
-    <div class="callout callout-blue">
-      <div class="callout-title">💡 이 가이드에서 만드는 것</div>
-      <p>방산주 급등 상황에서 <strong>어떤 주식을 사야 할지 분석하는 AI 에이전트 팀</strong>을 Claude 채팅창 대화만으로 구축하고, 코워크(Claude Code)에 연동해 실제로 종합 분석 보고서를 생성하는 전 과정을 단계별로 살펴봅니다.</p>
+  <section class="card summary">
+    <h2>핵심 요약 — 2026년 노코드 클로드 주식 리서치 팀의 정확한 구조</h2>
+    <p>파이썬 SDK 없이도 <strong>Anthropic 공식 도구 4종(Projects · Agent Skills · Claude Code 서브에이전트 · MCP/Artifacts)</strong>만으로 개인 주식 리서치 팀을 구축할 수 있습니다. 핵심은 <strong>'매매 추천 봇'이 아니라 '공시·시세·리스크 팩트 검증 팀'</strong>으로 설계하는 것입니다.</p>
+    <p>입문은 <strong>Claude Projects + Artifacts</strong>로 코딩 0줄 환경에서 시작하고, 병렬 조사가 필요해지면 자연어로 <strong>공식 YAML 프런트매터 규격</strong>의 <code>.claude/agents/*.md</code>와 <code>SKILL.md</code>를 생성해 팀을 확장합니다.</p>
+    <div class="callout c-blue">
+      <div class="callout-title">안전한 노코드 주식 에이전트 팀 4단계 아키텍처</div>
+      <p><strong>① 공식 근거(Projects · Open DART·KRX)</strong> → <strong>② 절차 모듈화(<code>SKILL.md</code>)</strong> → <strong>③ 역할 분담(<code>.claude/agents/</code>)</strong> → <strong>④ 시각화·원문 대조(Artifacts)</strong></p>
     </div>
-  </div>
+  </section>
 
-  <div class="card">
-    <h2>AI 에이전트란 무엇인가 — 역할·행동 규칙·출력 형식</h2>
-    <p>에이전트를 만들기 전에 개념부터 명확히 해야 합니다. Anthropic이 정의하는 AI 에이전트는 <strong>"잘 정의된 역할 정의, 행동 규칙, 출력 형식을 바탕으로 자동으로 일을 처리하는 AI"</strong>입니다. 사람이 일일이 지시하지 않아도 스스로 판단하고 결과를 만들어냅니다.</p>
-    <p>Anthropic은 이 에이전트를 <strong>하나의 마크다운(.md) 파일</strong>로 정의하도록 공식 가이드를 제공합니다. 파일 상단에는 YAML 프런트매터(헤더)를 작성합니다. 에이전트 이름, 하는 일, 사용할 도구, 기반 모델이 무엇인지 등 기본 정보를 정해진 양식으로 기록하는 것입니다. YAML은 어렵게 생각할 필요 없이 에이전트의 '이력서 헤더'라고 보면 됩니다.</p>
-    <table class="tbl">
-      <tr><th>마크다운 구성 요소</th><th>역할</th><th>예시</th></tr>
-      <tr><td class="hl">YAML 프런트매터</td><td>에이전트 헤더 — 이름·도구·모델 지정</td><td>name: stock-analyst</td></tr>
-      <tr><td class="hl">시스템 프롬프트 본문</td><td>역할 정의·분석 프레임워크·출력 형식</td><td>증권사 애널리스트처럼 분석</td></tr>
-      <tr><td class="hl2">proactive_use 속성</td><td>에이전트가 상황에 맞는 서브에이전트를 자동 호출</td><td>description: proactive use</td></tr>
-    </table>
-  </div>
-
-  <div class="card">
-    <h2>Claude에게 주식 에이전트 만들어달라고 요청하기</h2>
-    <p>실제 프롬프트는 이렇게 시작합니다. <strong>"나는 주식 종목을 분석하는 AI 에이전트를 만들고 싶다. 증권사 애널리스트처럼 종목을 분석하고 추천픽도 골라주는 에이전트다. 엔트로픽 공식 에이전트 가이드에 따라 YAML 프런트매터와 마크다운 시스템 프롬프트로 만들어줘."</strong></p>
-    <p>여기서 중요한 포인트가 두 가지 있습니다. 첫째, <strong>"엔트로픽 공식 에이전트 가이드에 따라"</strong>라는 문구를 꼭 넣어야 합니다. 그래야 Claude가 Anthropic 공식 문서의 형식을 준수해 더 완성도 높은 파일을 생성합니다. 둘째, 분석 프레임워크를 함께 지정해야 합니다. 기업 개요, 재무 분석, 산업 모델 순으로 분석하도록 명시하면 서브에이전트들이 이 순서에 맞게 만들어집니다.</p>
-    <div class="callout callout-orange">
-      <div class="callout-title">⚡ Opus 4.6 + 확장 사고 조합 권장</div>
-      <p>서브에이전트 마크다운 파일을 생성할 때는 <strong>Opus 4.6 모델과 확장 사고(Extended Thinking)를 함께 활용</strong>하면 품질이 크게 향상됩니다. 모델 선택창에서 Opus 4.6을 선택하고 "확장 사고를 활성화해서 만들어줘"라고 추가 요청하면 됩니다.</p>
-    </div>
-    <p>Claude는 공식 문서를 확인한 뒤 총 7개의 에이전트 마크다운 파일을 생성합니다. 오케스트레이터(팀장) 파일 1개와 서브에이전트 파일 6개입니다. 결과물은 ZIP 파일로 다운로드할 수 있습니다.</p>
-  </div>
-
-  <div class="card">
-    <h2>오케스트레이터 + 서브에이전트 6개 파이프라인 구조</h2>
-    <p>단일 마크다운 파일로 하나의 에이전트를 만드는 것보다, <strong>팀장(오케스트레이터)이 팀원들(서브에이전트)을 지휘하는 다중 파일 구조</strong>가 훨씬 더 정확하고 빠릅니다. 복잡한 분석을 여러 전문가가 나눠서 처리하는 구조이기 때문입니다.</p>
-    <p>오케스트레이터 파일 <strong>stock-analyst.md</strong>는 전체 분석 과정을 총괄하고 서브에이전트 6개를 순차 또는 병렬로 호출합니다. 서브에이전트들은 각각 고유한 역할을 담당합니다.</p>
-    <table class="tbl">
-      <tr><th>에이전트</th><th>역할</th><th>특징</th></tr>
-      <tr><td class="hl">오케스트레이터</td><td>전체 분석 총괄·서브에이전트 호출</td><td>stock-analyst.md</td></tr>
-      <tr><td>기업 개요 에이전트</td><td>사업 내용·경쟁사·시장 포지션 분석</td><td>서브에이전트 ①</td></tr>
-      <tr><td>재무 분석 에이전트</td><td>매출·영업이익·부채비율·현금흐름</td><td>서브에이전트 ②</td></tr>
-      <tr><td>산업 모델 에이전트</td><td>업종 트렌드·정책 수혜·공급망 분석</td><td>서브에이전트 ③</td></tr>
-      <tr><td>뉴스·이슈 에이전트</td><td>최신 뉴스·지정학적 리스크 파악</td><td>서브에이전트 ④</td></tr>
-      <tr><td>기술 분석 에이전트</td><td>차트 패턴·지지·저항선·모멘텀</td><td>서브에이전트 ⑤</td></tr>
-      <tr><td class="hl2">종합 보고서 에이전트</td><td>전체 결과 통합·PDF 보고서 생성</td><td>서브에이전트 ⑥</td></tr>
-    </table>
-  </div>
-
-  <div class="card">
-    <h2>코워크(Claude Code)에 연동하는 법 — 3단계</h2>
-    <p>에이전트 마크다운 파일이 준비됐다면 이제 Claude Code(코워크)에 연동할 차례입니다. 코워크는 Claude 데스크탑 앱에 내장된 에이전트 실행 환경입니다. 맥과 윈도우 모두 Claude 데스크탑 앱을 설치하면 사용할 수 있습니다.</p>
-    <p><strong>1단계:</strong> Claude 채팅창에서 생성된 마크다운 파일들을 ZIP으로 다운로드합니다. '모두 받기' 버튼을 누르면 됩니다. <strong>2단계:</strong> 로컬에 '스톡 에이전트'라는 폴더를 만들고 ZIP을 해제한 MD 파일들을 그 폴더 안에 넣습니다. 이 MD 파일들이 에이전트 팀원들입니다. <strong>3단계:</strong> 코워크를 열고 해당 폴더를 프로젝트로 지정합니다. Settings에서 '열기'를 클릭해 스톡 에이전트 폴더를 선택하면 연동이 완료됩니다.</p>
-    <div class="callout callout-green">
-      <div class="callout-title">✅ 코워크의 핵심 장점 — 대화 맥락 유지</div>
-      <p>코워크의 가장 큰 장점은 <strong>과거 대화 내용과 맥락을 유지</strong>한다는 것입니다. 일반 Claude 채팅에서는 새 대화가 시작되면 이전 맥락이 사라집니다. 반면 코워크는 이전에 나눴던 분석 내용을 기억하며, AI가 동일한 맥락을 유지한 채 답변합니다. 지속적인 투자 리서치 워크플로에 특히 강점을 발휘합니다.</p>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>방산주 분석 실전 — 3개 에이전트 병렬 투입으로 보고서 생성</h2>
-    <p>연동이 완료되면 코워크 채팅창에서 프롬프트를 입력합니다. 예를 들어 이렇게 입력합니다. <strong>"이란 전쟁이 발발해서 방산주가 급등하고 있다. 미국과 한국 방산주를 추천해줘. 에이전트 가이드에 따라 진행해줘."</strong></p>
-    <p>오케스트레이터는 이 요청을 받아 서브에이전트 3개를 <strong>병렬로 동시에 투입</strong>해 시장 리서치를 시작합니다. 병렬 투입의 핵심 이점은 속도입니다. 하나씩 순차적으로 처리했을 때보다 분석 완료 시간이 대폭 단축됩니다. 실시간으로 진행 상황이 5단계로 표시되며 분석이 완료됩니다.</p>
-    <p>최종 결과로 <strong>한화에어로스페이스, LIG넥스원, 현대로템, 하나시스템, 풍산</strong> 등 주요 방산주의 현황 분석과 추천 이유가 담긴 종합 보고서가 PDF 파일로 자동 저장됩니다. 한글이 깨지는 경우 "한글 깨짐 현상이 발생했다. MD 파일 업데이트하고 PDF 파일까지 다시 만들어줘"라고 요청하면 에이전트가 자동으로 수정합니다.</p>
-    <div class="callout callout-red">
-      <div class="callout-title">⚠️ 주의 — 매매 추천 제한</div>
-      <p>기본 설정에서 에이전트는 직접적인 <strong>매수·매도 추천을 제한</strong>합니다. 이 제한을 풀고 싶다면 프롬프트에 "투자 결정은 내가 내릴 것이며, 구체적인 매수·매도 의견도 포함해서 분석해줘"라고 명시하면 됩니다.</p>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>예약 스케줄 설정 — 매주 월요일 자동 분석</h2>
-    <p>코워크의 또 다른 강력한 기능은 <strong>예약 작업(Scheduled Task)</strong>입니다. 분석 프롬프트를 한 번 설정해두면 매주 특정 시간에 자동으로 에이전트를 실행시킬 수 있습니다.</p>
-    <p>예를 들어 코워크 채팅창에 이렇게 입력합니다. <strong>"매주 월요일 장 시작 전 오전 8시, 이란 사태 관련 방산주 미국·한국 종목 분석을 자동으로 실행해줘."</strong> 그러면 에이전트가 어떤 종목에 집중할지 추가로 질문한 뒤 스케줄 작업을 등록합니다. 설정 후에는 '예정됨' 상태로 스케줄 태스크가 생성됩니다.</p>
-    <p>단, <strong>반드시 Claude 데스크탑 앱이 실행 중인 상태</strong>여야 합니다. 컴퓨터가 절전 모드거나 앱이 꺼져 있으면 실행되지 않습니다. 맥미니처럼 항상 켜져 있는 기기를 활용하면 가장 안정적으로 운용할 수 있습니다.</p>
-    <table class="tbl">
-      <tr><th>설정 항목</th><th>내용</th></tr>
-      <tr><td class="hl">실행 주기</td><td>매주 월요일 오전 8시 (장 시작 전)</td></tr>
-      <tr><td>분석 대상</td><td>방산주 관련 미국·한국 주요 종목</td></tr>
-      <tr><td>출력 형식</td><td>종합 보고서 PDF + 요약 텍스트</td></tr>
-      <tr><td class="hl2">필수 조건</td><td>Claude 데스크탑 앱 실행 중 상태 유지</td></tr>
-    </table>
-  </div>
-
-  <div class="conclusion">
-    <h2>📌 핵심 요약</h2>
-    <p>AI 에이전트 팀을 만드는 데 코딩은 필요 없습니다. <strong>① Claude 채팅창에서 "엔트로픽 공식 에이전트 가이드에 따라 만들어줘" 한 마디면 7개 마크다운 파일이 생성됩니다. ② 생성된 파일을 로컬 폴더에 넣고 코워크(Claude Code)에서 해당 폴더를 지정하면 에이전트 팀이 즉시 가동됩니다. ③ 오케스트레이터 1개 + 서브에이전트 6개의 다중 에이전트 구조가 단일 에이전트보다 분석 품질과 속도 모두에서 우월합니다. ④ 병렬 투입으로 방산주 종합 보고서가 PDF로 자동 생성됩니다. ⑤ 예약 작업으로 매주 월요일 자동 분석까지 가능합니다.</strong></p>
-    <p>Opus 4.6과 확장 사고를 함께 사용하면 에이전트 파일 품질이 더욱 높아집니다. 중요한 것은 '만들어줘' 한 마디가 AI 에이전트 팀의 시작점이 될 수 있다는 사실입니다. 코딩이 없어도, SDK를 몰라도, 이제 AI 에이전트는 누구나 쓸 수 있는 도구가 됐습니다.</p>
-  </div>
-
-<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8830524482034754" data-ad-slot="5182890312" data-ad-format="auto" data-full-width-responsive="true"></ins>
-<script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (adsbygoogle = window.adsbygoogle || []).push({}); }</script>
-
-    <!-- Wave 6 Vignette & Session Booster: 100% E-E-A-T Intent Matching Calculator Funnel -->
-    <div style="background:linear-gradient(135deg,#161b22 0%,#1c2128 100%);border:1px solid #388bfd55;border-radius:12px;padding:22px 24px;margin:24px 0 20px 0;box-shadow:0 4px 14px rgba(0,0,0,0.35);">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
-            <span style="background:#238636;color:#ffffff;font-size:0.75rem;font-weight:700;padding:3px 9px;border-radius:6px;letter-spacing:0.3px;">추천 투자 도구</span>
-            <span style="font-size:0.82rem;color:#8b949e;">⚡ 실시간 복리 이자 계산기 연동 · 100% 무료</span>
-        </div>
-        <h3 style="font-size:1.1rem;font-weight:700;color:#58a6ff;margin:0 0 8px 0;line-height:1.4;">📈 단순 저축 vs 적립식 복리 투자 격차 시뮬레이션</h3>
-        <p style="font-size:0.88rem;color:#c9d1d9;line-height:1.6;margin:0 0 16px 0;">인플레이션으로 인한 화폐 가치 하락 손실을 방어하고, 매월 적립식 투자 시 발생하는 장기 복리 수익 격차를 사전에 직접 점검하세요.</p>
-        <a href="/kor/util/compound-interest/" style="display:inline-flex;align-items:center;justify-content:center;background:#238636;color:#ffffff;font-size:0.92rem;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none;box-shadow:0 2px 8px rgba(35,134,54,0.3);transition:background .2s ease;">적립식 투자 복리 수익 및 자산 격차 확인하기 →</a>
-    </div>
-  <section class="emfls-eeat-deep-module" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:0.75rem;padding:1.5rem;margin:2.5rem 0;">
-    <div class="eeat-table-wrap" style="overflow-x:auto;margin-bottom:1.5rem;">
-      <table style="width:100%;border-collapse:collapse;font-size:0.95rem;text-align:left;background:#ffffff;border-radius:0.5rem;overflow:hidden;border:1px solid #e2e8f0;">
-        <caption style="font-weight:700;font-size:1.1rem;color:#0f172a;margin-bottom:0.75rem;text-align:left;">2026 AI 주식 에이전트 구축 방식별 비용·효율·리스크 비교</caption>
+  <section class="card">
+    <h2>1. 2026 Anthropic 공식 구성요소 비교 — Projects · Skills · 서브에이전트 · MCP · Artifacts</h2>
+    <p>2026년 12월 Anthropic 공식 문서 기준 5가지 핵심 구성요소의 역할과 주식 리서치 적용 지점은 다음과 같습니다.</p>
+    <div class="table-wrap">
+      <table class="responsive">
         <thead>
-          <tr style="background:#f1f5f9;color:#1e293b;border-bottom:2px solid #cbd5e1;">
-            <th style="padding:0.75rem 1rem;font-weight:600;">구분/항목</th>
-            <th style="padding:0.75rem 1rem;font-weight:600;">기준/조건</th>
-            <th style="padding:0.75rem 1rem;font-weight:600;">적용률/금액</th>
-            <th style="padding:0.75rem 1rem;font-weight:600;">유의사항/절세효과</th>
+          <tr>
+            <th>공식 기능</th>
+            <th>핵심 역할</th>
+            <th>코딩 수준</th>
+            <th>주식 리서치 활용</th>
           </tr>
         </thead>
         <tbody>
-          <tr style="background:#ffffff;border-bottom:1px solid #e2e8f0;">
-            <td style="padding:0.75rem 1rem;color:#334155;">코딩 필요 여부</td>
-            <td style="padding:0.75rem 1rem;color:#334155;">직접 개발(파이썬 등) vs Claude 채팅 기반</td>
-            <td style="padding:0.75rem 1rem;color:#334155;">직접 개발: 1,000줄 이상 / Claude: 0줄</td>
-            <td style="padding:0.75rem 1rem;color:#334155;">Claude 활용 시 개발 시간·비용 90% 이상 절감, 인건비·교육비 절세 효과</td>
+          <tr>
+            <td><strong>Claude Projects</strong></td>
+            <td>자료·PDF·공통 지침을 작업 공간에 영구 보관</td>
+            <td><span class="pill p-good">노코드 0줄</span></td>
+            <td>사업보고서·체크리스트 지침 고정</td>
           </tr>
-          <tr style="background:#f8fafc;border-bottom:1px solid #e2e8f0;">
-            <td style="padding:0.75rem 1rem;color:#334155;">에이전트 파일 구조</td>
-            <td style="padding:0.75rem 1rem;color:#334155;">단일 파일 vs 오케스트레이터+서브에이전트 7개</td>
-            <td style="padding:0.75rem 1rem;color:#334155;">단일: 1개 / 팀 구조: 7개</td>
-            <td style="padding:0.75rem 1rem;color:#334155;">팀 구조(7개) 활용 시 분석 정확도·속도 2배 이상 향상, 병렬 처리 가능</td>
+          <tr>
+            <td><strong>Agent Skills (<code>SKILL.md</code>)</strong></td>
+            <td>메타데이터→지침→참조의 <strong>3단계 점진적 공개</strong></td>
+            <td><span class="pill p-good">마크다운 작성</span></td>
+            <td>재무·공시 점검 규칙 온디맨드 로드</td>
           </tr>
-          <tr style="background:#ffffff;border-bottom:1px solid #e2e8f0;">
-            <td style="padding:0.75rem 1rem;color:#334155;">분석 자동화 수준</td>
-            <td style="padding:0.75rem 1rem;color:#334155;">수동 프롬프트 입력 vs 공식 가이드 기반 자동화</td>
-            <td style="padding:0.75rem 1rem;color:#334155;">수동: 반복 입력 필요 / 자동: 1회 입력</td>
-            <td style="padding:0.75rem 1rem;color:#334155;">공식 가이드 준수 시 오류·누락 최소화, 실수로 인한 손실 방지</td>
+          <tr>
+            <td><strong>Claude Code 서브에이전트</strong></td>
+            <td><code>.claude/agents/*.md</code> 독립 컨텍스트 병렬 처리</td>
+            <td><span class="pill p-warn">자연어 생성</span></td>
+            <td>사업·재무·업종·리스크 4~6개 분담</td>
           </tr>
-          <tr style="background:#f8fafc;border-bottom:1px solid #e2e8f0;">
-            <td style="padding:0.75rem 1rem;color:#334155;">코워크 연동 지원</td>
-            <td style="padding:0.75rem 1rem;color:#334155;">일반 Claude 채팅 vs Claude Code(코워크)</td>
-            <td style="padding:0.75rem 1rem;color:#334155;">일반: 미지원 / 코워크: 지원</td>
-            <td style="padding:0.75rem 1rem;color:#334155;">코워크 사용 시 대화 맥락·분석 이력 자동 저장, 장기 투자 리서치에 최적</td>
+          <tr>
+            <td><strong>MCP</strong></td>
+            <td>외부 데이터·API 표준 프로토콜 연동</td>
+            <td><span class="pill p-warn">커넥터 설정</span></td>
+            <td>Open DART 조회·KRX CSV 폴더 연결</td>
+          </tr>
+          <tr>
+            <td><strong>Artifacts</strong></td>
+            <td>인터랙티브 표·차트·대시보드 실시간 렌더링</td>
+            <td><span class="pill p-good">노코드 0줄</span></td>
+            <td>동종 업계 매출·이익률·부채비율 비교표</td>
           </tr>
         </tbody>
       </table>
     </div>
-    <div class="eeat-checklist-wrap" style="background:#ffffff;border-left:4px solid #ef4444;padding:1rem 1.25rem;border-radius:0.375rem;margin-bottom:1.5rem;border:1px solid #fee2e2;border-left-width:4px;">
-      <strong style="display:block;color:#991b1b;margin-bottom:0.6rem;font-size:1.05rem;">⚠️ 놓치면 손해보는 2026 핵심 실행 체크리스트</strong>
-      <ul style="margin:0;padding-left:1.25rem;color:#334155;line-height:1.65;font-size:0.95rem;">
-        <li style="margin-bottom:0.35rem;">에이전트 생성 시 &#x27;엔트로픽 공식 에이전트 가이드&#x27; 문구를 반드시 포함해 형식 오류 및 분석 누락에 따른 손실을 예방하세요.</li>
-        <li style="margin-bottom:0.35rem;">ZIP 파일 내 모든 마크다운(.md) 파일을 누락 없이 코워크 프로젝트 폴더에 정확히 저장·연동했는지 확인하세요.</li>
-        <li style="margin-bottom:0.35rem;">분석 프레임워크(기업 개요, 재무, 산업 등)와 모델(예: Opus 4.6, 확장 사고) 선택을 명확히 지정해 AI 분석 품질과 보고서 완성도를 극대화하세요.</li>
-      </ul>
-    </div>
-    <div class="eeat-calc-bridge" style="background:#eff6ff;border:1px solid #bfdbfe;padding:1.25rem;border-radius:0.5rem;text-align:center;">
-      <p style="margin:0 0 0.75rem 0;color:#1e40af;font-weight:600;font-size:0.98rem;line-height:1.5;">AI 에이전트가 추천한 해외주식의 실제 세금 부담을 직접 시뮬레이션해야 투자 수익률과 절세액을 정확히 확인할 수 있습니다.</p>
-      <a href="https://emfls.github.io/kor/util/overseas-stock-tax-calculator/" class="eeat-calc-btn" style="display:inline-block;background:#2563eb;color:#ffffff;font-weight:700;padding:0.625rem 1.25rem;border-radius:0.375rem;text-decoration:none;font-size:0.95rem;">내 AI 분석 종목의 2026년 해외주식 양도소득세 즉시 계산하기 →</a>
+    <div class="callout c-green">
+      <div class="callout-title">왜 '단일 긴 프롬프트'보다 Skills + 서브에이전트 분리가 유리한가?</div>
+      <p>단일 대화창에 모든 지침과 문서를 몰아넣으면 문맥 희석과 토큰 낭비가 커집니다. <strong>Agent Skills</strong>는 메타데이터만 상시 유지하고 필요 시 상세 지침을 로드하며, <strong>서브에이전트</strong>는 격리된 컨텍스트에서 각 영역을 조사한 요약만 반환해 정확도와 효율을 함께 높입니다.</p>
     </div>
   </section>
-<footer>
-  <p>© 2026 <a href="https://emfls.github.io">emfls</a> | AI·경제·테크 인사이트 칼럼</p>
-  <p style="margin-top:6px"><a href="https://emfls.github.io/kor/column/">← 칼럼 목록으로</a></p>
-  <aside class="emfls-ad-slot" aria-label="Advertisement" style="margin:1.5rem auto;text-align:center;max-width:960px;">
-    <div style="font-size:0.7rem;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.25rem;">Advertisement</div>
-    <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
-    <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (adsbygoogle = window.adsbygoogle || []).push({}); }</script>
-  </aside>
-</footer>
-</div>
 
-<!-- fifth-hundred-ga4-priority-2026-08-11 -->
-<style>.adsbygoogle,div[id^="aswift_"]{max-width:100%!important;overflow:hidden}</style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","dateModified":"2026-08-11","url":"https://emfls.github.io/kor/column/no-code-ai-stock-agent-claude-2026.html"}</script>
-<section data-trust-category="article" style="max-width:860px;margin:24px auto;padding:20px;border:1px solid #dbe3ee;border-radius:12px;background:#f8fafc;color:#263238;line-height:1.7">
-  <h2 style="margin-top:0">작성 시점과 적용 범위를 확인하세요</h2>
-  <p>2026년 8월 11일에 재검토한 일반 정보입니다. 법령, 정책, 제품, 가격과 서비스 조건은 바뀔 수 있으므로 중요한 판단 전 최신 공식 자료와 원문을 직접 확인하세요.</p>
-  <p><a href="/kor/column/">관련 정보</a></p>
-</section>
+  <section class="card">
+    <h2>2. 말 한마디로 만드는 공식 규격 에이전트 팀 — 4단계 구축 워크플로</h2>
+    <p>비공식 속성(예: 임의의 <code>proactive_use</code>) 대신 <strong>Anthropic Claude Code 공식 서브에이전트 규격</strong>(<code>.claude/agents/</code>, <code>~/.claude/agents/</code>)과 <strong><code>SKILL.md</code></strong> 구조에 맞춰 자연어로 생성해야 안정적으로 동작합니다.</p>
+
+    <span class="step-badge">STEP 1 · 공식 데이터 확보 (Open DART · KRX)</span>
+    <h3>1단계: 추측이 아닌 1차 공식 자료(Open DART · KRX) 고정</h3>
+    <p>국내 상장사 공시·재무제표는 <strong>금융감독원 Open DART</strong>(기본 일 20,000건, 초과 시 <code>020</code>)를, KOSPI·KOSDAQ 장마감 확정 시세·PER·PBR·수급 통계는 무료 CSV 다운로드가 가능한 <strong>한국거래소 KRX 정보데이터시스템(data.krx.co.kr)</strong>을 1차 근거로 씁니다. 해외 주식은 <a href="/kor/report/stock/us/">미국 주식 핵심 종목 분석 리포트</a>와 SEC EDGAR 공시 원문을 대조합니다.</p>
+
+    <span class="step-badge">STEP 2 · 공식 YAML 프런트매터 규격 생성</span>
+    <h3>2단계: 자연어 요청으로 <code>.claude/agents/*.md</code>와 <code>SKILL.md</code> 작성</h3>
+    <p>공식 규격에서 위임을 결정하는 핵심은 <code>name</code>과 <code>description</code>이며, <code>tools</code> 화이트리스트를 읽기 전용으로 제한해 안전성을 확보합니다.</p>
+    <div class="code-box">---
+name: dart-financial-reviewer
+description: 국내 상장사 Open DART 사업보고서·분기 재무제표의 매출, 영업이익률, 부채비율, 영업현금흐름을 점검할 때 호출한다.
+tools:
+  - Read
+  - Grep
+  - Glob
+model: sonnet
+skills:
+  - kr-disclosure-checklist
+memory: project
+---
+
+# 검증 규칙
+1. 제공된 Open DART·KRX 원문과 JSON 수치만 사용한다.
+2. 입력에 없는 주가·PER·컨센서스를 추정하지 않는다.
+3. 모든 수치에 기준 결산기·접수번호 또는 출처 URL을 병기한다.
+4. 매수·매도 지시 대신 강점·리스크·확인 질문을 표로 정리한다.</div>
+    <p>반복 점검 절차는 <strong><code>SKILL.md</code></strong>(<code>name</code> 64자 이하 소문자·하이픈, <code>description</code> 1,024자 이하)로 분리해 두면 필요할 때만 로드되어 토큰을 절약합니다.</p>
+
+    <span class="step-badge">STEP 3 · 오케스트레이터 + 전문 서브에이전트 분담</span>
+    <h3>3단계: 1인 투자자용 5인 주식 리서치 팀 구성표</h3>
+    <div class="table-wrap">
+      <table class="responsive">
+        <thead>
+          <tr>
+            <th>에이전트 (<code>.claude/agents/</code>)</th>
+            <th>전담 역할</th>
+            <th>권장 모델 · 권한</th>
+            <th>핵심 검증 출력</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>오케스트레이터</strong></td>
+            <td>질의 분해, 병렬 위임, 최종 통합</td>
+            <td>Sonnet 5.5 / Opus 5.5</td>
+            <td>핵심 요약, 상충 의견·공백 목록</td>
+          </tr>
+          <tr>
+            <td><code>business-overview.md</code></td>
+            <td>사업부 매출 비중·고객·경쟁 구도</td>
+            <td>Sonnet 5.5 · <code>Read, Grep</code></td>
+            <td>사업보고서 기준 매출원·해자</td>
+          </tr>
+          <tr>
+            <td><code>dart-financial-reviewer.md</code></td>
+            <td>3개년 매출·영업이익·부채·현금흐름</td>
+            <td>Sonnet 5.5 · <code>Read, Glob</code></td>
+            <td>재무 표 + 회계 주석 특이사항</td>
+          </tr>
+          <tr>
+            <td><code>sector-peer-compare.md</code></td>
+            <td>동종 업종(방산·반도체 등) 지표 비교</td>
+            <td>Haiku 5.5 · <code>Read</code></td>
+            <td>KRX 확정 지표 동종 기업 비교표</td>
+          </tr>
+          <tr>
+            <td><code>risk-devil-advocate.md</code></td>
+            <td>반대 논리(Bear Case)·희석·규제 점검</td>
+            <td>Sonnet 5.5 · <code>Read, Grep</code></td>
+            <td>투자 전 반증 체크리스트</td>
+          </tr>
+          <tr>
+            <td><code>artifact-report-builder.md</code></td>
+            <td>Artifacts 비교표·요약 카드 정형화</td>
+            <td>Haiku 5.5 · 읽기 전용</td>
+            <td>출처·기준일·면책 포함 리서치 카드</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <span class="step-badge">STEP 4 · 실행 · 시각화 · 정기 알림 분리</span>
+    <h3>4단계: Projects·Claude Code 분석과 정기 브리핑 분리 운영</h3>
+    <p>분기 실적 직후 섹터 비교(예: 한화에어로스페이스·LIG넥스원·현대로템·한화시스템 등 국내 방산주 공시 점검)는 <strong>Claude Projects 또는 Claude Code</strong>에서 실행해 <strong>Artifacts</strong>로 확인합니다. 매일 오전 7시 자동 알림이 필요하다면 절전 시 멈추는 데스크톱 예약 대신 <a href="/kor/column/claude-stock-portfolio-kakao-2026.html">클로드 주식 포트폴리오 카톡 아침 브리핑 가이드</a>의 서버 스케줄 구조로 분리하십시오.</p>
+    <div class="callout c-orange">
+      <div class="callout-title">2026 Anthropic 공식 구독 vs API 단가 요약</div>
+      <p><strong>구독:</strong> Pro 월 <strong>$20</strong>(연 결제 약 $17, Projects·Artifacts·Claude Code 포함), Max <strong>$100</strong>(5배), Ultra <strong>$200</strong>(10배).<br>
+      <strong>API(100만 토큰당):</strong> Haiku 5.5 <strong>$0.10 / $0.50</strong>(100K 이하), Sonnet 5.5 <strong>$2.00 / $10.00</strong>, Opus 5.5 <strong>$4.00 / $20.00</strong>. Prompt Caching(5분 쓰기 1.25×, 읽기 0.1× 이하) 및 Batch API(50% 할인) 지원.</p>
+    </div>
+  </section>
+
+  <section id="agent-workflow-estimator" class="emfls-tool" aria-labelledby="workflow-tool-title">
+    <h2 id="workflow-tool-title">3. 노코드 주식 AI 에이전트 팀 준비도 · 월간 비용 · 검증 워크플로 진단기</h2>
+    <p class="emfls-tool-desc">실행 방식(구독 vs API), 컨텍스트 절감 기법, 서브에이전트 수, 월간 리포트 횟수와 안전 검증 체크리스트를 조정하면 <strong>월간 예상 비용(USD·원화)</strong>, <strong>토큰 절감 효과</strong>, <strong>추천 공식 데이터 파이프라인</strong>, <strong>워크플로 준비도 및 초기 오케스트레이터 프롬프트</strong>를 즉시 산출합니다. (모든 계산은 브라우저 안에서만 처리됩니다.)</p>
+
+    <span class="emfls-group-label" id="wf-preset-label">빠른 시나리오 프리셋</span>
+    <div class="emfls-tab-row" role="group" aria-labelledby="wf-preset-label">
+      <button type="button" class="emfls-tab-btn" data-preset="nocode" aria-pressed="false">입문 노코드 (Projects · Pro $20)</button>
+      <button type="button" class="emfls-tab-btn" data-preset="standard" aria-pressed="true">표준 멀티에이전트 (4서브 · Sonnet API)</button>
+      <button type="button" class="emfls-tab-btn" data-preset="deep" aria-pressed="false">심화 섹터 분석 (6서브 · Opus+Sonnet)</button>
+    </div>
+
+    <div class="emfls-form-grid">
+      <div class="emfls-field">
+        <label for="wf-plan">실행 아키텍처 / 과금 방식</label>
+        <select id="wf-plan">
+          <option value="pro">Claude Pro 구독 (Projects·Artifacts·Code · $20/월)</option>
+          <option value="max">Claude Max 구독 (Pro 5배 한도 · $100/월)</option>
+          <option value="sonnet_api" selected>Claude Sonnet 5.5 API ($2.00 / $10.00 MTok)</option>
+          <option value="haiku_api">Claude Haiku 5.5 API ($0.10 / $0.50 MTok)</option>
+          <option value="hybrid_api">Opus 5.5 오케스트레이터 + Sonnet 5.5 서브 API</option>
+        </select>
+        <span class="field-hint">2026 Anthropic 공식 구독·API 단가 기준</span>
+      </div>
+      <div class="emfls-field">
+        <label for="wf-context">컨텍스트 · 캐싱 최적화 방식</label>
+        <select id="wf-context">
+          <option value="skills_cache" selected>Agent Skills 점진적 공개 + 5분 캐싱</option>
+          <option value="isolated_nocache">서브에이전트 격리만 적용 (캐싱 미적용)</option>
+          <option value="single_chat">단일 대화창 전체 지침·문서 누적</option>
+        </select>
+        <span class="field-hint">공통 시스템 지침·규격 3,000토큰 가정</span>
+      </div>
+      <div class="emfls-field">
+        <label for="wf-agents">전문 서브에이전트 수 (개)</label>
+        <input id="wf-agents" type="number" min="1" max="8" step="1" value="4">
+        <span class="field-hint">권장 3~6개 (사업·재무·업종·리스크 등)</span>
+      </div>
+      <div class="emfls-field">
+        <label for="wf-runs">월간 리서치 보고서 횟수 (회)</label>
+        <input id="wf-runs" type="number" min="1" max="60" step="1" value="12">
+        <span class="field-hint">예: 주 3회 종목 점검 = 월 12회</span>
+      </div>
+      <div class="emfls-field">
+        <label for="wf-in-tokens">서브에이전트당 입력 자료 (토큰)</label>
+        <input id="wf-in-tokens" type="number" min="1000" max="20000" step="500" value="4500">
+        <span class="field-hint">공시 요약·재무 표 투입 기준 3,000~6,000</span>
+      </div>
+      <div class="emfls-field">
+        <label for="wf-out-tokens">리포트 1회 총 출력량 (토큰)</label>
+        <input id="wf-out-tokens" type="number" min="500" max="10000" step="500" value="3000">
+        <span class="field-hint">서브 요약 + 최종 통합 보고서 합계</span>
+      </div>
+      <div class="emfls-field">
+        <label for="wf-market">주요 분석 대상 시장</label>
+        <select id="wf-market">
+          <option value="kr" selected>국내 주식 (Open DART + KRX 정보데이터시스템)</option>
+          <option value="us">미국·해외 주식 (SEC 공시 + 양도소득세 점검)</option>
+          <option value="mixed">국내·해외 혼합 포트폴리오 리서치</option>
+        </select>
+        <span class="field-hint">시장별 1차 공식 출처·세금 연동 가이드 반영</span>
+      </div>
+      <div class="emfls-field">
+        <label for="wf-fx">적용 원·달러 환율 (원/USD)</label>
+        <input id="wf-fx" type="number" min="1000" max="2000" step="10" value="1400">
+        <span class="field-hint">월 원화 환산 비용 추정 기준</span>
+      </div>
+    </div>
+
+    <fieldset class="emfls-check-group">
+      <legend>프롬프트 규격 · 환각 방어 · 자본시장법 준비도 체크리스트 (6항목)</legend>
+      <label class="emfls-check-item">
+        <input type="checkbox" class="wf-chk" data-key="yamlSpec" checked>
+        <span><code>.claude/agents/</code> YAML 프런트매터(<code>name</code>·<code>description</code>·<code>tools</code>·<code>model</code>)와 <code>SKILL.md</code> 규격을 분리했다</span>
+      </label>
+      <label class="emfls-check-item">
+        <input type="checkbox" class="wf-chk" data-key="dartCrossCheck" checked>
+        <span>재무·시세 수치는 Open DART·KRX(또는 SEC) 공식 원문과 대조하는 교차 검증 단계를 넣었다</span>
+      </label>
+      <label class="emfls-check-item">
+        <input type="checkbox" class="wf-chk" data-key="readOnlyTools" checked>
+        <span>서브에이전트 <code>tools</code> 화이트리스트를 조회·분석 전용으로 제한하고 주문·결제 실행 권한을 차단했다</span>
+      </label>
+      <label class="emfls-check-item">
+        <input type="checkbox" class="wf-chk" data-key="sourceCite" checked>
+        <span>모든 리포트 출력에 데이터 기준일, 공시 접수번호 또는 공식 출처 URL을 의무 병기하도록 지시했다</span>
+      </label>
+      <label class="emfls-check-item">
+        <input type="checkbox" class="wf-chk" data-key="nonAdvisory">
+        <span>프롬프트에서 직접적 매수·매도 지시를 금지하고 사실 요약·리스크·시나리오 비교만 출력하게 고정했다</span>
+      </label>
+      <label class="emfls-check-item">
+        <input type="checkbox" class="wf-chk" data-key="selfUseOnly">
+        <span>개인 자가 리서치(Self-Research) 전용으로만 쓰며 타인 유료 배포·오픈채팅 리딩으로 확장하지 않는다</span>
+      </label>
+    </fieldset>
+
+    <div id="workflow-result-text" class="emfls-tool-out" role="status" aria-live="polite">노코드 주식 AI 에이전트 팀 월간 비용과 준비도를 계산하는 중입니다...</div>
+
+    <div class="emfls-tool-actions">
+      <button type="button" class="emfls-copy-btn" data-copy-target="workflow-result-text">진단 결과·프롬프트 복사</button>
+      <button type="button" id="workflow-reset-btn" class="emfls-reset-btn">기본값 초기화</button>
+    </div>
+
+    <noscript>
+      <div class="callout c-blue" style="margin-top:14px;">
+        <div class="callout-title">자바스크립트 미사용 환경용 정적 월간 비용·준비도 기준표</div>
+        <p>월 12회 종목 리포트(서브에이전트당 입력 4,500토큰, 총 출력 3,000토큰, 공통 지침 3,000토큰, 환율 1,400원/USD) 기준 추정치입니다. 모든 시나리오에서 Open DART·KRX 원문 대조와 자가 리서치 경계를 필수로 유지하십시오.</p>
+        <div class="table-wrap">
+          <table class="responsive">
+            <thead>
+              <tr>
+                <th>구축 프리셋</th>
+                <th>월간 처리 규모</th>
+                <th>예상 월 비용 (USD)</th>
+                <th>환산 원화 · 권장 대상</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>입문 노코드 (Pro 구독)</strong></td>
+                <td>Projects + Artifacts · 월 8~15회</td>
+                <td>월 $20.00 고정 (연결제 약 $17)</td>
+                <td>약 28,000원 · 코딩 0줄 개인 입문자</td>
+              </tr>
+              <tr>
+                <td><strong>표준 멀티에이전트 (Sonnet API)</strong></td>
+                <td>4서브 × 12회 · Skills + 5분 캐싱</td>
+                <td>약 $0.96 (입력 0.299M / 출력 0.036M)</td>
+                <td>약 1,340원 · 정형 배치·비용 민감형</td>
+              </tr>
+              <tr>
+                <td><strong>심화 섹터 분석 (Opus+Sonnet API)</strong></td>
+                <td>6서브 × 20회 · Skills + 5분 캐싱</td>
+                <td>약 $3.17 (입력 0.887M / 출력 0.090M)</td>
+                <td>약 4,430원 · 고난도 다종목 교차 분석</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </noscript>
+  </section>
+
+  <aside class="emfls-ad-slot" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:860px;min-width:0;min-height:250px;margin:24px auto;text-align:center;clear:both;">
+    <div style="font:12px/20px system-ui,sans-serif;color:#a6b5c5;margin-bottom:6px;">광고</div>
+    <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%;" data-ad-client="ca-pub-8830524482034754" data-ad-slot="5182890312" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+  </aside>
+
+  <section id="methodology" class="card">
+    <h2>4. 방법론 및 계산 방법 — 비용 산출 공식과 공식 문서 검증 기준</h2>
+    <p>본 문서는 <a href="/kor/contact.html#methodology">편집 기준 및 검증 방법론</a>에 따라 2026년 12월 20일 기준 Anthropic 공식 개발자·지원 문서, 금융감독원 Open DART, 한국거래소 KRX 정보데이터시스템, 법제처 국가법령정보센터 원문을 직접 대조해 작성했습니다. 진단기의 <strong>계산 방법</strong>은 다음과 같습니다.</p>
+    <ul class="bullet-list">
+      <li><strong>API 월간 토큰 비용 계산 방법:</strong> 1회 리포트의 가변 입력 토큰은 <code>서브에이전트 수 × 에이전트당 입력 자료량</code>으로 산출합니다. <strong>Skills 점진적 공개 + 5분 캐싱</strong> 모드는 공통 지침(3,000토큰)의 첫 1회 호출에 <code>1.25×</code> 캐시 쓰기 계수를, 나머지 <code>(서브에이전트 수 − 1)</code>회 호출에 보수적 캐시 읽기 계수 <code>0.1×</code>를 적용하고 Skills 온디맨드 로드로 불필요한 규칙 토큰 25% 절감을 반영합니다. <strong>단일 대화창 누적</strong> 모드는 턴 누적 오버헤드(<code>1.45×</code>)를 반영해 구조화 대비 비용 차이를 비교합니다.</li>
+      <li><strong>Opus + Sonnet 혼합 모델 계산 방법:</strong> 전문 서브에이전트 조사는 Sonnet 5.5 단가(입력 <code>$2.00</code> / 출력 <code>$10.00</code> per MTok)로, 최종 종합 판단 1회(전체 출력의 35% 및 요약 컨텍스트 통합)는 Opus 5.5 단가(입력 <code>$4.00</code> / 출력 <code>$20.00</code> per MTok)로 분리 합산합니다.</li>
+      <li><strong>세후 수익률 및 종목 교차 점검 연동:</strong> AI 리서치 이후 해외주식 매도를 검토할 때는 세전 수익이 아니라 연 250만 원 기본공제와 22% 양도소득세 영향을 <a href="/kor/util/overseas-stock-tax-calculator/">해외주식 양도소득세 계산기</a>로 먼저 점검하고, 국내·미국 대표 종목의 기초 밸류에이션은 <a href="/kor/report/stock/">한국 주식 20대 종목 분석</a>에서 교차 확인하는 절차를 권장합니다.</li>
+    </ul>
+  </section>
+
+  <section id="limitations" class="card">
+    <h2>5. 한계 및 주의사항 — 환각·지연 시세·자본시장법 비자문 경계</h2>
+    <p>노코드 AI 에이전트 팀 운영 전 아래 5가지 <strong>한계와 주의사항</strong>을 반드시 통제하십시오.</p>
+    <div class="table-wrap">
+      <table class="responsive">
+        <thead>
+          <tr>
+            <th>위험 영역</th>
+            <th>핵심 한계</th>
+            <th>필수 가드레일</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>LLM 환각·수치 혼동</strong></td>
+            <td>학습 기억으로 실적·PER·종목명을 오기하거나 연결·별도 재무를 혼용</td>
+            <td>Open DART·KRX 원문만 입력, 결산기·접수번호·URL 병기 및 증권사 앱 대조</td>
+          </tr>
+          <tr>
+            <td><strong>지연·장마감 시세</strong></td>
+            <td>KRX 정보데이터시스템은 장마감 확정(EOD) 중심이며 실시간 체결 미제공</td>
+            <td>장중 단타 금지, 중장기 기업 펀더멘털·공시 점검 보조 전용</td>
+          </tr>
+          <tr>
+            <td><strong>구독 한도·절전 중단</strong></td>
+            <td>Pro·Max 시간대별 한도 존재, 로컬 예약은 절전·앱 종료 시 중단</td>
+            <td>대량 배치는 API 예산 상한·캐싱 적용, 정기 알림은 서버 cron 분리</td>
+          </tr>
+          <tr>
+            <td><strong>자본시장법 경계</strong></td>
+            <td>타인 유료 배포 시 <strong>제101조</strong> 미신고 유사투자자문업, 1:1 매매 리딩 시 <strong>제6조</strong> 무등록 투자자문업 소지</td>
+            <td>개인 자가 리서치(Self-Research) 전용 유지, 타인 배포·유료 리딩 금지</td>
+          </tr>
+          <tr>
+            <td><strong>권한·키 보안</strong></td>
+            <td><code>tools</code> 무제한 허용·주문 API 연결 또는 인증키 평문 노출 위험</td>
+            <td>조회 전용 화이트리스트, 주문 권한 분리(Human-in-the-loop), <code>.env</code> 격리</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout c-red">
+      <div class="callout-title">투자 비자문(Non-Advisory) 및 법적 면책 고지</div>
+      <p>본 문서는 개인 투자자의 AI 리서치 워크플로 설계 참고 자료이며, 특정 종목 매수·매도 권유, 투자자문 또는 유사투자자문 행위가 아닙니다. 모든 투자 판단과 세무·법령 준수 책임은 본인에게 있으며, 상세 기준은 <a href="/kor/terms.html#disclaimer">면책 고지</a>와 공식 법령 원문을 확인하십시오.</p>
+    </div>
+  </section>
+
+  <section class="conclusion">
+    <h2>핵심 정리 — '말 한마디'보다 중요한 것은 공식 규격과 1차 데이터 검증</h2>
+    <p>코딩 없이 주식 AI 에이전트 팀을 만드는 가장 안전한 경로는 <strong>① Claude Projects + Artifacts로 코딩 0줄 리서치 습관화 → ② 공식 <code>SKILL.md</code>와 <code>.claude/agents/*.md</code>로 역할·권한 분리 → ③ Open DART·KRX 공식 데이터 교차 대조 → ④ 개인 자가 연구(Self-Research) 경계 준수</strong>입니다. 위 진단기에서 본인에게 맞는 구독·API 비용과 6대 검증 체크리스트를 먼저 점검한 뒤 단계적으로 워크플로를 확장해 보시기 바랍니다.</p>
+  </section>
+
+  <section id="sources" class="card">
+    <h2>6. 공식 출처 및 참고 문서</h2>
+    <ol class="source-list">
+      <li><strong>Anthropic 공식 개발자 문서 (Claude Code · Agent Skills · MCP · Pricing)</strong> — <a href="https://docs.anthropic.com/en/docs/claude-code/sub-agents" target="_blank" rel="noopener noreferrer">Claude Code Subagents 공식 문서</a> · <a href="https://docs.anthropic.com/en/docs/agents-and-tools/agent-skills/overview" target="_blank" rel="noopener noreferrer">Agent Skills 공식 개요</a> · <a href="https://docs.anthropic.com/en/docs/agents-and-tools/mcp-connector" target="_blank" rel="noopener noreferrer">MCP Connector 가이드</a> · <a href="https://docs.anthropic.com/en/docs/about-claude/pricing" target="_blank" rel="noopener noreferrer">Claude API 공식 가격표</a>: <code>.claude/agents/</code> YAML 프런트매터(<code>name</code>·<code>description</code>·<code>tools</code>·<code>model</code>·<code>skills</code>·<code>memory</code>), <code>SKILL.md</code> 3단계 점진적 공개, MCP 표준 연동 및 2026 API·캐싱 단가 확인 출처.</li>
+      <li><strong>Anthropic 공식 고객 지원 문서 (Projects · Artifacts)</strong> — <a href="https://support.anthropic.com/en/articles/9517075-what-are-projects" target="_blank" rel="noopener noreferrer">What are Projects?</a> · <a href="https://support.anthropic.com/en/articles/9487310-what-are-artifacts-and-how-do-i-use-them" target="_blank" rel="noopener noreferrer">What are Artifacts and how do I use them?</a>: 코딩 없는 문서 지식 공간 구성 및 인터랙티브 보고서 렌더링 기능 확인 출처.</li>
+      <li><strong>금융감독원 전자공시시스템 (Open DART)</strong> — <a href="https://opendart.fss.or.kr/" target="_blank" rel="noopener noreferrer">Open DART 공식 포털</a>: 국내 상장사 공시 검색, 사업보고서·정기보고서 재무제표 API 제공 범위 및 기본 일일 20,000건 호출 한도(에러 코드 <code>020</code>) 확인 출처.</li>
+      <li><strong>한국거래소 (KRX 정보데이터시스템)</strong> — <a href="https://data.krx.co.kr/" target="_blank" rel="noopener noreferrer">KRX 정보데이터시스템 공식 포털</a>: KOSPI·KOSDAQ·지수·ETF 장마감 확정 시세 및 PER·PBR·투자자별 거래 통계 무료 조회·다운로드 정책과 실시간 시세 구분 확인 출처.</li>
+      <li><strong>법제처 국가법령정보센터</strong> — <a href="https://www.law.go.kr/법령/자본시장과금융투자업에관한법률" target="_blank" rel="noopener noreferrer">자본시장과 금융투자업에 관한 법률</a>: 제6조(투자자문업 등록: 개별 고객 맞춤형 자문) 및 제101조(유사투자자문업 신고: 불특정 다수 대상 대가성 일률 조언)에 따른 개인 리서치와 규제 대상 영업 경계 확인 출처.</li>
+    </ol>
+  </section>
+
+  <section id="faq" class="card">
+    <h2>자주 묻는 질문 (FAQ)</h2>
+    <details open>
+      <summary>코딩을 전혀 몰라도 클로드(Claude)로 주식 분석 AI 에이전트 팀을 만들 수 있나요?</summary>
+      <p>가능합니다. 입문 단계에서는 Claude Projects에 사업보고서·재무 요약 파일과 분석 지침을 올려 코딩 0줄로 시작하고, 시각 보고서는 Artifacts로 바로 만들 수 있습니다. 역할 분담이 필요해지면 Claude에게 Anthropic 공식 규격에 맞춘 .claude/agents/ 마크다운 파일과 SKILL.md 생성을 자연어로 요청해 서브에이전트 팀으로 확장합니다.</p>
+    </details>
+    <details>
+      <summary>Claude Projects, Agent Skills, 서브에이전트, MCP, Artifacts는 각각 무엇이 다른가요?</summary>
+      <p>Projects는 참고 문서와 공통 지침을 묶는 작업 공간이고, Agent Skills(SKILL.md)는 필요할 때만 단계적으로 불러오는 업무 절차서(점진적 공개)입니다. 서브에이전트는 .claude/agents/ 마크다운 파일로 독립 컨텍스트에서 역할을 분담해 병렬 조사하는 전문 팀원이며, MCP는 Open DART·외부 API를 표준 연결하고 Artifacts는 표·대시보드를 인터랙티브 화면으로 렌더링합니다.</p>
+    </details>
+    <details>
+      <summary>서브에이전트 마크다운 파일의 YAML 프런트매터에는 어떤 공식 항목을 넣어야 하나요?</summary>
+      <p>Anthropic Claude Code 공식 문서 기준으로 고유 식별자(name), 위임 시점을 판단하는 설명(description), 허용 도구 화이트리스트(tools), 실행 모델(model), 사전 로드 스킬(skills), 세션 기억 범위(memory)를 YAML 프런트매터에 정의합니다. 특히 주식 리서치 에이전트는 tools를 읽기·조회 도구로 제한해 의도치 않은 파일 수정이나 외부 실행을 막아야 합니다.</p>
+    </details>
+    <details>
+      <summary>주식 AI 에이전트 팀 운영 시 월 구독(Pro·Max)과 API 종량제 중 무엇이 유리한가요?</summary>
+      <p>월 10~15회 내외 개인 종목 리서치에 Projects·Artifacts·Claude Code를 함께 쓰려면 월 $20(연 결제 시 월 약 $17) Claude Pro 구독이 가장 단순하고 예측 가능합니다. 반면 정형 리포트를 자동 배치로 돌린다면 Claude Sonnet 5.5 API(입력 $2.00/MTok, 출력 $10.00/MTok)와 5분 프롬프트 캐싱(읽기 0.1배 이하)을 조합할 때 월 수 달러 이하로도 운영할 수 있습니다.</p>
+    </details>
+    <details>
+      <summary>AI 에이전트가 종목 주가나 실적을 잘못 계산하는 환각(Hallucination)은 어떻게 줄이나요?</summary>
+      <p>LLM이 기억으로 매출·PER·종가를 추론하지 못하게 막아야 합니다. 국내 상장사 공시·재무제표는 금융감독원 Open DART(일 20,000건 한도), 장마감 확정 시세·밸류에이션 지표는 한국거래소 KRX 정보데이터시스템(data.krx.co.kr) 공식 자료를 입력 근거로 삼고, 출력에 기준일·접수번호·원문 URL을 필수 병기한 뒤 매매 전 증권사 앱과 원문을 직접 대조하십시오.</p>
+    </details>
+    <details>
+      <summary>직접 만든 주식 분석 AI 에이전트 보고서를 타인에게 공유하거나 유료 판매해도 되나요?</summary>
+      <p>개인 자가 리서치(Self-Research) 용도로만 쓰는 것은 문제없지만, 타인에게 대가를 받고 불특정 다수에게 종목 분석·매매 의견을 제공하면 자본시장법 제101조 미신고 유사투자자문업에 해당할 수 있습니다. 나아가 오픈채팅방·1:1 맞춤형 매수·매도 조언으로 확장하면 자본시장법 제6조 무등록 투자자문업 처벌 대상이 될 수 있으므로 개인 참고 경계를 엄격히 지켜야 합니다.</p>
+    </details>
+  </section>
+
+  <section class="card related-content" id="related-posts">
+    <h2>함께 보면 좋은 주식 자동화·세금 계산기 및 종목 리포트</h2>
+    <div class="related-grid">
+      <a class="related-card" href="/kor/column/claude-stock-portfolio-kakao-2026.html">
+        <span class="related-badge">연계 자동화 가이드</span>
+        <span class="related-title">클로드 주식 포트폴리오 카톡 아침 브리핑 가이드 2026</span>
+        <span class="related-desc">Messages API·MCP·Open DART·카카오톡 나에게 보내기로 매일 오전 7시 자동 브리핑을 구축합니다.</span>
+      </a>
+      <a class="related-card" href="/kor/util/overseas-stock-tax-calculator/">
+        <span class="related-badge">무료 세금 계산기</span>
+        <span class="related-title">해외주식 양도소득세 계산기 2026</span>
+        <span class="related-desc">리서치 후 해외주식 매도 시 250만 원 기본공제와 22% 양도세·손익통산 세액을 즉시 계산합니다.</span>
+      </a>
+      <a class="related-card" href="/kor/util/finance-tax-2026/">
+        <span class="related-badge">금융 계산기 허브</span>
+        <span class="related-title">2026 세무·금융 법정 계산기 88종 모음</span>
+        <span class="related-desc">양도세·배당소득세·연말정산·대출 이자까지 투자 의사결정에 필요한 계산기를 한곳에서 확인합니다.</span>
+      </a>
+      <a class="related-card" href="/kor/report/stock/">
+        <span class="related-badge">국내 주식 리포트</span>
+        <span class="related-title">2026~2027 한국 주식 20대 핵심 종목 분석</span>
+        <span class="related-desc">KOSPI·KOSDAQ 주요 상장사의 PER·배당·실적 핵심 지표를 에이전트 교차 검증용으로 비교합니다.</span>
+      </a>
+      <a class="related-card" href="/kor/report/stock/us/">
+        <span class="related-badge">미국 주식 리포트</span>
+        <span class="related-title">미국 주식 60개 종목 분석 2026~2027</span>
+        <span class="related-desc">NYSE·NASDAQ 대표 빅테크·배당주의 실적·밸류에이션과 핵심 체크 포인트를 정리합니다.</span>
+      </a>
+      <a class="related-card" href="/kor/column/ai-agent-orchestration-workflow-2026.html">
+        <span class="related-badge">멀티에이전트 칼럼</span>
+        <span class="related-title">AI 에이전트 오케스트레이션 — 멀티에이전트 업무 워크플로 2026</span>
+        <span class="related-desc">오케스트레이터와 서브에이전트 협업 설계 원리 및 업무 자동화 확장 전략을 정리합니다.</span>
+      </a>
+    </div>
+    <p class="related-foot">더 보기: <a href="/kor/column/">칼럼 전체 목록</a> · <a href="/kor/report/">리포트 허브</a> · <a href="/kor/contact.html#methodology">편집 기준 및 검증 방법론</a></p>
+  </section>
+
+  <!-- EMFLS_MULTIPLEX_START -->
+  <aside class="emfls-ad-slot emfls-multiplex-slot" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:280px;margin:28px 0;text-align:center;overflow:hidden;clear:both;">
+    <div style="font:12px/20px system-ui,sans-serif;color:#a6b5c5;margin-bottom:8px;">광고</div>
+    <ins class="adsbygoogle" style="display:block;min-height:280px;width:100%;max-width:100%;" data-ad-format="autorelaxed" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205"></ins>
+    <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+  </aside>
+  <!-- EMFLS_MULTIPLEX_END -->
+</main>
+
+<footer class="site-footer">
+  <p>© 2026 <a href="/">emfls</a> | AI·경제·테크 인사이트 칼럼</p>
+  <p class="footer-links">
+    <a href="/kor/column/">← 칼럼 목록으로</a>
+    <span aria-hidden="true">·</span>
+    <a href="/kor/report/">리포트 허브</a>
+    <span aria-hidden="true">·</span>
+    <a href="/kor/contact.html#methodology">편집 기준 및 검증 방법론</a>
+    <span aria-hidden="true">·</span>
+    <a href="/kor/terms.html#disclaimer">면책 고지</a>
+    <span aria-hidden="true">·</span>
+    <a href="/kor/privacy-policy.html">개인정보처리방침</a>
+  </p>
+</footer>
+
+<script>
+(() => {
+  const PLANS = {
+    pro: { name: 'Claude Pro 구독 (Projects·Artifacts·Claude Code)', type: 'sub', monthlyUsd: 20.0, note: '연 결제 시 월 약 $17, 시간대별 사용량 한도 적용' },
+    max: { name: 'Claude Max 구독 (Pro 5배 한도)', type: 'sub', monthlyUsd: 100.0, note: '대규모 멀티에이전트 장시간 집중 작업용' },
+    sonnet_api: { name: 'Claude Sonnet 5.5 API', type: 'api', inRate: 2.0, outRate: 10.0, orchInRate: 2.0, orchOutRate: 10.0 },
+    haiku_api: { name: 'Claude Haiku 5.5 API (100K 이하)', type: 'api', inRate: 0.1, outRate: 0.5, orchInRate: 0.1, orchOutRate: 0.5 },
+    hybrid_api: { name: 'Opus 5.5 오케스트레이터 + Sonnet 5.5 서브 API', type: 'api', inRate: 2.0, outRate: 10.0, orchInRate: 4.0, orchOutRate: 20.0 }
+  };
+
+  const PRESETS = {
+    nocode: { plan: 'pro', context: 'skills_cache', agents: 3, runs: 10, inTokens: 4000, outTokens: 2500, market: 'kr' },
+    standard: { plan: 'sonnet_api', context: 'skills_cache', agents: 4, runs: 12, inTokens: 4500, outTokens: 3000, market: 'kr' },
+    deep: { plan: 'hybrid_api', context: 'skills_cache', agents: 6, runs: 20, inTokens: 6000, outTokens: 4500, market: 'mixed' }
+  };
+
+  const MARKET_GUIDES = {
+    kr: '국내 주식: 금융감독원 Open DART 공시·재무제표 + 한국거래소 KRX 정보데이터시스템(data.krx.co.kr) 장마감 확정 통계 교차 대조',
+    us: '미국·해외 주식: SEC EDGAR 10-K/10-Q 원문 + 매도 전 해외주식 양도소득세(연 250만 원 공제 · 22%) 시뮬레이션 병행',
+    mixed: '국내·해외 혼합: 국내(Open DART·KRX)와 해외(SEC 공시·환율·양도소득세) 데이터를 별도 서브에이전트로 분리 검증'
+  };
+
+  const CHECK_TIPS = {
+    yamlSpec: '.claude/agents/ YAML 프런트매터(name·description·tools·model)와 SKILL.md 규격 분리',
+    dartCrossCheck: 'Open DART·KRX(또는 SEC) 1차 공식 원문 교차 대조 단계 추가',
+    readOnlyTools: '서브에이전트 tools 화이트리스트 조회 전용 고정(주문·결제 차단)',
+    sourceCite: '모든 출력 수치에 기준 결산기·공시 접수번호·출처 URL 병기 강제',
+    nonAdvisory: '프롬프트에서 직접 매수·매도 지시 금지(사실·리스크·시나리오 비교 고정)',
+    selfUseOnly: '자가 리서치(Self-Research) 전용 경계 유지 및 자본시장법 제6조·제101조 준수'
+  };
+
+  const SHARED_SPEC_TOKENS = 3000;
+
+  const planEl = document.getElementById('wf-plan');
+  const contextEl = document.getElementById('wf-context');
+  const agentsEl = document.getElementById('wf-agents');
+  const runsEl = document.getElementById('wf-runs');
+  const inTokensEl = document.getElementById('wf-in-tokens');
+  const outTokensEl = document.getElementById('wf-out-tokens');
+  const marketEl = document.getElementById('wf-market');
+  const fxEl = document.getElementById('wf-fx');
+  const outEl = document.getElementById('workflow-result-text');
+  const resetBtn = document.getElementById('workflow-reset-btn');
+  const presetBtns = Array.from(document.querySelectorAll('.emfls-tab-btn[data-preset]'));
+  const checks = Array.from(document.querySelectorAll('.wf-chk'));
+
+  if (!planEl || !contextEl || !outEl) return;
+
+  function clamp(num, min, max, fallback) {
+    const n = Number(num);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(max, Math.max(min, n));
+  }
+
+  function render() {
+    const plan = PLANS[planEl.value] || PLANS.sonnet_api;
+    const ctxMode = contextEl.value || 'skills_cache';
+    const agents = Math.round(clamp(agentsEl.value, 1, 8, 4));
+    const runs = Math.round(clamp(runsEl.value, 1, 60, 12));
+    const inTokens = Math.round(clamp(inTokensEl.value, 1000, 20000, 4500));
+    const outTokens = Math.round(clamp(outTokensEl.value, 500, 10000, 3000));
+    const market = marketEl.value || 'kr';
+    const fx = Math.round(clamp(fxEl.value, 1000, 2000, 1400));
+
+    const variableInPerRun = agents * inTokens;
+    const uncachedPrefixPerRun = agents * SHARED_SPEC_TOKENS;
+    const singleChatInPerRun = Math.round((variableInPerRun + uncachedPrefixPerRun) * 1.45);
+
+    let effectiveSubInPerRun = variableInPerRun + uncachedPrefixPerRun;
+    let ctxLabel = '서브에이전트 격리 (캐싱 미적용)';
+
+    if (ctxMode === 'skills_cache') {
+      const cachedPrefix = agents === 1
+        ? SHARED_SPEC_TOKENS * 0.75
+        : (SHARED_SPEC_TOKENS * 0.75) * (1.25 + (agents - 1) * 0.1);
+      effectiveSubInPerRun = Math.round(variableInPerRun + cachedPrefix);
+      ctxLabel = 'Agent Skills 점진적 공개 + 5분 캐싱';
+    } else if (ctxMode === 'single_chat') {
+      effectiveSubInPerRun = singleChatInPerRun;
+      ctxLabel = '단일 대화창 전체 누적 (비효율)';
+    }
+
+    const orchInPerRun = Math.round(outTokens * 0.65 + SHARED_SPEC_TOKENS * 0.5);
+    const subOutPerRun = Math.round(outTokens * 0.65);
+    const orchOutPerRun = outTokens - subOutPerRun;
+
+    const monthlyInM = ((effectiveSubInPerRun + orchInPerRun) * runs) / 1000000;
+    const monthlyOutM = (outTokens * runs) / 1000000;
+
+    let monthlyUsd = 0;
+    let baselineSingleUsd = 0;
+    if (plan.type === 'sub') {
+      monthlyUsd = plan.monthlyUsd;
+    } else {
+      const subInCost = ((effectiveSubInPerRun * runs) / 1000000) * plan.inRate;
+      const subOutCost = ((subOutPerRun * runs) / 1000000) * plan.outRate;
+      const orchInCost = ((orchInPerRun * runs) / 1000000) * plan.orchInRate;
+      const orchOutCost = ((orchOutPerRun * runs) / 1000000) * plan.orchOutRate;
+      monthlyUsd = subInCost + subOutCost + orchInCost + orchOutCost;
+
+      const baseInCost = (((singleChatInPerRun + orchInPerRun) * runs) / 1000000) * plan.inRate;
+      baselineSingleUsd = baseInCost + subOutCost + orchOutCost;
+    }
+
+    const monthlyKrw = Math.round(monthlyUsd * fx);
+    const savedUsd = plan.type === 'api' ? Math.max(0, baselineSingleUsd - monthlyUsd) : 0;
+
+    let checkedCount = 0;
+    const missing = [];
+    checks.forEach((cb) => {
+      if (cb.checked) {
+        checkedCount += 1;
+      } else {
+        const tip = CHECK_TIPS[cb.dataset.key];
+        if (tip) missing.push(tip);
+      }
+    });
+
+    let gradeText = '보완 필요';
+    if (checkedCount === checks.length) {
+      gradeText = '운영 준비 완료 (개인 리서치 가드레일 충족)';
+    } else if (checkedCount >= 4) {
+      gradeText = '기본 구성 양호 (법규·비자문 가드레일 마무리 권장)';
+    }
+
+    let costCompare = '';
+    if (plan.type === 'sub') {
+      costCompare = '구독 안내: ' + plan.note + ' (월 ' + runs + '회 기준 회당 약 $' + (monthlyUsd / runs).toFixed(2) + ')';
+    } else if (monthlyUsd < 20) {
+      costCompare = '구독 비교: Claude Pro($20/월) 대비 월 약 $' + (20 - monthlyUsd).toFixed(2) + ' 절감 — 정형 API 배치 운영에 유리';
+    } else {
+      costCompare = '구독 비교: API 추정액이 Pro($20/월)를 초과 — 대화형 리서치 비중이 높다면 Pro/Max 구독 전환을 검토하십시오.';
+    }
+
+    const promptSnippet = '"Anthropic 공식 .claude/agents/ YAML 규격(name, description, tools: 읽기 전용, model)과 SKILL.md로 '
+      + agents + '인 주식 리서치 팀을 생성해줘. 입력된 공식 공시·시세 외 수치 추론 금지, 모든 수치에 기준일·출처 URL 병기, 매수·매도 지시 대신 사실·리스크 비교표만 작성해줘."';
+
+    const lines = [
+      '[2026 노코드 클로드 주식 AI 에이전트 팀 진단 결과]',
+      '실행 방식: ' + plan.name + '  |  최적화: ' + ctxLabel,
+      '월간 규모: 오케스트레이터 1 + 서브에이전트 ' + agents + '개 × 월 ' + runs + '회  |  추정 입력 ' + monthlyInM.toFixed(3) + ' MTok · 출력 ' + monthlyOutM.toFixed(3) + ' MTok',
+      '월 예상 비용: 약 $' + monthlyUsd.toFixed(2) + ' (약 ' + monthlyKrw.toLocaleString('ko-KR') + '원, 환율 ' + fx.toLocaleString('ko-KR') + '원/USD 기준)',
+      costCompare,
+      plan.type === 'api' && ctxMode === 'skills_cache'
+        ? 'Skills·캐싱 절감: 단일 대화창 누적($' + baselineSingleUsd.toFixed(2) + ') 대비 월 약 $' + savedUsd.toFixed(2) + ' 절감'
+        : '컨텍스트 팁: Agent Skills(SKILL.md) 점진적 공개와 서브에이전트 분리를 적용하면 환각과 토큰 소모를 동시에 줄일 수 있습니다.',
+      '',
+      '[시장별 1차 검증 파이프라인]',
+      MARKET_GUIDES[market] || MARKET_GUIDES.kr,
+      '',
+      '[프롬프트·환각·자본시장법 준비도 점검]',
+      '점수: ' + checkedCount + '/' + checks.length + ' — ' + gradeText,
+      missing.length
+        ? '우선 보완 항목: ' + missing.join(' / ')
+        : '모든 필수 가드레일이 확인되었습니다. 매매 전 증권사 앱과 공식 공시 원문을 최종 대조하십시오.',
+      '',
+      '[복사용 초기 오케스트레이터 프롬프트]',
+      promptSnippet
+    ];
+
+    outEl.textContent = lines.join('\n');
+  }
+
+  function applyPreset(key) {
+    const p = PRESETS[key];
+    if (!p) return;
+    planEl.value = p.plan;
+    contextEl.value = p.context;
+    agentsEl.value = String(p.agents);
+    runsEl.value = String(p.runs);
+    inTokensEl.value = String(p.inTokens);
+    outTokensEl.value = String(p.outTokens);
+    marketEl.value = p.market;
+    presetBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.preset === key));
+    });
+    render();
+  }
+
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyPreset(btn.dataset.preset);
+    });
+  });
+
+  [planEl, contextEl, agentsEl, runsEl, inTokensEl, outTokensEl, marketEl, fxEl].forEach((el) => {
+    el.addEventListener('input', render);
+    el.addEventListener('change', render);
+  });
+
+  checks.forEach((cb) => {
+    cb.addEventListener('change', render);
+  });
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      fxEl.value = '1400';
+      checks.forEach((cb, idx) => {
+        cb.checked = idx < 4;
+      });
+      applyPreset('standard');
+    });
+  }
+
+  document.querySelectorAll('.emfls-copy-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.dataset.copyTarget;
+      const el = targetId ? document.getElementById(targetId) : null;
+      const txt = el ? el.textContent.trim() : '';
+      if (!txt) return;
+      const done = () => {
+        btn.textContent = '복사 완료';
+        setTimeout(() => {
+          btn.textContent = '진단 결과·프롬프트 복사';
+        }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done).catch(() => {});
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'absolute';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          done();
+        } catch (e) {}
+        ta.remove();
+      }
+    });
+  });
+
+  render();
+})();
+</script>
 </body>
 </html>
