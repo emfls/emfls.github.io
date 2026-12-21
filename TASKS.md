@@ -1,3 +1,7 @@
+- [x] 2026-12-21 Track_G Palworld 1.1 official-source guides
+  - Scope: Track_G `kor/column/` only. Published 3 Palworld 1.1 pages from Pocketpair/Steam notes: update overview, production queue/base pals, tower boss companions. Added the 3 new URLs to `kor/column/sitemap.xml`. Existing Palworld 1.0 URLs stay in `kor/sitemap.xml` to avoid duplicate sitemap entries. Track_A, `scripts/`, frozen hubs, winner Palworld 1.0 HTML, and `ca-2026` left unchanged.
+  - Next: measure search pickup after indexing. `$100/day` still needs a large traffic increase.
+
 - [x] 2026-12-21 Track_G remaining unmonetized pages: add labeled ad units
   - Scope: Track_G only. Added active `6016035748`/`9012329205` slots to 618 indexable Track_G pages that loaded AdSense without ad units. Skipped 324 noindex pages. Game ads sit after play/guide, not next to controls. Track_A, `scripts/`, frozen hubs, and `ca-2026` left unchanged.
   - Next: measure RPM on newly monetized visa/travel/camp pages after the 12-24 checkpoint. `$100/day` still needs a large traffic increase.
