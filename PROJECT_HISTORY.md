@@ -1,3 +1,8 @@
+## 2026-12-21 — Track_G Palworld 1.1.1 hotfix, coralum quarry, and diagonal fence guides
+
+- Published Palworld 1.1.1 hotfix checklist, 1.1 coralum quarry/base facilities, and diagonal fence/weapon mount pages from Steam and Pocketpair notes. Unpublished costs, HP, and production rates were omitted.
+- Linked the new pages from the column index, column sitemap, 1.1 overview, and production-queue guide. Track_A, `scripts/`, winner HTML, and `ca-2026` were left untouched.
+
 ## 2026-12-21 — Track_G Palworld 1.1 Astralym and arena guides
 
 - Published Palworld 1.1 pages for the Astralym egg mission and arena consecutive challenges, both from Steam patch notes.
