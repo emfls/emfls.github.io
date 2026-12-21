@@ -1,3 +1,7 @@
+- [x] 2026-12-21 Track_G remaining unmonetized pages: add labeled ad units
+  - Scope: Track_G only. Added active `6016035748`/`9012329205` slots to 618 indexable Track_G pages that loaded AdSense without ad units. Skipped 324 noindex pages. Game ads sit after play/guide, not next to controls. Track_A, `scripts/`, frozen hubs, and `ca-2026` left unchanged.
+  - Next: measure RPM on newly monetized visa/travel/camp pages after the 12-24 checkpoint. `$100/day` still needs a large traffic increase.
+
 - [x] 2026-12-21 Track_G footer-ad relocation, unmonetized pages, Palworld CTR
   - Scope: Track_G only. Moved 4,387 footer/after-footer ad units out of `<footer>` on 4,385 pages; Korean leftover English ad labels on 170 pages; added active slots to 34 previously unmonetized Track_G pages; Palworld GSC pages got titles, ads, checker, and in-lane funnels. Track_A, `scripts/`, frozen hubs, and `ca-2026` left unchanged.
   - Next: measure Track_G RPM/PV after the 12-24 checkpoint. Winner blob registration still needs a `scripts/` window.

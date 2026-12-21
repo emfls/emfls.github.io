@@ -1,3 +1,9 @@
+## 2026-12-21 — Track_G remaining unmonetized pages received labeled ad units
+
+- Added active display and multiplex slots to 618 indexable Track_G pages that loaded AdSense with no `<ins>` units, including GSC pages such as Switzerland/Romania visa and Cheongju camping.
+- Left 324 noindex Track_G pages without new units. Moved game and untitled util ads so they sit after titles or play areas, not against controls.
+- Track_A, shared frozen files, `scripts/`, and `ca-2026` were left untouched.
+
 ## 2026-12-21 — Track_G footer-ad relocation, unmonetized pages, Palworld CTR
 
 - Moved 4,387 ad units out of `<footer>` or from after `</footer>` on 4,385 Track_G pages so ads sit in content, matching the no-footer-ad policy.
