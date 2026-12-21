@@ -1,3 +1,7 @@
+- [x] 2026-12-21 Track_G Palworld 1.1 palbox, egg, and exploration guides
+  - Scope: Track_G `kor/column/` only. Published Palworld 1.1 palbox training, Radiant Mutated Egg, and wing-pack/swim/treasure pages from Steam notes. Track_A, `scripts/`, frozen hubs, winner HTML, and `ca-2026` left unchanged.
+  - Next: watch indexing. `$100/day` still needs a large traffic increase.
+
 - [x] 2026-12-21 Track_G Palworld 1.1 skins and Extreme guides
   - Scope: Track_G `kor/column/` only. Published Palworld 1.1 pal-skin/dressing and Extreme unlock pages from Steam notes, and linked them from the earlier 1.1 overview. Track_A, `scripts/`, frozen hubs, winner HTML, and `ca-2026` left unchanged.
   - Next: watch indexing. `$100/day` still needs a large traffic increase.
