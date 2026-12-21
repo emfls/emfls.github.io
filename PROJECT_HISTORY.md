@@ -1,3 +1,8 @@
+## 2026-12-21 — Track_G marketing P0 unlocked pages only
+
+- Top-150 Track_G 28d revenue pages: 149/150 are protected winners. Edited unlocked `/kor/report/travel/usa-denver.html` (noindex, 1 view) with `google-anno-skip`, `3초 핵심 정리`, official Visit Denver/RTD/MOFA links, comparison table, and copy button. Edited unlocked `/kor/report/window/windows-bsod-error-0x0000000A-fix.html` title/first lines, localhost ad guard, anno-skip, next-step links, and mobile wrap.
+- Did not edit named P0/P1 winners (`usa-austin`, `china-foshan`, `weekend-travel-korea-2026`, visa romania/qatar/norway, palworld base-pal, maple bishop, camp hub). 0-view travel/visa prune list only; no 301/410. Track_A, `scripts/`, frozen hubs, and `ca-2026` untouched.
+
 ## 2026-12-21 — Track_G Palworld 1.1 returning, new-player, and tower-boss outfit guides
 
 - Published Palworld 1.1 returning-player checklist, 1.1 new-player start, and tower-boss outfit/Antique Dresser pages from Steam and Pocketpair notes. Unpublished costs and KRW sale prices were omitted.
