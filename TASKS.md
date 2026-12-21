@@ -1,3 +1,7 @@
+- [x] 2026-12-21 Track_G Palworld 1.1 skins and Extreme guides
+  - Scope: Track_G `kor/column/` only. Published Palworld 1.1 pal-skin/dressing and Extreme unlock pages from Steam notes, and linked them from the earlier 1.1 overview. Track_A, `scripts/`, frozen hubs, winner HTML, and `ca-2026` left unchanged.
+  - Next: watch indexing. `$100/day` still needs a large traffic increase.
+
 - [x] 2026-12-21 Track_G Palworld 1.1 official-source guides
   - Scope: Track_G `kor/column/` only. Published 3 Palworld 1.1 pages from Pocketpair/Steam notes: update overview, production queue/base pals, tower boss companions. Added the 3 new URLs to `kor/column/sitemap.xml`. Existing Palworld 1.0 URLs stay in `kor/sitemap.xml` to avoid duplicate sitemap entries. Track_A, `scripts/`, frozen hubs, winner Palworld 1.0 HTML, and `ca-2026` left unchanged.
   - Next: measure search pickup after indexing. `$100/day` still needs a large traffic increase.

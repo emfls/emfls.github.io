@@ -1,3 +1,8 @@
+## 2026-12-21 — Track_G Palworld 1.1 skins and Extreme guides
+
+- Published Palworld 1.1 pages for pal skins/dressing facility unlocks and Extreme difficulty unlock order, both from Steam patch notes.
+- Linked the new pages from the column index, column sitemap, and the earlier 1.1 overview. Track_A, `scripts/`, winner HTML, and `ca-2026` were left untouched.
+
 ## 2026-12-21 — Track_G Palworld 1.1 official-source guides
 
 - Published three Korean Palworld 1.1 pages from Pocketpair and Steam notes: the 12-15 Side by Side overview plus 12-21 1.1.1 hotfix, production queue and batch base-pal changes, and tower-boss companion unlocks.
