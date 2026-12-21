@@ -76,15 +76,3 @@ form.addEventListener('submit', event => {
   render();
 });
 render();
-
-const configuredAds = document.querySelectorAll('ins.adsbygoogle[data-ad-slot]');
-if (configuredAds.length) {
-  // A manual display unit needs a slot issued for the publisher in the markup.
-  const script = document.createElement('script');
-  script.async = true;
-  script.crossOrigin = 'anonymous';
-  script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${configuredAds[0].dataset.adClient}`;
-  document.head.append(script);
-  const queue = window.adsbygoogle = window.adsbygoogle || [];
-  configuredAds.forEach(() => queue.push({}));
-}

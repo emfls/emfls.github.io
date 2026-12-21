@@ -86,17 +86,3 @@ for (const form of [taxForm, payrollForm]) {
 }
 updateTax();
 updatePayroll();
-
-// A manual display unit needs a slot issued for this publisher.
-const publisher = 'ca-pub-7974159843667565';
-const ads = [...document.querySelectorAll(`ins.adsbygoogle[data-ad-client="${publisher}"][data-ad-slot]`)]
-  .filter(ad => /^\d+$/.test(ad.dataset.adSlot));
-if (ads.length === 2) {
-  const script = document.createElement('script');
-  script.async = true;
-  script.crossOrigin = 'anonymous';
-  script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${publisher}`;
-  document.head.append(script);
-  const queue = window.adsbygoogle ||= [];
-  queue.push(...ads.map(() => ({})));
-}
