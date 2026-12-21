@@ -1,71 +1,28 @@
-# Repository Operating Rules
+# Repository Operating Rules (`emfls.github.io` — 2026-12-21 초간단 3원칙)
 
-이 문서는 `emfls.github.io` 저장소에서 작업하는 모든 Codex 세션의 기본 지침이다.
+> 목표: **불필요한 잠금·과잉 점검을 없애고 AI 시간의 90%+를 애드센스 수익 개선에만 집중한다.**
+> (기존 규칙 백업: `docs/legacy-agents-backup-20261221.md` · 마케팅 마스터 학습: `/Users/whitesmile/Documents/돈벌기/06_재사용자료/마케팅_전문가_마스터학습/00_마케팅전문가_마스터색인_및_AI실행헌장.md`)
 
-## 작업 시작 순서
+## 남기는 절대 최소선 3개
+1. **애드센스 정책 준수**: 클릭 유도·오클릭 배치·고정 타이머 자동 새로고침·모바일 광고 밀도 30% 초과 금지, `localhost` 광고 차단 가드 유지, 금융·세금·건강(YMYL) 참고용 면책 표기.
+2. **구역·비밀 보호**:
+   - 본인 담당 절반 안에서만 수정 (`Track_A` / `Track_G`, 기준: `/Users/whitesmile/Developer/emfls-ops/data/agent_lane_locks.json`).
+   - 공용 중립 구역(`/` · `/kor/` · `/kor/report/` · `/kor/report/recent/` · `/404.html` · `ads.txt` · `robots.txt` · `sitemap.xml` · `scripts/` · `.github/`)과 보류 사이트(`www.emfls.com` · `guidehollow.com`) 및 비밀정보(`.env`, 키체인, 복구키) 무접촉.
+   - 기존 광고 태그(`ca-pub-8830524482034754`), GA4(`G-QP5Q67GE5B`), `canonical`, 검색엔진 인증 메타 보존.
+3. **배포 전 최소 점검 3종만 통과**:
+   - 수정한 페이지 내부 깨진 링크 **`0건`**
+   - 모바일(`390px`) 가로 넘침 **`0px`** · 콘솔/JS 오류 **`0건`**
+   - GitHub Pages 배포 성공 (`200`)
 
-1. `AGENTS.md`를 확인한다.
-2. `PROJECT_HISTORY.md`의 최근 기록만 확인한다.
-3. `TASKS.md`에서 현재 작업 또는 최고 우선순위 미완료 작업 1개를 선택한다.
-4. 현재 작업과 직접 관련된 파일만 조사한다.
-5. 최소 범위로 수정한다.
-6. 관련 테스트를 먼저 실행하고 위험할 때만 전체 테스트를 실행한다.
-7. 핵심 결과를 `PROJECT_HISTORY.md`에 간결하게 기록한다.
-8. `TASKS.md`의 상태와 후속 작업을 갱신한다.
+## 폐지·해제된 불필요 절차 (더 이상 막지 말 것)
+- **만료 잠금 전면 해제**: `protectedWinners` `2,596`개 일괄 잠금, `2026-10-14` `OBSERVING 20건`, `2026-11-07` 쿨다운, `2026-11-20~26` 측정 창 해제 → 실측 수익 상위 페이지도 위 최소선 3개만 지키면 자유 개선 가능.
+- **`scripts/content_launch_guard.py`(6,730줄) 사전 차단 해제**: 수동 참고용. PR 머지 조건 아님.
+- **`PROJECT_HISTORY.md` · `TASKS.md` 매 PR 수정 의무 해제**: Git 커밋 제목(`Track_A:` / `Track_G:`)과 PR 1줄 요약으로 대체(충돌 제거).
+- **한 번에 1페이지 제한 해제**: 검증된 패턴은 `20~50편` 묶음으로 빠르게 개선 후 바로 PR 병합.
+- **레거시 노션 QA 워크플로**: `workflow_dispatch`(수동 전용)로 전환. (`pages-build-deployment` · `indexnow-submit.yml`만 자동 유지)
 
-이미 이력에 기록된 구조와 원인을 매번 처음부터 재조사하지 않는다. 사용자가 별도 범위를 지정하지 않으면 한 번에 하나의 우선순위 작업만 완료한다.
-
-사용자가 여러 독립 작업을 일괄 위임한 경우에는 작업별 범위를 분리해 이어서 실행한다. EMFLS의 2026-11-07 사용자 위임 범위와 정상 보호·배포 조건은 `docs/emfls-delegated-improvements-2026-11-07.md`를 따른다. 이 문서는 별도 필수 권한이나 OBSERVING·COOLDOWN 보호를 대체하지 않는다.
-
-## Token / Context Efficiency
-
-- 현재 작업과 직접 관련된 파일만 읽고 전체 저장소 탐색을 반복하지 않는다.
-- `PROJECT_HISTORY.md`에 기록된 구조·원인·결정을 다시 분석하지 않는다.
-- 같은 검색 명령과 분석을 불필요하게 반복하지 않는다.
-- 전체 빌드는 공통 생성 로직, 배포, 광범위한 회귀 위험이 있을 때만 수행한다.
-- 가장 작은 관련 테스트부터 실행한다.
-- 장황한 분석보다 실제 수정과 검증을 우선한다.
-- 작업 범위 밖 리팩터링과 미확인 파일 정리를 하지 않는다.
-- 사용자 소유의 미추적·수정 파일을 보존한다.
-- 최종 답변은 핵심 결과, 테스트, 다음 작업만 가능하면 10줄 안팎으로 보고한다.
-- 이미 완료한 내용을 다시 장황하게 설명하지 않는다.
-
-## 구현 원칙
-
-- 임시 하드코딩 대신 근본 원인을 수정한다.
-- 자동 생성 문제는 생성 결과물 하나가 아니라 생성·정규화·검증 로직을 수정한다.
-- 기존 기능, URL, canonical, GA4, AdSense, 검색엔진 인증을 깨뜨리지 않는다.
-- 모바일 호환성과 키보드 접근성을 유지한다.
-- 데이터가 의심스러우면 잘못된 값보다 `N/A`, 상태 표시 또는 숨김을 우선한다.
-- 검색 수요 없는 대량 페이지, doorway, 지역명 치환 페이지를 만들지 않는다.
-- PAGE_SCORE보다 실제 검색 의도, 사용자 가치, 수익 데이터를 우선한다.
-- WINNER와 COOLDOWN 페이지의 보호 규칙을 지킨다.
-- AdSense CTR을 최적화하거나 클릭을 유도하지 않는다.
-- 명백한 공통 오류가 아니면 작업 범위를 확장하지 않는다.
-
-## 주요 경로
-
-- 홈페이지·정적 사이트: `index.html`, `kor/`, `eng/`, `jpn/`
-- 미국·한국 주식 앱 소스: `kor/stockwiki/src/`
-- 주식 원본 JSON: `kor/stockwiki/data/stocks/`
-- 주식 빌드 결과: `kor/stockwiki/stocks/`
-- 무료 도구: `util/`
-- 브라우저 게임: `game/`
-- 감사·생성·수익 자동화: `scripts/`
-- GitHub Actions: `.github/workflows/seo-qa.yml`
-- 성과·상태 데이터: `data/`
-- 회귀 테스트: `tests/`
-
-`kor/stockwiki/stocks/` 같은 생성 결과를 직접 고치기 전에 반드시 원본 JSON과 `kor/stockwiki/src/` 및 실제 데이터 생성 경로를 확인한다.
-
-## 완료 기준
-
-완료 선언 전 다음을 모두 수행한다.
-
-- 수정 파일과 의도치 않은 변경 확인
-- 최소 관련 테스트 통과
-- 주요 출력 또는 렌더링 결과 확인
-- `PROJECT_HISTORY.md` 기록
-- `TASKS.md` 상태 반영
-
-배포가 포함되면 GitHub Pages와 SEO QA 성공까지 확인한다.
+## 기본 수익 개선 루프
+1. 최신 `ab_arena_live_latest.json` / `ga4-latest.json`에서 **조회·단가 누수 상위 대상** 선택
+2. 마케팅 핵심 적용 (`google-anno-skip`, 복사 버튼, `If-Then` 다음 카드, 탈AI 문체, 공식 출처/수치, 허브 경량화)
+3. 푸시 전 `git fetch origin && git rebase origin/main` → 최소 3종 점검 → PR 병합 (`Track_A:` 또는 `Track_G:`)
+4. **7~14일 단위 실측 비교**로 승패 판정 (당일 잠정치로 조기 판단 금지)
