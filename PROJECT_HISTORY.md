@@ -1,3 +1,8 @@
+## 2026-12-21 — Track_G Palworld 1.1 official-source guides
+
+- Published three Korean Palworld 1.1 pages from Pocketpair and Steam notes: the 12-15 Side by Side overview plus 12-21 1.1.1 hotfix, production queue and batch base-pal changes, and tower-boss companion unlocks.
+- Added the 3 new URLs to `kor/column/sitemap.xml` and linked the new pages from the column index. Existing Palworld 1.0 URLs remain in `kor/sitemap.xml` so sitemap entries are not duplicated. Existing winner Palworld 1.0 HTML, Track_A, `scripts/`, and `ca-2026` were left untouched.
+
 ## 2026-12-21 — Track_G remaining unmonetized pages received labeled ad units
 
 - Added active display and multiplex slots to 618 indexable Track_G pages that loaded AdSense with no `<ins>` units, including GSC pages such as Switzerland/Romania visa and Cheongju camping.
