@@ -1,3 +1,9 @@
+## 2026-12-21 — Track_G footer-ad relocation, unmonetized pages, Palworld CTR
+
+- Moved 4,387 ad units out of `<footer>` or from after `</footer>` on 4,385 Track_G pages so ads sit in content, matching the no-footer-ad policy.
+- Replaced leftover Korean `Advertisement` labels with `광고` on 170 Track_G pages and added active `6016035748`/`9012329205` slots to 34 Track_G pages that loaded AdSense with no ad units.
+- Retitled Palworld GSC pages, added a 3-second pal checker, localhost ad guards, and in-lane Palworld funnels. Track_A, shared frozen files, `scripts/`, and `ca-2026` were left untouched.
+
 ## 2026-12-21 — Track_G dead-slot restore and top-page leak repair
 
 - Replaced dead auto slots `5182890312`/`1598987855` with active `6016035748` on 179 Track_G pages, and removed 144 dead ads that sat after `</footer>`.
