@@ -1,7 +1,8 @@
-## 2026-12-21 — Track_G marketing P0 unlocked pages only
+## 2026-12-21 — Track_G marketing P0 unlocked Denver page only
 
-- Top-150 Track_G 28d revenue pages: 149/150 are protected winners. Edited unlocked `/kor/report/travel/usa-denver.html` (noindex, 1 view) with `google-anno-skip`, `3초 핵심 정리`, official Visit Denver/RTD/MOFA links, comparison table, and copy button. Edited unlocked `/kor/report/window/windows-bsod-error-0x0000000A-fix.html` title/first lines, localhost ad guard, anno-skip, next-step links, and mobile wrap.
-- Did not edit named P0/P1 winners (`usa-austin`, `china-foshan`, `weekend-travel-korea-2026`, visa romania/qatar/norway, palworld base-pal, maple bishop, camp hub). 0-view travel/visa prune list only; no 301/410. Track_A, `scripts/`, frozen hubs, and `ca-2026` untouched.
+- Top-150 Track_G 28d revenue pages: 149/150 are ops protected winners. Edited unlocked `/kor/report/travel/usa-denver.html` (noindex, 1 view, $0.087) with `google-anno-skip`, `3초 핵심 정리`, official Visit Denver/RTD/MOFA links, comparison table, and copy button.
+- Did not ship `/kor/report/window/windows-bsod-error-0x0000000A-fix.html`: ops list dropped it, but SEO QA trusted evidence `9a5ef58` still lists it as a protected winner, and `/scripts/` is frozen so a blob window cannot be registered.
+- Did not edit named P0/P1 winners (`usa-austin`, `china-foshan`, `weekend-travel-korea-2026`, visa romania/qatar/norway, palworld base-pal, maple bishop, camp hub). Window 28d top pages are winners; highest-view window page `windows11-installation-failure-fix.html` has labeled ads and no `google-anno-skip`. Seasonal Jan–Feb top pages are ops winners. 0-view travel/visa prune list only; no 301/410. Track_A, `scripts/`, frozen hubs, and `ca-2026` untouched.
 
 ## 2026-12-21 — Track_G Palworld 1.1 returning, new-player, and tower-boss outfit guides
 
