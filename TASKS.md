@@ -1,3 +1,7 @@
+- [x] 2026-12-22 Track_G remaining high-view/GSC CTR, recirc, anno-skip
+  - Scope: leftover Track_G pages with views or GSC impressions. CTR titles, offlane recirc repair, copy buttons, `google-anno-skip`. Locked rice-farming/switzerland titles kept. Track_A, `scripts/`, `ca-2026` untouched.
+  - Next: measure CTR/RPM after indexing. `$10/day` is not claimed.
+
 - [x] 2026-12-21 Track_G marketing P0 unlocked Denver page
   - Scope: unlocked denver travel page only. BSOD 0x0000000A left unchanged because the SEO QA trusted snapshot still protects it. Top-150 winners and named P0/P1 winner pages left unchanged pending owner `scripts/` blob window. Prune candidates listed only.
   - Next: owner must open winner-edit window before austin/foshan/visa/palworld/maple/window/seasonal work. `$100/day` is not claimed.
