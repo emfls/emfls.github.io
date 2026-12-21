@@ -1,3 +1,8 @@
+## 2026-12-21 — Track_G Palworld 1.1 Astralym and arena guides
+
+- Published Palworld 1.1 pages for the Astralym egg mission and arena consecutive challenges, both from Steam patch notes.
+- Linked the new pages from the column index, column sitemap, and the earlier 1.1 overview. Track_A, `scripts/`, winner HTML, and `ca-2026` were left untouched.
+
 ## 2026-12-21 — Track_G Palworld 1.1 palbox, egg, and exploration guides
 
 - Published Palworld 1.1 pages for palbox training, Radiant Mutated Egg unlocks, and wing-pack/swim/treasure-map changes, all from Steam patch notes.
