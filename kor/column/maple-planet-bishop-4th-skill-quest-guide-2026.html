@@ -14,7 +14,7 @@
 <link rel="canonical" href="https://emfls.github.io/kor/column/maple-planet-bishop-4th-skill-quest-guide-2026.html">
 <link rel="icon" href="https://emfls.github.io/favicon.ico" type="image/x-icon">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"메이플 플래닛 비숍 4차 스킬 퀘스트 총정리 — 선행부터 습득 방법까지","description":"메이플 플래닛 비숍 4차 스킬의 시작 조건과 권장 진행 순서, 스킬별 획득 경로를 정리합니다.","author":{"@type":"Organization","name":"emfls.github.io"},"datePublished":"2026-05-30","dateModified":"2026-08-24","mainEntityOfPage":"https://emfls.github.io/kor/column/maple-planet-bishop-4th-skill-quest-guide-2026.html","inLanguage":"ko"}
+{"@context":"https://schema.org","@type":"Article","headline":"메이플 플래닛 비숍 4차 스킬 퀘스트 정리 — 선행부터 습득 방법까지","description":"메이플 플래닛 비숍 4차 스킬의 시작 조건과 권장 진행 순서, 스킬별 획득 경로를 정리합니다.","author":{"@type":"Organization","name":"emfls.github.io"},"datePublished":"2026-05-30","dateModified":"2026-08-24","mainEntityOfPage":"https://emfls.github.io/kor/column/maple-planet-bishop-4th-skill-quest-guide-2026.html","inLanguage":"ko"}
 </script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-QP5Q67GE5B');</script>
@@ -86,7 +86,7 @@ footer a{color:#58a6ff;text-decoration:none}
 </style>
 </head>
 <body>
-<header class="site-header">
+<header class="site-header google-anno-skip">
   <a class="logo" href="https://emfls.github.io">emfls</a>
 </header>
 <div class="wrap">
@@ -123,9 +123,11 @@ footer a{color:#58a6ff;text-decoration:none}
     <p><strong>변경 가능 항목:</strong> 인원·재료·드롭·재도전 시간은 패치로 바뀔 수 있습니다. 이 글의 숫자와 명칭이 게임 화면과 다르면 게임 내 퀘스트 설명과 현재 서버 공지를 우선하세요.</p>
   </div>
 
-  <section class="card" id="bishop-skill-check" aria-labelledby="bishop-skill-check-title" style="margin:24px 0">
+  <section class="card google-anno-skip" id="bishop-skill-check" aria-labelledby="bishop-skill-check-title" style="margin:24px 0">
     <h2 id="bishop-skill-check-title">지금 가진 4차 스킬 체크</h2>
     <p>이미 배운 스킬만 체크하면 다음에 할 퀘스트가 바로 나옵니다. 권장 순서는 제네시스 → 리저렉션 → 바하뮤트 → 인피니티 → 엔젤레이입니다.</p>
+    <p>진행 <strong id="bishop-progress-label">25%</strong> · 체크는 이 기기에만 저장됩니다.</p>
+    <div aria-hidden="true" style="height:8px;background:#21262d;border-radius:99px;overflow:hidden;margin:0 0 12px"><div id="bishop-progress-bar" style="height:8px;width:25%;background:#a371f7"></div></div>
     <div style="display:grid;gap:8px;margin:12px 0">
       <label><input type="checkbox" data-bishop-skill="genesis"> 제네시스</label>
       <label><input type="checkbox" data-bishop-skill="resurrection"> 리저렉션</label>
@@ -134,6 +136,7 @@ footer a{color:#58a6ff;text-decoration:none}
       <label><input type="checkbox" data-bishop-skill="angelray"> 엔젤레이</label>
     </div>
     <p id="bishop-skill-next" role="status">다음 할 일: 제네시스 선행 퀘스트와 현재 서버의 파티 입장 조건을 확인합니다.</p>
+    <p class="google-anno-skip"><button type="button" id="copy-bishop-order" style="font:inherit;padding:10px 14px;border:0;border-radius:8px;background:#a371f7;color:#0d1117;font-weight:700;cursor:pointer;">순서 요약 복사</button> <span id="copy-bishop-status"></span></p>
   </section>
   <script>
   (function () {
@@ -147,22 +150,56 @@ footer a{color:#58a6ff;text-decoration:none}
     var box = document.getElementById('bishop-skill-check');
     var out = document.getElementById('bishop-skill-next');
     if (!box || !out) return;
+    var key = 'emfls-bishop-skills-2026';
+    var bar = document.getElementById('bishop-progress-bar');
+    var label = document.getElementById('bishop-progress-label');
+    function load() {
+      try {
+        var saved = JSON.parse(localStorage.getItem(key) || '{}');
+        order.forEach(function (row) {
+          var input = box.querySelector('[data-bishop-skill="' + row[0] + '"]');
+          if (input) input.checked = !!saved[row[0]];
+        });
+      } catch (e) {}
+    }
+    function save() {
+      var saved = {};
+      order.forEach(function (row) {
+        var input = box.querySelector('[data-bishop-skill="' + row[0] + '"]');
+        saved[row[0]] = !!(input && input.checked);
+      });
+      try { localStorage.setItem(key, JSON.stringify(saved)); } catch (e) {}
+    }
     function refresh() {
+      var done = 0;
       for (var i = 0; i < order.length; i++) {
         var input = box.querySelector('[data-bishop-skill="' + order[i][0] + '"]');
-        if (!input || !input.checked) {
+        if (input && input.checked) done += 1;
+        else if (input && !input.checked) {
           out.textContent = '다음 할 일: ' + order[i][1];
-          return;
+          break;
         }
       }
-      out.textContent = '다섯 스킬을 모두 체크했습니다. 패치 후에는 게임 내 퀘스트 설명을 다시 확인하세요.';
+      if (done === order.length) out.textContent = '다섯 스킬을 모두 체크했습니다. 패치 후에는 게임 내 퀘스트 설명을 다시 확인하세요.';
+      var pct = 25 + Math.round(75 * done / order.length);
+      if (bar) bar.style.width = pct + '%';
+      if (label) label.textContent = pct + '%';
     }
-    box.addEventListener('change', refresh);
+    load();
+    box.addEventListener('change', function () { save(); refresh(); });
     refresh();
+    var copyBtn = document.getElementById('copy-bishop-order');
+    var copyStatus = document.getElementById('copy-bishop-status');
+    if (copyBtn) copyBtn.addEventListener('click', function () {
+      var text = ['비숍 4차 스킬 순서','제네시스 → 리저렉션 → 바하뮤트 → 인피니티 → 엔젤레이','시작 조건: 4차 전직 완료와 게임 내 퀘스트 발생 여부','출처: https://emfls.github.io/kor/column/maple-planet-bishop-4th-skill-quest-guide-2026.html','기준일: 2026-08-24'].join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function(){ copyStatus.textContent='복사했습니다.'; }).catch(function(){ copyStatus.textContent='복사에 실패했습니다.'; });
+      }
+    });
   })();
   </script>
 
-  <aside class="ad-slot-box" aria-label="광고" style="margin:32px 0;padding:12px 14px 16px;min-height:250px;background:#161b22;border:1px solid #30363d;border-radius:12px;text-align:center;overflow:hidden;box-sizing:border-box">
+  <aside class="ad-slot-box google-anno-skip" aria-label="광고" style="margin:32px 0;padding:12px 14px 16px;min-height:250px;background:#161b22;border:1px solid #30363d;border-radius:12px;text-align:center;overflow:hidden;box-sizing:border-box">
     <div style="font-size:.72rem;letter-spacing:.4px;color:#8b949e;margin-bottom:8px">광고</div>
     <ins class="adsbygoogle" style="display:block;min-height:210px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
     <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (adsbygoogle = window.adsbygoogle || []).push({}); }</script>
@@ -225,7 +262,7 @@ footer a{color:#58a6ff;text-decoration:none}
   </div>
 
   <!-- EMFLS_AUTO_BOTTOM_SLOT -->
-  <aside class="emfls-ad-slot" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:280px;margin:32px 0;padding:8px 0;border-top:1px solid #30363d;text-align:center;clear:both">
+  <aside class="emfls-ad-slot google-anno-skip" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:280px;margin:32px 0;padding:8px 0;border-top:1px solid #30363d;text-align:center;clear:both">
     <div style="font:12px/20px system-ui,sans-serif;color:#8b949e;margin-bottom:8px">광고</div>
     <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
     <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (adsbygoogle = window.adsbygoogle || []).push({}); }</script>
@@ -270,7 +307,7 @@ footer a{color:#58a6ff;text-decoration:none}
   </div>
 
   <div class="card">
-    <h2>메이플 플래닛 비숍 4차 스킬 핵심 팁 총정리</h2>
+    <h2>메이플 플래닛 비숍 4차 스킬 핵심 팁 정리</h2>
     <p>다섯 가지 스킬을 효율적으로 모두 획득하려면 진행 순서가 중요합니다. <strong>제네시스를 가장 먼저</strong> 확보해야 이후 퀘스트와 파밍이 훨씬 수월해집니다. 제네시스 없이 드래곤이나 고레벨 몬스터를 상대하면 시간이 과도하게 소모됩니다.</p>
     <p>디스코드 활용도 필수입니다. 만용 처치 지원, 타일러스 파티 모집, 제네케·변비케 파티 구성 모두 디스코드 채널을 통해 진행되므로 서버에 미리 가입해두는 것을 권장합니다. 파티 플레이 중 한 명이라도 튕기거나 퀘스트를 미완료한 상태로 입장하면 전체 진행에 영향을 줄 수 있으므로, 입장 전 파티원 전체의 퀘스트 상태를 반드시 확인하세요.</p>
     <p>리저렉션 퀘스트의 잊혀진 회랑은 어두운 맵과 수명 발판으로 탈출이 어렵습니다. 커뮤니티에서 공유되는 맵 이미지를 사전에 저장해두고, 동전 아이템을 지참해 위치를 파악하면서 진행하는 방법이 효과적입니다.</p>
@@ -287,9 +324,17 @@ footer a{color:#58a6ff;text-decoration:none}
     <p>퀘스트 체인이 복잡하고 준비물 파밍에 시간이 걸리지만, 각 단계를 하나씩 차근차근 클리어하다 보면 어렵지 않게 완성할 수 있습니다. 특히 생명의 동굴 파티 플레이는 서버 커뮤니티와 교류하는 재미도 있으니 적극적으로 참여해보세요. 비숍의 완전한 스킬셋을 갖추고 나면 사냥 효율과 파티 기여도가 눈에 띄게 달라질 것입니다.</p>
   </div>
 
+
+  <section class="card google-anno-skip" id="bishop-if-then">
+    <h2>다음에 막히면 이 순서로</h2>
+    <p>If 제네시스 파티가 안 잡히면 → <a href="maple-planet-lv80-black-centaurus-leveling-2026.html">80레벨 프리스트 검켄 사냥</a>으로 레벨·파티 준비를 먼저 맞춥니다.</p>
+    <p>If 스킬보다 장비가 먼저면 → <a href="/kor/column/maple-planet-equip-setup-guide-2026.html">메이플 플래닛 장비 세팅 가이드</a>를 확인합니다.</p>
+    <p>If 메소가 부족하면 → <a href="/kor/column/maple-planet-beginner-free-tips-2026.html">초보·무과금 팁</a>에서 무료 수급부터 봅니다.</p>
+  </section>
+
 <div class="card"><h2>관련 메이플 플래닛 공략</h2><p><a href="maple-planet-lv80-black-centaurus-leveling-2026.html">80레벨 프리스트 검켄 사냥</a> · <a href="maple-planet-suncall-blizzard-hp-zero-setup-2026.html">썬콜 방어 세팅</a> · <a href="./">칼럼 목록</a></p></div>
 
-<section class="related-content wave9-cluster-funnel" aria-label="관련 가이드 및 유용한 계산기" style="margin:28px 0;padding:18px 20px;border:1px solid #30363d;border-radius:12px;background:#161b22;color:#e6edf3;box-sizing:border-box;line-height:1.6">
+<section class="related-content wave9-cluster-funnel google-anno-skip" aria-label="관련 가이드 및 유용한 계산기" style="margin:28px 0;padding:18px 20px;border:1px solid #30363d;border-radius:12px;background:#161b22;color:#e6edf3;box-sizing:border-box;line-height:1.6">
   <h2 style="margin:0 0 10px;font-size:1.1rem;color:#e6edf3">함께 보면 도움이 되는 가이드 · 계산기</h2>
   <ul style="margin:0 0 10px;padding-left:20px">
     <li style="margin:6px 0"><a href="/kor/column/maple-planet-equip-setup-guide-2026.html" style="color:#79c0ff;text-decoration:none;font-weight:600">메이플 플래닛 장비 세팅 가이드</a></li>
@@ -300,21 +345,21 @@ footer a{color:#58a6ff;text-decoration:none}
   </ul>
   <p style="margin:0;font-size:0.86rem;color:#8b949e"><a href="/kor/contact.html" style="color:#8b949e">편집 원칙·문의</a> · <a href="/kor/terms.html" style="color:#8b949e">이용안내 및 면책</a></p>
 </section>
-<aside class="emfls-mid-recirc related-content" aria-label="함께 확인하면 좋은 다음 가이드" style="box-sizing:border-box;max-width:100%;margin:20px 0;padding:14px 16px;background:#161b22;color:#e6edf3;border:1px solid #30363d;border-left:4px solid #58a6ff;border-radius:10px;"><h2 style="margin:0 0 8px;font-size:1rem;color:#e6edf3;">함께 확인하면 좋은 관련 가이드</h2><ul style="margin:0 0 8px;padding-left:18px;line-height:1.75;font-size:.9rem;"><li><a href="/kor/column/maple-planet-equip-setup-guide-2026.html" style="color:#79c0ff;font-weight:700;text-decoration:none;">메이플 플래닛 초보 템 세팅 완전 가이드0~100레벨, 부위별 최적 장비 전략 총정리 →</a></li><li><a href="/kor/column/maple-planet-beginner-free-tips-2026.html" style="color:#79c0ff;font-weight:700;text-decoration:none;">메이플 플래닛 초보자 무소과금 꿀팁 8가지펫 무료 획득 · 묘 활용법 · 메소 버는… →</a></li><li><a href="/kor/column/crimson-desert-starter-gear-guide-2026.html" style="color:#79c0ff;font-weight:700;text-decoration:none;">붉은사막 입문자 완전 공략전설 무기·갑옷 세트·500실버, 시작부터 강해지는 법 →</a></li></ul><p style="margin:0;font-size:.84rem;color:#8b949e;">더 보기: <a href="/kor/column/" style="color:#79c0ff;font-weight:700;">칼럼 전체 보기</a> · <a href="/kor/contact.html#methodology" style="color:#8b949e;">편집·검증 기준</a></p></aside>
+<aside class="emfls-mid-recirc related-content google-anno-skip" aria-label="함께 확인하면 좋은 다음 가이드" style="box-sizing:border-box;max-width:100%;margin:20px 0;padding:14px 16px;background:#161b22;color:#e6edf3;border:1px solid #30363d;border-left:4px solid #58a6ff;border-radius:10px;"><h2 style="margin:0 0 8px;font-size:1rem;color:#e6edf3;">함께 확인하면 좋은 관련 가이드</h2><ul style="margin:0 0 8px;padding-left:18px;line-height:1.75;font-size:.9rem;"><li><a href="/kor/column/maple-planet-equip-setup-guide-2026.html" style="color:#79c0ff;font-weight:700;text-decoration:none;">메이플 플래닛 초보 템 세팅 확인 순서0~100레벨, 부위별 최적 장비 전략 정리 →</a></li><li><a href="/kor/column/maple-planet-beginner-free-tips-2026.html" style="color:#79c0ff;font-weight:700;text-decoration:none;">메이플 플래닛 초보자 무소과금 꿀팁 8가지펫 무료 획득 · 묘 활용법 · 메소 버는… →</a></li><li><a href="/kor/column/crimson-desert-starter-gear-guide-2026.html" style="color:#79c0ff;font-weight:700;text-decoration:none;">붉은사막 입문자 완전 공략전설 무기·갑옷 세트·500실버, 시작부터 강해지는 법 →</a></li></ul><p style="margin:0;font-size:.84rem;color:#8b949e;">더 보기: <a href="/kor/column/" style="color:#79c0ff;font-weight:700;">칼럼 전체 보기</a> · <a href="/kor/contact.html#methodology" style="color:#8b949e;">편집·검증 기준</a></p></aside>
 
-<section id="emfls-opt1-funnel" aria-label="관련 계산기 및 추천 가이드">
+<section class="google-anno-skip" id="emfls-opt1-funnel" aria-label="관련 계산기 및 추천 가이드">
   <h2>함께 쓰면 좋은 2026 계산기 · 관련 가이드</h2>
   <div class="emfls-opt1-grid"><a class="emfls-opt1-card" href="/kor/column/maple-planet-equip-setup-guide-2026.html"><span class="emfls-opt1-badge guide">관련 핵심 가이드</span><span class="emfls-opt1-title">메이플 플래닛 초보 템 세팅 →</span></a><a class="emfls-opt1-card" href="/kor/column/maple-planet-beginner-free-tips-2026.html"><span class="emfls-opt1-badge guide">관련 핵심 가이드</span><span class="emfls-opt1-title">메이플 플래닛 초보 무과금 팁 →</span></a><a class="emfls-opt1-card" href="/kor/column/mapleland-bishop-free-leveling-guide-2026.html"><span class="emfls-opt1-badge guide">관련 핵심 가이드</span><span class="emfls-opt1-title">메이플랜드 비숍 무자본 육성 가이드 →</span></a><a class="emfls-opt1-card" href="/kor/column/maple-planet-lv80-black-centaurus-leveling-2026.html"><span class="emfls-opt1-badge guide">관련 핵심 가이드</span><span class="emfls-opt1-title">80레벨 프리스트 검켄 사냥 →</span></a></div>
 </section>
 <!-- EMFLS_MULTIPLEX_START -->
-<aside class="emfls-ad-slot emfls-multiplex-slot" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:280px;margin:28px 0;text-align:center;overflow:hidden;clear:both;">
+<aside class="emfls-ad-slot emfls-multiplex-slot google-anno-skip" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:280px;margin:28px 0;text-align:center;overflow:hidden;clear:both;">
   <div style="font:12px/20px system-ui,sans-serif;color:#8b949e;margin-bottom:8px;">광고</div>
   <ins class="adsbygoogle" style="display:block;min-height:280px;width:100%;max-width:100%" data-ad-format="autorelaxed" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205"></ins>
   <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
 </aside>
 <!-- EMFLS_MULTIPLEX_END -->
 
-<footer>
+<footer class="google-anno-skip">
   <p>© 2026 <a href="https://emfls.github.io">emfls</a> | 패치 후에는 게임 내 퀘스트 설명과 현재 서버 공지를 우선 확인하세요.</p>
   <p style="margin-top:6px"><a href="https://emfls.github.io/kor/column/">← 칼럼 목록으로</a></p>
 </footer>
