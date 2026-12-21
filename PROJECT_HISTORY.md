@@ -1,3 +1,8 @@
+## 2026-12-21 — Track_G Palworld 1.1 returning, new-player, and tower-boss outfit guides
+
+- Published Palworld 1.1 returning-player checklist, 1.1 new-player start, and tower-boss outfit/Antique Dresser pages from Steam and Pocketpair notes. Unpublished costs and KRW sale prices were omitted.
+- Linked the new pages from the 1.1 overview, tower-boss companion guide, and column sitemap. Left the protected `/kor/column/` hub, Palworld 1.0 winner HTML, Track_A, `scripts/`, and `ca-2026` untouched.
+
 ## 2026-12-21 — Track_G Palworld 1.1.1 hotfix, coralum quarry, and diagonal fence guides
 
 - Published Palworld 1.1.1 hotfix checklist, 1.1 coralum quarry/base facilities, and diagonal fence/weapon mount pages from Steam and Pocketpair notes. Unpublished costs, HP, and production rates were omitted.

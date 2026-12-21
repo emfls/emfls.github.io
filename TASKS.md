@@ -1,3 +1,7 @@
+- [x] 2026-12-21 Track_G Palworld 1.1 returning, new-player, and tower-boss outfit guides
+  - Scope: Track_G `kor/column/` only. Published 1.1 returning checklist, 1.1 new-player start, and tower-boss outfit/Antique Dresser pages. Protected column hub, winner HTML, Track_A, `scripts/`, and `ca-2026` left unchanged.
+  - Next: watch indexing. `$100/day` still needs a large traffic increase.
+
 - [x] 2026-12-21 Track_G Palworld 1.1.1 hotfix, coralum quarry, and diagonal fence guides
   - Scope: Track_G `kor/column/` only. Published Palworld 1.1.1 hotfix checklist plus 1.1 coralum quarry/base facilities and diagonal fence/weapon mount pages from Steam and Pocketpair notes. Track_A, `scripts/`, frozen hubs, winner HTML, and `ca-2026` left unchanged.
   - Next: watch indexing. `$100/day` still needs a large traffic increase.
