@@ -8,7 +8,7 @@ PAGES = {
     "kor/report/camp/gimpo.html": ("https://emfls.github.io/kor/report/camp/gimpo.html", "김포에서 캠핑할 수 있는 곳은? 등록 야영장과 허용 미확인 장소 2026"),
     "kor/report/camp/damyang.html": ("https://emfls.github.io/kor/report/camp/damyang.html", "담양 캠핑·차박 가이드 2026 | 담양호·등록 캠핑장 확인"),
     "kor/report/visa/romania.html": ("https://emfls.github.io/kor/report/visa/romania.html", "루마니아 비자 필요할까? 한국인 90일 무비자·솅겐 계산"),
-    "kor/report/visa/slovakia.html": ("https://emfls.github.io/kor/report/visa/slovakia.html", "슬로바키아 비자 필요할까? 한국 여권 무비자 90/180일"),
+    "kor/report/visa/slovakia.html": ("https://emfls.github.io/kor/report/visa/slovakia.html", "슬로바키아 비자 필요할까? 한국 여권 무비자 90일·솅겐 합산"),
 }
 
 def load(path):

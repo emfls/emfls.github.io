@@ -64,7 +64,7 @@ class SwitzerlandVisaPageTests(unittest.TestCase):
     def test_search_result_answers_korean_passport_intent(self):
         self.assertEqual(
             self.parser.title,
-            "스위스 비자: 한국 여권 90일 무비자·ETIAS·취업 안내",
+            "스위스 무비자 90일 | 한국 여권 스위스 비자·ETIAS 안내",
         )
         self.assertEqual(self.parser.canonical, CANONICAL)
         self.assertIn("180일 내 최대 90일", self.text)
