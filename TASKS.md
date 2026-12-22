@@ -1,3 +1,7 @@
+- [x] 2026-12-23 Track_G Dec 22 revenue recovery: viewed anno-skip and leftover CTR titles
+  - Scope: viewed Track_G pages missing `google-anno-skip`; leftover 0-click GSC titles. Track_A, `scripts/`, `ca-2026` untouched.
+  - Next: measure CTR/RPM after indexing. `$10/day` is not claimed.
+
 - [x] 2026-12-22 Track_G remaining high-view/GSC CTR, recirc, anno-skip
   - Scope: leftover Track_G pages with views or GSC impressions. CTR titles, offlane recirc repair, copy buttons, `google-anno-skip`. Locked rice-farming/switzerland titles kept. Track_A, `scripts/`, `ca-2026` untouched.
   - Next: measure CTR/RPM after indexing. `$10/day` is not claimed.

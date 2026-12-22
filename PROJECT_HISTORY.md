@@ -1,3 +1,7 @@
+## 2026-12-23 — Track_G Dec 22 revenue recovery: viewed anno-skip and leftover CTR titles
+
+- Complete AdSense day 2026-12-22 was `$3.75` / 1252 PV / 94 clicks / RPM 2.99, down from 2026-12-21 `$4.97`. Added `google-anno-skip` on viewed Track_G ad slots and retitled leftover 0-click GSC pages (weekend 2026, icheon, jeonnam, switzerland, slovakia, ukraine, philippines). Track_A, `scripts/`, `ca-2026` untouched. `$10/day` is not claimed.
+
 ## 2026-12-22 — Track_G remaining high-view/GSC CTR, recirc, anno-skip
 
 - Remaining Track_G pages after PRs 1029–1037: MBTI-style title on `/game/MBTI/`, palworld beginner `진행 순서` title, crimson/parenting/game recirc leaks, slovakia `필요할까?` title, pohang/jakarta CTR titles, labeled ads kept, `google-anno-skip` added. Rice-farming and switzerland titles unchanged. Track_A, `scripts/`, `ca-2026` untouched.
