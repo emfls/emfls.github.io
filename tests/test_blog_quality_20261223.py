@@ -492,8 +492,6 @@ def test_travel_camp_window_leaves_drop_offlane_finance_hub():
     leftover = []
     for folder in ("travel", "camp", "window"):
         for path in (ROOT / "kor/report" / folder).glob("*.html"):
-            if folder == "window" and path.name == "index.html":
-                continue
             html = path.read_text(encoding="utf-8")
             if 'href="/kor/report/finance/"' in html:
                 leftover.append(str(path.relative_to(ROOT)))
@@ -501,9 +499,82 @@ def test_travel_camp_window_leaves_drop_offlane_finance_hub():
     bahrain = read("kor/report/travel/bahrain-isa-town.html")
     yesan = read("kor/report/camp/yesan.html")
     theme = read("kor/report/window/windows11-theme-creation-guide.html")
+    window_index = read("kor/report/window/index.html")
+    freelancer = read("kor/report/window/freelancer-guide-2025.html")
     assert 'href="/kor/report/travel/"' in bahrain
     assert "/kor/util/camping-packing-checklist/" in yesan
     assert 'href="/kor/report/camp/"' in yesan
     assert 'href="/kor/report/window/"' in theme
+    assert 'href="/kor/report/finance/"' not in window_index
+    assert "/kor/util/finance-tax-2026/" not in window_index
+    assert "/util/us-tax-finance-calculators-2026/" not in window_index
+    assert "/util/uk-tax-finance-calculators-2026/" not in window_index
+    assert "investment-guide-2025.html" not in freelancer
+    assert 'href="/kor/report/window/"' in freelancer
     isa = read("kor/column/isa-account-tax-free-2026.html")
     assert "/kor/util/" in isa
+
+
+def test_remaining_cluster_columns_drop_shared_now_what_block():
+    leftover = []
+    specialist = []
+    for path in (ROOT / "kor/column").glob("*.html"):
+        html = path.read_text(encoding="utf-8")
+        if "지금 무엇을 보면 되나" in html:
+            leftover.append(path.name)
+        if "특정 전문의" in html:
+            specialist.append(path.name)
+    assert leftover == []
+    assert specialist == []
+    dental = read("kor/column/child-dental-care-guide-2026.html")
+    cough = read("kor/column/covid-child-cough-care-guide-2026.html")
+    chickenpox = read("kor/column/chickenpox-varicella-vaccine-twice-2026.html")
+    hfmd = read("kor/column/hand-foot-mouth-disease-isolation-quarantine-2026.html")
+    assert "아이 양치, 첫니가 나면 시작합니다" in dental
+    assert "코로나 의심 기침은 아이 상태부터 보세요" in cough
+    assert "굉장히 많이 발생" not in chickenpox
+    assert "질병관리청" in hfmd
+    assert "ga4-priority-2026-08-11" in hfmd
+    assert '"dateModified":"2026-08-11"' in hfmd
+    assert "G-QP5Q67GE5B" in dental
+    assert "ca-pub-8830524482034754" in dental
+    assert "광고" in dental
+
+
+def test_previously_unsourced_ymyl_pages_cite_official_sources():
+    joint = read("kor/column/baby-joint-clicking-sound-2026.html")
+    headache = read("kor/column/child-headache-parents-guide-2026.html")
+    motion = read("kor/column/motion-sickness-prevention-treatment-2026.html")
+    eye = read("kor/column/newborn-eye-discharge-care-2026.html")
+    strabismus = read("kor/column/strabismus-children-early-treatment-2026.html")
+    tongue = read("kor/column/tongue-tie-ankyloglossia-surgery-guide-2026.html")
+    independence = read("kor/column/child-independence-trust-less-help-2026.html")
+    social = read("kor/column/child-social-awareness-parenting-guide-2026.html")
+    five = read("kor/column/raise-kids-5percent-less-2026.html")
+    stranger = read("kor/column/baby-stranger-anxiety-complete-guide-2026.html")
+    abdomen = read("kor/column/child-abdominal-pain-guide-2026.html")
+    premature = read("kor/column/premature-baby-care-guide-2026.html")
+    measles = read("kor/column/measles-mmr-vaccination-guide-2026.html")
+    hematuria = read("kor/column/child-hematuria-blood-urine-guide-2026.html")
+    tonsil = read("kor/column/tonsil-stone-2026.html")
+    assert "Hip-Dysplasia.aspx" in joint
+    assert "Headaches-When-to-Call-the-Pediatrician.aspx" in headache
+    assert "car-sickness.aspx" in motion
+    assert "pink-eye-newborns" in eye
+    assert "Specific-Eye-Problems.aspx" in strabismus
+    assert "tongue-tie-in-babies-how-ankyloglossia-affects-breastfeeding.aspx" in tongue
+    assert "fifth-hundred-ga4-priority-2026-08-11" in tongue
+    assert '"dateModified":"2026-08-11"' in tongue
+    assert "toddlers-1-2-years.html" in independence
+    assert "preschooler-3-5-years.html" in social
+    assert "toddlers-1-2-years.html" in five
+    assert "5퍼센트" in five
+    assert "Emotional-and-Social-Development-8-12-Months.aspx" in stranger
+    assert "abdominal-pain-in-children.aspx" in abdomen
+    assert "going-home-with-your-preemie.aspx" in premature
+    assert "cdc.gov/measles/vaccines/" in measles
+    assert "예방접종도우미" in measles
+    assert "blood-in-your-urine.html" in hematuria
+    assert "niddk.nih.gov" in hematuria
+    assert "확인하지 못했" in tonsil
+    assert "특정 전문의" not in tonsil
