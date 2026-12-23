@@ -1,3 +1,7 @@
+## 2026-12-23 — Track_G blog quality remaining: viewed YMYL, 하정훈 columns, travel/camp/window util
+
+- Rewrote viewed YMYL pages that had only util-funnel edits, from KDCA/AAP/CDC/EPA or marked unknown. Public 하정훈/삐뽀삐뽀 columns were rewritten. Viewed travel/camp/window off-lane `/kor/util/` funnels were replaced; camp packing, Japan eSIM/packing, and road-trip tools stayed. Track_A, `scripts/`, `ca-2026` untouched. `$10/day` is not claimed.
+
 ## 2026-12-23 — Track_G blog quality follow-up: remaining viewed 하정훈, util funnels, crimson/warrior notes
 
 - Rewrote remaining viewed 하정훈 YMYL columns from KDCA/AAP/CDC or marked claims unknown. Off-lane `/kor/util/` recirc on viewed Track_G columns was replaced; finance pages kept in-lane calculators. Crimson Desert leftover play notes and warrior 60–70 exp figures were caveated or removed. Track_A, `scripts/`, `ca-2026` untouched. PR 1047 stays open. `$10/day` is not claimed.

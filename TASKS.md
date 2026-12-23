@@ -1,3 +1,7 @@
+- [x] 2026-12-23 Track_G blog quality remaining: viewed YMYL, 하정훈 columns, travel/camp/window util
+  - Scope: viewed util-only YMYL rewrites, public 하정훈/삐뽀삐뽀 columns, viewed travel/camp/window off-lane util funnels. In-lane camp/Japan/road-trip tools kept. Track_A, `scripts/`, `ca-2026` untouched.
+  - Next: Track_A util pages, leftover specialist wording on unre written columns, cluster pages that still lack topic-specific official sources. `$10/day` is not claimed.
+
 - [x] 2026-12-23 Track_G blog quality follow-up: remaining viewed 하정훈, util funnels, crimson/warrior notes
   - Scope: leftover viewed 하정훈 columns, viewed Track_G `/kor/util/` funnels, unverified crimson notes, warrior 60–70 exp figures. Track_A, `scripts/`, `ca-2026` untouched. PR 1047 left unmerged.
   - Next: 72 zero-view 하정훈 files, travel/camp/window util recirc, Track_A util pages. `$10/day` is not claimed.

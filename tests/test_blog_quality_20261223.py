@@ -183,3 +183,95 @@ def test_finance_pages_keep_in_lane_calculator_labels():
     assert "/kor/util/kr-year-end-tax-refund-total-simulator-2026-2027/" in isa
     assert "/kor/util/compound-interest/" in isa
     assert "한국 실생활·세무 계산기 허브" in hub
+
+
+REMAINING_YMYL = [
+    "kor/column/child-fever-antipyretics-guide-2026.html",
+    "kor/column/baby-cryptorchidism-undescended-testicle-2026.html",
+    "kor/column/newborn-bowlegs-genu-varum-guide-2026.html",
+    "kor/column/newborn-umbilical-cord-discharge-danger-2026.html",
+    "kor/column/cold-antibiotic-use-children-2026.html",
+    "kor/column/hip-joint-dislocation-early-diagnosis-2026.html",
+    "kor/column/hemolytic-uremic-syndrome-hus-2026.html",
+    "kor/column/impetigo-child-skin-infection-2026.html",
+    "kor/column/mosquito-repellent-deet-icaridin-ir3535-2026.html",
+    "kor/column/premature-baby-care-guide-2026.html",
+    "kor/column/child-abdominal-pain-guide-2026.html",
+    "kor/column/baby-stranger-anxiety-complete-guide-2026.html",
+    "kor/column/uti-children-symptoms-pediatric-2026-2.html",
+    "kor/column/tonsil-stone-2026.html",
+    "kor/column/dual-income-attachment-parenting-2026.html",
+    "kor/column/smartphone-eye-health-digital-2026.html",
+    "kor/column/parenting-discipline-early-2026.html",
+]
+
+
+def test_remaining_viewed_ymyl_pages_use_disclaimer_and_keep_ads():
+    for relative in REMAINING_YMYL:
+        html = read(relative)
+        assert "하정훈" not in html, relative
+        assert "삐뽀삐뽀" not in html, relative
+        assert "참고용" in html, relative
+        assert "G-QP5Q67GE5B" in html, relative
+        assert "ca-pub-8830524482034754" in html, relative
+        assert "광고" in html, relative
+        assert "/kor/util/" not in html, relative
+
+
+def test_remaining_ymyl_pages_cite_official_sources_or_mark_unknown():
+    fever = read("kor/column/child-fever-antipyretics-guide-2026.html")
+    crypto = read("kor/column/baby-cryptorchidism-undescended-testicle-2026.html")
+    cold = read("kor/column/cold-antibiotic-use-children-2026.html")
+    premature = read("kor/column/premature-baby-care-guide-2026.html")
+    assert "health.kdca.go.kr" in fever
+    assert "10~15mg" in fever
+    assert "아스피린" in fever
+    assert "healthychildren.org" in crypto
+    assert "18개월" in crypto
+    assert "확인하지 못했습니다" in crypto
+    assert "항생제" in cold
+    assert "질병관리청" in cold or "kdca.go.kr" in cold
+    assert "확인하지 못했" in premature or "참고용" in premature
+
+
+def test_public_column_pages_drop_hajunghoon_and_pippo_branding():
+    leftover = []
+    for path in (ROOT / "kor/column").glob("*.html"):
+        html = path.read_text(encoding="utf-8")
+        if "하정훈" in html or "삐뽀삐뽀" in html:
+            leftover.append(path.name)
+    assert leftover == []
+
+
+def test_sixth_hundred_rewritten_pages_keep_batch_contract():
+    pages = [
+        "kor/column/newborn-bowlegs-genu-varum-guide-2026.html",
+        "kor/column/cold-antibiotic-use-children-2026.html",
+        "kor/column/hip-joint-dislocation-early-diagnosis-2026.html",
+        "kor/column/hemolytic-uremic-syndrome-hus-2026.html",
+        "kor/column/impetigo-child-skin-infection-2026.html",
+        "kor/column/cold-antibiotic-faster-recovery-2026.html",
+    ]
+    for relative in pages:
+        html = read(relative)
+        assert html.count("sixth-hundred-ga4-priority-2026-08-11") == 1, relative
+        assert '"dateModified":"2026-08-11"' in html, relative
+        assert 'data-trust-category="article"' in html, relative
+        assert 'href="/kor/column/"' in html, relative
+
+
+def test_travel_camp_window_keep_in_lane_tools_and_drop_offlane_tax_funnels():
+    gapyeong = read("kor/report/camp/gapyeong.html")
+    tokyo = read("kor/report/travel/japan-tokyo.html")
+    solo = read("kor/report/travel/일본-혼자-여행.html")
+    install = read("kor/report/window/windows11-installation-failure-fix.html")
+    saranda = read("kor/report/travel/albania-saranda.html")
+    assert "/kor/util/camping-packing-checklist/" in gapyeong
+    assert "/kor/util/japan-esim-data-calculator/" in tokyo
+    assert "/kor/util/japan-travel-packing-checklist/" in tokyo
+    assert "/kor/util/japan-esim-data-calculator/" in solo
+    assert "/kor/util/japan-travel-packing-checklist/" in solo
+    assert "/kor/util/" not in install
+    assert "/kor/report/window/windows11-memory-usage-optimization.html" in install
+    assert "/kor/util/finance-tax-2026/" not in saranda
+    assert "/kor/util/year-end-tax-card-deduction-2026/" not in saranda
