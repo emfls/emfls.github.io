@@ -57,6 +57,16 @@ Live Site: [https://emfls.github.io/](https://emfls.github.io/)
 | 국내·해외 여행 가이드 | [여행 가이드 핵심 50선](https://emfls.github.io/kor/report/travel/top50.html) | [여행 허브](https://emfls.github.io/kor/report/travel/) |
 | 계절·생활·육아 필수 가이드 | [계절 50선](https://emfls.github.io/kor/report/seasonal/top50.html) · [육아 50선](https://emfls.github.io/kor/report/parenting/top50.html) | [생활정보 허브](https://emfls.github.io/kor/report/) |
 
+### 2026-12-31 마감 & 2027-01-01 변경 핵심 가이드 (Updated 2026-12-23)
+
+| Guide | Link |
+|---|---|
+| IRP·연금저축 900만 원 12월 31일 입금 마감 | [가이드·계산기 열기](https://emfls.github.io/kor/report/finance/irp-pension-900man-december-31-cutoff-time-refund-calculator-2026.html) |
+| 고향사랑기부제 20만 원·월세 세액공제 12/31 마감 | [가이드·계산기 열기](https://emfls.github.io/kor/report/gov/hometown-donation-20man-44pct-wolse-tax-credit-dec31-deadline-2026.html) |
+| 2027년 최저임금 10,700원 월급·실수령액 | [가이드·계산기 열기](https://emfls.github.io/kor/report/gov/2027-minimum-wage-10700-monthly-pay-holiday-allowance-net-salary.html) |
+| 2027 4대보험 국민연금 10% 월급 변동 | [가이드·계산기 열기](https://emfls.github.io/kor/report/finance/2027-four-major-insurance-national-pension-10pct-net-pay-calculator.html) |
+| 2027 신생아 특례대출·스트레스 DSR 3단계 | [가이드·계산기 열기](https://emfls.github.io/kor/report/finance/2027-newborn-special-loan-200m-cap-stress-dsr-stage3-limit-guide.html) |
+
 ---
 
 ## Disclaimer & License
