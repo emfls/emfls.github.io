@@ -1070,7 +1070,8 @@ def test_leftover_review_notes_leave_public_descriptions_and_discipline_titles()
     assert "피내용 vs 경피용 BCG 접종: 방식 선택" in bcg
     assert "G-QP5Q67GE5B" in bcg and "ca-pub-8830524482034754" in bcg
     recent = read("kor/report/recent/index.html")
-    assert "불법인가" in recent
+    assert "불법인가" not in recent
+    assert "2026 무료 노지캠핑 허용 확인 — 하천·해수욕장·공원 차박과 2027 하천법 변경" in recent
 
 
 def test_leftover_public_review_notes_are_topic_copy():
@@ -1142,7 +1143,8 @@ def test_leftover_public_review_notes_are_topic_copy():
             if match:
                 assert "확인하지 못" not in match.group(1), path.name
     recent = read("kor/report/recent/index.html")
-    assert "불법인가" in recent
+    assert "불법인가" not in recent
+    assert "2026 무료 노지캠핑 허용 확인 — 하천·해수욕장·공원 차박과 2027 하천법 변경" in recent
 
 
 def test_leftover_process_copy_tells_readers_what_to_check():
@@ -1170,7 +1172,8 @@ def test_leftover_process_copy_tells_readers_what_to_check():
     assert "<title>수두 예방접종 | emfls</title>" in chickenpox
     assert "G-QP5Q67GE5B" in chickenpox and "ca-pub-8830524482034754" in chickenpox
     recent = read("kor/report/recent/index.html")
-    assert "불법인가" in recent
+    assert "불법인가" not in recent
+    assert "2026 무료 노지캠핑 허용 확인 — 하천·해수욕장·공원 차박과 2027 하천법 변경" in recent
 
 
 def test_leftover_public_copy_keeps_one_heading_and_past_kimjang_dates():
@@ -1203,4 +1206,5 @@ def test_leftover_public_copy_keeps_one_heading_and_past_kimjang_dates():
     assert "G-QP5Q67GE5B" in kimjang and "ca-pub-8830524482034754" in kimjang
     assert "google-anno-skip" in kimjang
     recent = read("kor/report/recent/index.html")
-    assert "불법인가" in recent
+    assert "불법인가" not in recent
+    assert "2026 무료 노지캠핑 허용 확인 — 하천·해수욕장·공원 차박과 2027 하천법 변경" in recent

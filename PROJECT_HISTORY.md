@@ -1,3 +1,7 @@
+## 2026-12-23 — Track_G recent hub camping listing
+
+- Updated only the `/kor/report/recent/` camping link text to the current wild-camping title `2026 무료 노지캠핑 허용 확인 — 하천·해수욕장·공원 차박과 2027 하천법 변경`. Removed `불법인가` from that listing. Rest of the recent hub unchanged. Track_A, `scripts/`, `ca-2026` untouched. `$10/day` is not claimed.
+
 ## 2026-12-23 — Track_G blog quality leftover process copy
 
 - Replaced leftover reader-facing process notes on columns and the kimjang deck with what a reader should check, such as 예방접종도우미 for the current Korean schedule. Removed `다시 정리했습니다` openings and `재검토 2026-12-23` closings. Plain topic titles kept. Unverified claims were not restored. `/kor/report/recent/` unchanged. Track_A, `scripts/`, `ca-2026` untouched. `$10/day` is not claimed.

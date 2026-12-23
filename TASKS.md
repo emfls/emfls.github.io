@@ -1,3 +1,7 @@
+- [x] 2026-12-23 Track_G recent hub camping listing
+  - Scope: only the `/kor/report/recent/` camping link text, aligned to the current wild-camping title. `불법인가` removed from that listing. Rest of the recent hub unchanged. Track_A, `scripts/`, `ca-2026` untouched.
+  - Next: camp permission wording stays where unverified; sashimi start age, 40s protein grams, joint-clicking cause, 5-percent parenting ratio stay unknown. `$10/day` is not claimed.
+
 - [x] 2026-12-23 Track_G blog quality leftover process copy
   - Scope: leftover schedule/standard process notes, `다시 정리했습니다` openings, `재검토 2026-12-23` closings, kimjang deck. Track_A, `scripts/`, `ca-2026` untouched.
   - Next: camp permission wording stays where unverified; sashimi start age, 40s protein grams, joint-clicking cause, 5-percent parenting ratio stay unknown. `$10/day` is not claimed.
