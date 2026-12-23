@@ -602,3 +602,31 @@ def test_titles_match_unknown_or_sourced_bodies():
     assert "굉장히 많이 발생" not in hub
     assert "수두 예방접종" in hub
     assert "소아청소년과 전문의가 설명합니다" not in hub.split("chickenpox-varicella-vaccine-twice-2026.html", 1)[1][:500]
+    assert "하정훈" not in hub
+    assert "삐뽀삐뽀" not in hub
+    assert "전문의" not in hub
+
+
+def test_search_index_titles_match_retitled_pages():
+    import json
+    pages = [
+        "kor/column/chickenpox-varicella-vaccine-twice-2026.html",
+        "kor/column/measles-mmr-vaccination-guide-2026.html",
+        "kor/column/covid-child-cough-care-guide-2026.html",
+        "kor/column/covid-child-homecare-preparation-2026.html",
+        "kor/column/newborn-covid-prevention-rooming-in-2026.html",
+        "kor/column/tuberculosis-children-bcg-latent-guide-2026.html",
+        "kor/column/japanese-encephalitis-vaccination-warning-2026.html",
+        "kor/column/child-headache-parents-guide-2026.html",
+    ]
+    index = {row["url"]: row for row in json.loads(read("data/content-index-ko.json"))}
+    slim = {row["url"]: row for row in json.loads(read("data/content-index-ko-slim.json"))}
+    for relative in pages:
+        html = read(relative)
+        title = html.split("<title>", 1)[1].split("</title>", 1)[0]
+        url = "/" + relative
+        assert index[url]["title"] == title, relative
+        assert slim[url]["title"] == title, relative
+        assert "굉장히 많이 발생" not in index[url]["title"]
+        assert "하정훈" not in index[url]["title"] + index[url]["description"]
+        assert "전문의" not in index[url]["title"] + index[url]["description"]

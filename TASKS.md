@@ -1,3 +1,7 @@
+- [x] 2026-12-23 Track_G blog quality hub listings and search titles
+  - Scope: leftover specialist wording on `columns.json` listings, generated chickenpox and PR 1054 search titles. Track_A, `scripts/`, `ca-2026` untouched.
+  - Next: remaining content-index title drift, unre titled `columns.json` listings, tonsil-stone and joint-clicking cause still unknown. `$10/day` is not claimed.
+
 - [x] 2026-12-23 Track_G blog quality title alignment: COVID/measles H1, hub listing, unknown-claim titles
   - Scope: COVID/measles H1 clickbait, `columns.json` chickenpox title, titles that still promised facts the body marks unknown. Track_A, `scripts/`, `ca-2026` untouched.
   - Next: leftover hub specialist wording on unre titled listings, tonsil-stone and joint-clicking cause still unknown. `$10/day` is not claimed.
