@@ -576,7 +576,7 @@ def test_previously_unsourced_ymyl_pages_cite_official_sources():
     assert "예방접종도우미" in measles
     assert "blood-in-your-urine.html" in hematuria
     assert "niddk.nih.gov" in hematuria
-    assert "확인하지 못했" in tonsil
+    assert "집에서 파내지 마세요" in tonsil
     assert "특정 전문의" not in tonsil
 
 
@@ -982,3 +982,84 @@ def test_public_titles_reject_unconfirmed_process_language():
         assert "확인하지 못함" not in row["title"], row["url"]
         assert "확인하지 못한" not in row["title"], row["url"]
         assert "확인하지 못했습니다" not in row["title"], row["url"]
+
+
+def test_leftover_review_notes_leave_public_descriptions_and_discipline_titles():
+    import json
+    import re
+
+    markers = (
+        "확인하지 못",
+        "이번 재검토",
+        "예전 글의",
+        "확인되지 않은 유행",
+        "삭제했습니다",
+        "삭제했고",
+    )
+    hub = {row["file"]: row for row in json.loads(read("kor/column/columns.json"))}
+    index = {row["url"]: row for row in json.loads(read("data/content-index-ko.json"))}
+    slim = {row["url"]: row for row in json.loads(read("data/content-index-ko-slim.json"))}
+
+    leftover = []
+    for path in sorted((ROOT / "kor/column").glob("*.html")):
+        html = path.read_text(encoding="utf-8")
+        match = re.search(r'<meta name="description" content="([^"]*)"', html)
+        if not match:
+            continue
+        desc = match.group(1)
+        if any(marker in desc for marker in markers):
+            leftover.append(path.name)
+        if path.name in hub:
+            assert hub[path.name]["desc"] == desc, path.name
+        url = "/kor/column/" + path.name
+        if url in index:
+            assert index[url]["description"] == desc, path.name
+        assert "확인하지 못한 내용" not in html, path.name
+    assert leftover == []
+
+    for relative in (
+        "kor/report/camp/cheongju.html",
+        "kor/report/camp/seocheon.html",
+        "kor/report/camp/jangsu.html",
+        "kor/report/camp/buyeo.html",
+        "kor/report/camp/goyang.html",
+        "kor/report/seasonal/kimjang-pickled-cabbage-20kg-2026-emart-lottemart-homeplus.html",
+        "kor/report/it/unity-asset-store-publisher-earnings-70-percent-paypal-bank-250usd-2026.html",
+    ):
+        html = read(relative)
+        desc = re.search(r'<meta name="description" content="([^"]*)"', html).group(1)
+        assert not any(marker in desc for marker in markers), relative
+        assert index["/" + relative]["description"] == desc, relative
+
+    conviction = read("kor/column/parenting-discipline-conviction-2026.html")
+    early = read("kor/column/parenting-discipline-early-2026.html")
+    assert "<title>미취학 아이 훈육 | emfls</title>" in conviction
+    assert "<title>아이 훈육 시기 | emfls</title>" in early
+    assert hub["parenting-discipline-conviction-2026.html"]["title"].startswith("미취학 아이 훈육")
+    assert hub["parenting-discipline-early-2026.html"]["title"].startswith("아이 훈육 시기")
+    assert index["/kor/column/parenting-discipline-conviction-2026.html"]["title"] == (
+        "미취학 아이 훈육 | emfls"
+    )
+    assert index["/kor/column/parenting-discipline-early-2026.html"]["title"] == (
+        "아이 훈육 시기 | emfls"
+    )
+    assert slim["/kor/column/parenting-discipline-conviction-2026.html"]["title"] == (
+        "미취학 아이 훈육 | emfls"
+    )
+    assert slim["/kor/column/parenting-discipline-early-2026.html"]["title"] == (
+        "아이 훈육 시기 | emfls"
+    )
+    for html in (conviction, early):
+        title = html.split("<title>", 1)[1].split("</title>", 1)[0]
+        h1 = html.split("<h1>", 1)[1].split("</h1>", 1)[0]
+        for marker in PROCESS_TITLE_MARKERS:
+            assert marker not in title
+            assert marker not in h1
+
+    bcg = read("kor/column/bcg-intradermal-percutaneous-vaccination-guide-2026.html")
+    assert "예전에 적힌 경고 문구" not in bcg
+    assert "확인되지 않은 유행 수치는 삭제했습니다" not in bcg
+    assert "피내용 vs 경피용 BCG 접종: 방식 선택" in bcg
+    assert "G-QP5Q67GE5B" in bcg and "ca-pub-8830524482034754" in bcg
+    recent = read("kor/report/recent/index.html")
+    assert "불법인가" in recent
