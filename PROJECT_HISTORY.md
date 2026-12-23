@@ -1,3 +1,7 @@
+## 2026-12-23 — Track_G blog quality gaps: cluster fever cites, specialist titles, zero-view util
+
+- Rewrote 31 cluster columns that cited KDCA fever guidance on non-fever topics, from CDC/AAP/EPA/WHO or marked unknown. Remaining specialist-authorship titles were removed. Zero-view travel/camp/window offlane `/kor/util/` and `/util/` funnels were replaced; camp packing, Japan eSIM/packing, and road-trip tools stayed. Track_A, `scripts/`, `ca-2026` untouched. `$10/day` is not claimed.
+
 ## 2026-12-23 — Track_G blog quality remaining: viewed YMYL, 하정훈 columns, travel/camp/window util
 
 - Rewrote viewed YMYL pages that had only util-funnel edits, from KDCA/AAP/CDC/EPA or marked unknown. Public 하정훈/삐뽀삐뽀 columns were rewritten. Viewed travel/camp/window off-lane `/kor/util/` funnels were replaced; camp packing, Japan eSIM/packing, and road-trip tools stayed. Track_A, `scripts/`, `ca-2026` untouched. `$10/day` is not claimed.

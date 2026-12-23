@@ -275,3 +275,110 @@ def test_travel_camp_window_keep_in_lane_tools_and_drop_offlane_tax_funnels():
     assert "/kor/report/window/windows11-memory-usage-optimization.html" in install
     assert "/kor/util/finance-tax-2026/" not in saranda
     assert "/kor/util/year-end-tax-card-deduction-2026/" not in saranda
+
+
+CLUSTER_NON_FEVER = [
+    "kor/column/baby-birthday-illness-dolchire-complete-guide-2026.html",
+    "kor/column/baby-joint-clicking-sound-2026.html",
+    "kor/column/baby-salt-intake-danger-pediatrician-2026.html",
+    "kor/column/breastfed-baby-green-stool-causes-2026.html",
+    "kor/column/child-cold-prevention-kindergarten-2026.html",
+    "kor/column/child-headache-parents-guide-2026.html",
+    "kor/column/child-hematuria-blood-urine-guide-2026.html",
+    "kor/column/child-night-terror-sleep-disorder-2026.html",
+    "kor/column/child-nosebleed-first-aid-2026.html",
+    "kor/column/child-urticaria-hives-danger-signs-2026.html",
+    "kor/column/child-vomiting-reflux-baby-guide-2026.html",
+    "kor/column/cold-antibiotic-faster-recovery-2026.html",
+    "kor/column/fine-dust-child-health-2026.html",
+    "kor/column/fine-dust-pregnancy-birth-defect-risk-2026.html",
+    "kor/column/fluoride-varnish-kids-dental-2026.html",
+    "kor/column/frequent-colds-children-guide-2026.html",
+    "kor/column/infant-torticollis-early-detection-2026.html",
+    "kor/column/inguinal-hernia-baby-danger-surgery-2026.html",
+    "kor/column/motion-sickness-prevention-treatment-2026.html",
+    "kor/column/newborn-eye-discharge-care-2026.html",
+    "kor/column/nocturnal-enuresis-bedwetting-child-2026.html",
+    "kor/column/peanut-allergy-prevention-baby-food-2026.html",
+    "kor/column/protein-intake-40s-muscle-2026.html",
+    "kor/column/raise-kids-5percent-less-2026.html",
+    "kor/column/raw-fish-sashimi-kids-age-guide-2026.html",
+    "kor/column/strabismus-children-early-treatment-2026.html",
+    "kor/column/sugar-added-daily-limit-children-adults-2026.html",
+    "kor/column/teeth-baby-food-no-relation-2026.html",
+    "kor/column/uti-children-symptoms-pediatric-2026.html",
+    "kor/column/weight-control-healthy-aging-2026.html",
+]
+
+
+def test_cluster_rewrites_do_not_cite_kdca_fever_on_non_fever_topics():
+    leftover = []
+    for path in (ROOT / "kor/column").glob("*.html"):
+        html = path.read_text(encoding="utf-8")
+        if "주제는 「" in html:
+            leftover.append(path.name)
+    assert leftover == []
+    for relative in CLUSTER_NON_FEVER:
+        html = read(relative)
+        assert "cntnts_sn=6951" not in html, relative
+        assert "참고용 일반 정보" in html, relative
+        assert "G-QP5Q67GE5B" in html, relative
+        assert "ca-pub-8830524482034754" in html, relative
+        assert "광고" in html, relative
+    salt = read("kor/column/baby-salt-intake-danger-pediatrician-2026.html")
+    peanut = read("kor/column/peanut-allergy-prevention-baby-food-2026.html")
+    uti = read("kor/column/uti-children-symptoms-pediatric-2026.html")
+    fever = read("kor/column/fever-reducer-shortage-ibuprofen-2026.html")
+    assert "cdc.gov/infant-toddler-nutrition/foods-and-drinks/foods-and-drinks-to-avoid-or-limit" in salt
+    assert "확인하지 못했습니다" in salt
+    assert "healthychildren.org" in peanut
+    assert "cdc.gov/antibiotic-use/hcp/clinical-care/pediatric-outpatient" in uti
+    assert "cntnts_sn=6951" in fever
+
+
+def test_remaining_columns_drop_specialist_authorship_titles():
+    leftover = []
+    for path in (ROOT / "kor/column").glob("*.html"):
+        html = path.read_text(encoding="utf-8")
+        title = html.split("<title>", 1)[1].split("</title>", 1)[0]
+        if "전문의" in title or "소아과 의사가 알려" in title:
+            leftover.append(path.name)
+        if "전문의가 알려" in html or "전문의 완전" in html or "소아과 의사가 알려주는" in html:
+            leftover.append(path.name)
+    assert leftover == []
+    humidifier = read("kor/column/humidifier-safe-use-guide-2026.html")
+    circumcision = read("kor/column/circumcision-pros-cons-2026.html")
+    social = read("kor/column/child-social-awareness-parenting-guide-2026.html")
+    assert "epa.gov/mold/brief-guide-mold-moisture-and-your-home" in humidifier
+    assert "30~50%" in humidifier
+    assert "healthychildren.org" in circumcision
+    assert "확인하지 못했습니다" in circumcision
+    assert "전문의" not in social.split("<title>", 1)[1].split("</title>", 1)[0]
+    tongue = read("kor/column/tongue-tie-ankyloglossia-surgery-guide-2026.html")
+    assert "fifth-hundred-ga4-priority-2026-08-11" in tongue
+    assert '"dateModified":"2026-08-11"' in tongue
+    circ = read("kor/column/circumcision-pros-cons-2026.html")
+    assert circ.count("sixth-hundred-ga4-priority-2026-08-11") == 1
+    assert '"dateModified":"2026-08-11"' in circ
+
+
+def test_zero_view_travel_camp_window_drop_offlane_util_and_keep_in_lane_tools():
+    bahrain = read("kor/report/travel/bahrain-isa-town.html")
+    yesan = read("kor/report/camp/yesan.html")
+    theme = read("kor/report/window/windows11-theme-creation-guide.html")
+    sakai = read("kor/report/travel/japan-sakai.html")
+    gold = read("kor/report/travel/australia-goldcoast.html")
+    japan = read("kor/report/travel/일본-여행.html")
+    assert "/kor/util/" not in bahrain
+    assert "/util/" not in bahrain
+    assert "/kor/report/travel/weekend-travel-korea-2026.html" in bahrain
+    assert "/kor/util/camping-packing-checklist/" in yesan
+    assert "/kor/util/percent/" not in yesan
+    assert "/kor/util/" not in theme
+    assert "fifth-hundred-ga4-priority-2026-08-11" in theme
+    assert "/kor/util/japan-esim-data-calculator/" in sakai
+    assert "/util/percentage-calculator/" not in gold
+    assert "/kor/util/japan-esim-data-calculator/" in japan
+    assert "/kor/util/japan-travel-packing-checklist/" in japan
+    allocation = read("kor/column/asset-allocation-strategy-2026.html")
+    assert "/kor/util/" in allocation
