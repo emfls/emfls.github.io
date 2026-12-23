@@ -1,3 +1,7 @@
+- [x] 2026-12-23 Track_G blog quality gaps: cluster fever cites, specialist titles, zero-view util
+  - Scope: 31 cluster pages that cited KDCA fever on non-fever topics, remaining specialist-authorship titles, zero-view travel/camp/window offlane util funnels. In-lane camp/Japan/road-trip tools kept. Track_A, `scripts/`, `ca-2026` untouched.
+  - Next: Track_A util pages, consult-only specialist wording, templated short YMYL rewrites, travel pages that still link the finance hub. `$10/day` is not claimed.
+
 - [x] 2026-12-23 Track_G blog quality remaining: viewed YMYL, 하정훈 columns, travel/camp/window util
   - Scope: viewed util-only YMYL rewrites, public 하정훈/삐뽀삐뽀 columns, viewed travel/camp/window off-lane util funnels. In-lane camp/Japan/road-trip tools kept. Track_A, `scripts/`, `ca-2026` untouched.
   - Next: Track_A util pages, leftover specialist wording on unre written columns, cluster pages that still lack topic-specific official sources. `$10/day` is not claimed.
