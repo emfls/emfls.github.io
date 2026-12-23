@@ -630,3 +630,51 @@ def test_search_index_titles_match_retitled_pages():
         assert "굉장히 많이 발생" not in index[url]["title"]
         assert "하정훈" not in index[url]["title"] + index[url]["description"]
         assert "전문의" not in index[url]["title"] + index[url]["description"]
+
+
+def test_public_listings_match_current_page_titles_and_descriptions():
+    import json
+    import re
+    from html import unescape
+
+    def textify(value):
+        return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", value or ""))).strip()
+
+    def page_title_desc(relative):
+        html = read(relative)
+        title = textify(html.split("<title>", 1)[1].split("</title>", 1)[0])
+        match = re.search(r'<meta[^>]+name=["\']description["\'][^>]+content="(.*?)"', html, re.I | re.S)
+        desc = textify(match.group(1)) if match else ""
+        return title, desc
+
+    index = json.loads(read("data/content-index-ko.json"))
+    slim = {row["url"]: row for row in json.loads(read("data/content-index-ko-slim.json"))}
+    for row in index:
+        relative = row["url"].lstrip("/")
+        path = ROOT / relative
+        if path.is_dir():
+            relative = relative.rstrip("/") + "/index.html"
+            path = ROOT / relative
+        if not path.exists():
+            continue
+        title, desc = page_title_desc(relative)
+        assert row["title"] == title, row["url"]
+        if desc:
+            assert row["description"] == desc, row["url"]
+        blob = row["title"] + " " + row.get("description", "")
+        assert "하정훈" not in blob, row["url"]
+        assert "삐뽀삐뽀" not in blob, row["url"]
+        if row["url"] in slim:
+            assert slim[row["url"]]["title"] == title, row["url"]
+
+    hub = json.loads(read("kor/column/columns.json"))
+    for row in hub:
+        title, desc = page_title_desc("kor/column/" + row["file"])
+        listing = textify(row["title"])
+        main = re.sub(r"\s*\|\s*emfls\s*$", "", title).split(" | ", 1)[0]
+        assert main in listing, row["file"]
+        if desc:
+            assert row["desc"] == desc, row["file"]
+        blob = json.dumps(row, ensure_ascii=False)
+        assert "하정훈" not in blob, row["file"]
+        assert "전문의" not in blob, row["file"]
