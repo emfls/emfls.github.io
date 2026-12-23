@@ -828,3 +828,85 @@ def test_wild_camping_tldr_and_faq_drop_unsourced_claims():
     assert "2027년 3월 18일" in html
     assert "산림청" in html
     assert "과태료" in html
+
+
+PARENTING_SHARED_CARD_PAGES = [
+    "kor/column/no-overparenting-child-self-reliance-2026.html",
+    "kor/column/cold-sweat-children-parenting-guide-2026.html",
+    "kor/column/msg-safety-children-parenting-2026.html",
+    "kor/column/child-needs-self-soothing-parenting-2026.html",
+    "kor/column/child-self-control-parenting-2026.html",
+    "kor/column/everyday-parenting-matters-most-2026.html",
+    "kor/column/parenting-all-in-balance-2026.html",
+    "kor/column/parenting-discipline-conviction-2026.html",
+    "kor/column/self-learning-brain-child-development-2026.html",
+    "kor/column/child-development-daily-experience-2026.html",
+]
+
+
+def test_remaining_parenting_and_camping_titles_drop_public_overclaims():
+    import json
+
+    self_control = read("kor/column/child-self-control-parenting-2026.html")
+    brain = read("kor/column/self-learning-brain-child-development-2026.html")
+    camping = read("kor/report/travel/wild-camping-legal-check-river-beach-parking-2026.html")
+    hub = {row["file"]: row for row in json.loads(read("kor/column/columns.json"))}
+    index = {row["url"]: row for row in json.loads(read("data/content-index-ko.json"))}
+    slim = {row["url"]: row for row in json.loads(read("data/content-index-ko-slim.json"))}
+
+    assert "소아과 육아 이야기" not in self_control
+    assert "<title>아이 자기통제 | 효과 비율은 공식 자료로 확인하지 못함 | emfls</title>" in self_control
+    assert hub["child-self-control-parenting-2026.html"]["title"].startswith(
+        "아이 자기통제 | 효과 비율은 공식 자료로 확인하지 못함"
+    )
+    assert index["/kor/column/child-self-control-parenting-2026.html"]["title"] == (
+        "아이 자기통제 | 효과 비율은 공식 자료로 확인하지 못함 | emfls"
+    )
+    assert slim["/kor/column/child-self-control-parenting-2026.html"]["title"] == (
+        "아이 자기통제 | 효과 비율은 공식 자료로 확인하지 못함 | emfls"
+    )
+
+    assert "이건 정말 중요합니다" not in brain
+    assert "<title>아이 두뇌 발달 | 스스로 배우는 비율은 확인하지 못함 | emfls</title>" in brain
+    assert hub["self-learning-brain-child-development-2026.html"]["title"].startswith(
+        "아이 두뇌 발달 | 스스로 배우는 비율은 확인하지 못함"
+    )
+    assert index["/kor/column/self-learning-brain-child-development-2026.html"]["title"] == (
+        "아이 두뇌 발달 | 스스로 배우는 비율은 확인하지 못함 | emfls"
+    )
+    assert slim["/kor/column/self-learning-brain-child-development-2026.html"]["title"] == (
+        "아이 두뇌 발달 | 스스로 배우는 비율은 확인하지 못함 | emfls"
+    )
+    assert "스스로 배우는 두뇌, 이건 정말 중요합니다" not in read(
+        "kor/column/procrastination-brain-anxiety-2026.html"
+    )
+    assert "스스로 배우는 두뇌, 이건 정말 중요합니다" not in read(
+        "kor/column/brain-plasticity-neuroplasticity-2026.html"
+    )
+
+    title = camping.split("<title>", 1)[1].split("</title>", 1)[0]
+    h1 = camping.split("<h1>", 1)[1].split("</h1>", 1)[0]
+    assert "불법인가" not in title
+    assert "불법인가" not in h1
+    assert title == "2026 무료 노지캠핑 허용 확인 — 하천·해수욕장·공원 차박과 2027 하천법 변경"
+    assert index["/kor/report/travel/wild-camping-legal-check-river-beach-parking-2026.html"]["title"] == title
+    assert slim["/kor/report/travel/wild-camping-legal-check-river-beach-parking-2026.html"]["title"] == title
+    assert "무료 노지캠핑 불법인가" not in read("kor/report/travel/index.html")
+    assert "chapark-beach-top.html" in camping
+    assert "G-QP5Q67GE5B" in self_control and "ca-pub-8830524482034754" in self_control
+    assert "G-QP5Q67GE5B" in brain and "ca-pub-8830524482034754" in brain
+    assert "G-QP5Q67GE5B" in camping and "ca-pub-8830524482034754" in camping
+
+
+def test_parenting_body_cards_are_topic_specific():
+    shared = "아이 나이에 맞는 잠, 식사, 놀이, 안전 규칙을 짧게 반복하는 일은 가정에서 흔히 합니다."
+    shared_end = "육아 방법은 가정마다 다릅니다. 걱정되는 발달 신호는 검진에서 확인하세요."
+    bodies = []
+    for relative in PARENTING_SHARED_CARD_PAGES:
+        html = read(relative)
+        assert shared not in html, relative
+        assert shared_end not in html, relative
+        assert "tv-screen-time-children-parenting-2026.html" in html, relative
+        assert "119" in html, relative
+        bodies.append(html.split('<div class="card">', 4)[-1])
+    assert len(set(bodies)) == len(bodies)
