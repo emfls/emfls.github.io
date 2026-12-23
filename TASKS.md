@@ -1,3 +1,7 @@
+- [x] 2026-12-23 Track_G blog quality remaining listing alignment
+  - Scope: remaining `columns.json` listing mismatches and generated search-title/description drift, including leftover specialist search rows. Two leftover titles that still promised unknown facts were retitled. Other page bodies unchanged. Track_A, `scripts/`, `ca-2026` untouched.
+  - Next: templated unknown copy on some rewritten columns, garbled wild-camping meta, unsourced flu titles, tonsil-stone and joint-clicking cause still unknown. `$10/day` is not claimed.
+
 - [x] 2026-12-23 Track_G blog quality hub listings and search titles
   - Scope: leftover specialist wording on `columns.json` listings, generated chickenpox and PR 1054 search titles. Track_A, `scripts/`, `ca-2026` untouched.
   - Next: remaining content-index title drift, unre titled `columns.json` listings, tonsil-stone and joint-clicking cause still unknown. `$10/day` is not claimed.

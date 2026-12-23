@@ -1,3 +1,7 @@
+## 2026-12-23 — Track_G blog quality remaining listing alignment
+
+- Aligned remaining public `columns.json` listings and generated search titles/descriptions to the current page title and description, including leftover specialist search rows. Retitled two pages whose titles still promised facts the body marks unknown: with-corona complete-guide wording and child-development “everything” claim. Other page bodies were not rewritten. Track_A, `scripts/`, `ca-2026` untouched. `$10/day` is not claimed.
+
 ## 2026-12-23 — Track_G blog quality hub listings and search titles
 
 - Removed leftover specialist authorship from `kor/column/columns.json` listings whose pages had already dropped that claim, and aligned those listing titles/descriptions to the current pages. Patched generated search titles for chickenpox and the PR 1054 retitled pages in `data/content-index-ko.json` and `data/content-index-ko-slim.json`. Track_A, `scripts/`, `ca-2026` untouched. `$10/day` is not claimed.
