@@ -155,15 +155,15 @@ def test_warrior_and_crimson_drop_unverified_exp_and_silver_promises():
     breeding = read("kor/column/palworld-1-0-breeding-start-checklist.html")
     assert "120~130" not in warrior
     assert "1시간 30분" not in warrior
-    assert "확인하지 못했" in warrior
+    assert "이 글의 기준으로 쓰지" in warrior
     assert "패치" in warrior
     assert "관련" in warrior
     assert "2026-08-10" in warrior
     assert "예전 기록" in crimson
-    assert "확인하지 못했" in crimson
+    assert "이 글의 기준으로 쓰지" in crimson
     assert "2026년 3월 19일" in crimson or "2026-03-19" in crimson
-    assert "확인하지 못했" in starter
-    assert "확인하지 못했" in part1
+    assert "이 글의 기준으로 쓰지" in starter
+    assert "이 글의 기준으로 쓰지" in part1
     assert "<title>팰월드 1.0 교배 공략" in breeding
     assert "검토일: 2026-09-08" in breeding
     assert "/util/percentage-calculator/" not in breeding
@@ -228,7 +228,7 @@ def test_remaining_ymyl_pages_cite_official_sources_or_mark_unknown():
     assert "아스피린" in fever
     assert "healthychildren.org" in crypto
     assert "18개월" in crypto
-    assert "확인하지 못했습니다" in crypto
+    assert "기준으로 삼지 않습니다" in crypto
     assert "항생제" in cold
     assert "질병관리청" in cold or "kdca.go.kr" in cold
     assert "확인하지 못했" in premature or "참고용" in premature
@@ -330,7 +330,7 @@ def test_cluster_rewrites_do_not_cite_kdca_fever_on_non_fever_topics():
     uti = read("kor/column/uti-children-symptoms-pediatric-2026.html")
     fever = read("kor/column/fever-reducer-shortage-ibuprofen-2026.html")
     assert "cdc.gov/infant-toddler-nutrition/foods-and-drinks/foods-and-drinks-to-avoid-or-limit" in salt
-    assert "확인하지 못했습니다" in salt
+    assert "이 글의 기준으로 쓰지 않습니다" in salt
     assert "healthychildren.org" in peanut
     assert "cdc.gov/antibiotic-use/hcp/clinical-care/pediatric-outpatient" in uti
     assert "cntnts_sn=6951" in fever
@@ -352,7 +352,7 @@ def test_remaining_columns_drop_specialist_authorship_titles():
     assert "epa.gov/mold/brief-guide-mold-moisture-and-your-home" in humidifier
     assert "30~50%" in humidifier
     assert "healthychildren.org" in circumcision
-    assert "확인하지 못했습니다" in circumcision
+    assert "이 글의 기준으로 쓰지 않습니다" in circumcision
     assert "전문의" not in social.split("<title>", 1)[1].split("</title>", 1)[0]
     tongue = read("kor/column/tongue-tie-ankyloglossia-surgery-guide-2026.html")
     assert "fifth-hundred-ga4-priority-2026-08-11" in tongue
@@ -1061,5 +1061,77 @@ def test_leftover_review_notes_leave_public_descriptions_and_discipline_titles()
     assert "확인되지 않은 유행 수치는 삭제했습니다" not in bcg
     assert "피내용 vs 경피용 BCG 접종: 방식 선택" in bcg
     assert "G-QP5Q67GE5B" in bcg and "ca-pub-8830524482034754" in bcg
+    recent = read("kor/report/recent/index.html")
+    assert "불법인가" in recent
+
+
+def test_leftover_public_review_notes_are_topic_copy():
+    import json
+    import re
+
+    leftover_h2 = (
+        "확인하지 못한",
+        "확인하지 못했습니다",
+        "예전에 적힌 경고 문구",
+        "이 글이 확인하지 못한 것",
+    )
+    for path in sorted((ROOT / "kor/column").glob("*.html")):
+        html = path.read_text(encoding="utf-8")
+        body = html.split("</head>", 1)[-1]
+        assert "확인하지 못" not in body, path.name
+        assert "예전에 적힌 경고 문구" not in body, path.name
+        for heading in re.findall(r"<h2>([^<]+)</h2>", body):
+            assert not any(marker in heading for marker in leftover_h2), path.name
+
+    cards = {
+        "hepatitis-a-outbreak-prevention-2026.html": (
+            "A형간염 접종: 증상과 예방",
+            "cdc.gov/hepatitis-a/about/index.html",
+        ),
+        "tuberculosis-children-bcg-latent-guide-2026.html": (
+            "소아 결핵·BCG: 접종과 검사",
+            "cdc.gov/tb/hcp/vaccines/index.html",
+        ),
+        "japanese-encephalitis-vaccination-warning-2026.html": (
+            "일본뇌염 접종: 모기 예방과 공식 일정",
+            "cdc.gov/japanese-encephalitis/hcp/vaccine/index.html",
+        ),
+        "chickenpox-varicella-vaccine-twice-2026.html": (
+            "수두 접종: 미국 CDC 일정",
+            "cdc.gov/chickenpox/hcp/vaccine-considerations/index.html",
+        ),
+        "measles-mmr-vaccination-guide-2026.html": (
+            "홍역 MMR: 증상과 예방",
+            "cdc.gov/measles/vaccines/",
+        ),
+    }
+    for name, (heading, source) in cards.items():
+        html = read("kor/column/" + name)
+        assert heading in html, name
+        assert source in html, name
+        assert "국내 유행" not in html or "국내 유행 숫자" in html or "유행 숫자" in html
+        assert "G-QP5Q67GE5B" in html and "ca-pub-8830524482034754" in html
+
+    essential = read("kor/column/child-discipline-essential-must-2026.html")
+    hub = {row["file"]: row for row in json.loads(read("kor/column/columns.json"))}
+    index = {row["url"]: row for row in json.loads(read("data/content-index-ko.json"))}
+    slim = {row["url"]: row for row in json.loads(read("data/content-index-ko-slim.json"))}
+    assert "<title>칭찬과 규칙 훈육 | emfls</title>" in essential
+    assert hub["child-discipline-essential-must-2026.html"]["title"].startswith("칭찬과 규칙 훈육")
+    assert index["/kor/column/child-discipline-essential-must-2026.html"]["title"] == (
+        "칭찬과 규칙 훈육 | emfls"
+    )
+    assert slim["/kor/column/child-discipline-essential-must-2026.html"]["title"] == (
+        "칭찬과 규칙 훈육 | emfls"
+    )
+    assert "아이 훈육 |" not in essential.split("<title>", 1)[1].split("</title>", 1)[0]
+    assert "칭찬과 규칙 훈육" in read("kor/column/parenting-discipline-early-2026.html")
+
+    for path in sorted((ROOT / "kor/report/camp").glob("*.html")):
+        html = path.read_text(encoding="utf-8")
+        for attr in ('name="description"', 'property="og:description"', 'name="twitter:description"'):
+            match = re.search(rf'<meta[^>]+{attr}[^>]+content="([^"]*)"', html)
+            if match:
+                assert "확인하지 못" not in match.group(1), path.name
     recent = read("kor/report/recent/index.html")
     assert "불법인가" in recent
