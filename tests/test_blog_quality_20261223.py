@@ -678,3 +678,94 @@ def test_public_listings_match_current_page_titles_and_descriptions():
         blob = json.dumps(row, ensure_ascii=False)
         assert "하정훈" not in blob, row["file"]
         assert "전문의" not in blob, row["file"]
+
+
+TEMPLATED_UNKNOWN_COLUMNS = [
+    "child-development-daily-experience-2026.html",
+    "withcorona-basics-vaccine-mask-guide-2026.html",
+    "chickenpox-varicella-vaccine-twice-2026.html",
+    "premature-baby-care-guide-2026.html",
+    "child-abdominal-pain-guide-2026.html",
+    "withcorona-child-language-social-development-2026.html",
+    "withcorona-child-brain-iq-parenting-guide-2026.html",
+    "uti-children-symptoms-pediatric-2026-2.html",
+    "tonsil-stone-2026.html",
+    "smartphone-eye-health-digital-2026.html",
+    "self-learning-brain-child-development-2026.html",
+    "parenting-discipline-early-2026.html",
+    "parenting-discipline-conviction-2026.html",
+    "parenting-all-in-balance-2026.html",
+    "no-overparenting-child-self-reliance-2026.html",
+    "newborn-umbilical-cord-discharge-danger-2026.html",
+    "newborn-bowlegs-genu-varum-guide-2026.html",
+    "msg-safety-children-parenting-2026.html",
+    "mosquito-repellent-deet-icaridin-ir3535-2026.html",
+    "impetigo-child-skin-infection-2026.html",
+    "hip-joint-dislocation-early-diagnosis-2026.html",
+    "hepatitis-a-outbreak-prevention-2026.html",
+    "hemolytic-uremic-syndrome-hus-2026.html",
+    "everyday-parenting-matters-most-2026.html",
+    "dual-income-attachment-parenting-2026.html",
+    "corona-kids-antibiotics-2026.html",
+    "corona-fever-children-antipyretic-2026.html",
+    "cold-sweat-children-parenting-guide-2026.html",
+    "cold-antibiotic-use-children-2026.html",
+    "child-self-control-parenting-2026.html",
+    "child-needs-self-soothing-parenting-2026.html",
+    "child-fever-antipyretics-guide-2026.html",
+    "bcg-intradermal-percutaneous-vaccination-guide-2026.html",
+    "baby-cryptorchidism-undescended-testicle-2026.html",
+]
+
+
+def test_templated_unknown_column_copy_is_removed():
+    import json
+    import re
+
+    descriptions = []
+    hub = {row["file"]: row for row in json.loads(read("kor/column/columns.json"))}
+    for name in TEMPLATED_UNKNOWN_COLUMNS:
+        html = read("kor/column/" + name)
+        assert "확인하지 못한 옛 수치는 적지 않았습니다" not in html, name
+        assert "확인된 공식 안내만 남기고 다시 정리" not in html, name
+        desc = re.search(r'<meta name="description" content="(.*?)"', html).group(1)
+        descriptions.append(desc)
+        assert hub[name]["desc"] == desc, name
+        assert "확인하지 못한 옛 수치는 적지 않았습니다" not in hub[name]["desc"]
+    assert len(descriptions) == len(set(descriptions))
+    assert "확인하지 못한 옛 수치는 적지 않았습니다" not in read("kor/column/columns.json")
+    assert "확인하지 못한 옛 수치는 적지 않았습니다" not in read("data/content-index-ko.json")
+
+
+def test_flu_pages_use_current_official_sources_without_safety_promises():
+    qa = read("kor/column/flu-vaccination-qa-complete-guide-2026.html")
+    pause = read("kor/column/flu-free-vaccine-suspension-explained-2026.html")
+    assert "<title>독감 예방접종 | 2026-2027 국가접종 대상과 공식 안내 | emfls</title>" in qa
+    assert "완전 정리" not in qa.split("<title>", 1)[1].split("</title>", 1)[0]
+    assert "몽땅 답해드립니다" not in qa
+    assert "nip.kdca.go.kr/irhp/infm/goVcntInfo.do?menuCd=134" in qa
+    assert "cdc.gov/flu/vaccines" in qa
+    assert "불활성화 인플루엔자 3가 백신" in qa
+    assert "3~4만" not in qa
+    assert "참고용 일반 정보" in qa
+    assert "<title>2020 독감 무료접종 일시 중단 | 현재 절기 일정은 예방접종도우미에서 확인 | emfls</title>" in pause
+    assert "백신은 안전, 배송 문제가 원인" not in pause.split("<title>", 1)[1].split("</title>", 1)[0]
+    assert "m.ktv.go.kr/program/again/view?content_id=609577" in pause
+    assert "nip.kdca.go.kr/irhp/infm/goVcntInfo.do?menuCd=134" in pause
+    assert "현재 절기 안전을 약속하지 않습니다" in pause
+    assert "전문의" not in pause
+    hub = read("kor/column/columns.json")
+    assert "독감 접종 Q&amp;A 완전 정리" not in hub
+    assert "백신은 안전, 배송 문제가 원인" not in hub
+
+
+def test_wild_camping_meta_description_is_not_garbled():
+    html = read("kor/report/travel/wild-camping-legal-check-river-beach-parking-2026.html")
+    assert "이날 동선를" not in html
+    assert "하천법 제46조" in html
+    assert "2027년 3월 18일" in html
+    assert "하천법 제46조의2" in html
+    feed = read("data/home-feed-ko.json")
+    index = read("data/content-index-ko.json")
+    assert "이날 동선를" not in feed
+    assert "이날 동선를" not in index
