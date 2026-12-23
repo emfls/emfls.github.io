@@ -1,3 +1,7 @@
+## 2026-12-23 — Track_G blog quality follow-up: remaining viewed 하정훈, util funnels, crimson/warrior notes
+
+- Rewrote remaining viewed 하정훈 YMYL columns from KDCA/AAP/CDC or marked claims unknown. Off-lane `/kor/util/` recirc on viewed Track_G columns was replaced; finance pages kept in-lane calculators. Crimson Desert leftover play notes and warrior 60–70 exp figures were caveated or removed. Track_A, `scripts/`, `ca-2026` untouched. PR 1047 stays open. `$10/day` is not claimed.
+
 ## 2026-12-23 — Track_G blog quality: viewed weak posts rewritten from official sources
 
 - Rewrote viewed/GSC Track_G columns with thin answers, unverified specialist authorship, title/body mismatch, or off-lane calculator recirc. Medical pages now cite KDCA/CDC/AAP/MedlinePlus/AAOS/AIUM or mark claims unknown. Palworld 1.0 titles and review dates kept; 1.1 notes added. Track_A, `scripts/`, `ca-2026` untouched. Remaining viewed 하정훈 pages and unverified game numbers stay listed for follow-up.
