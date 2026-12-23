@@ -382,3 +382,128 @@ def test_zero_view_travel_camp_window_drop_offlane_util_and_keep_in_lane_tools()
     assert "/kor/util/japan-travel-packing-checklist/" in japan
     allocation = read("kor/column/asset-allocation-strategy-2026.html")
     assert "/kor/util/" in allocation
+
+
+TEMPLATED_YMYL = [
+    "kor/column/baby-birthday-illness-dolchire-complete-guide-2026.html",
+    "kor/column/baby-fever-management-guide-2026.html",
+    "kor/column/baby-green-stool-dont-worry-2026.html",
+    "kor/column/baby-joint-clicking-sound-2026.html",
+    "kor/column/baby-plagiocephaly-early-treatment-2026.html",
+    "kor/column/baby-salt-intake-danger-pediatrician-2026.html",
+    "kor/column/breastfed-baby-green-stool-causes-2026.html",
+    "kor/column/child-cold-prevention-kindergarten-2026.html",
+    "kor/column/child-constipation-diet-guide-2026.html",
+    "kor/column/child-febrile-seizure-guide-2026.html",
+    "kor/column/child-food-allergy-guide-2026.html",
+    "kor/column/child-headache-parents-guide-2026.html",
+    "kor/column/child-hematuria-blood-urine-guide-2026.html",
+    "kor/column/child-independence-trust-less-help-2026.html",
+    "kor/column/child-night-terror-sleep-disorder-2026.html",
+    "kor/column/child-nosebleed-first-aid-2026.html",
+    "kor/column/child-social-awareness-parenting-guide-2026.html",
+    "kor/column/child-urticaria-hives-danger-signs-2026.html",
+    "kor/column/child-vomiting-reflux-baby-guide-2026.html",
+    "kor/column/circumcision-pros-cons-2026.html",
+    "kor/column/cold-antibiotic-faster-recovery-2026.html",
+    "kor/column/fever-reducer-shortage-ibuprofen-2026.html",
+    "kor/column/fine-dust-child-health-2026.html",
+    "kor/column/fine-dust-pregnancy-birth-defect-risk-2026.html",
+    "kor/column/fluoride-varnish-kids-dental-2026.html",
+    "kor/column/frequent-colds-children-guide-2026.html",
+    "kor/column/hand-foot-mouth-disease-children-2026.html",
+    "kor/column/hand-foot-mouth-disease-guide-2026.html",
+    "kor/column/hepatitis-a-vaccination-guide-2026.html",
+    "kor/column/humidifier-safe-use-guide-2026.html",
+    "kor/column/infant-torticollis-early-detection-2026.html",
+    "kor/column/inguinal-hernia-baby-danger-surgery-2026.html",
+    "kor/column/motion-sickness-prevention-treatment-2026.html",
+    "kor/column/newborn-eye-discharge-care-2026.html",
+    "kor/column/nocturnal-enuresis-bedwetting-child-2026.html",
+    "kor/column/norovirus-gastroenteritis-prevention-2026.html",
+    "kor/column/parainfluenza-virus-child-infection-guide-2026.html",
+    "kor/column/peanut-allergy-prevention-baby-food-2026.html",
+    "kor/column/protein-intake-40s-muscle-2026.html",
+    "kor/column/raise-kids-5percent-less-2026.html",
+    "kor/column/raw-fish-sashimi-kids-age-guide-2026.html",
+    "kor/column/strabismus-children-early-treatment-2026.html",
+    "kor/column/sugar-added-daily-limit-children-adults-2026.html",
+    "kor/column/teeth-baby-food-no-relation-2026.html",
+    "kor/column/tongue-tie-ankyloglossia-surgery-guide-2026.html",
+    "kor/column/uti-children-symptoms-pediatric-2026.html",
+    "kor/column/weight-control-healthy-aging-2026.html",
+]
+
+
+def test_short_ymyl_rewrites_are_not_the_same_template():
+    intros = []
+    for relative in TEMPLATED_YMYL:
+        html = read(relative)
+        assert "지금 무엇을 보면 되나" not in html, relative
+        assert "확인하지 못한 옛 수치와 전문의 저자 표시는" not in html, relative
+        assert "다시 확인한 범위" not in html, relative
+        assert "참고용" in html, relative
+        assert "G-QP5Q67GE5B" in html, relative
+        assert "ca-pub-8830524482034754" in html, relative
+        assert "광고" in html, relative
+        intros.append(html.split("<h2>", 1)[1].split("</h2>", 1)[0])
+    assert len(intros) == len(set(intros))
+    salt = read("kor/column/baby-salt-intake-danger-pediatrician-2026.html")
+    dolchire = read("kor/column/baby-birthday-illness-dolchire-complete-guide-2026.html")
+    assert "cntnts_sn=6951" not in salt
+    assert "cntnts_sn=6951" not in dolchire
+    assert "cdc.gov/infant-toddler-nutrition" in salt
+
+
+def test_leftover_specialist_mentions_are_removed_from_public_columns():
+    pages = [
+        "kor/column/baby-cold-no-sick-family-2026.html",
+        "kor/column/baby-formula-after-one-year-2026.html",
+        "kor/column/baby-no-stool-days-newborn-care-2026.html",
+        "kor/column/breastfeeding-medication-safety-2026.html",
+        "kor/column/cheese-baby-toddler-guide-2026.html",
+        "kor/column/child-dental-care-guide-2026.html",
+        "kor/column/children-fever-reducer-dosage-guide-2026.html",
+        "kor/column/flu-free-vaccine-suspension-explained-2026.html",
+        "kor/column/hand-foot-mouth-disease-isolation-quarantine-2026.html",
+        "kor/column/newborn-jaundice-breastfeeding-2026.html",
+        "kor/column/otitis-media-children-guide-2026.html",
+        "kor/column/pediatric-appendicitis-symptoms-guide-2026.html",
+        "kor/column/roseola-fever-rash-baby-2026.html",
+        "kor/column/sunscreen-spf-guide-2026.html",
+        "kor/column/toe-walking-autism-children-2026.html",
+    ]
+    for relative in pages:
+        html = read(relative)
+        assert "전문의" not in html, relative
+        assert "소아과 전문가" not in html, relative
+        assert "하정훈" not in html, relative
+    dosage = read("kor/column/children-fever-reducer-dosage-guide-2026.html")
+    assert "cntnts_sn=6951" in dosage
+    assert "체중 1kg당 10~15mg" in dosage
+    assert "1~1.5°C 정도를 낮춰주는" not in dosage
+    assert "1개월이 지나면 버려야" not in dosage
+    hfmd = read("kor/column/hand-foot-mouth-disease-isolation-quarantine-2026.html")
+    assert "ga4-priority-2026-08-11" in hfmd
+    assert '"dateModified":"2026-08-11"' in hfmd
+
+
+def test_travel_camp_window_leaves_drop_offlane_finance_hub():
+    leftover = []
+    for folder in ("travel", "camp", "window"):
+        for path in (ROOT / "kor/report" / folder).glob("*.html"):
+            if folder == "window" and path.name == "index.html":
+                continue
+            html = path.read_text(encoding="utf-8")
+            if 'href="/kor/report/finance/"' in html:
+                leftover.append(str(path.relative_to(ROOT)))
+    assert leftover == []
+    bahrain = read("kor/report/travel/bahrain-isa-town.html")
+    yesan = read("kor/report/camp/yesan.html")
+    theme = read("kor/report/window/windows11-theme-creation-guide.html")
+    assert 'href="/kor/report/travel/"' in bahrain
+    assert "/kor/util/camping-packing-checklist/" in yesan
+    assert 'href="/kor/report/camp/"' in yesan
+    assert 'href="/kor/report/window/"' in theme
+    isa = read("kor/column/isa-account-tax-free-2026.html")
+    assert "/kor/util/" in isa
