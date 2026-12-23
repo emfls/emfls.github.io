@@ -40,6 +40,25 @@ Live Site: [https://emfls.github.io/](https://emfls.github.io/)
 
 ---
 
+## Full Site Directory & Curated Top 50 Hubs (분야별 전체 가이드·핵심 50선)
+
+- **Full HTML Sitemap**: [https://emfls.github.io/sitemap.html](https://emfls.github.io/sitemap.html)
+
+| Section | Curated Top 50 HTML Sitemap | Full Archive / Hub |
+|---|---|---|
+| 정부 지원금·세금·연말정산 | [정부·세금 핵심 50선](https://emfls.github.io/kor/report/gov/top50.html) | [전체 아카이브](https://emfls.github.io/kor/report/gov/archive.html) |
+| 재테크·대출·절세·연금 | [재테크·대출 핵심 50선](https://emfls.github.io/kor/report/finance/top50.html) | [전체 아카이브](https://emfls.github.io/kor/report/finance/archive.html) |
+| IT·홈택스·스마트폰 오류 해결 | [IT 오류해결 핵심 50선](https://emfls.github.io/kor/report/it/top50.html) | [전체 아카이브](https://emfls.github.io/kor/report/it/archive.html) |
+| 전기차·자동차·유지비 | [자동차·전기차 핵심 50선](https://emfls.github.io/kor/report/car/top50.html) | [전체 아카이브](https://emfls.github.io/kor/report/car/archive.html) |
+| 한국 무료 세금·생활 계산기 | [한국 계산기 핵심 50선](https://emfls.github.io/kor/util/top50.html) | [전체 아카이브](https://emfls.github.io/kor/util/archive.html) |
+| US/UK/CA/AU Tax & Finance Tools | [EN Tax Top 50](https://emfls.github.io/util/top50.html) | [US](https://emfls.github.io/util/archive-us.html) · [UK](https://emfls.github.io/util/archive-uk.html) · [CA](https://emfls.github.io/util/archive-ca.html) · [AU](https://emfls.github.io/util/archive-au.html) |
+| 생활·재테크·육아 실전 칼럼 | [칼럼 핵심 50선](https://emfls.github.io/kor/column/top50.html) | [칼럼 허브](https://emfls.github.io/kor/column/) |
+| 캠핑·차박·동계캠핑 가이드 | [캠핑·차박 핵심 50선](https://emfls.github.io/kor/report/camp/top50.html) | [캠핑 허브](https://emfls.github.io/kor/report/camp/) |
+| 국내·해외 여행 가이드 | [여행 가이드 핵심 50선](https://emfls.github.io/kor/report/travel/top50.html) | [여행 허브](https://emfls.github.io/kor/report/travel/) |
+| 계절·생활·육아 필수 가이드 | [계절 50선](https://emfls.github.io/kor/report/seasonal/top50.html) · [육아 50선](https://emfls.github.io/kor/report/parenting/top50.html) | [생활정보 허브](https://emfls.github.io/kor/report/) |
+
+---
+
 ## Disclaimer & License
 
 - All calculators and policy guides are provided for **general informational purposes** based on publicly announced official tax, social insurance, and government rules; always verify final official filings and legal decisions with the relevant authority.
