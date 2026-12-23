@@ -1,3 +1,7 @@
+## 2026-12-23 — Track_G blog quality: viewed weak posts rewritten from official sources
+
+- Rewrote viewed/GSC Track_G columns with thin answers, unverified specialist authorship, title/body mismatch, or off-lane calculator recirc. Medical pages now cite KDCA/CDC/AAP/MedlinePlus/AAOS/AIUM or mark claims unknown. Palworld 1.0 titles and review dates kept; 1.1 notes added. Track_A, `scripts/`, `ca-2026` untouched. Remaining viewed 하정훈 pages and unverified game numbers stay listed for follow-up.
+
 ## 2026-12-23 — Track_G Dec 22 revenue recovery: viewed anno-skip and leftover CTR titles
 
 - Complete AdSense day 2026-12-22 was `$3.75` / 1252 PV / 94 clicks / RPM 2.99, down from 2026-12-21 `$4.97`. Added `google-anno-skip` on viewed Track_G ad slots and retitled leftover 0-click GSC pages (weekend 2026, icheon, jeonnam, switzerland, slovakia, ukraine, philippines). Track_A, `scripts/`, `ca-2026` untouched. `$10/day` is not claimed.

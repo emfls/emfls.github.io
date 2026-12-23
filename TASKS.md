@@ -1,3 +1,7 @@
+- [x] 2026-12-23 Track_G blog quality: viewed weak posts rewritten from official sources
+  - Scope: high-view/GSC Track_G columns with unverified claims, title mismatch, or offlane recirc. Track_A, `scripts/`, `ca-2026` untouched.
+  - Next: remaining viewed 하정훈 pages (tv-screen-time, green-stool, probiotics, late-talker) and unverified game numbers. `$10/day` is not claimed.
+
 - [x] 2026-12-23 Track_G Dec 22 revenue recovery: viewed anno-skip and leftover CTR titles
   - Scope: viewed Track_G pages missing `google-anno-skip`; leftover 0-click GSC titles. Track_A, `scripts/`, `ca-2026` untouched.
   - Next: measure CTR/RPM after indexing. `$10/day` is not claimed.
