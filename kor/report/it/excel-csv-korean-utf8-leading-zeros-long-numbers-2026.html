@@ -164,6 +164,35 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 }
   </script>
   <meta name="author" content="emfls 편집팀">
+<style id="agy-desk-rail-css">
+@media (min-width: 1260px) {
+  body.agy-has-rail > main,
+  body.agy-has-rail > .shell,
+  body.agy-has-rail > .wrap,
+  body.agy-has-rail > .container,
+  body.agy-has-rail > article {
+    margin-left: max(24px, calc(50vw - 590px)) !important;
+    margin-right: auto !important;
+    max-width: 820px !important;
+  }
+  .agy-desk-rail {
+    position: fixed;
+    top: 82px;
+    right: max(16px, calc(50vw - 590px));
+    width: 300px;
+    z-index: 20;
+    text-align: center;
+  }
+  .agy-desk-rail-lbl {
+    font: 11px/16px system-ui, sans-serif;
+    color: #64748b;
+    margin-bottom: 4px;
+  }
+}
+@media (max-width: 1259px) {
+  .agy-desk-rail { display: none !important; }
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -219,7 +248,9 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <div class="intro"><p>쇼핑몰 주문 내역, 택배 송장, 고객 명단을 CSV 파일로 내려받아 엑셀에서 열었는데 한글은 깨지고 우편번호 &#x27;01234&#x27;는 &#x27;1234&#x27;로 변해 당황한 적이 있나요? 주문번호가 &#x27;1.23457E+19&#x27;처럼 표시되거나 제품코드 &#x27;1/2&#x27;가 날짜로 바뀌는 문제도 발생할 수 있습니다.</p>
 <p>이런 현상은 하나의 오류가 아닙니다. <strong>한글 깨짐은 문자 인코딩, 앞자리 0 소실은 데이터 형식, 모든 값이 한 열로 모이는 문제는 구분 기호</strong>를 우선 확인해야 합니다. 원인을 잘못 판단하고 파일을 덮어써 버리면 화면만 이상했던 데이터를 실제로 손상시킬 위험이 있습니다.</p>
 <p>이 글은 Microsoft의 Excel·Power Query 공식 지원 자료를 바탕으로 2026년 11월 1일 기준 사용할 수 있는 방법을 정리했습니다. 중요한 것은 파일을 열기만 하는 것이 아니라 <strong>원본 값이 한 글자도 바뀌지 않았는지 검증</strong>하는 것입니다. Excel 버전, 언어 설정, 원본 CSV의 작성 방식에 따라 실제 메뉴와 변환 결과는 달라질 수 있습니다.</p></div>
-<section class="section" aria-labelledby="section-01"><h2 id="section-01">1. 증상별 원인부터 구분하기</h2><div class="details-table"><table><thead><tr><th scope="col">증상</th><th scope="col">가능성 높은 원인</th><th scope="col">해결 방향</th></tr></thead><tbody><tr><td>김하나라는 이름이 깨진 문자로 표시됨</td><td>문자 인코딩 불일치</td><td>파일 원본 인코딩 확인</td></tr><tr><td>모든 값이 A열에만 들어옴</td><td>구분 기호 불일치</td><td>쉼표·세미콜론·탭 선택</td></tr><tr><td>우편번호 01234가 1234로 변함</td><td>숫자 자동 변환</td><td>열을 텍스트로 가져오기</td></tr><tr><td>20자리 주문번호가 E+19로 표시됨</td><td>일반 숫자 처리·정밀도 제한</td><td>원본을 텍스트로 가져오기</td></tr><tr><td>제품코드 1/2가 날짜로 바뀜</td><td>날짜 자동 인식</td><td>형식 변경 전에 텍스트 지정</td></tr><tr><td>코드 123E5가 지수로 변함</td><td>과학적 표기 자동 인식</td><td>코드 열을 텍스트로 유지</td></tr><tr><td>다시 저장한 CSV를 열자 0이 사라짐</td><td>CSV가 셀 서식을 보관하지 않음</td><td>검증된 XLSX를 별도 보관</td></tr></tbody></table></div>
+<section class="section" aria-labelledby="section-01"><!-- agy-mid-bridge-v1 -->
+<aside class="agy-mid-bridge google-anno-skip" aria-label="함께 확인하는 2026·2027 핵심 조회" style="box-sizing:border-box;max-width:100%;margin:18px 0 20px;padding:13px 15px;border-radius:12px;background:linear-gradient(135deg,#0f172a 0%,#172554 100%);border:1px solid #334155;border-left:4px solid #38bdf8;color:#f1f5f9"><div style="font-size:.8rem;font-weight:700;color:#7dd3fc;margin-bottom:8px;letter-spacing:-.01em">💡 2026·2027 놓치면 손해 — 이 글 독자가 이어서 확인하는 1분 조회</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px"><a href="/kor/report/gov/mobile-drivers-license-ic-qr-issuance-fees-reissue-phone-change-2026.html" style="display:block;padding:10px 12px;border-radius:9px;background:rgba(15,23,42,.75);border:1px solid #475569;color:#f8fafc;text-decoration:none;font-size:.88rem;font-weight:700;line-height:1.4">모바일 운전면허증 IC·QR 발급 & 폰 변경 재발급 비용 →</a><a href="/kor/report/finance/kr-dec28-jeonse-deposit-collateral-loan-2026.html" style="display:block;padding:10px 12px;border-radius:9px;background:rgba(15,23,42,.75);border:1px solid #475569;color:#f8fafc;text-decoration:none;font-size:.88rem;font-weight:700;line-height:1.4">2026 전세보증금 담보대출 한도·금리 비교 총정리 →</a></div></aside>
+<h2 id="section-01">1. 증상별 원인부터 구분하기</h2><div class="details-table"><table><thead><tr><th scope="col">증상</th><th scope="col">가능성 높은 원인</th><th scope="col">해결 방향</th></tr></thead><tbody><tr><td>김하나라는 이름이 깨진 문자로 표시됨</td><td>문자 인코딩 불일치</td><td>파일 원본 인코딩 확인</td></tr><tr><td>모든 값이 A열에만 들어옴</td><td>구분 기호 불일치</td><td>쉼표·세미콜론·탭 선택</td></tr><tr><td>우편번호 01234가 1234로 변함</td><td>숫자 자동 변환</td><td>열을 텍스트로 가져오기</td></tr><tr><td>20자리 주문번호가 E+19로 표시됨</td><td>일반 숫자 처리·정밀도 제한</td><td>원본을 텍스트로 가져오기</td></tr><tr><td>제품코드 1/2가 날짜로 바뀜</td><td>날짜 자동 인식</td><td>형식 변경 전에 텍스트 지정</td></tr><tr><td>코드 123E5가 지수로 변함</td><td>과학적 표기 자동 인식</td><td>코드 열을 텍스트로 유지</td></tr><tr><td>다시 저장한 CSV를 열자 0이 사라짐</td><td>CSV가 셀 서식을 보관하지 않음</td><td>검증된 XLSX를 별도 보관</td></tr></tbody></table></div>
 <p>한글을 바로잡기 위해 UTF-8을 선택하더라도 우편번호가 숫자로 처리되면 0은 여전히 없어질 수 있습니다. 반대로 열 형식을 텍스트로 지정해도 인코딩이 잘못되면 한글은 깨집니다.</p>
 <p>출처: <a href="https://support.microsoft.com/ko-kr/excel/opening-csv-utf-8-files-correctly-in-excel" rel="noopener noreferrer">Microsoft — CSV UTF-8 파일 열기</a>, <a href="https://support.microsoft.com/ko-kr/excel/keeping-leading-zeros-and-large-numbers" rel="noopener noreferrer">Microsoft — 앞자리 0과 긴 숫자 유지</a></p></section>
 
@@ -537,6 +568,21 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
       document.body.removeChild(ta); done();
     }
   });
+})();
+</script>
+<!-- agy-desk-rail-v1 -->
+<aside class="agy-desk-rail google-anno-skip" id="agy-desk-rail" aria-label="광고"></aside>
+<script>
+(function(){
+  if (['127.0.0.1','localhost',''].includes(location.hostname)) return;
+  if (!window.matchMedia || !window.matchMedia('(min-width: 1260px)').matches) return;
+  var rail = document.getElementById('agy-desk-rail');
+  if (!rail || rail.dataset.init) return;
+  rail.dataset.init = '1';
+  document.body.classList.add('agy-has-rail');
+  var h = window.innerHeight >= 700 ? 600 : 250;
+  rail.innerHTML = '<div class="agy-desk-rail-lbl">광고</div><ins class="adsbygoogle" style="display:inline-block;width:300px;height:' + h + 'px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748"></ins>';
+  try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
 })();
 </script>
 </body>

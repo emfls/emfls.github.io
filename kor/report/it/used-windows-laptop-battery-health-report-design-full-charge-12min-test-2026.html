@@ -164,6 +164,35 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 }
   </script>
   <meta name="author" content="emfls 편집팀">
+<style id="agy-desk-rail-css">
+@media (min-width: 1260px) {
+  body.agy-has-rail > main,
+  body.agy-has-rail > .shell,
+  body.agy-has-rail > .wrap,
+  body.agy-has-rail > .container,
+  body.agy-has-rail > article {
+    margin-left: max(24px, calc(50vw - 590px)) !important;
+    margin-right: auto !important;
+    max-width: 820px !important;
+  }
+  .agy-desk-rail {
+    position: fixed;
+    top: 82px;
+    right: max(16px, calc(50vw - 590px));
+    width: 300px;
+    z-index: 20;
+    text-align: center;
+  }
+  .agy-desk-rail-lbl {
+    font: 11px/16px system-ui, sans-serif;
+    color: #64748b;
+    margin-bottom: 4px;
+  }
+}
+@media (max-width: 1259px) {
+  .agy-desk-rail { display: none !important; }
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -218,7 +247,9 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <div class="intro"><p>중고 노트북을 구매할 때 판매자가 “배터리 100%까지 충전됩니다”라고 말하면 상태가 좋다고 생각하기 쉽습니다. 하지만 <strong>현재 충전 잔량이 100%라는 사실은 배터리가 새 제품일 때의 용량을 유지한다는 뜻이 아닙니다.</strong> 배터리 표시가 100%여도 실제로 저장할 수 있는 에너지량은 사용 기간과 충전 습관, 온도 등의 영향을 받아 줄어들 수 있습니다.</p>
 <p>반대로 “80%까지만 충전돼요”라는 설명도 반드시 배터리가 20% 닳았다는 증거는 아닙니다. 일부 Windows 노트북은 장시간 100% 충전 상태를 피하려고 <strong>스마트 충전이나 제조사 충전 제한 기능</strong>을 사용합니다. 따라서 중고 거래에서는 <strong>충전 잔량, 배터리 용량, 충전 제한 설정, 충전기의 전력 공급</strong>을 서로 다른 항목으로 확인해야 합니다.</p>
 <p>이 글은 Microsoft 공식 문서에서 제공하는 batteryreport 기능을 바탕으로 구성한 <strong>독자 제작 ‘12분 현장 검증 절차’</strong>입니다. 거래 현장에서 수치·기능·외관을 빠르게 확인하기 위한 선별 도구이지, 배터리의 남은 수명이나 향후 고장 여부를 12분 만에 정확하게 인증하는 시험은 아닙니다. 중요한 구매라면 더 긴 사용 시험과 제조사 공식 진단이 필요할 수 있습니다.</p></div>
-<section class="section" aria-labelledby="section-01"><h2 id="section-01">1. 가장 먼저 구분할 세 가지 숫자</h2><p>배터리를 확인할 때 다음 수치는 이름부터 다릅니다.</p>
+<section class="section" aria-labelledby="section-01"><!-- agy-mid-bridge-v1 -->
+<aside class="agy-mid-bridge google-anno-skip" aria-label="함께 확인하는 2026·2027 핵심 조회" style="box-sizing:border-box;max-width:100%;margin:18px 0 20px;padding:13px 15px;border-radius:12px;background:linear-gradient(135deg,#0f172a 0%,#172554 100%);border:1px solid #334155;border-left:4px solid #38bdf8;color:#f1f5f9"><div style="font-size:.8rem;font-weight:700;color:#7dd3fc;margin-bottom:8px;letter-spacing:-.01em">💡 2026·2027 놓치면 손해 — 이 글 독자가 이어서 확인하는 1분 조회</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px"><a href="/kor/report/it/coupang-wow-cancel-refund-2026.html" style="display:block;padding:10px 12px;border-radius:9px;background:rgba(15,23,42,.75);border:1px solid #475569;color:#f8fafc;text-decoration:none;font-size:.88rem;font-weight:700;line-height:1.4">쿠팡 와우 멤버십 해지·즉시 환불 조건 확인 →</a><a href="/kor/report/gov/2026-health-insurance-premium-payment-certificate.html" style="display:block;padding:10px 12px;border-radius:9px;background:rgba(15,23,42,.75);border:1px solid #475569;color:#f8fafc;text-decoration:none;font-size:.88rem;font-weight:700;line-height:1.4">건강보험료 납부확인서 1분 발급 & 피부양자 기준 확인 →</a></div></aside>
+<h2 id="section-01">1. 가장 먼저 구분할 세 가지 숫자</h2><p>배터리를 확인할 때 다음 수치는 이름부터 다릅니다.</p>
 <div class="details-table"><table><thead><tr><th scope="col">확인 항목</th><th scope="col">의미</th><th scope="col">이 숫자만으로 알 수 없는 것</th></tr></thead><tbody><tr><td>현재 잔량 100%</td><td>현재 인식된 충전 가능 범위에서 가득 찬 상태</td><td>새 배터리 대비 실제 저장 용량</td></tr><tr><td>설계 용량(Design Capacity)</td><td>제조사가 설계 시 정의한 배터리 용량</td><td>지금 남아 있는 최대 충전량</td></tr><tr><td>완전 충전 용량(Full Charge Capacity)</td><td>현재 배터리가 가득 충전됐을 때의 추정 용량</td><td>실제 한 번 충전으로 몇 시간 사용할지</td></tr></tbody></table></div>
 <p>Windows가 보고하는 설계 용량과 완전 충전 용량은 일반적으로 mWh(밀리와트시) 단위입니다. Microsoft의 하드웨어 설계 문서는 <strong>Design Capacity</strong>와 <strong>Last Full Charge Capacity</strong>를 별도의 배터리 정보로 설명합니다.</p>
 <p>예를 들어 설계 용량이 60,000mWh이고 완전 충전 용량이 45,000mWh라면, 현재 보고되는 완충 가능 용량은 초기 설계값의 약 75%입니다. 그러나 이것이 사용 시간이 반드시 신제품의 75%라고 단정할 근거는 아닙니다. 화면 밝기, CPU 부하, 동영상 재생, 무선망과 앱 사용량에 따라 실제 사용 시간은 달라집니다.</p>
@@ -636,6 +667,21 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
       document.body.removeChild(ta); done();
     }
   });
+})();
+</script>
+<!-- agy-desk-rail-v1 -->
+<aside class="agy-desk-rail google-anno-skip" id="agy-desk-rail" aria-label="광고"></aside>
+<script>
+(function(){
+  if (['127.0.0.1','localhost',''].includes(location.hostname)) return;
+  if (!window.matchMedia || !window.matchMedia('(min-width: 1260px)').matches) return;
+  var rail = document.getElementById('agy-desk-rail');
+  if (!rail || rail.dataset.init) return;
+  rail.dataset.init = '1';
+  document.body.classList.add('agy-has-rail');
+  var h = window.innerHeight >= 700 ? 600 : 250;
+  rail.innerHTML = '<div class="agy-desk-rail-lbl">광고</div><ins class="adsbygoogle" style="display:inline-block;width:300px;height:' + h + 'px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748"></ins>';
+  try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
 })();
 </script>
 </body>
