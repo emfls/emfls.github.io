@@ -769,3 +769,62 @@ def test_wild_camping_meta_description_is_not_garbled():
     index = read("data/content-index-ko.json")
     assert "이날 동선를" not in feed
     assert "이날 동선를" not in index
+
+
+OVERCLAIM_TITLES = {
+    "msg-safety-children-parenting-2026.html": (
+        "MSG 조미료 정말 안전할까",
+        "MSG와 아이 식단 | 안전 단정은 공식 원문으로 확인하지 못함",
+    ),
+    "hepatitis-a-outbreak-prevention-2026.html": (
+        "A형간염 유행 중",
+        "A형간염 접종 | 유행 여부와 수치는 질병관리청 발표를 확인",
+    ),
+    "cold-sweat-children-parenting-guide-2026.html": (
+        "아이 식은땀 걱정하지 마세요",
+        "아이 식은땀 | 원인 비율과 안심 단정은 확인하지 못함",
+    ),
+    "no-overparenting-child-self-reliance-2026.html": (
+        "육아 올인이 오히려 독",
+        "자립심과 육아 | 올인이 해친다는 주장은 확인하지 못함",
+    ),
+    "bcg-intradermal-percutaneous-vaccination-guide-2026.html": (
+        "선택할 때 고려할 6가지",
+        "피내용 vs 경피용 BCG | 선택 기준과 일정은 공식 창구에서 확인",
+    ),
+}
+
+
+def test_overclaim_column_titles_match_unknown_bodies():
+    import json
+
+    hub = {row["file"]: row for row in json.loads(read("kor/column/columns.json"))}
+    index = {row["url"]: row for row in json.loads(read("data/content-index-ko.json"))}
+    slim = {row["url"]: row for row in json.loads(read("data/content-index-ko-slim.json"))}
+    for name, (old, new) in OVERCLAIM_TITLES.items():
+        html = read("kor/column/" + name)
+        assert old not in html, name
+        assert "<title>" + new + " | emfls</title>" in html, name
+        assert hub[name]["title"].startswith(new), name
+        url = "/kor/column/" + name
+        assert index[url]["title"] == new + " | emfls", name
+        assert slim[url]["title"] == new + " | emfls", name
+        assert "G-QP5Q67GE5B" in html, name
+        assert "ca-pub-8830524482034754" in html, name
+    heat = read("kor/column/heatstroke-prevention-summer-guide-2026.html")
+    assert "A형간염 유행 중" not in heat
+    assert "A형간염 접종 | 유행 여부와 수치는 질병관리청 발표를 확인" in heat
+
+
+def test_wild_camping_tldr_and_faq_drop_unsourced_claims():
+    html = read("kor/report/travel/wild-camping-legal-check-river-beach-parking-2026.html")
+    assert "장비 압수" not in html
+    assert "2026년부터 무료 노지캠핑이 불법" not in html
+    assert "2026년부터 하천" not in html
+    assert "캠핑장 이용 제한" not in html
+    assert "사전 허가가 필요한 경우가 많습니다" not in html
+    assert "강변에서 야영·취사가 항상 불법인가요?" in html
+    assert "하천법 제46조" in html
+    assert "2027년 3월 18일" in html
+    assert "산림청" in html
+    assert "과태료" in html
