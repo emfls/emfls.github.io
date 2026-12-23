@@ -1171,3 +1171,36 @@ def test_leftover_process_copy_tells_readers_what_to_check():
     assert "G-QP5Q67GE5B" in chickenpox and "ca-pub-8830524482034754" in chickenpox
     recent = read("kor/report/recent/index.html")
     assert "불법인가" in recent
+
+
+def test_leftover_public_copy_keeps_one_heading_and_past_kimjang_dates():
+    sashimi = read("kor/column/raw-fish-sashimi-kids-age-guide-2026.html")
+    five = read("kor/column/raise-kids-5percent-less-2026.html")
+    kimjang = read("kor/report/seasonal/kimjang-pickled-cabbage-20kg-2026-emart-lottemart-homeplus.html")
+    five_funnel = five.split('id="emfls-opt1-funnel"', 1)[1].split("</section>", 1)[0]
+    assert sashimi.count("<h2>생선회 시작 나이</h2>") == 1
+    assert "참고용 일반 정보" in sashimi
+    assert "공식 식품 안내와 진료에서 확인하세요" in sashimi
+    assert five_funnel.count("칼럼 목록") == 1
+    assert "아이 스스로 하기" in five_funnel
+    assert "5퍼센트라는 비율은 공식 육아 기준이 아닙니다" in five
+    assert "참고용 일반 정보" in five
+    assert "10월 22일 현재" not in kimjang
+    assert "마감까지 6일이 남아" not in kimjang
+    assert "이 날짜를 놓치지 않도록" not in kimjang
+    assert "예약은 10월 28일까지" not in kimjang
+    assert "2026년 10월 22일" in kimjang
+    assert "판매처 공지" in kimjang
+    assert "49,800원" in kimjang
+    assert "29,800원" in kimjang
+    assert "35,800원" in kimjang
+    assert "공식 앱과 점포에서 확인하세요" in kimjang
+    assert "확인하지 못했습니다" not in kimjang
+    assert "G-QP5Q67GE5B" in sashimi and "ca-pub-8830524482034754" in sashimi
+    assert "google-anno-skip" in sashimi
+    assert "G-QP5Q67GE5B" in five and "ca-pub-8830524482034754" in five
+    assert "google-anno-skip" in five
+    assert "G-QP5Q67GE5B" in kimjang and "ca-pub-8830524482034754" in kimjang
+    assert "google-anno-skip" in kimjang
+    recent = read("kor/report/recent/index.html")
+    assert "불법인가" in recent
