@@ -158,6 +158,39 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 
 
 <nav class="contents google-anno-skip" aria-label="글 목차">
+
+<!-- agy-micro-tool-20261223 -->
+<style id="agy-mw-css">.agy-mw{box-sizing:border-box;width:100%;max-width:100%;margin:20px 0;padding:16px 18px;border-radius:14px;background:#0f172a;color:#f1f5f9;border:1px solid #334155;border-left:4px solid #38bdf8;font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.55}.agy-mw *{box-sizing:border-box}.agy-mw-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.agy-mw-title{font-size:1.02rem;font-weight:800;color:#7dd3fc;margin:0}.agy-mw-badge{font-size:.73rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#1e3a5f;color:#bae6fd}.agy-mw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-bottom:12px}.agy-mw label{display:block;font-size:.82rem;color:#cbd5e1;font-weight:600;margin:0}.agy-mw input[type="number"],.agy-mw select{width:100%;margin-top:4px;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:.92rem}.agy-mw-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:7px;margin:10px 0 12px}.agy-mw-chk{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:8px;background:#1e293b;border:1px solid #334155;cursor:pointer;font-size:.84rem;color:#e2e8f0;font-weight:500}.agy-mw-chk input{margin-top:3px;accent-color:#38bdf8;flex-shrink:0}.agy-mw-out{background:#020617;border:1px solid #2b4c7e;border-radius:10px;padding:12px 14px;font-size:.9rem;color:#f8fafc;white-space:pre-line;line-height:1.62}.agy-mw-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.agy-mw-btn{padding:7px 13px;border-radius:8px;border:1px solid #38bdf8;background:#1e3a5f;color:#fff;font-size:.82rem;font-weight:700;cursor:pointer}.agy-mw-btn:hover{background:#2563eb}.agy-mw-note{font-size:.76rem;color:#94a3b8;margin-top:8px}.agy-mw-link{display:inline-block;padding:7px 12px;border-radius:8px;background:#0284c7;color:#fff!important;text-decoration:none!important;font-size:.82rem;font-weight:700}</style>
+<section class="agy-mw google-anno-skip" aria-label="📈 2027 생산적금융 ISA vs 기존 중개형 ISA 3초 절세 비교 계산기"><div class="agy-mw-hd"><h3 class="agy-mw-title">📈 2027 생산적금융 ISA vs 기존 중개형 ISA 3초 절세 비교 계산기</h3><span class="agy-mw-badge">2027 ISA 개편</span></div><div class="agy-mw-grid">
+  <label>연간 납입액 (만 원, 최대 2,000)<input id="isa27-dep" type="number" value="1500" min="100" max="2000" step="100"></label>
+  <label>3년 예상 총 배당·이자 수익 (만 원)<input id="isa27-gain" type="number" value="600" min="50" max="5000" step="50"></label>
+  <label>청년층(15~34세) 해당 여부<select id="isa27-youth"><option value="1">예 (납입금 10%·연 200만 소득공제)</option><option value="0">아니오 (만 35세 이상)</option></select></label>
+  <label>본인 한계소득세율<select id="isa27-tax"><option value="0.165">16.5% (과표 1,400~5,000만)</option><option value="0.264">26.4% (과표 5,000~8,800만)</option><option value="0.066">6.6% (과표 1,400만 이하)</option></select></label>
+</div>
+<div class="agy-mw-out" id="isa27-out"></div><div class="agy-mw-note">※ 생산적금융 ISA는 국내 상장주식·국내 주식형 펀드 중심(해외지수 ETF 제외), 기존 중개형 ISA는 연 2,000만·이월 유지.</div></section>
+<script>
+(function(){
+function calc(){
+  var dep=Math.min(2000,Math.max(0,parseFloat(document.getElementById('isa27-dep').value)||1500))*10000;
+  var gain=Math.max(0,parseFloat(document.getElementById('isa27-gain').value)||600)*10000;
+  var isY=document.getElementById('isa27-youth').value==='1';
+  var mtr=parseFloat(document.getElementById('isa27-tax').value)||0.165;
+  var normTax=Math.round(gain*0.154);
+  var genTax=Math.round(Math.max(0,gain-2000000)*0.099);
+  var genSave=normTax-genTax;
+  var prodSave=normTax;
+  var youthDed=isY?Math.min(2000000,Math.round(dep*0.10)):0;
+  var youthRef=Math.round(youthDed*mtr)*3;
+  document.getElementById('isa27-out').textContent=
+    '• 일반 계좌 과세(15.4%): 약 '+normTax.toLocaleString()+'원\n'+
+    '• 기존 중개형 ISA(비과세 200만 + 9.9% 분리과세): 3년 절세 약 '+genSave.toLocaleString()+'원\n'+
+    '• 2027 생산적금융 ISA(국내자산 전액 비과세): 배당·이자 절세 약 '+prodSave.toLocaleString()+'원\n'+
+    '• 청년 소득공제 추가 환급(3년 합산): 약 '+youthRef.toLocaleString()+'원 → 총 절세 약 '+(prodSave+youthRef).toLocaleString()+'원';
+}
+['isa27-dep','isa27-gain','isa27-youth','isa27-tax'].forEach(function(i){var e=document.getElementById(i);e.addEventListener('input',calc);e.addEventListener('change',calc);});
+calc();
+})();
+</script>
 <!-- agy-mid-bridge-v1 -->
 <aside class="agy-mid-bridge google-anno-skip" aria-label="함께 확인하는 2026·2027 핵심 조회" style="box-sizing:border-box;max-width:100%;margin:18px 0 20px;padding:13px 15px;border-radius:12px;background:linear-gradient(135deg,#0f172a 0%,#172554 100%);border:1px solid #334155;border-left:4px solid #38bdf8;color:#f1f5f9"><div style="font-size:.8rem;font-weight:700;color:#7dd3fc;margin-bottom:8px;letter-spacing:-.01em">💡 2026·2027 놓치면 손해 — 이 글 독자가 이어서 확인하는 1분 조회</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px"><a href="/kor/util/didimdol-mortgage-loan-limit-rate-2026/" style="display:block;padding:10px 12px;border-radius:9px;background:rgba(15,23,42,.75);border:1px solid #475569;color:#f8fafc;text-decoration:none;font-size:.88rem;font-weight:700;line-height:1.4">2026 디딤돌 주택담보대출 한도·금리 계산기 →</a><a href="/kor/report/gov/year-end-tax-preview-2026-hometax-card-deduction.html" style="display:block;padding:10px 12px;border-radius:9px;background:rgba(15,23,42,.75);border:1px solid #475569;color:#f8fafc;text-decoration:none;font-size:.88rem;font-weight:700;line-height:1.4">2026 연말정산 환급액 미리보기·신용카드 황금비율 →</a></div></aside>
 <h2>이 글의 목차</h2>
