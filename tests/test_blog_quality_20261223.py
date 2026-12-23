@@ -578,3 +578,27 @@ def test_previously_unsourced_ymyl_pages_cite_official_sources():
     assert "niddk.nih.gov" in hematuria
     assert "확인하지 못했" in tonsil
     assert "특정 전문의" not in tonsil
+
+
+def test_titles_match_unknown_or_sourced_bodies():
+    measles = read("kor/column/measles-mmr-vaccination-guide-2026.html")
+    cough = read("kor/column/covid-child-cough-care-guide-2026.html")
+    homecare = read("kor/column/covid-child-homecare-preparation-2026.html")
+    newborn = read("kor/column/newborn-covid-prevention-rooming-in-2026.html")
+    tb = read("kor/column/tuberculosis-children-bcg-latent-guide-2026.html")
+    je = read("kor/column/japanese-encephalitis-vaccination-warning-2026.html")
+    headache = read("kor/column/child-headache-parents-guide-2026.html")
+    hub = read("kor/column/columns.json")
+    assert "완전 가이드" not in measles
+    assert "총정리" not in measles
+    assert "홍역 MMR, 미국 CDC 일정과 한국 접종을 나눠 보세요" in measles
+    assert "완전 정리" not in homecare
+    assert "옛 격리 일수는 확인하지 못한 글" in homecare
+    assert "모자동실이 답이다" not in newborn
+    assert "아직도 대유행" not in tb
+    assert "충분한 이유" not in je
+    assert "아이 두통, 미국소아과학회가 적은 상담·응급 기준" in headache
+    assert "대처방안 — 가이드" not in cough
+    assert "굉장히 많이 발생" not in hub
+    assert "수두 예방접종" in hub
+    assert "소아청소년과 전문의가 설명합니다" not in hub.split("chickenpox-varicella-vaccine-twice-2026.html", 1)[1][:500]

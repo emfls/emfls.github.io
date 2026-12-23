@@ -1,3 +1,7 @@
+## 2026-12-23 — Track_G blog quality title alignment: COVID/measles H1, hub listing, unknown-claim titles
+
+- Retitled COVID/measles/TB/Japanese encephalitis pages whose titles still promised complete guides or outbreak facts the body marks unknown. Headache H1 now matches the AAP title. `columns.json` chickenpox and retitled hub entries now match the pages. Track_A, `scripts/`, `ca-2026` untouched. `$10/day` is not claimed.
+
 ## 2026-12-23 — Track_G blog quality remaining gaps: shared now-what, specialist disclaimers, window finance
 
 - De-templated 91 columns that still shared `지금 무엇을 보면 되나`. Leftover `특정 전문의` disclaimers removed. Unsourced YMYL pages now cite AAP/CDC/NEI/NIDDK or stay marked unknown. `window/index.html` and freelancer-guide off-lane finance links replaced with Windows guides. Track_A, `scripts/`, `ca-2026` untouched. `$10/day` is not claimed.
