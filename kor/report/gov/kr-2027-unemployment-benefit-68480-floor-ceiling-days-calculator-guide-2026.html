@@ -258,7 +258,39 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <!-- EMFLS_REPORT_SLOT_1_END -->
 <!-- EMFLS_REPORT_CALC_BRIDGE_START -->
 <nav class="emfls-report-calc-bridge google-anno-skip" aria-label="내 구직급여 모의 계산" style="box-sizing:border-box;width:100%;max-width:100%;margin:22px auto 26px;padding:15px 16px;border:1px solid #30363d;border-inline-start:4px solid #2563eb;border-radius:12px;background:#161b22;overflow-wrap:anywhere;">
-  <!-- agy-mid-bridge-v1 -->
+
+<!-- agy-micro-tool-20261223 -->
+<style id="agy-mw-css">.agy-mw{box-sizing:border-box;width:100%;max-width:100%;margin:20px 0;padding:16px 18px;border-radius:14px;background:#0f172a;color:#f1f5f9;border:1px solid #334155;border-left:4px solid #38bdf8;font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.55}.agy-mw *{box-sizing:border-box}.agy-mw-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.agy-mw-title{font-size:1.02rem;font-weight:800;color:#7dd3fc;margin:0}.agy-mw-badge{font-size:.73rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#1e3a5f;color:#bae6fd}.agy-mw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-bottom:12px}.agy-mw label{display:block;font-size:.82rem;color:#cbd5e1;font-weight:600;margin:0}.agy-mw input[type="number"],.agy-mw select{width:100%;margin-top:4px;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:.92rem}.agy-mw-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:7px;margin:10px 0 12px}.agy-mw-chk{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:8px;background:#1e293b;border:1px solid #334155;cursor:pointer;font-size:.84rem;color:#e2e8f0;font-weight:500}.agy-mw-chk input{margin-top:3px;accent-color:#38bdf8;flex-shrink:0}.agy-mw-out{background:#020617;border:1px solid #2b4c7e;border-radius:10px;padding:12px 14px;font-size:.9rem;color:#f8fafc;white-space:pre-line;line-height:1.62}.agy-mw-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.agy-mw-btn{padding:7px 13px;border-radius:8px;border:1px solid #38bdf8;background:#1e3a5f;color:#fff;font-size:.82rem;font-weight:700;cursor:pointer}.agy-mw-btn:hover{background:#2563eb}.agy-mw-note{font-size:.76rem;color:#94a3b8;margin-top:8px}.agy-mw-link{display:inline-block;padding:7px 12px;border-radius:8px;background:#0284c7;color:#fff!important;text-decoration:none!important;font-size:.82rem;font-weight:700}</style>
+<section class="agy-mw google-anno-skip" aria-label="💼 2027년 실업급여 1일 하한액 68,480원 · 총 수령액 3초 계산기"><div class="agy-mw-hd"><h3 class="agy-mw-title">💼 2027년 실업급여 1일 하한액 68,480원 · 총 수령액 3초 계산기</h3><span class="agy-mw-badge">2027.1.1 이직자</span></div><div class="agy-mw-grid">
+  <label>이직 전 3개월 평균 월급 (만 원)<input id="ub27-sal" type="number" value="320" min="150" max="1000" step="10"></label>
+  <label>연령 (이직일 기준)<select id="ub27-age"><option value="u50">만 50세 미만</option><option value="o50">만 50세 이상 / 장애인</option></select></label>
+  <label>고용보험 가입기간<select id="ub27-yrs"><option value="0">1년 미만</option><option value="1">1년~3년 미만</option><option value="3" selected>3년~5년 미만</option><option value="5">5년~10년 미만</option><option value="10">10년 이상</option></select></label>
+</div>
+<div class="agy-mw-out" id="ub27-out"></div><div class="agy-mw-note">※ 2027년 1월 1일 이후 이직자(1일 8시간 소정근로) 기준 하한액 68,480원 반영.</div></section>
+<script>
+(function(){
+var DAYS={u50:{0:120,1:150,3:180,5:210,10:240},o50:{0:120,1:180,3:210,5:240,10:270}};
+function calc(){
+  var sal=(parseFloat(document.getElementById('ub27-sal').value)||320)*10000;
+  var age=document.getElementById('ub27-age').value;
+  var yrs=parseInt(document.getElementById('ub27-yrs').value,10);
+  var rawDay=Math.round((sal/30)*0.60);
+  var floor27=68480;
+  var daily=Math.max(floor27,rawDay);
+  var days=DAYS[age][yrs]||180;
+  var mo30=daily*30;
+  var tot=daily*days;
+  document.getElementById('ub27-out').textContent=
+    '• 2027년 1일 구직급여 예상액: '+daily.toLocaleString()+'원 (2027 하한액 68,480원 적용)\n'+
+    '• 30일 기준 월 예상 수령액: 약 '+mo30.toLocaleString()+'원\n'+
+    '• 소정급여일수: '+days+'일 → 총 예상 수령액: 약 '+tot.toLocaleString()+'원\n'+
+    '• 참고: 상한액 연동 개편(하한액 103% 등) 확정 여부는 고용24 최신 고시 확인 필요';
+}
+['ub27-sal','ub27-age','ub27-yrs'].forEach(function(i){var e=document.getElementById(i);e.addEventListener('input',calc);e.addEventListener('change',calc);});
+calc();
+})();
+</script>
+<!-- agy-mid-bridge-v1 -->
 <aside class="agy-mid-bridge google-anno-skip" aria-label="함께 확인하는 2026·2027 핵심 조회" style="box-sizing:border-box;max-width:100%;margin:18px 0 20px;padding:13px 15px;border-radius:12px;background:linear-gradient(135deg,#0f172a 0%,#172554 100%);border:1px solid #334155;border-left:4px solid #38bdf8;color:#f1f5f9"><div style="font-size:.8rem;font-weight:700;color:#7dd3fc;margin-bottom:8px;letter-spacing:-.01em">💡 2026·2027 놓치면 손해 — 이 글 독자가 이어서 확인하는 1분 조회</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px"><a href="/kor/util/didimdol-mortgage-loan-limit-rate-2026/" style="display:block;padding:10px 12px;border-radius:9px;background:rgba(15,23,42,.75);border:1px solid #475569;color:#f8fafc;text-decoration:none;font-size:.88rem;font-weight:700;line-height:1.4">2026 디딤돌 주택담보대출 한도·금리 계산기 →</a><a href="/kor/report/finance/kr-p5-406-loan-rate-2026.html" style="display:block;padding:10px 12px;border-radius:9px;background:rgba(15,23,42,.75);border:1px solid #475569;color:#f8fafc;text-decoration:none;font-size:.88rem;font-weight:700;line-height:1.4">2026 주담대·신용대출 금리 인하 및 갈아타기 조건 →</a></div></aside>
 <h2 id="calculate" style="font-size:0.95rem;font-weight:800;color:#e6edf3;margin:0 0 3px;line-height:1.4;">내 구직급여 모의 계산</h2>
   <p style="margin:0 0 10px;font-size:0.83rem;color:#9ba9b8;line-height:1.45;">이직일, 이직 당시 나이, 피보험기간, 1일 소정근로시간과 평균임금을 준비하세요.</p>

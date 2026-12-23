@@ -67,6 +67,11 @@ Live Site: [https://emfls.github.io/](https://emfls.github.io/)
 | 2027 4대보험 국민연금 10% 월급 변동 | [가이드·계산기 열기](https://emfls.github.io/kor/report/finance/2027-four-major-insurance-national-pension-10pct-net-pay-calculator.html) |
 | 2027 신생아 특례대출·스트레스 DSR 3단계 | [가이드·계산기 열기](https://emfls.github.io/kor/report/finance/2027-newborn-special-loan-200m-cap-stress-dsr-stage3-limit-guide.html) |
 
+| 2026 연말정산 간소화 1/15 누락서류 체크리스트 | [가이드·계산기 열기](https://emfls.github.io/kor/report/gov/2026-year-end-tax-simplified-service-jan15-missing-receipts-checklist-2027.html) |
+| 5세대 실손보험 유지 vs 전환 손익분기점 계산기 | [가이드·계산기 열기](https://emfls.github.io/kor/report/finance/5th-gen-silson-insurance-switch-2026-2027-breakeven-calculator.html) |
+| 2027 청년월세 월 20만 원 상시화 자격 판정기 | [가이드·계산기 열기](https://emfls.github.io/kor/report/gov/2027-youth-monthly-rent-20man-permanent-100pct-median-income-checker.html) |
+| 보육수당 1인당 20만 · 초등 예체능 학원비 절세 계산기 | [가이드·계산기 열기](https://emfls.github.io/kor/report/gov/2026-2027-childcare-allowance-20man-per-child-elementary-arts-academy-tax-credit.html) |
+
 ---
 
 ## Disclaimer & License

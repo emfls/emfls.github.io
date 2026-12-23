@@ -230,7 +230,47 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <li>다이소몰 온라인 주문: 매장에서 직접 계산한 상품과 <strong>거래경로 및 환불 처리절차가 다름</strong></li>
 </ul>
 <p>이 글은 <strong>2026년 10월 24일</strong> 기준 다이소 공식 FAQ, 다이소몰·멤버십 공식 안내, 법제처의 전자상거래법 자료를 대조해 작성했습니다. 매장·온라인 주문방식과 상품 불량 여부에 따라 적용되는 기준이 다를 수 있으므로 실제 거래내역을 확인하고 이용하세요.</p></div>
-<section class="section" aria-labelledby="section-01"><!-- agy-mid-bridge-v1 -->
+<section class="section" aria-labelledby="section-01">
+<!-- agy-micro-tool-20261223 -->
+<style id="agy-mw-css">.agy-mw{box-sizing:border-box;width:100%;max-width:100%;margin:20px 0;padding:16px 18px;border-radius:14px;background:#0f172a;color:#f1f5f9;border:1px solid #334155;border-left:4px solid #38bdf8;font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.55}.agy-mw *{box-sizing:border-box}.agy-mw-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.agy-mw-title{font-size:1.02rem;font-weight:800;color:#7dd3fc;margin:0}.agy-mw-badge{font-size:.73rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#1e3a5f;color:#bae6fd}.agy-mw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-bottom:12px}.agy-mw label{display:block;font-size:.82rem;color:#cbd5e1;font-weight:600;margin:0}.agy-mw input[type="number"],.agy-mw select{width:100%;margin-top:4px;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:.92rem}.agy-mw-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:7px;margin:10px 0 12px}.agy-mw-chk{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:8px;background:#1e293b;border:1px solid #334155;cursor:pointer;font-size:.84rem;color:#e2e8f0;font-weight:500}.agy-mw-chk input{margin-top:3px;accent-color:#38bdf8;flex-shrink:0}.agy-mw-out{background:#020617;border:1px solid #2b4c7e;border-radius:10px;padding:12px 14px;font-size:.9rem;color:#f8fafc;white-space:pre-line;line-height:1.62}.agy-mw-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.agy-mw-btn{padding:7px 13px;border-radius:8px;border:1px solid #38bdf8;background:#1e3a5f;color:#fff;font-size:.82rem;font-weight:700;cursor:pointer}.agy-mw-btn:hover{background:#2563eb}.agy-mw-note{font-size:.76rem;color:#94a3b8;margin-top:8px}.agy-mw-link{display:inline-block;padding:7px 12px;border-radius:8px;background:#0284c7;color:#fff!important;text-decoration:none!important;font-size:.82rem;font-weight:700}</style>
+<section class="agy-mw google-anno-skip" aria-label="🛍️ 다이소 교환·환불 가능 여부 3초 판정기"><div class="agy-mw-hd"><h3 class="agy-mw-title">🛍️ 다이소 교환·환불 가능 여부 3초 판정기</h3><span class="agy-mw-badge">14일 · 영수증 기준</span></div><div class="agy-mw-grid">
+  <label>구매 후 경과일<select id="ds-d"><option value="ok">14일 이내</option><option value="over">14일 초과</option></select></label>
+  <label>상품 상태<select id="ds-s"><option value="new">미개봉 · 택/포장 멀쩡</option><option value="defect">제품 불량·파손</option><option value="used">단순변심인데 개봉·훼손됨</option></select></label>
+  <label>영수증 / 결제수단<select id="ds-r"><option value="both">영수증 + 결제카드(또는 현금) 있음</option><option value="app">다이소 멤버십(전자영수증) 있음</option><option value="none">영수증·멤버십 모두 없음</option></select></label>
+  <label>방문 매장<select id="ds-st"><option value="same">구매한 동일 매장</option><option value="other">다른 지점(타매장)</option></select></label>
+</div>
+<div class="agy-mw-out" id="ds-out"></div></section>
+<script>
+(function(){
+function calc(){
+  var d=document.getElementById('ds-d').value;
+  var s=document.getElementById('ds-s').value;
+  var r=document.getElementById('ds-r').value;
+  var st=document.getElementById('ds-st').value;
+  var res='', tip='';
+  if(s==='defect'){
+    res='✅ 불량 교환·환불 가능 (구매 매장 우선 권장)';
+    tip='결제카드와 영수증(또는 카드사 승인내역)을 지참하면 14일 이내 즉시 처리됩니다.';
+  }else if(d==='over' || s==='used'){
+    res='❌ 단순변심 환불 어려움 (14일 초과 또는 포장 훼손)';
+    tip='미개봉·재판매 가능한 상품만 구매일 포함 14일 이내 교환·환불이 원칙입니다.';
+  }else if(r==='none'){
+    res='⚠️ 영수증 미지참 시 환불 불가 → 결제카드·구매일시로 매장 조회 요청';
+    tip='결제한 실물 카드(삼성페이 포함)와 정확한 결제 일시를 알려주면 구매 매장에서 영수증 재조회 후 처리 가능한 경우가 많습니다.';
+  }else if(st==='other'){
+    res='⚠️ 타매장 환불은 직영/가맹 여부·재고에 따라 제한될 수 있음';
+    tip='단순변심 환불은 결제 취소가 필요해 가급적 구매 매장 방문이 가장 확실합니다(직영점 간 일부 교환만 허용되는 사례 존재).';
+  }else{
+    res='✅ 100% 교환·환불 가능!';
+    tip='상품 + 영수증(또는 전자영수증) + 결제한 카드(신용/체크)를 챙겨 구매 매장 카운터로 방문하세요.';
+  }
+  document.getElementById('ds-out').textContent='• 판정 결과: '+res+'\n• 실전 행동 팁: '+tip;
+}
+['ds-d','ds-s','ds-r','ds-st'].forEach(function(i){document.getElementById(i).addEventListener('change',calc);});
+calc();
+})();
+</script>
+<!-- agy-mid-bridge-v1 -->
 <aside class="agy-mid-bridge google-anno-skip" aria-label="함께 확인하는 2026·2027 핵심 조회" style="box-sizing:border-box;max-width:100%;margin:18px 0 20px;padding:13px 15px;border-radius:12px;background:linear-gradient(135deg,#0f172a 0%,#172554 100%);border:1px solid #334155;border-left:4px solid #38bdf8;color:#f1f5f9"><div style="font-size:.8rem;font-weight:700;color:#7dd3fc;margin-bottom:8px;letter-spacing:-.01em">💡 2026·2027 놓치면 손해 — 이 글 독자가 이어서 확인하는 1분 조회</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px"><a href="/kor/report/gov/2026-december-31-deadline-tax-health-ev-checklist.html" style="display:block;padding:10px 12px;border-radius:9px;background:rgba(15,23,42,.75);border:1px solid #475569;color:#f8fafc;text-decoration:none;font-size:.88rem;font-weight:700;line-height:1.4">12월 31일 마감 놓치면 손해 — 연말정산·건강검진·지원금 5가지 →</a><a href="/kor/report/gov/2026-health-insurance-premium-payment-certificate.html" style="display:block;padding:10px 12px;border-radius:9px;background:rgba(15,23,42,.75);border:1px solid #475569;color:#f8fafc;text-decoration:none;font-size:.88rem;font-weight:700;line-height:1.4">건강보험료 납부확인서 1분 발급 & 피부양자 기준 →</a></div></aside>
 <h2 id="section-01">한눈에 보는 다이소 교환·환불 핵심 정리</h2><ul>
 <li><strong>기간:</strong> 매장 구매 정상 상품은 구매일로부터 <strong>2주 이내</strong></li>

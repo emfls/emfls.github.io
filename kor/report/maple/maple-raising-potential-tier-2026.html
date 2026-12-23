@@ -124,7 +124,38 @@ if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
   <table class="data-table"><thead><tr><th>티어</th><th>옵션</th><th>부위</th><th>이유</th></tr></thead><tbody><tr><td>S</td><td>보스 몬스터 공격 시 데미지 +30%</td><td>무기</td><td>보스 레이드 딜의 핵심 배율</td></tr><tr><td>S</td><td>방어율 무시 +30%</td><td>무기 / 보조무기</td><td>보스 방어력 무력화</td></tr><tr><td>A</td><td>최종 데미지 +10%</td><td>무기 / 방어구</td><td>모든 상황에 적용되는 범용 딜 증가</td></tr><tr><td>A</td><td>크리티컬 확률 +12%</td><td>보조무기 / 장신구</td><td>전사 기본 크리율이 낮아 보완 필요</td></tr><tr><td>B</td><td>공격력 +12%</td><td>무기</td><td>최종 데미지보다 효율 낮음</td></tr><tr><td>B</td><td>HP +15%</td><td>방어구</td><td>생존 여유 있으면 딜 옵션 우선</td></tr><tr><td>C</td><td>이동 속도 / 점프력 +</td><td>장신구</td><td>전투력 기여 없음</td></tr></tbody></table>
 </div>
 <div class="section">
-  <!-- agy-mid-bridge-v1 -->
+
+<!-- agy-micro-tool-20261223 -->
+<style id="agy-mw-css">.agy-mw{box-sizing:border-box;width:100%;max-width:100%;margin:20px 0;padding:16px 18px;border-radius:14px;background:#0f172a;color:#f1f5f9;border:1px solid #334155;border-left:4px solid #38bdf8;font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.55}.agy-mw *{box-sizing:border-box}.agy-mw-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.agy-mw-title{font-size:1.02rem;font-weight:800;color:#7dd3fc;margin:0}.agy-mw-badge{font-size:.73rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#1e3a5f;color:#bae6fd}.agy-mw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-bottom:12px}.agy-mw label{display:block;font-size:.82rem;color:#cbd5e1;font-weight:600;margin:0}.agy-mw input[type="number"],.agy-mw select{width:100%;margin-top:4px;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:.92rem}.agy-mw-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:7px;margin:10px 0 12px}.agy-mw-chk{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:8px;background:#1e293b;border:1px solid #334155;cursor:pointer;font-size:.84rem;color:#e2e8f0;font-weight:500}.agy-mw-chk input{margin-top:3px;accent-color:#38bdf8;flex-shrink:0}.agy-mw-out{background:#020617;border:1px solid #2b4c7e;border-radius:10px;padding:12px 14px;font-size:.9rem;color:#f8fafc;white-space:pre-line;line-height:1.62}.agy-mw-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.agy-mw-btn{padding:7px 13px;border-radius:8px;border:1px solid #38bdf8;background:#1e3a5f;color:#fff;font-size:.82rem;font-weight:700;cursor:pointer}.agy-mw-btn:hover{background:#2563eb}.agy-mw-note{font-size:.76rem;color:#94a3b8;margin-top:8px}.agy-mw-link{display:inline-block;padding:7px 12px;border-radius:8px;background:#0284c7;color:#fff!important;text-decoration:none!important;font-size:.82rem;font-weight:700}</style>
+<section class="agy-mw google-anno-skip" aria-label="⚔️ 육성 · 사냥 효율 & 목표 달성 시간 3초 계산기"><div class="agy-mw-hd"><h3 class="agy-mw-title">⚔️ 육성 · 사냥 효율 & 목표 달성 시간 3초 계산기</h3><span class="agy-mw-badge">공략 실전 도구</span></div><div class="agy-mw-grid">
+  <label>남은 목표 수치 (경험치 % 또는 시도 횟수)<input id="gm-goal" type="number" value="100" min="1" max="10000" step="10"></label>
+  <label>시간당 획득량 (또는 1회 비용 만 메소)<input id="gm-rate" type="number" value="18" min="1" max="5000" step="1"></label>
+  <label>하루 플레이 시간 (시간)<input id="gm-day" type="number" value="2" min="0.5" max="16" step="0.5"></label>
+</div>
+<div class="agy-mw-checks">
+  <label class="agy-mw-chk"><input type="checkbox" class="gm-c">경험치 쿠폰·버프(도핑) 적용 확인</label>
+  <label class="agy-mw-chk"><input type="checkbox" class="gm-c">필수 선행 퀘스트·스킬 트리 세팅 완료</label>
+  <label class="agy-mw-chk"><input type="checkbox" class="gm-c">물약 소모·흑자/적자 사냥터 비교 완료</label>
+</div>
+<div class="agy-mw-out" id="gm-out"></div></section>
+<script>
+(function(){
+function calc(){
+  var g=Math.max(1,parseFloat(document.getElementById('gm-goal').value)||100);
+  var r=Math.max(0.1,parseFloat(document.getElementById('gm-rate').value)||18);
+  var d=Math.max(0.5,parseFloat(document.getElementById('gm-day').value)||2);
+  var hrs=g/r, days=hrs/d;
+  var done=document.querySelectorAll('.gm-c:checked').length;
+  document.getElementById('gm-out').textContent=
+    '• 목표 달성 예상 총 시간: 약 '+hrs.toFixed(1)+'시간 (하루 '+d+'시간 기준 약 '+Math.ceil(days)+'일 소요)\n'+
+    '• 사전 세팅 체크리스트: '+done+'/3 완료 (버프 1.5배 적용 시 약 '+(hrs/1.5).toFixed(1)+'시간으로 단축)';
+}
+['gm-goal','gm-rate','gm-day'].forEach(function(i){document.getElementById(i).addEventListener('input',calc);});
+document.querySelectorAll('.gm-c').forEach(function(c){c.addEventListener('change',calc);});
+calc();
+})();
+</script>
+<!-- agy-mid-bridge-v1 -->
 <aside class="agy-mid-bridge google-anno-skip" aria-label="함께 확인하는 2026·2027 핵심 조회" style="box-sizing:border-box;max-width:100%;margin:18px 0 20px;padding:13px 15px;border-radius:12px;background:linear-gradient(135deg,#0f172a 0%,#172554 100%);border:1px solid #334155;border-left:4px solid #38bdf8;color:#f1f5f9"><div style="font-size:.8rem;font-weight:700;color:#7dd3fc;margin-bottom:8px;letter-spacing:-.01em">💡 2026·2027 놓치면 손해 — 이 글 독자가 이어서 확인하는 1분 조회</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px"><a href="/kor/report/gov/2027-january-changes-tax-pension-health-car-checklist.html" style="display:block;padding:10px 12px;border-radius:9px;background:rgba(15,23,42,.75);border:1px solid #475569;color:#f8fafc;text-decoration:none;font-size:.88rem;font-weight:700;line-height:1.4">2027년 1월 1일부터 달라지는 세금·연금·건보·차량 총정리 →</a><a href="/kor/report/gov/2026-december-31-deadline-tax-health-ev-checklist.html" style="display:block;padding:10px 12px;border-radius:9px;background:rgba(15,23,42,.75);border:1px solid #475569;color:#f8fafc;text-decoration:none;font-size:.88rem;font-weight:700;line-height:1.4">12월 31일 마감 놓치면 손해 — 세금·건보·지원금 5가지 →</a></div></aside>
 <h2>🔮 마법사 계열 (불/독·아이/라) 잠재능력 티어</h2>
   <table class="data-table"><thead><tr><th>티어</th><th>옵션</th><th>부위</th><th>이유</th></tr></thead><tbody><tr><td>S</td><td>보스 몬스터 공격 시 데미지 +30%</td><td>무기</td><td>마법사 보스 딜 배율 핵심</td></tr><tr><td>S</td><td>마력 +12%</td><td>무기 / 방어구</td><td>지력과 달리 마력 직접 증가 = 딜 직결</td></tr><tr><td>A</td><td>방어율 무시 +30%</td><td>보조무기</td><td>고레벨 보스 방어율이 높아 필수</td></tr><tr><td>A</td><td>크리티컬 데미지 +8%</td><td>장신구</td><td>크리 확률 100% 달성 후 최우선</td></tr><tr><td>B</td><td>크리티컬 확률 +12%</td><td>장신구</td><td>기본 크리율 높으면 데미지로 전환</td></tr><tr><td>B</td><td>스킬 쿨타임 -5%</td><td>보조무기</td><td>딜 사이클 단축 효과</td></tr><tr><td>C</td><td>MP 회복 / 방어력 +</td><td>방어구</td><td>마법사 생존에 기여 적음</td></tr></tbody></table>
@@ -140,7 +171,7 @@ if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
   <table class="data-table"><thead><tr><th>티어</th><th>옵션</th><th>부위</th><th>이유</th></tr></thead><tbody><tr><td>S</td><td>크리티컬 확률 +12%</td><td>보조무기 / 장신구</td><td>도적 크리율 캡 도달이 최우선</td></tr><tr><td>S</td><td>최종 데미지 +10%</td><td>무기</td><td>도적 스킬 배율에 최종 데미지가 크게 작용</td></tr><tr><td>A</td><td>보스 몬스터 공격 시 데미지 +30%</td><td>무기</td><td>크리·최종뎀 확보 후 타깃</td></tr><tr><td>A</td><td>크리티컬 데미지 +8%</td><td>장신구</td><td>크리 100% 이후 필수</td></tr><tr><td>B</td><td>방어율 무시 +30%</td><td>보조무기</td><td>보스 방어율 돌파</td></tr><tr><td>B</td><td>회피율 +%</td><td>방어구</td><td>도적 고유 회피 메커니즘 강화</td></tr><tr><td>C</td><td>민첩 +%</td><td>방어구</td><td>다른 S·A 옵션 없을 때만</td></tr></tbody></table>
 </div>
 <div class="section">
-  
+
 <h2>🌊 해적 계열 (바이퍼·캐논슈터) 잠재능력 티어</h2>
   <table class="data-table"><thead><tr><th>티어</th><th>옵션</th><th>부위</th><th>이유</th></tr></thead><tbody><tr><td>S</td><td>보스 몬스터 공격 시 데미지 +30%</td><td>무기</td><td>해적 보스 딜 핵심</td></tr><tr><td>S</td><td>최종 데미지 +10%</td><td>무기 / 방어구</td><td>버프 기반 딜러라 최종뎀 효율 높음</td></tr><tr><td>A</td><td>방어율 무시 +30%</td><td>보조무기</td><td>고레벨 보스 방어 돌파</td></tr><tr><td>A</td><td>크리티컬 확률 +12%</td><td>장신구</td><td>해적 기본 크리율 보완</td></tr><tr><td>B</td><td>공격력 +12%</td><td>무기</td><td>최종 데미지보다 효율 낮지만 차선</td></tr><tr><td>B</td><td>힘 +12%</td><td>방어구</td><td>바이퍼 주력 스탯 직접 상승</td></tr><tr><td>C</td><td>파티 버프 +%</td><td>장신구</td><td>파티 기여는 있으나 개인 딜엔 무관</td></tr></tbody></table>
 </div>
