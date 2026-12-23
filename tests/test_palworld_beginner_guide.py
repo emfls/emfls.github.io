@@ -25,7 +25,8 @@ def test_palworld_guide_answers_first_day_intent_without_fake_precision():
     assert "팰 스피어" in html
     assert "막혔을 때" in html
     assert "검토일: 2026-09-08" in html
-    assert "재검토: 2026-12-23" in html
+    assert "재검토: 2026-12-23" not in html
+    assert "현재 게임 화면을 확인하세요" in html
     assert "생산 대기열" in html
     assert "정확한 좌표" not in html
 
