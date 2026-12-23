@@ -1,3 +1,7 @@
+## 2026-12-23 — Track_G blog quality follow-on: de-templated YMYL, specialist mentions, finance hub
+
+- De-templated 47 short YMYL rewrites with topic-specific official or unknown copy. Leftover specialist wording on 15 columns was removed; the fever-reducer dosage page now cites KDCA weight doses and marks unverified drop/storage numbers unknown. Off-lane `/kor/report/finance/` hub links on travel/camp/window leaves were replaced; `window/index.html` hub kept. Track_A, `scripts/`, `ca-2026` untouched. `$10/day` is not claimed.
+
 ## 2026-12-23 — Track_G blog quality gaps: cluster fever cites, specialist titles, zero-view util
 
 - Rewrote 31 cluster columns that cited KDCA fever guidance on non-fever topics, from CDC/AAP/EPA/WHO or marked unknown. Remaining specialist-authorship titles were removed. Zero-view travel/camp/window offlane `/kor/util/` and `/util/` funnels were replaced; camp packing, Japan eSIM/packing, and road-trip tools stayed. Track_A, `scripts/`, `ca-2026` untouched. `$10/day` is not claimed.
