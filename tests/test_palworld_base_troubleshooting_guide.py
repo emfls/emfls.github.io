@@ -16,8 +16,9 @@ def test_base_troubleshooting_guide_has_index_metadata():
 
 def test_base_troubleshooting_guide_answers_problem_intent():
     html = PAGE.read_text(encoding="utf-8")
-    for phrase in ["작업 적성", "고정 배치", "동선", "상자 필터", "SAN", "검토일: 2026-09-08", "재검토: 2026-12-23", "생산 대기열"]:
+    for phrase in ["작업 적성", "고정 배치", "동선", "상자 필터", "SAN", "검토일: 2026-09-08", "생산 대기열"]:
         assert phrase in html
+    assert "재검토: 2026-12-23" not in html
 
 
 def test_base_troubleshooting_guide_is_connected():

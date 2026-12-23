@@ -1,3 +1,7 @@
+## 2026-12-23 — Track_G blog quality leftover process copy
+
+- Replaced leftover reader-facing process notes on columns and the kimjang deck with what a reader should check, such as 예방접종도우미 for the current Korean schedule. Removed `다시 정리했습니다` openings and `재검토 2026-12-23` closings. Plain topic titles kept. Unverified claims were not restored. `/kor/report/recent/` unchanged. Track_A, `scripts/`, `ca-2026` untouched. `$10/day` is not claimed.
+
 ## 2026-12-23 — Track_G blog quality remaining listing alignment
 
 - Aligned remaining public `columns.json` listings and generated search titles/descriptions to the current page title and description, including leftover specialist search rows. Retitled two pages whose titles still promised facts the body marks unknown: with-corona complete-guide wording and child-development “everything” claim. Other page bodies were not rewritten. Track_A, `scripts/`, `ca-2026` untouched. `$10/day` is not claimed.

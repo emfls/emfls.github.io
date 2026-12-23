@@ -14,7 +14,8 @@ def test_high_fever_page_uses_kdca_guidance_and_disclaimer():
     assert "질병관리청" in html
     assert "38.0℃" in html
     assert "하정훈" not in html
-    assert "재검토 2026-12-23" in html or "재검토: 2026-12-23" in html
+    assert "재검토 2026-12-23" not in html
+    assert "재검토: 2026-12-23" not in html
 
 
 def test_maplestory_m_page_does_not_promise_unverified_thirty_minutes():
@@ -155,15 +156,17 @@ def test_warrior_and_crimson_drop_unverified_exp_and_silver_promises():
     breeding = read("kor/column/palworld-1-0-breeding-start-checklist.html")
     assert "120~130" not in warrior
     assert "1시간 30분" not in warrior
-    assert "이 글의 기준으로 쓰지" in warrior
+    assert "퀘스트 창" in warrior
     assert "패치" in warrior
     assert "관련" in warrior
     assert "2026-08-10" in warrior
     assert "예전 기록" in crimson
-    assert "이 글의 기준으로 쓰지" in crimson
+    assert "게임 화면" in crimson
     assert "2026년 3월 19일" in crimson or "2026-03-19" in crimson
-    assert "이 글의 기준으로 쓰지" in starter
-    assert "이 글의 기준으로 쓰지" in part1
+    assert "게임 화면" in starter
+    assert "게임 화면" in part1
+    assert "이 글의 기준으로 쓰지" not in warrior
+    assert "이 글의 기준으로 쓰지" not in crimson
     assert "<title>팰월드 1.0 교배 공략" in breeding
     assert "검토일: 2026-09-08" in breeding
     assert "/util/percentage-calculator/" not in breeding
@@ -228,7 +231,8 @@ def test_remaining_ymyl_pages_cite_official_sources_or_mark_unknown():
     assert "아스피린" in fever
     assert "healthychildren.org" in crypto
     assert "18개월" in crypto
-    assert "기준으로 삼지 않습니다" in crypto
+    assert "소아청소년과·소아비뇨 진료에서" in crypto
+    assert "기준으로 삼지 않습니다" not in crypto
     assert "항생제" in cold
     assert "질병관리청" in cold or "kdca.go.kr" in cold
     assert "확인하지 못했" in premature or "참고용" in premature
@@ -330,7 +334,8 @@ def test_cluster_rewrites_do_not_cite_kdca_fever_on_non_fever_topics():
     uti = read("kor/column/uti-children-symptoms-pediatric-2026.html")
     fever = read("kor/column/fever-reducer-shortage-ibuprofen-2026.html")
     assert "cdc.gov/infant-toddler-nutrition/foods-and-drinks/foods-and-drinks-to-avoid-or-limit" in salt
-    assert "이 글의 기준으로 쓰지 않습니다" in salt
+    assert "아기 밥에 소금을 더하지 말고" in salt
+    assert "이 글의 기준으로 쓰지 않습니다" not in salt
     assert "healthychildren.org" in peanut
     assert "cdc.gov/antibiotic-use/hcp/clinical-care/pediatric-outpatient" in uti
     assert "cntnts_sn=6951" in fever
@@ -352,7 +357,8 @@ def test_remaining_columns_drop_specialist_authorship_titles():
     assert "epa.gov/mold/brief-guide-mold-moisture-and-your-home" in humidifier
     assert "30~50%" in humidifier
     assert "healthychildren.org" in circumcision
-    assert "이 글의 기준으로 쓰지 않습니다" in circumcision
+    assert "소아청소년과·비뇨 진료에서 상의하세요" in circumcision
+    assert "이 글의 기준으로 쓰지 않습니다" not in circumcision
     assert "전문의" not in social.split("<title>", 1)[1].split("</title>", 1)[0]
     tongue = read("kor/column/tongue-tie-ankyloglossia-surgery-guide-2026.html")
     assert "fifth-hundred-ga4-priority-2026-08-11" in tongue
@@ -755,7 +761,9 @@ def test_flu_pages_use_current_official_sources_without_safety_promises():
     assert "백신은 안전, 배송 문제가 원인" not in pause.split("<title>", 1)[1].split("</title>", 1)[0]
     assert "m.ktv.go.kr/program/again/view?content_id=609577" in pause
     assert "nip.kdca.go.kr/irhp/infm/goVcntInfo.do?menuCd=134" in pause
-    assert "현재 절기 안전을 약속하지 않습니다" in pause
+    assert "2026-2027절기 대상과 일정은 예방접종도우미에서 확인하세요" in pause
+    assert "백신은 안전" not in pause
+    assert "현재 절기 안전을 약속하지 않습니다" not in pause
     assert "전문의" not in pause
     hub = read("kor/column/columns.json")
     assert "독감 접종 Q&amp;A 완전 정리" not in hub
@@ -1109,7 +1117,7 @@ def test_leftover_public_review_notes_are_topic_copy():
         html = read("kor/column/" + name)
         assert heading in html, name
         assert source in html, name
-        assert "국내 유행" not in html or "국내 유행 숫자" in html or "유행 숫자" in html
+        assert "국내 유행" not in html or "질병관리청 공지" in html or "유행 숫자" in html
         assert "G-QP5Q67GE5B" in html and "ca-pub-8830524482034754" in html
 
     essential = read("kor/column/child-discipline-essential-must-2026.html")
@@ -1133,5 +1141,33 @@ def test_leftover_public_review_notes_are_topic_copy():
             match = re.search(rf'<meta[^>]+{attr}[^>]+content="([^"]*)"', html)
             if match:
                 assert "확인하지 못" not in match.group(1), path.name
+    recent = read("kor/report/recent/index.html")
+    assert "불법인가" in recent
+
+
+def test_leftover_process_copy_tells_readers_what_to_check():
+    markers = (
+        "다시 정리했습니다",
+        "재검토 2026-12-23",
+        "재검토: 2026-12-23",
+        "기준으로 쓰지",
+        "기준으로 삼지",
+        "공식 창구",
+    )
+    leftover = []
+    for path in sorted((ROOT / "kor/column").glob("*.html")):
+        html = path.read_text(encoding="utf-8")
+        if any(marker in html for marker in markers):
+            leftover.append(path.name)
+    assert leftover == []
+    chickenpox = read("kor/column/chickenpox-varicella-vaccine-twice-2026.html")
+    hepatitis = read("kor/column/hepatitis-a-vaccination-guide-2026.html")
+    kimjang = read("kor/report/seasonal/kimjang-pickled-cabbage-20kg-2026-emart-lottemart-homeplus.html")
+    assert "예방접종도우미" in chickenpox
+    assert "한국 일정은 예방접종도우미에서 확인하세요" in hepatitis
+    assert "확인하지 못했습니다" not in kimjang
+    assert "공식 앱과 점포에서 확인하세요" in kimjang
+    assert "<title>수두 예방접종 | emfls</title>" in chickenpox
+    assert "G-QP5Q67GE5B" in chickenpox and "ca-pub-8830524482034754" in chickenpox
     recent = read("kor/report/recent/index.html")
     assert "불법인가" in recent

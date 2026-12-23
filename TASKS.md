@@ -1,3 +1,7 @@
+- [x] 2026-12-23 Track_G blog quality leftover process copy
+  - Scope: leftover schedule/standard process notes, `다시 정리했습니다` openings, `재검토 2026-12-23` closings, kimjang deck. Track_A, `scripts/`, `ca-2026` untouched.
+  - Next: camp permission wording stays where unverified; sashimi start age, 40s protein grams, joint-clicking cause, 5-percent parenting ratio stay unknown. `$10/day` is not claimed.
+
 - [x] 2026-12-23 Track_G blog quality remaining listing alignment
   - Scope: remaining `columns.json` listing mismatches and generated search-title/description drift, including leftover specialist search rows. Two leftover titles that still promised unknown facts were retitled. Other page bodies unchanged. Track_A, `scripts/`, `ca-2026` untouched.
   - Next: templated unknown copy on some rewritten columns, garbled wild-camping meta, unsourced flu titles, tonsil-stone and joint-clicking cause still unknown. `$10/day` is not claimed.
