@@ -82,3 +82,104 @@ def test_palworld_world_tree_page_keeps_review_date_and_in_lane_links():
     assert "세계수 성수" in html
     assert "/kor/util/" not in html
     assert "kor/util/percent" not in html
+
+
+FOLLOWUP_YMYL = [
+    "kor/column/tv-screen-time-children-parenting-2026.html",
+    "kor/column/breastfed-baby-green-stool-warning-checklist-2026.html",
+    "kor/column/children-healthy-food-eating-habits-2026.html",
+    "kor/column/late-talker-daycare-language-development-2026.html",
+    "kor/column/child-probiotics-safety-guide-2026.html",
+    "kor/column/child-foreign-object-swallowed-2026.html",
+    "kor/column/child-diarrhea-feeding-guide-2026.html",
+    "kor/column/childhood-diabetes-prevention-baby-2026.html",
+    "kor/column/late-talking-children-speech-therapy-2026.html",
+    "kor/column/children-wound-first-aid-guide-2026.html",
+    "kor/column/formula-green-stool-baby-2026.html",
+    "kor/column/baby-taeyeol-room-temp-bath-water-2026.html",
+    "kor/column/fenbendazole-dog-dewormer-anticancer-truth-2026.html",
+    "kor/column/baby-moisturizer-proper-usage-2026.html",
+    "kor/column/child-dental-care-guide-2026.html",
+    "kor/column/child-discipline-essential-must-2026.html",
+    "kor/column/child-discipline-mistakes-parenting-2026.html",
+    "kor/column/discipline-easy-from-birth-2026.html",
+    "kor/column/child-overprotection-parenting-guide-2026.html",
+    "kor/column/teaching-children-friendship-skills-2026.html",
+    "kor/column/no-child-centered-parenting-2026.html",
+    "kor/column/cold-no-treatment-children-danger-2026.html",
+    "kor/column/cold-prevention-tips-kindergarten-kids-2026.html",
+    "kor/column/corona-child-croup-home-care-2026.html",
+    "kor/column/covid-child-fever-management-2026.html",
+    "kor/column/covid-emergency-symptoms-children-guide-2026.html",
+    "kor/column/early-english-education-warning-2026.html",
+    "kor/column/food-poisoning-childcare-tips-2026.html",
+    "kor/column/hand-foot-mouth-disease-isolation-quarantine-2026.html",
+    "kor/column/meningococcal-meningitis-no-alert-2026.html",
+    "kor/column/newborn-skin-taeyal-guide-2026.html",
+]
+
+
+def test_followup_viewed_ymyl_pages_drop_unverified_authorship_and_keep_ads():
+    for relative in FOLLOWUP_YMYL:
+        html = read(relative)
+        assert "하정훈" not in html, relative
+        assert "삐뽀삐뽀" not in html, relative
+        assert "참고용" in html, relative
+        assert "G-QP5Q67GE5B" in html, relative
+        assert "ca-pub-8830524482034754" in html, relative
+        assert "/kor/util/" not in html, relative
+        assert "emfls-eeat-deep-module" not in html, relative
+        assert "YouTube 자막" not in html, relative
+        assert "유튜브 칼럼" not in html, relative
+
+
+def test_hfmd_and_discipline_keep_ga4_contracts():
+    hfmd = read("kor/column/hand-foot-mouth-disease-isolation-quarantine-2026.html")
+    discipline = read("kor/column/discipline-easy-from-birth-2026.html")
+    foreign = read("kor/column/child-foreign-object-swallowed-2026.html")
+    assert "ga4-priority-2026-08-11" in hfmd
+    assert 'data-trust-category="health"' in hfmd
+    assert '"dateModified":"2026-08-11"' in hfmd
+    assert "질병관리청" in hfmd
+    assert "fifth-hundred-ga4-priority-2026-08-11" in discipline
+    assert 'data-trust-category="article"' in discipline
+    assert "sixth-hundred-ga4-priority-2026-08-11" in foreign
+    assert '"dateModified":"2026-08-11"' in foreign
+
+
+def test_warrior_and_crimson_drop_unverified_exp_and_silver_promises():
+    warrior = read("kor/column/maple-planet-warrior-lv60-70-quest-guide-2026.html")
+    crimson = read("kor/column/crimson-desert-beginner-tips-2026.html")
+    starter = read("kor/column/crimson-desert-starter-gear-guide-2026.html")
+    part1 = read("kor/column/crimson-desert-complete-guide-part1-2026.html")
+    breeding = read("kor/column/palworld-1-0-breeding-start-checklist.html")
+    assert "120~130" not in warrior
+    assert "1시간 30분" not in warrior
+    assert "확인하지 못했" in warrior
+    assert "패치" in warrior
+    assert "관련" in warrior
+    assert "2026-08-10" in warrior
+    assert "예전 기록" in crimson
+    assert "확인하지 못했" in crimson
+    assert "2026년 3월 19일" in crimson or "2026-03-19" in crimson
+    assert "확인하지 못했" in starter
+    assert "확인하지 못했" in part1
+    assert "<title>팰월드 1.0 교배 공략" in breeding
+    assert "검토일: 2026-09-08" in breeding
+    assert "/util/percentage-calculator/" not in breeding
+    assert "/kor/column/palworld-1-0-beginner-first-day-guide.html" in breeding
+    fenbendazole = read("kor/column/fenbendazole-dog-dewormer-anticancer-truth-2026.html")
+    assert "fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/conners-clinic-616763-11072022" in fenbendazole
+    assert "참고용" in fenbendazole
+    assert "절세효과" not in breeding
+
+
+def test_finance_pages_keep_in_lane_calculator_labels():
+    allocation = read("kor/column/asset-allocation-strategy-2026.html")
+    isa = read("kor/column/isa-account-tax-free-2026.html")
+    hub = read("kor/column/index.html")
+    assert "한국 실생활·세무 계산기 허브" in allocation
+    assert "/kor/util/" in allocation
+    assert "/kor/util/kr-year-end-tax-refund-total-simulator-2026-2027/" in isa
+    assert "/kor/util/compound-interest/" in isa
+    assert "한국 실생활·세무 계산기 허브" in hub

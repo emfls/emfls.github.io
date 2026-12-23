@@ -1,3 +1,7 @@
+- [x] 2026-12-23 Track_G blog quality follow-up: remaining viewed 하정훈, util funnels, crimson/warrior notes
+  - Scope: leftover viewed 하정훈 columns, viewed Track_G `/kor/util/` funnels, unverified crimson notes, warrior 60–70 exp figures. Track_A, `scripts/`, `ca-2026` untouched. PR 1047 left unmerged.
+  - Next: 72 zero-view 하정훈 files, travel/camp/window util recirc, Track_A util pages. `$10/day` is not claimed.
+
 - [x] 2026-12-23 Track_G blog quality: viewed weak posts rewritten from official sources
   - Scope: high-view/GSC Track_G columns with unverified claims, title mismatch, or offlane recirc. Track_A, `scripts/`, `ca-2026` untouched.
   - Next: remaining viewed 하정훈 pages (tv-screen-time, green-stool, probiotics, late-talker) and unverified game numbers. `$10/day` is not claimed.
