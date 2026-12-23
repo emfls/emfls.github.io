@@ -1,3 +1,7 @@
+## 2026-12-23 — Track_G blog quality hub listings and search titles
+
+- Removed leftover specialist authorship from `kor/column/columns.json` listings whose pages had already dropped that claim, and aligned those listing titles/descriptions to the current pages. Patched generated search titles for chickenpox and the PR 1054 retitled pages in `data/content-index-ko.json` and `data/content-index-ko-slim.json`. Track_A, `scripts/`, `ca-2026` untouched. `$10/day` is not claimed.
+
 ## 2026-12-23 — Track_G blog quality title alignment: COVID/measles H1, hub listing, unknown-claim titles
 
 - Retitled COVID/measles/TB/Japanese encephalitis pages whose titles still promised complete guides or outbreak facts the body marks unknown. Headache H1 now matches the AAP title. `columns.json` chickenpox and retitled hub entries now match the pages. Track_A, `scripts/`, `ca-2026` untouched. `$10/day` is not claimed.
