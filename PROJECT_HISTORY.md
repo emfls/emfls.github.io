@@ -1,3 +1,7 @@
+## 2026-12-23 — Track_G blog quality remaining gaps: shared now-what, specialist disclaimers, window finance
+
+- De-templated 91 columns that still shared `지금 무엇을 보면 되나`. Leftover `특정 전문의` disclaimers removed. Unsourced YMYL pages now cite AAP/CDC/NEI/NIDDK or stay marked unknown. `window/index.html` and freelancer-guide off-lane finance links replaced with Windows guides. Track_A, `scripts/`, `ca-2026` untouched. `$10/day` is not claimed.
+
 ## 2026-12-23 — Track_G blog quality follow-on: de-templated YMYL, specialist mentions, finance hub
 
 - De-templated 47 short YMYL rewrites with topic-specific official or unknown copy. Leftover specialist wording on 15 columns was removed; the fever-reducer dosage page now cites KDCA weight doses and marks unverified drop/storage numbers unknown. Off-lane `/kor/report/finance/` hub links on travel/camp/window leaves were replaced; `window/index.html` hub kept. Track_A, `scripts/`, `ca-2026` untouched. `$10/day` is not claimed.

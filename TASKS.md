@@ -1,3 +1,7 @@
+- [x] 2026-12-23 Track_G blog quality remaining gaps: shared now-what, specialist disclaimers, window finance
+  - Scope: 91 columns that still shared `지금 무엇을 보면 되나`, leftover `특정 전문의` disclaimers, unsourced YMYL pages, window/index and freelancer-guide offlane finance links. Track_A, `scripts/`, `ca-2026` untouched.
+  - Next: leftover COVID clickbait titles, column hub listing, tonsil-stone and joint-clicking cause still unknown. `$10/day` is not claimed.
+
 - [x] 2026-12-23 Track_G blog quality follow-on: de-templated YMYL, specialist mentions, finance hub
   - Scope: 47 short templated YMYL rewrites, leftover specialist wording, travel/camp/window offlane finance-hub links. In-lane camp/Japan/road-trip tools kept. Track_A, `scripts/`, `ca-2026` untouched.
   - Next: earlier cluster pages that still share `지금 무엇을 보면 되나`, consult-only specialist disclaimers, Track_A util pages. `$10/day` is not claimed.
