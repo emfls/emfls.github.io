@@ -593,7 +593,9 @@ def test_titles_match_unknown_or_sourced_bodies():
     assert "총정리" not in measles
     assert "홍역 MMR, 미국 CDC 일정과 한국 접종을 나눠 보세요" in measles
     assert "완전 정리" not in homecare
-    assert "옛 격리 일수는 확인하지 못한 글" in homecare
+    assert "<title>아이 코로나 재택 준비 | emfls</title>" in homecare
+    assert "확인하지 못한 글" not in homecare.split("<title>", 1)[1].split("</title>", 1)[0]
+    assert "확인하지 못했" not in homecare.split("<h1>", 1)[1].split("</h1>", 1)[0]
     assert "모자동실이 답이다" not in newborn
     assert "아직도 대유행" not in tb
     assert "충분한 이유" not in je
@@ -748,7 +750,8 @@ def test_flu_pages_use_current_official_sources_without_safety_promises():
     assert "불활성화 인플루엔자 3가 백신" in qa
     assert "3~4만" not in qa
     assert "참고용 일반 정보" in qa
-    assert "<title>2020 독감 무료접종 일시 중단 | 현재 절기 일정은 예방접종도우미에서 확인 | emfls</title>" in pause
+    assert "<title>2020 독감 무료접종 일시 중단 | emfls</title>" in pause
+    assert "예방접종도우미에서 확인" not in pause.split("<title>", 1)[1].split("</title>", 1)[0]
     assert "백신은 안전, 배송 문제가 원인" not in pause.split("<title>", 1)[1].split("</title>", 1)[0]
     assert "m.ktv.go.kr/program/again/view?content_id=609577" in pause
     assert "nip.kdca.go.kr/irhp/infm/goVcntInfo.do?menuCd=134" in pause
@@ -774,25 +777,32 @@ def test_wild_camping_meta_description_is_not_garbled():
 OVERCLAIM_TITLES = {
     "msg-safety-children-parenting-2026.html": (
         "MSG 조미료 정말 안전할까",
-        "MSG와 아이 식단 | 안전 단정은 공식 원문으로 확인하지 못함",
+        "MSG와 아이 식단",
     ),
     "hepatitis-a-outbreak-prevention-2026.html": (
         "A형간염 유행 중",
-        "A형간염 접종 | 유행 여부와 수치는 질병관리청 발표를 확인",
+        "A형간염 접종",
     ),
     "cold-sweat-children-parenting-guide-2026.html": (
         "아이 식은땀 걱정하지 마세요",
-        "아이 식은땀 | 원인 비율과 안심 단정은 확인하지 못함",
+        "아이 식은땀",
     ),
     "no-overparenting-child-self-reliance-2026.html": (
         "육아 올인이 오히려 독",
-        "자립심과 육아 | 올인이 해친다는 주장은 확인하지 못함",
+        "자립심과 육아",
     ),
     "bcg-intradermal-percutaneous-vaccination-guide-2026.html": (
         "선택할 때 고려할 6가지",
-        "피내용 vs 경피용 BCG | 선택 기준과 일정은 공식 창구에서 확인",
+        "피내용 vs 경피용 BCG",
     ),
 }
+
+PROCESS_TITLE_MARKERS = (
+    "확인하지 못함",
+    "확인하지 못한",
+    "공식 창구에서 확인",
+    "질병관리청 발표를 확인",
+)
 
 
 def test_overclaim_column_titles_match_unknown_bodies():
@@ -809,11 +819,17 @@ def test_overclaim_column_titles_match_unknown_bodies():
         url = "/kor/column/" + name
         assert index[url]["title"] == new + " | emfls", name
         assert slim[url]["title"] == new + " | emfls", name
+        title = html.split("<title>", 1)[1].split("</title>", 1)[0]
+        h1 = html.split("<h1>", 1)[1].split("</h1>", 1)[0]
+        for marker in PROCESS_TITLE_MARKERS:
+            assert marker not in title, name
+            assert marker not in h1, name
         assert "G-QP5Q67GE5B" in html, name
         assert "ca-pub-8830524482034754" in html, name
     heat = read("kor/column/heatstroke-prevention-summer-guide-2026.html")
     assert "A형간염 유행 중" not in heat
-    assert "A형간염 접종 | 유행 여부와 수치는 질병관리청 발표를 확인" in heat
+    assert "A형간염 접종" in heat
+    assert "질병관리청 발표를 확인" not in heat
 
 
 def test_wild_camping_tldr_and_faq_drop_unsourced_claims():
@@ -855,27 +871,25 @@ def test_remaining_parenting_and_camping_titles_drop_public_overclaims():
     slim = {row["url"]: row for row in json.loads(read("data/content-index-ko-slim.json"))}
 
     assert "소아과 육아 이야기" not in self_control
-    assert "<title>아이 자기통제 | 효과 비율은 공식 자료로 확인하지 못함 | emfls</title>" in self_control
-    assert hub["child-self-control-parenting-2026.html"]["title"].startswith(
-        "아이 자기통제 | 효과 비율은 공식 자료로 확인하지 못함"
-    )
+    assert "<title>아이 자기통제 | emfls</title>" in self_control
+    assert hub["child-self-control-parenting-2026.html"]["title"].startswith("아이 자기통제")
     assert index["/kor/column/child-self-control-parenting-2026.html"]["title"] == (
-        "아이 자기통제 | 효과 비율은 공식 자료로 확인하지 못함 | emfls"
+        "아이 자기통제 | emfls"
     )
     assert slim["/kor/column/child-self-control-parenting-2026.html"]["title"] == (
-        "아이 자기통제 | 효과 비율은 공식 자료로 확인하지 못함 | emfls"
+        "아이 자기통제 | emfls"
     )
 
     assert "이건 정말 중요합니다" not in brain
-    assert "<title>아이 두뇌 발달 | 스스로 배우는 비율은 확인하지 못함 | emfls</title>" in brain
+    assert "<title>아이 두뇌 발달 | emfls</title>" in brain
     assert hub["self-learning-brain-child-development-2026.html"]["title"].startswith(
-        "아이 두뇌 발달 | 스스로 배우는 비율은 확인하지 못함"
+        "아이 두뇌 발달"
     )
     assert index["/kor/column/self-learning-brain-child-development-2026.html"]["title"] == (
-        "아이 두뇌 발달 | 스스로 배우는 비율은 확인하지 못함 | emfls"
+        "아이 두뇌 발달 | emfls"
     )
     assert slim["/kor/column/self-learning-brain-child-development-2026.html"]["title"] == (
-        "아이 두뇌 발달 | 스스로 배우는 비율은 확인하지 못함 | emfls"
+        "아이 두뇌 발달 | emfls"
     )
     assert "스스로 배우는 두뇌, 이건 정말 중요합니다" not in read(
         "kor/column/procrastination-brain-anxiety-2026.html"
@@ -909,4 +923,62 @@ def test_parenting_body_cards_are_topic_specific():
         assert "tv-screen-time-children-parenting-2026.html" in html, relative
         assert "119" in html, relative
         bodies.append(html.split('<div class="card">', 4)[-1])
+        title = html.split("<title>", 1)[1].split("</title>", 1)[0]
+        h1 = html.split("<h1>", 1)[1].split("</h1>", 1)[0]
+        for marker in PROCESS_TITLE_MARKERS:
+            assert marker not in title, relative
+            assert marker not in h1, relative
+        headings = html.split("<body", 1)[1]
+        assert "확인하지 못했습니다" not in headings, relative
+        assert "확인하지 못한" not in headings, relative
     assert len(set(bodies)) == len(bodies)
+    msg = read("kor/column/msg-safety-children-parenting-2026.html")
+    self_control = read("kor/column/child-self-control-parenting-2026.html")
+    brain = read("kor/column/self-learning-brain-child-development-2026.html")
+    daily = read("kor/column/child-development-daily-experience-2026.html")
+    assert "fda.gov/food/food-additives-petitions/questions-and-answers-monosodium-glutamate-msg" in msg
+    assert "cdc.gov/child-development/positive-parenting-tips/preschooler-3-5-years.html" in self_control
+    assert "cdc.gov/child-development/positive-parenting-tips/infants.html" in brain
+    assert "cdc.gov/act-early/milestones/index.html" in daily
+    assert "바로 다 들어주지 마세요" not in read("kor/column/child-needs-self-soothing-parenting-2026.html").split("<title>", 1)[1].split("</title>", 1)[0]
+    assert "제일 중요합니다" not in read("kor/column/everyday-parenting-matters-most-2026.html").split("<title>", 1)[1].split("</title>", 1)[0]
+    assert "아이도 행복하다" not in read("kor/column/parenting-all-in-balance-2026.html").split("<title>", 1)[1].split("</title>", 1)[0]
+    assert "정보가 아니라 확신" not in read("kor/column/parenting-discipline-conviction-2026.html").split("<title>", 1)[1].split("</title>", 1)[0]
+
+
+def test_public_titles_reject_unconfirmed_process_language():
+    import json
+
+    hub = json.loads(read("kor/column/columns.json"))
+    index = json.loads(read("data/content-index-ko.json"))
+    slim = json.loads(read("data/content-index-ko-slim.json"))
+    for path in sorted((ROOT / "kor/column").glob("*.html")):
+        html = path.read_text(encoding="utf-8")
+        if "<title>" not in html:
+            continue
+        title = html.split("<title>", 1)[1].split("</title>", 1)[0]
+        assert "확인하지 못함" not in title, path.name
+        assert "확인하지 못한" not in title, path.name
+        assert "확인하지 못했습니다" not in title, path.name
+        if "<h1>" in html:
+            h1 = html.split("<h1>", 1)[1].split("</h1>", 1)[0]
+            assert "확인하지 못함" not in h1, path.name
+            assert "확인하지 못한" not in h1, path.name
+            assert "확인하지 못했습니다" not in h1, path.name
+    for row in hub:
+        listing = row["title"]
+        assert "확인하지 못함" not in listing, row["file"]
+        assert "확인하지 못한" not in listing, row["file"]
+        assert "확인하지 못했습니다" not in listing, row["file"]
+    for row in index:
+        if "/kor/column/" not in row["url"]:
+            continue
+        assert "확인하지 못함" not in row["title"], row["url"]
+        assert "확인하지 못한" not in row["title"], row["url"]
+        assert "확인하지 못했습니다" not in row["title"], row["url"]
+    for row in slim:
+        if "/kor/column/" not in row["url"]:
+            continue
+        assert "확인하지 못함" not in row["title"], row["url"]
+        assert "확인하지 못한" not in row["title"], row["url"]
+        assert "확인하지 못했습니다" not in row["title"], row["url"]
