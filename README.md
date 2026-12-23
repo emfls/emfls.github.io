@@ -72,6 +72,10 @@ Live Site: [https://emfls.github.io/](https://emfls.github.io/)
 | 2027 청년월세 월 20만 원 상시화 자격 판정기 | [가이드·계산기 열기](https://emfls.github.io/kor/report/gov/2027-youth-monthly-rent-20man-permanent-100pct-median-income-checker.html) |
 | 보육수당 1인당 20만 · 초등 예체능 학원비 절세 계산기 | [가이드·계산기 열기](https://emfls.github.io/kor/report/gov/2026-2027-childcare-allowance-20man-per-child-elementary-arts-academy-tax-credit.html) |
 
+| 2026 주식 폐장일·배당락일·미국 양도세 마감 | [가이드·계산기 열기](https://emfls.github.io/kor/report/finance/2026-korea-us-stock-market-closing-day-dec30-dividend-ex-date-2027-opening.html) |
+| 12월 25일 크리스마스 마트·은행·약국 영업시간 | [가이드·계산기 열기](https://emfls.github.io/kor/report/gov/2026-christmas-dec25-mart-bank-hospital-pharmacy-post-office-hours.html) |
+| 12월 31일 통신사·카드 포인트 소멸 체크 | [가이드·계산기 열기](https://emfls.github.io/kor/report/gov/2026-year-end-telecom-skt-kt-lgu-card-point-expiry-dec31-checklist.html) |
+
 ---
 
 ## Disclaimer & License
