@@ -82,3 +82,6 @@ Live Site: [https://emfls.github.io/](https://emfls.github.io/)
 
 - All calculators and policy guides are provided for **general informational purposes** based on publicly announced official tax, social insurance, and government rules; always verify final official filings and legal decisions with the relevant authority.
 - Licensed under the [MIT License](LICENSE).
+- [2026 연금저축·IRP 900만 원 세액공제 12월 31일 입금 마감시간·환급액 3초 계산기](https://emfls.github.io/kor/report/finance/2026-irp-pension-savings-900man-tax-credit-dec31-deadline-calculator.html)
+- [2026 고향사랑기부제 10만 원 전액 세액공제·답례품 3만 원 12월 31일 마감 계산기](https://emfls.github.io/kor/report/finance/2026-hometown-love-donation-10man-full-tax-credit-dec31-gift-calculator.html)
+- [2027 자동차세 연납 신청기간(1/16~2/1)·4.58% 할인 배기량별 3초 계산기](https://emfls.github.io/kor/report/finance/2027-car-tax-annual-prepayment-jan16-feb1-discount-calculator.html)

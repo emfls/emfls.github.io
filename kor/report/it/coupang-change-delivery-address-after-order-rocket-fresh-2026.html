@@ -276,7 +276,41 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <div class="intro"><p>쿠팡에서 상품을 결제하고 나서 예전 집 주소가 선택된 것을 발견했다면 무엇부터 해야 할까요? 배송지 수정이 가능한지 확인할 때 중요한 것은 <strong>&#x27;지금 주문이 어느 단계에 있는지&#x27;와 &#x27;어떤 배송 상품인지&#x27;</strong>입니다. 마이쿠팡의 기본 배송지만 바꿔서는 이미 결제한 주문의 수령지를 바꿨다고 볼 수 없습니다.</p>
 <p><strong>먼저 결론:</strong> 일반적인 주문은 <strong>마이쿠팡 → 주문목록/배송조회 → 주문상세보기 → 받는주소 [변경하기]</strong>에서 확인합니다. 단, 실제 버튼 노출은 상품 종류와 진행 상태에 따라 다릅니다. 쿠팡은 <strong>로켓프레시 새벽배송 전용 상품은 결제 후 배송지 변경이 불가</strong>하고, <strong>이미 출고되어 배송 중이면 주소와 배송요청사항을 변경할 수 없다</strong>고 안내합니다. 주소 변경이 허용돼도 배송예정일은 다시 확인해야 합니다.</p>
 <blockquote>이 글은 2026년 11월 5일 기준 쿠팡이 2026년 7월 게시한 공식 배송 FAQ를 대조한 가이드입니다. 개인 주문의 변경 가능 여부는 쿠팡 주문상세 화면을 우선해야 하며, 앱 업데이트로 메뉴 위치는 달라질 수 있습니다.</blockquote></div>
-<section class="section" aria-labelledby="section-01"><!-- agy-mid-bridge-v1 -->
+<section class="section" aria-labelledby="section-01">
+<section class="agy-micro-tool" data-agy-widget="coupang-addr-chk" style="margin:22px 0;padding:18px;border:1px solid #bfdbfe;border-radius:14px;background:#eff6ff;">
+  <div style="font-size:16px;font-weight:800;color:#1e3a8a;margin-bottom:4px;">쿠팡 주문 후 배송지 변경 가능 여부 3초 진단</div>
+  <p style="margin:0 0 12px;font-size:13.5px;color:#334155;">현재 주문 단계에 따라 주소 변경이 되는지 바로 확인하세요.</p>
+  <div style="display:grid;gap:8px;">
+    <label style="display:flex;align-items:flex-start;gap:8px;padding:8px 10px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;cursor:pointer;font-size:14px;line-height:1.45;"><input type="checkbox" data-wchk="coupang-addr-chk" style="margin-top:3px;width:17px;height:17px;accent-color:#1d4ed8;flex-shrink:0;" /><span><strong>결제완료·상품준비중 단계</strong> — 마이쿠팡 주문상세에서 '배송지 변경' 버튼으로 즉시 수정 가능</span></label>
+    <label style="display:flex;align-items:flex-start;gap:8px;padding:8px 10px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;cursor:pointer;font-size:14px;line-height:1.45;"><input type="checkbox" data-wchk="coupang-addr-chk" style="margin-top:3px;width:17px;height:17px;accent-color:#1d4ed8;flex-shrink:0;" /><span><strong>배송준비중·송장번호 발급 이후</strong> — 로켓배송·로켓프레시는 물류센터 출고 시작되어 주소 변경 불가 → 주문취소 후 재주문</span></label>
+    <label style="display:flex;align-items:flex-start;gap:8px;padding:8px 10px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;cursor:pointer;font-size:14px;line-height:1.45;"><input type="checkbox" data-wchk="coupang-addr-chk" style="margin-top:3px;width:17px;height:17px;accent-color:#1d4ed8;flex-shrink:0;" /><span><strong>공동현관 비밀번호·문 앞 요청만 수정</strong> — 주소 자체는 못 바꿔도 배송 요청사항은 출고 전까지 수정 가능</span></label>
+    <label style="display:flex;align-items:flex-start;gap:8px;padding:8px 10px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;cursor:pointer;font-size:14px;line-height:1.45;"><input type="checkbox" data-wchk="coupang-addr-chk" style="margin-top:3px;width:17px;height:17px;accent-color:#1d4ed8;flex-shrink:0;" /><span><strong>이미 오배송 출고된 경우</strong> — 쿠팡 고객센터 채팅으로 배송기사 전달 또는 반품 재주문 접수</span></label>
+  </div>
+  <div id="res-coupang-addr-chk" style="margin-top:12px;padding:10px 12px;border-radius:8px;background:#dbeafe;color:#1e3a8a;font-size:14px;font-weight:700;">항목을 체크하면 즉시 점검 결과가 표시됩니다 (0/4 완료).</div>
+  <script>
+  (function(){
+    var boxes=document.querySelectorAll('input[data-wchk="coupang-addr-chk"]');
+    var out=document.getElementById('res-coupang-addr-chk');
+    function upd(){
+      var c=0; boxes.forEach(function(b){if(b.checked)c++;});
+      if(c===boxes.length) out.textContent='전체 '+c+'/'+boxes.length+' 점검 완료! 단계 확인 완료! '상품준비중'이라면 지금 바로 마이쿠팡에서 주소를 수정하세요.';
+      else out.textContent='진행률 '+c+'/'+boxes.length+' 완료 — 남은 항목을 순서대로 확인하세요.';
+    }
+    boxes.forEach(function(b){b.addEventListener('change',upd);});
+  })();
+  </script>
+</section>
+
+<section class="agy-highrpm-rail" data-agy-rail="dec24-yearend" style="margin:20px 0;padding:16px 18px;border:1px solid #cbd5e1;border-left:4px solid #0f766e;border-radius:12px;background:#f0fdfa;font-family:inherit;">
+  <div style="font-size:13px;font-weight:700;color:#0f766e;margin-bottom:8px;">12월 31일 마감 전 놓치면 손해 보는 세금·환급 3초 계산기</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;font-size:14px;line-height:1.45;">
+    <a href="/kor/report/finance/2026-irp-pension-savings-900man-tax-credit-dec31-deadline-calculator.html" style="display:block;padding:10px 12px;background:#fff;border:1px solid #99f6e4;border-radius:8px;color:#0f172a;text-decoration:none;font-weight:600;">연금저축·IRP 900만 세액공제 환급 계산기 (12/31 마감) →</a>
+    <a href="/kor/report/finance/2026-hometown-love-donation-10man-full-tax-credit-dec31-gift-calculator.html" style="display:block;padding:10px 12px;background:#fff;border:1px solid #99f6e4;border-radius:8px;color:#0f172a;text-decoration:none;font-weight:600;">고향사랑기부제 10만 원 전액환급+3만 답례품 계산 →</a>
+    <a href="/kor/report/finance/2026-korea-us-stock-market-closing-day-dec30-dividend-ex-date-2027-opening.html" style="display:block;padding:10px 12px;background:#fff;border:1px solid #99f6e4;border-radius:8px;color:#0f172a;text-decoration:none;font-weight:600;">2026 한국·미국 증시 폐장일·배당락·양도세 매도 마감 →</a>
+    <a href="/kor/report/finance/2027-car-tax-annual-prepayment-jan16-feb1-discount-calculator.html" style="display:block;padding:10px 12px;background:#fff;border:1px solid #99f6e4;border-radius:8px;color:#0f172a;text-decoration:none;font-weight:600;">2027 자동차세 연납 4.58% 할인 배기량별 3초 계산기 →</a>
+  </div>
+</section>
+<!-- agy-mid-bridge-v1 -->
 <aside class="agy-mid-bridge google-anno-skip" aria-label="함께 확인하는 2026·2027 핵심 조회" style="box-sizing:border-box;max-width:100%;margin:18px 0 20px;padding:13px 15px;border-radius:12px;background:linear-gradient(135deg,#0f172a 0%,#172554 100%);border:1px solid #334155;border-left:4px solid #38bdf8;color:#f1f5f9"><div style="font-size:.8rem;font-weight:700;color:#7dd3fc;margin-bottom:8px;letter-spacing:-.01em">💡 2026·2027 놓치면 손해 — 이 글 독자가 이어서 확인하는 1분 조회</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px"><a href="/kor/report/it/kakaotalk-expired-photo-video-recovery-talkcloud-trash-2026.html" style="display:block;padding:10px 12px;border-radius:9px;background:rgba(15,23,42,.75);border:1px solid #475569;color:#f8fafc;text-decoration:none;font-size:.88rem;font-weight:700;line-height:1.4">카카오톡 만료된 사진·동영상 복구 방법 총정리 →</a><a href="/kor/report/gov/2026-health-insurance-premium-payment-certificate.html" style="display:block;padding:10px 12px;border-radius:9px;background:rgba(15,23,42,.75);border:1px solid #475569;color:#f8fafc;text-decoration:none;font-size:.88rem;font-weight:700;line-height:1.4">건강보험료 납부확인서 1분 발급 & 피부양자 기준 확인 →</a></div></aside>
 <h2 id="section-01">1. 내 주문은 배송지 변경이 가능할까? 30초 판단표</h2><div class="details-table"><table><thead><tr><th scope="col">주문 상태·유형</th><th scope="col">배송지 변경 가능성</th><th scope="col">바로 할 일</th></tr></thead><tbody><tr><td><strong>주문·결제 직후</strong>, 일반 로켓배송</td><td>가능한 경우가 있음</td><td>주문상세보기의 [변경하기] 즉시 확인</td></tr><tr><td><strong>상품준비중</strong>, 로켓배송</td><td>가능한 경우가 있음</td><td>버튼이 아직 보이는지 확인</td></tr><tr><td><strong>상품준비중</strong>, 판매자 배송</td><td>일반적으로 변경 어려움</td><td>판매자에게 예외 처리 가능 여부 문의</td></tr><tr><td><strong>로켓프레시 새벽배송 전용 상품</strong>, 결제 완료</td><td>변경 불가</td><td>취소 가능 여부 등 고객센터 확인</td></tr><tr><td><strong>로켓배송 일반 상품의 새벽배송</strong>, 배송 시작 전</td><td>변경 가능한 경우가 있음</td><td>수정 후 새 배송예정일 확인</td></tr><tr><td><strong>이미 출고되어 배송 중</strong></td><td>배송지·배송요청사항 변경 불가</td><td>배송상태 확인 후 고객센터 상담</td></tr><tr><td><strong>선물하기</strong>, 수취인이 주소 입력·수락 완료</td><td>변경 불가</td><td>고객센터에 취소·반품 절차 상담</td></tr><tr><td><strong>주문상세에 [변경하기]가 없음</strong></td><td>변경 가능 시간이 지난 상태로 안내됨</td><td>취소·상담 등 가능한 대안 확인</td></tr></tbody></table></div>
 <p>위 표는 쿠팡의 일반 안내를 정리한 것입니다. 특정 주문의 취소·반품·재주문까지 보장한다는 의미는 아닙니다.</p>
