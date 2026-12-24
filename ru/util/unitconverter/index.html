@@ -27,15 +27,7 @@
             gtag("config", "G-QP5Q67GE5B");
         </script>
         <!-- Google AdSense -->
-          <script>
-  if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
-    const adScript = document.createElement('script');
-    adScript.async = true;
-    adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
-    adScript.crossOrigin = 'anonymous';
-    document.head.append(adScript);
-  }
-  </script>
+          <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754" crossorigin="anonymous"></script>
         <link rel="stylesheet" href="style.css" />
     <style>h1{max-width:100%;min-width:0;overflow-wrap:anywhere;white-space:normal!important}body{overflow-wrap:anywhere}input,textarea,select,button{box-sizing:border-box;max-width:100%;min-width:0}canvas{max-width:100%;height:auto}@media(max-width:600px){.container,body>section{box-sizing:border-box;max-width:100%;min-width:0}.url-input-row{flex-wrap:wrap}}</style>
   <style>
@@ -178,31 +170,31 @@
                     "десятина": 10925.4
                 }
             };
-            
-            const btns = { 
-                len: document.getElementById("lenBtn"), 
-                weight: document.getElementById("weightBtn"), 
-                temp: document.getElementById("tempBtn"), 
-                speed: document.getElementById("speedBtn"), 
-                vol: document.getElementById("volBtn"), 
-                area: document.getElementById("areaBtn") 
+
+            const btns = {
+                len: document.getElementById("lenBtn"),
+                weight: document.getElementById("weightBtn"),
+                temp: document.getElementById("tempBtn"),
+                speed: document.getElementById("speedBtn"),
+                vol: document.getElementById("volBtn"),
+                area: document.getElementById("areaBtn")
             };
             const fromValue = document.getElementById("fromValue");
             const fromUnit = document.getElementById("fromUnit");
             const toUnit = document.getElementById("toUnit");
             const resultArea = document.getElementById("resultArea");
             let currentType = "length";
-            
-            Object.keys(btns).forEach(type => { 
-                btns[type].onclick = () => { 
-                    Object.values(btns).forEach(b => b.classList.remove("active")); 
-                    btns[type].classList.add("active"); 
-                    currentType = type === "len" ? "length" : type; 
-                    loadUnitOptions(); 
-                    resultArea.textContent = ""; 
-                }; 
+
+            Object.keys(btns).forEach(type => {
+                btns[type].onclick = () => {
+                    Object.values(btns).forEach(b => b.classList.remove("active"));
+                    btns[type].classList.add("active");
+                    currentType = type === "len" ? "length" : type;
+                    loadUnitOptions();
+                    resultArea.textContent = "";
+                };
             });
-            
+
             function loadUnitOptions() {
                 fromUnit.innerHTML = "";
                 toUnit.innerHTML = "";
@@ -212,26 +204,26 @@
                     option1.value = unit;
                     option1.textContent = unit;
                     fromUnit.appendChild(option1);
-                    
+
                     const option2 = document.createElement("option");
                     option2.value = unit;
                     option2.textContent = unit;
                     toUnit.appendChild(option2);
                 });
-                
+
                 if (Object.keys(unitData).length > 1) {
                     toUnit.selectedIndex = 1;
                 }
             }
-            
+
             loadUnitOptions();
-            
+
             function convert(type, value, from, to) {
                 if (type === "temp") {
                     // Температурные конвертации
                     const fromData = units.temp[from];
                     const toData = units.temp[to];
-                    
+
                     // Конвертируем в Цельсий
                     let celsius;
                     if (from === "Цельсий") {
@@ -245,7 +237,7 @@
                     } else if (from === "Реомюр") {
                         celsius = value * 5/4;
                     }
-                    
+
                     // Конвертируем из Цельсия в целевую единицу
                     if (to === "Цельсий") {
                         return celsius;
@@ -266,26 +258,26 @@
                     return (value * fromFactor) / toFactor;
                 }
             }
-            
+
             function updateResult() {
                 const value = parseFloat(fromValue.value);
                 if (isNaN(value)) {
                     resultArea.textContent = "";
                     return;
                 }
-                
+
                 const result = convert(currentType, value, fromUnit.value, toUnit.value);
-                
+
                 let displayResult;
                 if (Math.abs(result) >= 1e6 || (Math.abs(result) < 1e-3 && result !== 0)) {
                     displayResult = result.toExponential(6);
                 } else {
                     displayResult = parseFloat(result.toFixed(10)).toString();
                 }
-                
+
                 resultArea.innerHTML = `<div class="result">${displayResult} ${toUnit.value}</div>`;
             }
-            
+
             fromValue.addEventListener("input", updateResult);
             fromUnit.addEventListener("change", updateResult);
             toUnit.addEventListener("change", updateResult);

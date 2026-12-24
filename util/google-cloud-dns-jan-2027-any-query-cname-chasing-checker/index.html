@@ -124,7 +124,7 @@ if (adsEnabled) {
     <a href="/util/">All tools</a>
   </nav>
 
-  <header class="hero google-anno-skip">
+  <header class="hero">
     <h1>Google Cloud DNS Jan 5, 2027 Changes: Authoritative QTYPE ANY vs VPC CNAME Chasing Diagnostic Checker</h1>
     <p>One rollout date, two DNS behaviors. Trace the initial query and any CNAME follow-up to find the staging checks that apply.</p>
   </header>
@@ -212,7 +212,10 @@ if (adsEnabled) {
 
 
   <section class="panel" aria-labelledby="changes-title">
-    <h2 id="changes-title">What changes on January 5, 2027</h2>
+
+<!-- agy-util-bridge -->
+<aside class="agy-bridge google-anno-skip" aria-label="Related High-Impact Financial Calculators" style="margin:24px 0;padding:14px 16px;border:1px solid #cbd5e1;border-left:4px solid #0f766e;border-radius:12px;background:#f8fafc;clear:both;"><div style="font-size:12.5px;font-weight:800;color:#0f766e;margin-bottom:8px;">Related High-Impact Financial Calculators</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;font-size:13.8px;line-height:1.45;"><a href="/util/compound-interest/" style="display:block;padding:9px 12px;background:#fff;border:1px solid #dbeafe;border-radius:8px;color:#0f172a;text-decoration:none;font-weight:600;">Compound Interest & Monthly Contribution Growth Calculator →</a><a href="/util/break-even-calculator/" style="display:block;padding:9px 12px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;color:#115e59;text-decoration:none;font-weight:700;">Business Break-Even Margin & Unit Volume Calculator →</a></div></aside>
+<h2 id="changes-title">What changes on January 5, 2027</h2>
     <p><strong>Public authoritative zones.</strong> An ANY query with matching data returns one resource record selected from the matching record sets. Treat the returned type and record as unspecified. Direct queries for specific types keep their normal behavior. For a managed zone you own and can read, inventory it with <code>resourceRecordSets.list</code> and follow each <code>nextPageToken</code> until enumeration is complete. <a href="https://docs.cloud.google.com/dns/docs/reference/rest/v1/resourceRecordSets/list">Cloud DNS REST API reference</a></p>
     <p><strong>VPC resolver.</strong> For a single unresolved alias from a public zone, a private zone with records, a forwarding zone, or a response-policy local-data rule, follow-up uses the VPC resolution order. Response policies, eligible private, forwarding or peering zones, and internal DNS can take precedence over public DNS. Check cluster scope for GKE and confirm whether outbound DNS policy routes queries to an alternate resolver. <a href="https://docs.cloud.google.com/dns/docs/vpc-name-res-order">VPC name resolution order</a></p>
     <p><strong>DNS peering.</strong> If the selected peering zone supplies the single CNAME, Cloud DNS checks for a matching private zone authorized in the target VPC. A match can return a record or <code>NXDOMAIN</code>. If no private zone there matches, follow-up uses the resolution order of the VPC authorized to query through the peering zone. Google documents additional rules for answers that already contain the full chain. <a href="https://docs.cloud.google.com/dns/docs/cnamechasing">Cloud DNS CNAME chasing rules</a></p>
