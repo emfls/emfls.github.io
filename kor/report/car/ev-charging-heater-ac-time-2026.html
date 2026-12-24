@@ -234,6 +234,51 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
   <ins class="adsbygoogle" style="display:block;min-height:100px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
   <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
 </aside>
+<!-- agy-interactive-widget-w1225-ev-heater -->
+<section data-agy-widget="w1225-ev-heater" aria-labelledby="w1225-ev-heater-h2" style="box-sizing:border-box;width:100%;max-width:100%;margin:28px 0;padding:18px 18px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:14px;color:#0f172a;">
+  <h2 id="w1225-ev-heater-h2" style="margin:0 0 12px;font-size:clamp(16px,2.6vw,19px);line-height:1.35;color:#0f172a;">⚡ 전기차 충전 중 히터·에어컨 가동 시 충전시간 증가분 3초 계산기</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;">
+          <label style="display:block;font-size:13px;font-weight:700;color:#0f172a;">충전기 급속·완속 출력
+            <select id="evh-kw" style="width:100%;margin-top:4px;padding:8px;border:1px solid #94a3b8;border-radius:8px;background:#fff;color:#0f172a;">
+              <option value="7">완속 충전기 (7kW)</option>
+              <option value="50">공용 급속 (50kW)</option>
+              <option value="100" selected>고속 충전기 (100kW)</option>
+              <option value="200">초급속 E-pit (200kW+)</option>
+            </select>
+          </label>
+          <label style="display:block;font-size:13px;font-weight:700;color:#0f172a;">목표 충전 에너지 (kWh)
+            <input id="evh-wh" type="number" value="45" min="5" max="100" step="5" style="width:100%;margin-top:4px;padding:8px;border:1px solid #94a3b8;border-radius:8px;background:#fff;color:#0f172a;">
+          </label>
+          <label style="display:block;font-size:13px;font-weight:700;color:#0f172a;">공조 장치 소비전력
+            <select id="evh-ac" style="width:100%;margin-top:4px;padding:8px;border:1px solid #94a3b8;border-radius:8px;background:#fff;color:#0f172a;">
+              <option value="1.5">에어컨 / 히트펌프 약풍 (1.5kW)</option>
+              <option value="3.0" selected>겨울 히트펌프 난방 (3.0kW)</option>
+              <option value="5.0">혹한기 PTC 히터 강풍 (5.0kW)</option>
+            </select>
+          </label>
+        </div>
+        <div id="evh-out" aria-live="polite" style="margin-top:12px;padding:12px 14px;border-radius:10px;background:#ccfbf1;color:#134e4a;font-weight:800;font-size:14.5px;line-height:1.55;"></div>
+        <script>
+        (function(){
+          var ids=['evh-kw','evh-wh','evh-ac'], out=document.getElementById('evh-out');
+          function run(){
+            var kw=Math.max(3,Number(document.getElementById('evh-kw').value)||50);
+            var wh=Math.max(5,Number(document.getElementById('evh-wh').value)||45);
+            var ac=Math.max(0.5,Number(document.getElementById('evh-ac').value)||3);
+            var effKw=Math.max(1.5,kw*0.88-ac);
+            var baseMin=Math.round((wh/(kw*0.88))*60);
+            var withMin=Math.round((wh/effKw)*60);
+            var extraMin=Math.max(1,withMin-baseMin);
+            var extraCost=Math.round((ac*(withMin/60))*347);
+            out.textContent='공조 OFF 약 '+baseMin+'분 → 히터·에어컨 ON 약 '+withMin+'분 (+'+extraMin+'분 지연, 추가 전력요금 약 +'+extraCost.toLocaleString()+'원) | 50kW 이상 급속에서는 시간 지연이 작고 7kW 완속에서는 크게 늘어납니다.';
+          }
+          ids.forEach(function(id){var e=document.getElementById(id);e.addEventListener('input',run);e.addEventListener('change',run);});
+          run();
+        })();
+        </script>
+  <div class="google-anno-skip" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;"><a href="/kor/report/finance/2026-year-end-tax-dec31-final-7-refund-checklist-calculator.html" style="display:inline-block;padding:8px 12px;background:#ffffff;border:1px solid #0f766e;border-radius:999px;color:#0f766e;font-weight:700;font-size:13px;text-decoration:none;">12/31 마감 연말정산 7대 환급액 계산기 →</a><a href="/kor/report/finance/2027-mortgage-jeonse-prepayment-fee-half-cut-0-6pct-refinance-breakeven-calculator.html" style="display:inline-block;padding:8px 12px;background:#ffffff;border:1px solid #0f766e;border-radius:999px;color:#0f766e;font-weight:700;font-size:13px;text-decoration:none;">주담대·전세 중도상환수수료 0.6% 대환 계산기 →</a></div>
+</section>
+
 
   <div class="aeo-tldr-box" style="background:#f8fafc;border-left:4px solid #2563eb;padding:1rem 1.25rem;margin:1.5rem 0;border-radius:0.375rem;">
     <strong style="display:block;margin-bottom:0.5rem;color:#1e293b;font-size:1.05rem;">3초 핵심 결론</strong>
