@@ -118,7 +118,56 @@
       <div class="calc-out" id="mw-out"></div>
       <button type="button" class="copy-btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('mw-out').textContent);this.textContent='복사 완료!'">계산 결과 복사</button>
     </section>
-    <h2>1. 2026년 vs 2027년 최저임금·주휴수당·실업급여 한눈에 비교</h2>
+
+<section class="agy-micro-tool" data-agy-widget="minwage-2027" style="margin:22px 0;padding:18px;border:1px solid #99f6e4;border-radius:14px;background:#f0fdfa;">
+  <div style="font-size:16px;font-weight:800;color:#115e59;margin-bottom:4px;">2027 최저임금(시급 10,700원) 주휴수당·월급·실수령액 3초 계산기</div>
+  <p style="margin:0 0 12px;font-size:13.5px;color:#334155;">주간 소정근로시간을 입력하면 2027년 확정 시급 10,700원 기준 주휴수당과 예상 실수령액(국민연금 5.0% 반영)을 계산합니다.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;align-items:end;">
+    <label style="display:block;font-size:13px;font-weight:700;color:#0f172a;">주간 근무시간 (시간)
+      <input data-calcin="minwage-2027" id="mw-hr" type="number" value="40" min="1" max="52" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1px solid #94a3b8;border-radius:8px;font-size:15px;" />
+    </label>
+    <label style="display:block;font-size:13px;font-weight:700;color:#0f172a;">4대보험 가입 여부
+      <select data-calcin="minwage-2027" id="mw-ins" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1px solid #94a3b8;border-radius:8px;background:#fff;">
+        <option value="4ins">4대보험 가입 (국민연금 5.0%·건보 3.595% 등)</option>
+        <option value="33">프리랜서 3.3% 원천징수</option>
+      </select>
+    </label>
+    <button type="button" id="btn-minwage-2027" style="padding:10px 14px;border:0;border-radius:8px;background:#0f766e;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">3초 계산하기</button>
+  </div>
+  <div id="res-minwage-2027" style="margin-top:12px;padding:11px 13px;border-radius:8px;background:#ccfbf1;color:#134e4a;font-size:14.5px;font-weight:700;line-height:1.55;"></div>
+  <script>
+  (function(){
+    var out=document.getElementById('res-minwage-2027');
+    function run(){
+      var h=Math.min(52,Math.max(1,Number(document.getElementById('mw-hr').value)||40));
+      var ins=document.getElementById('mw-ins').value;
+      var wage=10700;
+      var holH=h>=15?Math.min(8,(h/40)*8):0;
+      var monthH=Math.round((h+holH)*4.345);
+      if(h===40) monthH=209;
+      var gross=monthH*wage;
+      var dedRate=ins==='4ins'?0.1005:0.033;
+      var net=Math.round(gross*(1-dedRate));
+      out.textContent='월 유급시간 '+monthH+'시간 (주휴 '+holH.toFixed(1)+'h/주) → 세전 월급 '+gross.toLocaleString()+'원 | 공제 후 예상 실수령액 약 '+net.toLocaleString()+'원 (2027년 1월 1일 적용).';
+    }
+    document.getElementById('btn-minwage-2027').addEventListener('click', run);
+    document.querySelectorAll('[data-calcin="minwage-2027"]').forEach(function(el){
+      el.addEventListener('input', run); el.addEventListener('change', run);
+    });
+    run();
+  })();
+  </script>
+</section>
+<section class="agy-highrpm-rail" data-agy-rail="dec24-yearend" style="margin:22px 0;padding:16px 18px;border:1px solid #cbd5e1;border-left:4px solid #0f766e;border-radius:12px;background:#f0fdfa;font-family:inherit;">
+  <div style="font-size:13px;font-weight:800;color:#0f766e;margin-bottom:8px;">12월 31일 마감 전 놓치면 손해 보는 세금·환급 3초 계산기</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;font-size:14px;line-height:1.45;">
+    <a href="/kor/report/finance/2026-year-end-tax-dec31-final-7-refund-checklist-calculator.html" style="display:block;padding:10px 12px;background:#fff;border:1px solid #99f6e4;border-radius:8px;color:#0f172a;text-decoration:none;font-weight:600;">12/31 마감 연말정산 환급 체크리스트 7가지 계산기 →</a>
+    <a href="/kor/report/finance/2026-irp-pension-savings-900man-tax-credit-dec31-deadline-calculator.html" style="display:block;padding:10px 12px;background:#fff;border:1px solid #99f6e4;border-radius:8px;color:#0f172a;text-decoration:none;font-weight:600;">연금저축·IRP 900만 세액공제 환급 계산기 (12/31 마감) →</a>
+    <a href="/kor/report/finance/2026-sme-youth-income-tax-90pct-reduction-200man-5year-calculator.html" style="display:block;padding:10px 12px;background:#fff;border:1px solid #99f6e4;border-radius:8px;color:#0f172a;text-decoration:none;font-weight:600;">중소기업 청년 소득세 90% 감면(연 200만) 계산기 →</a>
+    <a href="/kor/report/finance/2027-car-tax-annual-prepayment-jan16-feb1-discount-calculator.html" style="display:block;padding:10px 12px;background:#fff;border:1px solid #99f6e4;border-radius:8px;color:#0f172a;text-decoration:none;font-weight:600;">2027 자동차세 연납 4.58% 할인 배기량별 계산기 →</a>
+  </div>
+</section>
+<h2>1. 2026년 vs 2027년 최저임금·주휴수당·실업급여 한눈에 비교</h2>
     <div class="tbl-wrap"><table><thead><tr><th>항목</th><th>2026년</th><th>2027년 확정</th><th>변동 폭</th></tr></thead><tbody>
       <tr><td>최저 시급</td><td>10,320원</td><td><strong>10,700원</strong></td><td>+380원 (+3.7%)</td></tr>
       <tr><td>일급 (8시간)</td><td>82,560원</td><td><strong>85,600원</strong></td><td>+3,040원</td></tr>
@@ -137,7 +186,7 @@
 <aside class="emfls-ad-slot google-anno-skip" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:960px;min-height:250px;margin:22px auto;text-align:center;clear:both">
   <div style="font:11.5px/18px system-ui,sans-serif;color:#64748b;margin-bottom:4px">광고</div>
   <ins class="adsbygoogle" style="display:block;text-align:center;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="3423411629" data-ad-format="fluid" data-ad-layout="in-article"></ins>
-  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+  <script data-agy-lazy-ad="1">(function(){if(['127.0.0.1','localhost',''].includes(location.hostname))return;var sc=document.currentScript,p=sc&&sc.previousElementSibling,el=(p&&p.matches&&p.matches('ins.adsbygoogle'))?p:(p&&p.querySelector?p.querySelector('ins.adsbygoogle'):(sc&&sc.parentElement?sc.parentElement.querySelector('ins.adsbygoogle:not([data-agy-pushed])'):null));if(!el||el.dataset.agyPushed)return;function go(){if(el.dataset.agyPushed)return;el.dataset.agyPushed='1';try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(e){}}if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){if(es[i].isIntersecting){io.disconnect();go();break;}}},{rootMargin:'550px 0px',threshold:0.01});io.observe(el);}else{go();}})();</script>
 </aside>
     <h2>3. 2027년 1월 급여명세서 실수령액이 기대보다 적게 오르는 이유</h2>
     <p>2027년 세전 최저월급은 전년보다 <strong>+79,420원</strong> 오르지만, 같은 날(2027년 1월 1일)부터 <strong>국민연금 요율이 9.5% → 10.0%(근로자 5.0%)</strong>로, <strong>노인장기요양보험료율이 0.9448% → 0.9994%</strong>로 함께 인상됩니다. 비과세 식대(월 20만 원 한도)가 급여에 포함되어 있다면 4대보험·소득세 부과 대상에서 제외되어 실수령액을 약 2만 원 이상 더 지킬 수 있습니다.</p>
@@ -148,7 +197,7 @@
 <aside class="emfls-ad-slot google-anno-skip" aria-label="추천 광고" style="box-sizing:border-box;width:100%;max-width:960px;min-height:280px;margin:24px auto;text-align:center;clear:both">
   <div style="font:11.5px/18px system-ui,sans-serif;color:#64748b;margin-bottom:4px">광고</div>
   <ins class="adsbygoogle" style="display:block;min-height:280px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205" data-ad-format="autorelaxed"></ins>
-  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+  <script data-agy-lazy-ad="1">(function(){if(['127.0.0.1','localhost',''].includes(location.hostname))return;var sc=document.currentScript,p=sc&&sc.previousElementSibling,el=(p&&p.matches&&p.matches('ins.adsbygoogle'))?p:(p&&p.querySelector?p.querySelector('ins.adsbygoogle'):(sc&&sc.parentElement?sc.parentElement.querySelector('ins.adsbygoogle:not([data-agy-pushed])'):null));if(!el||el.dataset.agyPushed)return;function go(){if(el.dataset.agyPushed)return;el.dataset.agyPushed='1';try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(e){}}if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){if(es[i].isIntersecting){io.disconnect();go();break;}}},{rootMargin:'550px 0px',threshold:0.01});io.observe(el);}else{go();}})();</script>
 </aside>
   </article>
   <!-- agy-crawl-ring-v1 -->

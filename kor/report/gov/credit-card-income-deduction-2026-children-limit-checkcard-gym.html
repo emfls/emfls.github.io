@@ -275,6 +275,66 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 
 <div class="layout">
 <section class="tax-tool" aria-labelledby="tax-tool-title">
+
+<section class="agy-micro-tool" data-agy-widget="card-25-golden" style="margin:22px 0;padding:18px;border:1px solid #99f6e4;border-radius:14px;background:#f0fdfa;">
+  <div style="font-size:16px;font-weight:800;color:#115e59;margin-bottom:4px;">2026 연말정산 신용·체크카드 25% 황금비율 & 다자녀 한도 3초 계산기</div>
+  <p style="margin:0 0 12px;font-size:13.5px;color:#334155;">총급여, 자녀 수(2026 귀속 한도 확대 반영), 신용·체크카드 사용액을 넣으면 예상 소득공제액을 즉시 계산합니다.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;align-items:end;">
+    <label style="display:block;font-size:13px;font-weight:700;color:#0f172a;">연 총급여 (만 원)
+      <input data-calcin="card-25-golden" id="cg-sal" type="number" value="5200" min="1000" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1px solid #94a3b8;border-radius:8px;font-size:15px;" />
+    </label>
+    <label style="display:block;font-size:13px;font-weight:700;color:#0f172a;">신용카드 사용액 (만 원)
+      <input data-calcin="card-25-golden" id="cg-cc" type="number" value="1500" min="0" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1px solid #94a3b8;border-radius:8px;font-size:15px;" />
+    </label>
+    <label style="display:block;font-size:13px;font-weight:700;color:#0f172a;">체크카드·현금영수증 (만 원)
+      <input data-calcin="card-25-golden" id="cg-dc" type="number" value="700" min="0" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1px solid #94a3b8;border-radius:8px;font-size:15px;" />
+    </label>
+    <label style="display:block;font-size:13px;font-weight:700;color:#0f172a;">2026 귀속 자녀 수
+      <select data-calcin="card-25-golden" id="cg-kid" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1px solid #94a3b8;border-radius:8px;background:#fff;">
+        <option value="0">자녀 없음 (기본 300만/250만)</option>
+        <option value="1">자녀 1명 (+50만 확대)</option>
+        <option value="2">자녀 2명 이상 (+100만 확대)</option>
+      </select>
+    </label>
+    <button type="button" id="btn-card-25-golden" style="padding:10px 14px;border:0;border-radius:8px;background:#0f766e;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">3초 계산하기</button>
+  </div>
+  <div id="res-card-25-golden" style="margin-top:12px;padding:11px 13px;border-radius:8px;background:#ccfbf1;color:#134e4a;font-size:14.5px;font-weight:700;line-height:1.55;"></div>
+  <script>
+  (function(){
+    var out=document.getElementById('res-card-25-golden');
+    function run(){
+      var sal=Math.max(0,Number(document.getElementById('cg-sal').value)||0);
+      var cc=Math.max(0,Number(document.getElementById('cg-cc').value)||0);
+      var dc=Math.max(0,Number(document.getElementById('cg-dc').value)||0);
+      var kid=Number(document.getElementById('cg-kid').value)||0;
+      var th=sal*0.25;
+      var remAfterCC=Math.max(0,th-cc);
+      var ccOver=Math.max(0,cc-th);
+      var dcOver=Math.max(0,dc-remAfterCC);
+      var rawDed=ccOver*0.15 + dcOver*0.30;
+      var baseCap=(sal<=7000?300:250)+(sal<=7000?(kid===1?50:(kid>=2?100:0)):(kid===1?25:(kid>=2?50:0)));
+      var finalDed=Math.min(baseCap,rawDed);
+      var rate=sal<=5000?0.165:(sal<=8800?0.264:0.385);
+      var estRefund=Math.round(finalDed*rate);
+      out.textContent='25% 문턱 '+Math.round(th).toLocaleString()+'만 원 | 적용 한도 '+baseCap+'만 원 | 예상 카드 소득공제 '+Math.round(finalDed).toLocaleString()+'만 원 (예상 절세 약 '+estRefund.toLocaleString()+'만 원). '+(cc+dc<th?'아직 25% 문턱까지 '+Math.round(th-cc-dc).toLocaleString()+'만 원 남았습니다.':'문턱 초과! 12월 31일까지 체크카드·현금영수증(30%) 집중 결제가 유리합니다.');
+    }
+    document.getElementById('btn-card-25-golden').addEventListener('click', run);
+    document.querySelectorAll('[data-calcin="card-25-golden"]').forEach(function(el){
+      el.addEventListener('input', run); el.addEventListener('change', run);
+    });
+    run();
+  })();
+  </script>
+</section>
+<section class="agy-highrpm-rail" data-agy-rail="dec24-yearend" style="margin:22px 0;padding:16px 18px;border:1px solid #cbd5e1;border-left:4px solid #0f766e;border-radius:12px;background:#f0fdfa;font-family:inherit;">
+  <div style="font-size:13px;font-weight:800;color:#0f766e;margin-bottom:8px;">12월 31일 마감 전 놓치면 손해 보는 세금·환급 3초 계산기</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;font-size:14px;line-height:1.45;">
+    <a href="/kor/report/finance/2026-year-end-tax-dec31-final-7-refund-checklist-calculator.html" style="display:block;padding:10px 12px;background:#fff;border:1px solid #99f6e4;border-radius:8px;color:#0f172a;text-decoration:none;font-weight:600;">12/31 마감 연말정산 환급 체크리스트 7가지 계산기 →</a>
+    <a href="/kor/report/finance/2026-irp-pension-savings-900man-tax-credit-dec31-deadline-calculator.html" style="display:block;padding:10px 12px;background:#fff;border:1px solid #99f6e4;border-radius:8px;color:#0f172a;text-decoration:none;font-weight:600;">연금저축·IRP 900만 세액공제 환급 계산기 (12/31 마감) →</a>
+    <a href="/kor/report/finance/2026-sme-youth-income-tax-90pct-reduction-200man-5year-calculator.html" style="display:block;padding:10px 12px;background:#fff;border:1px solid #99f6e4;border-radius:8px;color:#0f172a;text-decoration:none;font-weight:600;">중소기업 청년 소득세 90% 감면(연 200만) 계산기 →</a>
+    <a href="/kor/report/finance/2027-car-tax-annual-prepayment-jan16-feb1-discount-calculator.html" style="display:block;padding:10px 12px;background:#fff;border:1px solid #99f6e4;border-radius:8px;color:#0f172a;text-decoration:none;font-weight:600;">2027 자동차세 연납 4.58% 할인 배기량별 계산기 →</a>
+  </div>
+</section>
 <h2 id="tax-tool-title">신용카드·체크카드·문화체육 소득공제 2026 vs 2027 비교 계산기</h2>
 <div class="tax-fields" role="group" aria-label="계산기 입력" aria-describedby="tax-tool-note">
 <label>귀속연도 (제도 선택)<select id="cc-year" name="cc_year"><option value="2026" selected>2026년 귀속 현행 (대중교통 40%·추가한도 300만/200만)</option><option value="2027">2027년 귀속 개정 [확정] (대중교통 일원화·추가한도 200만/100만)</option></select></label>
@@ -331,7 +391,7 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <aside class="emfls-ad-slot google-anno-skip" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:960px;min-height:250px;margin:22px auto;text-align:center;clear:both">
   <div style="font:11.5px/18px system-ui,sans-serif;color:#64748b;margin-bottom:4px">광고</div>
   <ins class="adsbygoogle" style="display:block;text-align:center;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="3423411629" data-ad-format="fluid" data-ad-layout="in-article"></ins>
-  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+  <script data-agy-lazy-ad="1">(function(){if(['127.0.0.1','localhost',''].includes(location.hostname))return;var sc=document.currentScript,p=sc&&sc.previousElementSibling,el=(p&&p.matches&&p.matches('ins.adsbygoogle'))?p:(p&&p.querySelector?p.querySelector('ins.adsbygoogle'):(sc&&sc.parentElement?sc.parentElement.querySelector('ins.adsbygoogle:not([data-agy-pushed])'):null));if(!el||el.dataset.agyPushed)return;function go(){if(el.dataset.agyPushed)return;el.dataset.agyPushed='1';try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(e){}}if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){if(es[i].isIntersecting){io.disconnect();go();break;}}},{rootMargin:'550px 0px',threshold:0.01});io.observe(el);}else{go();}})();</script>
 </aside>
 <h2 id="section-01">1. 2026 신용카드 소득공제에서 달라진 핵심 3가지</h2><p>첫째, <strong>부양 자녀 수에 따라 신용카드 소득공제 기본한도가 높아졌습니다.</strong> 둘째, <strong>2025년 7월부터 시작된 헬스장·수영장 시설이용료 30% 공제</strong>를 2026년 지출분에도 검토할 수 있습니다. 셋째, <strong>소득공제 적용기한은 현행 법률상 2028년 12월 31일까지</strong>입니다.</p>
 <div class="details-table"><table><thead><tr><th scope="col">2026년 확인 항목</th><th scope="col">핵심 내용</th></tr></thead><tbody><tr><td>공제 발생 기준</td><td>연간 적격 사용액이 총급여의 25% 초과</td></tr><tr><td>신용카드 일반사용</td><td>15% 공제율</td></tr><tr><td>체크카드·현금영수증 일반사용</td><td>30% 공제율</td></tr><tr><td>전통시장·대중교통</td><td>40% 공제율</td></tr><tr><td>문화체육 사용분</td><td>총급여 7천만 원 이하 대상, 30%</td></tr><tr><td>자녀 수별 기본한도</td><td>2026년부터 350만·400만 또는 275만·300만 원까지 확대</td></tr><tr><td>현행 제도 적용기한</td><td>2028년 12월 31일</td></tr></tbody></table></div>
@@ -482,7 +542,7 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
   <aside class="emfls-ad-slot" aria-label="광고" style="margin:1.5rem auto;text-align:center;max-width:960px;">
     <div style="font-size:0.75rem;color:#94a3b8;letter-spacing:0.5px;margin-bottom:0.25rem;">광고</div>
     <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
-    <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+    <script data-agy-lazy-ad="1">(function(){if(['127.0.0.1','localhost',''].includes(location.hostname))return;var sc=document.currentScript,p=sc&&sc.previousElementSibling,el=(p&&p.matches&&p.matches('ins.adsbygoogle'))?p:(p&&p.querySelector?p.querySelector('ins.adsbygoogle'):(sc&&sc.parentElement?sc.parentElement.querySelector('ins.adsbygoogle:not([data-agy-pushed])'):null));if(!el||el.dataset.agyPushed)return;function go(){if(el.dataset.agyPushed)return;el.dataset.agyPushed='1';try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(e){}}if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){if(es[i].isIntersecting){io.disconnect();go();break;}}},{rootMargin:'550px 0px',threshold:0.01});io.observe(el);}else{go();}})();</script>
   </aside>
     <section class="emfls-eeat-deep-module" style="background:#161b22;border:1px solid #30363d;border-radius:0.75rem;padding:1.5rem;margin:2.5rem 0;">
     <div class="eeat-table-wrap" style="overflow-x:auto;margin-bottom:1.5rem;">
@@ -564,7 +624,7 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <aside class="emfls-ad-slot emfls-multiplex-slot" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:278px;margin:28px 0;text-align:center;overflow:hidden;clear:both;">
   <div style="font:12px/20px system-ui,sans-serif;color:#94a3b8;margin-bottom:8px;">광고</div>
   <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-format="autorelaxed" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205"></ins>
-  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+  <script data-agy-lazy-ad="1">(function(){if(['127.0.0.1','localhost',''].includes(location.hostname))return;var sc=document.currentScript,p=sc&&sc.previousElementSibling,el=(p&&p.matches&&p.matches('ins.adsbygoogle'))?p:(p&&p.querySelector?p.querySelector('ins.adsbygoogle'):(sc&&sc.parentElement?sc.parentElement.querySelector('ins.adsbygoogle:not([data-agy-pushed])'):null));if(!el||el.dataset.agyPushed)return;function go(){if(el.dataset.agyPushed)return;el.dataset.agyPushed='1';try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(e){}}if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){if(es[i].isIntersecting){io.disconnect();go();break;}}},{rootMargin:'550px 0px',threshold:0.01});io.observe(el);}else{go();}})();</script>
 </aside>
 <!-- EMFLS_MULTIPLEX_END -->
 
