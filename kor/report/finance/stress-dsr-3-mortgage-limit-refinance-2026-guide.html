@@ -14,15 +14,7 @@
 <meta property="og:type" content="article">
 <meta name="google-adsense-account" content="ca-pub-8830524482034754">
 <script>if(!['127.0.0.1','localhost',''].includes(location.hostname)){var _ga=document.createElement('script');_ga.async=true;_ga.src='https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B';document.head.appendChild(_ga);window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','G-QP5Q67GE5B');}</script>
-  <script>
-  if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
-    const adScript = document.createElement('script');
-    adScript.async = true;
-    adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754';
-    adScript.crossOrigin = 'anonymous';
-    document.head.append(adScript);
-  }
-  </script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -206,7 +198,7 @@ a:focus-visible { outline: 2px solid #1565c0; outline-offset: 3px; }
     <a href="/kor/report/finance/">금융·세금 리포트</a><span aria-hidden="true">›</span>
     <span aria-current="page">[2026] 스트레스 DSR 3단계 주담대 한도·대환대출 손익분기</span>
   </nav>
-  <header class="hero google-anno-skip">
+  <header class="hero">
     <span class="badge">2026.12.02 검토 기준</span>
     <h1>[2026] 스트레스 DSR 3단계 주담대 한도·대환대출 손익분기</h1>
 <!-- agy-cadence-ad1 -->
@@ -222,7 +214,51 @@ a:focus-visible { outline: 2px solid #1565c0; outline-offset: 3px; }
   </header>
 
   <section class="section" aria-labelledby="summary-title">
-    <h2 id="summary-title">같은 연소득 7,000만 원이라도 변동형 주담대 한도는 지역에 따라 달라집니다</h2>
+
+<section class="agy-micro-tool" data-agy-widget="dsr3-limit" style="margin:22px 0;padding:18px;border:1px solid #99f6e4;border-radius:14px;background:#f0fdfa;">
+  <div style="font-size:16px;font-weight:800;color:#115e59;margin-bottom:4px;">스트레스 DSR 3단계 연봉별 주담대 예상 한도 3초 계산기</div>
+  <p style="margin:0 0 12px;font-size:13.5px;color:#334155;">연 소득, 대출 금리, 지역(수도권/지방 가산금리 차등)을 입력하면 DSR 40% 기준 예상 최대 대출 한도를 즉시 계산합니다.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;align-items:end;">
+    <label style="display:block;font-size:13px;font-weight:700;color:#0f172a;">세전 연봉 (만 원)
+      <input data-calcin="dsr3-limit" id="dsr-inc" type="number" value="6500" min="1000" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1px solid #94a3b8;border-radius:8px;font-size:15px;" />
+    </label>
+    <label style="display:block;font-size:13px;font-weight:700;color:#0f172a;">예상 주담대 금리 (연 %)
+      <input data-calcin="dsr3-limit" id="dsr-rate" type="number" value="4.1" min="1" max="15" step="0.1" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1px solid #94a3b8;border-radius:8px;font-size:15px;" />
+    </label>
+    <label style="display:block;font-size:13px;font-weight:700;color:#0f172a;">금리 유형 · 지역
+      <select data-calcin="dsr3-limit" id="dsr-stress" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1px solid #94a3b8;border-radius:8px;background:#fff;">
+        <option value="1.5">수도권 변동·혼합형 (+1.5%p 가산)</option>
+        <option value="0.9">수도권 5년 주기형 (+0.6~0.9%p)</option>
+        <option value="0.75">비수도권 지방 주담대 (+0.75%p 완화)</option>
+      </select>
+    </label>
+    <button type="button" id="btn-dsr3-limit" style="padding:10px 14px;border:0;border-radius:8px;background:#0f766e;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">3초 계산하기</button>
+  </div>
+  <div id="res-dsr3-limit" style="margin-top:12px;padding:11px 13px;border-radius:8px;background:#ccfbf1;color:#134e4a;font-size:14.5px;font-weight:700;line-height:1.55;"></div>
+  <script>
+  (function(){
+    var out=document.getElementById('res-dsr3-limit');
+    function run(){
+      var inc=Math.max(1000,Number(document.getElementById('dsr-inc').value)||0);
+      var r=Math.max(1,Number(document.getElementById('dsr-rate').value)||4.1);
+      var st=Number(document.getElementById('dsr-stress').value)||1.5;
+      var effR=(r+st)/100, mR=effR/12, n=360;
+      var maxAnnPay=inc*0.40, maxMonPay=maxAnnPay/12;
+      var factor=(mR*Math.pow(1+mR,n))/(Math.pow(1+mR,n)-1);
+      var limitMan=Math.round(maxMonPay/factor);
+      var noStressMR=(r/100)/12;
+      var noStressLim=Math.round(maxMonPay/((noStressMR*Math.pow(1+noStressMR,n))/(Math.pow(1+noStressMR,n)-1)));
+      out.textContent='스트레스 금리 '+(r+st).toFixed(2)+'% 적용(30년 만기·DSR 40% 기준) → 예상 최대 한도 약 '+limitMan.toLocaleString()+'만 원 (가산금리 미적용 '+noStressLim.toLocaleString()+'만 원 대비 약 '+(noStressLim-limitMan).toLocaleString()+'만 원 한도 축소, 기존 대출 보유 시 추가 차감).';
+    }
+    document.getElementById('btn-dsr3-limit').addEventListener('click', run);
+    document.querySelectorAll('[data-calcin="dsr3-limit"]').forEach(function(el){
+      el.addEventListener('input', run); el.addEventListener('change', run);
+    });
+    run();
+  })();
+  </script>
+</section>
+<h2 id="summary-title">같은 연소득 7,000만 원이라도 변동형 주담대 한도는 지역에 따라 달라집니다</h2>
     <div class="highlight-box">
       <p><strong>연소득 7,000만 원, 기존 부채 없음, 연 4.50%·30년 변동형의 DSR 한도는 수도권·규제지역에서 333,707,797원, 지방 비규제지역에서 422,549,382원입니다.</strong> 가산이 없는 모의 한도 460,509,371원에 비해 각각 27.54%, 8.24% 줄어듭니다.</p>
       <p>대환은 새 대출로 갚을 수 있는 금액을 먼저 확인하고, 아낄 이자가 전환 비용을 넘는 달을 비교합니다. 잔액 3억 원을 연 4.80%에서 4.20%로 갈아타는 아래 사례에서는 초기비용 2,150,000원을 이자로 회수하는 데 15개월, 월 납입액 차이로 회수하는 데 22개월이 걸립니다.</p>
@@ -262,10 +298,9 @@ a:focus-visible { outline: 2px solid #1565c0; outline-offset: 3px; }
 
   <section class="section" aria-labelledby="rules-title">
     <!-- agy-mid-bridge-v1 -->
-<aside class="agy-mid-bridge google-anno-skip" aria-label="함께 확인하는 2026·2027 핵심 조회" style="box-sizing:border-box;max-width:100%;margin:18px 0 20px;padding:13px 15px;border-radius:12px;background:linear-gradient(135deg,#0f172a 0%,#172554 100%);border:1px solid #334155;border-left:4px solid #38bdf8;color:#f1f5f9"><div style="font-size:.8rem;font-weight:700;color:#7dd3fc;margin-bottom:8px;letter-spacing:-.01em">💡 2026·2027 놓치면 손해 — 이 글 독자가 이어서 확인하는 1분 조회</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px"><a href="/kor/report/gov/2026-national-pension-expected-payment-check-age-65.html" style="display:block;padding:10px 12px;border-radius:9px;background:rgba(15,23,42,.75);border:1px solid #475569;color:#f8fafc;text-decoration:none;font-size:.88rem;font-weight:700;line-height:1.4">2026 국민연금 예상수령액 1분 조회 가이드 →</a><a href="/kor/report/finance/kr-dec28-jeonse-deposit-collateral-loan-2026.html" style="display:block;padding:10px 12px;border-radius:9px;background:rgba(15,23,42,.75);border:1px solid #475569;color:#f8fafc;text-decoration:none;font-size:.88rem;font-weight:700;line-height:1.4">2026 전세보증금 담보대출 한도·금리 비교 총정리 →</a></div></aside>
 
 <!-- agy-bridge-v2 -->
-<aside class="agy-bridge google-anno-skip" aria-label="관련 다음 단계" style="margin:24px 0;padding:14px 16px;border:1px solid #cbd5e1;border-left:4px solid #1d4ed8;border-radius:12px;background:#f8fafc;clear:both;"><div style="font-size:12.5px;font-weight:800;color:#1d4ed8;margin-bottom:8px;">함께 확인하면 좋은 다음 단계</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;font-size:13.8px;line-height:1.45;"><a href="/kor/report/finance/2026-hometown-love-donation-10man-full-tax-credit-dec31-gift-calculator.html" style="display:block;padding:9px 12px;background:#fff;border:1px solid #dbeafe;border-radius:8px;color:#0f172a;text-decoration:none;font-weight:600;">고향사랑기부제 10만 원 전액환급+3만 답례품 계산기 →</a><a href="/kor/report/finance/2026-irp-pension-savings-900man-tax-credit-dec31-deadline-calculator.html" style="display:block;padding:9px 12px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;color:#115e59;text-decoration:none;font-weight:700;">연금저축·IRP 900만 세액공제 16.5% 환급 계산기 →</a></div></aside>
+<aside class="agy-bridge google-anno-skip" aria-label="관련 다음 단계" style="margin:24px 0;padding:14px 16px;border:1px solid #cbd5e1;border-left:4px solid #1d4ed8;border-radius:12px;background:#f8fafc;clear:both;"><div style="font-size:12.5px;font-weight:800;color:#1d4ed8;margin-bottom:8px;">함께 확인하면 좋은 다음 단계</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;font-size:13.8px;line-height:1.45;"><a href="/kor/report/finance/2026-hometown-love-donation-10man-full-tax-credit-dec31-gift-calculator.html" style="display:block;padding:9px 12px;background:#fff;border:1px solid #dbeafe;border-radius:8px;color:#0f172a;text-decoration:none;font-weight:600;">고향사랑기부제 10만 원 전액환급+3만 답례품 계산기 →</a><a href="/kor/report/finance/2026-year-end-tax-dec31-final-7-refund-checklist-calculator.html" style="display:block;padding:9px 12px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;color:#115e59;text-decoration:none;font-weight:700;">12/31 마감 연말정산 최종 환급 7대 항목 통합 계산기 →</a></div></aside>
 <h2 id="rules-title">2026년 하반기 스트레스 금리와 유형별 반영 방식</h2>
     <p>총부채원리금상환비율(DSR)은 금융회사가 심사에 반영하는 연간 대출 원리금을 인정 연소득으로 나눈 비율입니다. 스트레스 DSR에서는 미래 금리 상승에 대비해 <strong>기준 스트레스 금리 × 지역별 기본 적용률 × 금리 유형별 반영률</strong>을 약정금리에 더해 상환 여력을 평가합니다. 실제 납입액은 계약서의 약정금리와 상환 일정으로 정합니다.</p>
     <p>3단계는 2025년 7월 1일 기준 스트레스 금리 1.50%p로 시행됐습니다. 금융위원회의 2026년 하반기 행정지도에 따라 수도권·규제지역 주담대는 하한 3.00%p와 기본 적용률 100%를 적용합니다. 수도권·규제지역 밖 주담대는 2026년 12월 31일까지 2단계 기본 적용률 50%를 유지합니다. 계산기는 해당 지역 기준값을 1.50%p로 두므로 변동형 가산폭은 0.75%p입니다. 연말 이후 실행분은 은행연합회 공시와 금융위원회 후속 안내를 확인하세요.</p>
