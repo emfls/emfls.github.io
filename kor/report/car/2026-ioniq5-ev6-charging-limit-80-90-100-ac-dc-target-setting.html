@@ -203,6 +203,18 @@ pre{max-width:100%;overflow-x:auto}code{overflow-wrap:anywhere;white-space:pre-w
   .agy-desk-rail { display: none !important; }
 }
 </style>
+<style id="agy-p1-v3-css">
+.agy-p1-v3-card{box-sizing:border-box;width:100%;margin:14px 0 24px;padding:15px 16px;background:#f0fdfa;border:1.5px solid #5eead4;border-radius:14px;color:#0f172a;text-align:left}
+.agy-p1-v3-card h2{margin:0 0 10px!important;padding:0!important;border:0!important;font-size:clamp(15.5px,4vw,18.5px)!important;line-height:1.35!important;color:#0f172a!important}
+.agy-p1-v3-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px;align-items:end}
+.agy-p1-v3-grid label{display:block;font-size:12.5px;font-weight:700;line-height:1.36;color:#0f172a}
+.agy-p1-v3-grid select,.agy-p1-v3-grid input{box-sizing:border-box;display:block;width:100%;margin-top:4px;padding:8px 9px;border:1px solid #94a3b8;border-radius:8px;font-size:16px;background:#fff;color:#0f172a}
+.agy-p1-v3-res{margin-top:11px;padding:12px 13px;border-radius:10px;background:#fff;border:1px solid #99f6e4}
+.agy-p1-v3-out{font-size:13.8px;font-weight:700;line-height:1.55;color:#134e4a;white-space:pre-line}
+.agy-p1-actions{margin-top:11px;padding-top:10px;border-top:1px dashed #99f6e4;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.agy-p1-btn{box-sizing:border-box;display:block;padding:11px 12px;border-radius:8px;background:#0f766e;color:#fff!important;text-decoration:none!important;font-weight:800;font-size:13px;line-height:1.36;text-align:center}
+.agy-p1-btn.alt{background:#eff6ff;color:#1e40af!important;border:1px solid #bfdbfe}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -210,15 +222,56 @@ pre{max-width:100%;overflow-x:auto}code{overflow-wrap:anywhere;white-space:pre-w
 <main class="shell" id="main">
 <div class="breadcrumb google-anno-skip"><a href="/">홈</a> › <a href="/kor/report/">생활정보</a> › <a href="/kor/report/car/">자동차</a></div>
 <article>
-<header class="hero">
+<header class="hero google-anno-skip">
 <span class="eyebrow">자동차 · 최신 가이드</span>
 <h1>2026 아이오닉 5·EV6 충전 설정: 완속 80~100%·급속 80%, 3분 점검</h1>
-<!-- agy-cadence-ad1 -->
-<aside class="emfls-ad-slot google-anno-skip" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:960px;min-height:110px;margin:14px auto 18px;text-align:center;clear:both">
+<!-- agy-top30-p1-module-lim30 -->
+<section class="agy-p1-v3-card" aria-labelledby="p1-title-lim30">
+  <h2 id="p1-title-lim30">⚡ 아이오닉 5·EV6 충전 목표량(80~100%) & 80% 멈춤 3초 판별기</h2>
+  <div class="agy-p1-v3-grid">
+    <label>이용 중인 충전기 종류
+      <select id="l30-type"><option value="dc">급속 · 초급속 충전기 (DC)</option><option value="ac">완속 충전기 (AC · 집밥/회사밥)</option></select>
+    </label>
+    <label>현재 배터리 잔량 (%)
+      <input id="l30-cur" type="number" inputmode="numeric" min="5" max="100" step="5" value="80">
+    </label>
+    <label>다음 주행 일정
+      <select id="l30-trip"><option value="daily">출퇴근 · 일상 시내 주행</option><option value="long">장거리 고속도로 출발 직전</option></select>
+    </label>
+  </div>
+  <div class="agy-p1-v3-res">
+    <div id="p1-out-lim30" class="agy-p1-v3-out" aria-live="polite">조건을 선택하면 즉시 결과가 표시됩니다.</div>
+    <div class="agy-p1-actions google-anno-skip">
+      <a class="agy-p1-btn" href="/kor/report/car/electric-car-charging-not-starting-fix-2026.html">목표량 올려도 충전 안 시작될 때 3초 판별 →</a>
+      <a class="agy-p1-btn alt" href="/kor/report/finance/business-car-depreciation-2027-ev-1000man-vs-ice-700man-guide.html">2027 전기차 1,000만 원 감가상각 절세 계산기 →</a>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var out = document.getElementById('p1-out-lim30');
+    function $(id) { return document.getElementById(id); }
+    function run() {
+      var tp = $('l30-type').value, cur = Math.min(100, Math.max(0, Number($('l30-cur').value) || 80)), trip = $('l30-trip').value;
+      var stopNote = cur >= 80 ? '현재 잔량(' + cur + '%)이 목표 상한(80%) 이상이면 충전기가 곧바로 종료됩니다. 더 채우려면 [EV → 충전 목표 배터리량 설정]에서 ' + (tp === 'dc' ? '급속(DC)' : '완속(AC)') + ' 목표치를 먼저 올리세요.\n' : '';
+      var rec = tp === 'dc'
+        ? '[급속 DC 권장: 80%] 80% 이후에는 배터리 보호로 충전 속도가 급감하고 대기 요금·시간 손해가 커집니다. 장거리 직전에도 80%까지만 급속 후 완속 보충이 효율적입니다.'
+        : (trip === 'long'
+          ? '[완속 AC 장거리 전: 100%] 출발 직전 완속 100% 완충은 셀 밸런싱과 주행거리 확보에 유리합니다(단, 100% 상태로 며칠간 장기 주차 방치는 피하세요).'
+          : '[완속 AC 일상 권장: 80~90%] 평소 출퇴근은 완속 80~90% 설정이 회생제동 효율 유지에 편리하며, 월 1회 정도 완속 완충을 병행해 잔량 편차를 맞춰 주세요.');
+      out.textContent = stopNote + rec;
+    }
+    ['l30-type','l30-cur','l30-trip'].forEach(function(id){ $(id).addEventListener('input', run); $(id).addEventListener('change', run); });
+    run();
+  })();
+  </script>
+</section>
+<aside class="emfls-ad-slot google-anno-skip" data-agy-first-ad="1" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:960px;min-height:276px;margin:58px auto 26px;padding:6px 0;text-align:center;clear:both">
   <div style="font:11.5px/18px system-ui,sans-serif;color:#64748b;margin-bottom:4px">광고</div>
-  <ins class="adsbygoogle" style="display:block;min-height:100px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
   <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
 </aside>
+
+
 
   <div class="aeo-tldr-box" style="background:#f8fafc;border-left:4px solid #2563eb;padding:1rem 1.25rem;margin:1.5rem 0;border-radius:0.375rem;">
     <strong style="display:block;margin-bottom:0.5rem;color:#1e293b;font-size:1.05rem;">3초 핵심 결론</strong>
@@ -779,7 +832,7 @@ pre{max-width:100%;overflow-x:auto}code{overflow-wrap:anywhere;white-space:pre-w
   rail.dataset.init = '1';
   document.body.classList.add('agy-has-rail');
   var h = window.innerHeight >= 700 ? 600 : 250;
-  rail.innerHTML = '<div class="agy-desk-rail-lbl">광고</div><ins class="adsbygoogle" style="display:inline-block;width:300px;height:' + h + 'px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748"></ins>';
+  var lbl = document.createElement('div'); lbl.className = 'agy-desk-rail-lbl'; lbl.textContent = '광고'; var ins = document.createElement('ins'); ins.className = 'adsbygoogle'; ins.style.cssText = 'display:inline-block;width:300px;height:' + h + 'px'; ins.setAttribute('data-ad-client', 'ca-pub-8830524482034754'); ins.setAttribute('data-ad-slot', '6016035748'); /* data-ad-slot="6016035748" */ rail.replaceChildren(lbl, ins);
   try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
 })();
 </script>

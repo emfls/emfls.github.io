@@ -219,6 +219,18 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
   .agy-desk-rail { display: none !important; }
 }
 </style>
+<style id="agy-p1-v3-css">
+.agy-p1-v3-card{box-sizing:border-box;width:100%;margin:14px 0 24px;padding:15px 16px;background:#f0fdfa;border:1.5px solid #5eead4;border-radius:14px;color:#0f172a;text-align:left}
+.agy-p1-v3-card h2{margin:0 0 10px!important;padding:0!important;border:0!important;font-size:clamp(15.5px,4vw,18.5px)!important;line-height:1.35!important;color:#0f172a!important}
+.agy-p1-v3-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px;align-items:end}
+.agy-p1-v3-grid label{display:block;font-size:12.5px;font-weight:700;line-height:1.36;color:#0f172a}
+.agy-p1-v3-grid select,.agy-p1-v3-grid input{box-sizing:border-box;display:block;width:100%;margin-top:4px;padding:8px 9px;border:1px solid #94a3b8;border-radius:8px;font-size:16px;background:#fff;color:#0f172a}
+.agy-p1-v3-res{margin-top:11px;padding:12px 13px;border-radius:10px;background:#fff;border:1px solid #99f6e4}
+.agy-p1-v3-out{font-size:13.8px;font-weight:700;line-height:1.55;color:#134e4a;white-space:pre-line}
+.agy-p1-actions{margin-top:11px;padding-top:10px;border-top:1px dashed #99f6e4;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.agy-p1-btn{box-sizing:border-box;display:block;padding:11px 12px;border-radius:8px;background:#0f766e;color:#fff!important;text-decoration:none!important;font-weight:800;font-size:13px;line-height:1.36;text-align:center}
+.agy-p1-btn.alt{background:#eff6ff;color:#1e40af!important;border:1px solid #bfdbfe}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -226,26 +238,59 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <main class="shell" id="main">
 <div class="breadcrumb google-anno-skip"><a href="/">홈</a> › <a href="/kor/report/">생활정보</a> › <a href="/kor/report/car/">자동차</a></div>
 <article>
-<header class="hero">
+<header class="hero google-anno-skip">
 <span class="eyebrow">자동차 · 최신 가이드</span>
 <h1>2026 전기차 정비 주기 핵심 기준: 엔진오일 대신 감속기 오일·브레이크액·냉각수 언제 교체?</h1>
-<!-- agy-cadence-ad1 -->
-<aside class="emfls-ad-slot google-anno-skip" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:960px;min-height:110px;margin:14px auto 18px;text-align:center;clear:both">
+<!-- agy-top30-p1-module-maint16 -->
+<section class="agy-p1-v3-card" aria-labelledby="p1-title-maint16">
+  <h2 id="p1-title-maint16">⚡ 내 주행거리·연차별 전기차 소모품 교체 3초 판별기</h2>
+  <div class="agy-p1-v3-grid">
+    <label>현재 누적 주행거리 (km)
+      <input id="m16-km" type="number" inputmode="numeric" min="0" max="500000" step="5000" value="60000">
+    </label>
+    <label>출고 후 경과 기간
+      <select id="m16-yr"><option value="2">2년 이상 ~ 4년 미만</option><option value="1">2년 미만</option><option value="4">4년 이상</option></select>
+    </label>
+    <label>주행 조건
+      <select id="m16-cond"><option value="norm">일반 도심·출퇴근</option><option value="hard">가혹 조건(잦은 급가감속·험로·혹한)</option></select>
+    </label>
+  </div>
+  <div class="agy-p1-v3-res">
+    <div id="p1-out-maint16" class="agy-p1-v3-out" aria-live="polite">조건을 선택하면 즉시 결과가 표시됩니다.</div>
+    <div class="agy-p1-actions google-anno-skip">
+      <a class="agy-p1-btn" href="/kor/util/car-inspection-cost/">자동차 정기·종합검사 비용·주기 계산기 →</a>
+      <a class="agy-p1-btn alt" href="/kor/report/finance/2027-car-tax-annual-prepayment-jan16-feb1-discount-calculator.html">2027년 1월 자동차세 연납 할인액 계산 →</a>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var out = document.getElementById('p1-out-maint16');
+    function $(id) { return document.getElementById(id); }
+    function run() {
+      var km = Math.max(0, Number($('m16-km').value) || 0), yr = Number($('m16-yr').value), hard = $('m16-cond').value === 'hard';
+      var items = [];
+      if (km >= 15000 || yr >= 1) items.push('공조(에어컨) 필터(1.5만km/1년)');
+      if (km >= 40000 || yr >= 2) items.push('브레이크액 수분 점검·교체(4~5만km/2년)');
+      if (hard && km >= 120000) items.push('감속기 오일 교체 권장(가혹 12만km)');
+      else if (km >= 60000) items.push('감속기 오일 누유·상태 점검(6만km 주기)');
+      if (yr >= 4 || km >= 120000) items.push('배터리 냉각수·12V 보조배터리 정밀 점검');
+      out.textContent = '[누적 ' + km.toLocaleString('ko-KR') + 'km 판별] 지금 우선 확인할 항목: ' + (items.length ? items.join(' · ') : '타이어 공기압·위치교환(1만km) 외 주요 오일류 교체 시기 전입니다') + '\n※ 차종·연식별 공식 취급설명서 주기를 최종 대조하세요.';
+    }
+    ['m16-km','m16-yr','m16-cond'].forEach(function(id){ $(id).addEventListener('input', run); $(id).addEventListener('change', run); });
+    run();
+  })();
+  </script>
+</section>
+<aside class="emfls-ad-slot google-anno-skip" data-agy-first-ad="1" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:960px;min-height:276px;margin:58px auto 26px;padding:6px 0;text-align:center;clear:both">
   <div style="font:11.5px/18px system-ui,sans-serif;color:#64748b;margin-bottom:4px">광고</div>
-  <ins class="adsbygoogle" style="display:block;min-height:100px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
   <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
 </aside>
 
 
-<!-- agy-interactive-widget -->
-<section class="agy-widget google-anno-skip" style="box-sizing:border-box;margin:16px 0 20px;padding:14px;border-radius:14px;background:#f0fdf4;border:1px solid #86efac;color:#1f2937">
-  <div style="font:700 14.5px/1.4 system-ui,sans-serif;color:#166534;margin-bottom:8px">내 주행거리(km) 입력 → 지금 교체할 전기차 소모품 확인</div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-    <input id="agyEvKm" type="number" min="0" max="500000" placeholder="예: 60000" inputmode="numeric" style="box-sizing:border-box;width:130px;padding:8px 10px;border:1px solid #16a34a;border-radius:8px;font-size:14.5px;background:#fff;color:#0f172a">
-    <button type="button" onclick="(function(){var km=parseInt(document.getElementById('agyEvKm').value,10);var el=document.getElementById('agyKmRes');if(isNaN(km)||km<0){el.textContent='현재 누적 주행거리(km)를 입력하세요.';return;}var items=[];if(km>=15000)items.push('에어컨 필터(매 1.5만km/1년)');if(km>=30000)items.push('타이어 위치교환·트레드 점검');if(km>=40000)items.push('브레이크 오일 점검(약 2~3년/4~5만km)');if(km>=60000)items.push('<b>저전도 냉각수 점검/교체</b>(차종별 6~12만km 매뉴얼 필수 확인)');if(km>=100000)items.push('<b>감속기 오일 점검/교체</b>(10~12만km 권장)');el.innerHTML=items.length?'<b>권장 점검 항목:</b> '+items.join(' · '):'신차 구간입니다. 워셔액·타이어 공기압·에어컨 필터 주기만 관리하세요.';})()" style="padding:8px 13px;border:0;border-radius:8px;background:#166534;color:#fff;font-size:13.5px;font-weight:700;cursor:pointer">점검표 보기</button>
-  </div>
-  <div id="agyKmRes" style="margin-top:9px;font:500 13.5px/1.5 system-ui,sans-serif;color:#1e293b"></div>
-</section>
+
+
+
 
 
   <div class="aeo-tldr-box" style="background:#f8fafc;border-left:4px solid #2563eb;padding:1rem 1.25rem;margin:1.5rem 0;border-radius:0.375rem;">
@@ -265,7 +310,6 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 
 <div class="hero-meta"><span>최초 발행 2026-11-03</span><span>내용 확인 2026-11-03</span><span>작성 emfls</span></div>
 </header>
-
 <nav class="google-anno-skip contents" aria-label="글 목차"><h2>이 글의 목차</h2><ol><li><a href="#section-01">1. 먼저 답: 전기차는 어떤 오일을 갈아야 하나요?</a></li><li><a href="#section-02">2. 2025 아이오닉 5 공식 정비표: 점검과 교환을 분리해 읽으세요</a></li><li><a href="#section-03">3. 아이오닉 6는 비슷해 보이지만 완전히 똑같지는 않습니다</a></li><li><a href="#section-04">4. 감속기 오일은 평생 무교환인가요? 6만km마다 바꾸나요?</a></li><li><a href="#section-05">5. 회생제동을 쓰는데도 브레이크액을 교체해야 하나요?</a></li><li><a href="#section-06">6. 전기차 냉각수는 엔진이 없는데 왜 필요한가요?</a></li><li><a href="#section-07">7. 전기차 에어컨 필터는 가솔린차보다 덜 갈아도 되나요?</a></li><li><a href="#section-08">8. 타이어와 브레이크 패드는 마모되지 않나요?</a></li><li><a href="#section-09">9. 12V 배터리는 고전압 배터리가 알아서 관리하니 무교환인가요?</a></li><li><a href="#section-10">10. 1년·3년·5년 정비 달력을 어떻게 만들까요?</a></li><li><a href="#section-11">11. 전기차 정비 견적서를 받을 때 반드시 확인할 항목</a></li><li><a href="#section-12">12. 전기차 점검 비용을 절약하는 진짜 방법</a></li><li><a href="#section-13">13. 자주 묻는 질문</a></li><li><a href="#section-14">최종 점검표: 전기차 정비소 가기 전 1분 체크</a></li></ol></nav>
 <div class="layout">
 <div class="intro"><p>전기차를 처음 구입하면 가장 많이 듣는 말이 “엔진오일을 안 갈아도 되니까 유지비가 적다”는 것입니다. 실제로 배터리 전기차(BEV)에는 내연기관용 엔진오일과 엔진오일 필터, 점화플러그 교체가 없습니다. 하지만 그렇다고 <strong>전기차는 소모품이 없거나 정기 정비가 필요 없다는 뜻은 아닙니다.</strong></p>
@@ -588,7 +632,7 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
   rail.dataset.init = '1';
   document.body.classList.add('agy-has-rail');
   var h = window.innerHeight >= 700 ? 600 : 250;
-  rail.innerHTML = '<div class="agy-desk-rail-lbl">광고</div><ins class="adsbygoogle" style="display:inline-block;width:300px;height:' + h + 'px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748"></ins>';
+  var lbl = document.createElement('div'); lbl.className = 'agy-desk-rail-lbl'; lbl.textContent = '광고'; var ins = document.createElement('ins'); ins.className = 'adsbygoogle'; ins.style.cssText = 'display:inline-block;width:300px;height:' + h + 'px'; ins.setAttribute('data-ad-client', 'ca-pub-8830524482034754'); ins.setAttribute('data-ad-slot', '6016035748'); /* data-ad-slot="6016035748" */ rail.replaceChildren(lbl, ins);
   try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
 })();
 </script>

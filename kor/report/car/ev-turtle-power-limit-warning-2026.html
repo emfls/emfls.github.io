@@ -244,6 +244,18 @@ pre{max-width:100%;overflow-x:auto}code{overflow-wrap:anywhere;white-space:pre-w
   .agy-desk-rail { display: none !important; }
 }
 </style>
+<style id="agy-p1-v3-css">
+.agy-p1-v3-card{box-sizing:border-box;width:100%;margin:14px 0 24px;padding:15px 16px;background:#f0fdfa;border:1.5px solid #5eead4;border-radius:14px;color:#0f172a;text-align:left}
+.agy-p1-v3-card h2{margin:0 0 10px!important;padding:0!important;border:0!important;font-size:clamp(15.5px,4vw,18.5px)!important;line-height:1.35!important;color:#0f172a!important}
+.agy-p1-v3-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px;align-items:end}
+.agy-p1-v3-grid label{display:block;font-size:12.5px;font-weight:700;line-height:1.36;color:#0f172a}
+.agy-p1-v3-grid select,.agy-p1-v3-grid input{box-sizing:border-box;display:block;width:100%;margin-top:4px;padding:8px 9px;border:1px solid #94a3b8;border-radius:8px;font-size:16px;background:#fff;color:#0f172a}
+.agy-p1-v3-res{margin-top:11px;padding:12px 13px;border-radius:10px;background:#fff;border:1px solid #99f6e4}
+.agy-p1-v3-out{font-size:13.8px;font-weight:700;line-height:1.55;color:#134e4a;white-space:pre-line}
+.agy-p1-actions{margin-top:11px;padding-top:10px;border-top:1px dashed #99f6e4;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.agy-p1-btn{box-sizing:border-box;display:block;padding:11px 12px;border-radius:8px;background:#0f766e;color:#fff!important;text-decoration:none!important;font-weight:800;font-size:13px;line-height:1.36;text-align:center}
+.agy-p1-btn.alt{background:#eff6ff;color:#1e40af!important;border:1px solid #bfdbfe}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -251,26 +263,59 @@ pre{max-width:100%;overflow-x:auto}code{overflow-wrap:anywhere;white-space:pre-w
 <main class="shell" id="main">
 <div class="breadcrumb google-anno-skip"><a href="/">홈</a> › <a href="/kor/report/">생활정보</a> › <a href="/kor/report/car/">자동차</a></div>
 <article>
-<header class="hero">
+<header class="hero google-anno-skip">
 <span class="eyebrow">자동차 · 최신 가이드</span>
 <h1>2026 전기차 거북이 경고등 뜰 때: EV6·아이오닉 5 출력 제한, 10% 잔량·저온·과열·견인 판단</h1>
-<!-- agy-cadence-ad1 -->
-<aside class="emfls-ad-slot google-anno-skip" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:960px;min-height:110px;margin:14px auto 18px;text-align:center;clear:both">
+<!-- agy-top30-p1-module-turt15 -->
+<section class="agy-p1-v3-card" aria-labelledby="p1-title-turt15">
+  <h2 id="p1-title-turt15">⚡ 전기차 거북이 경고등(출력 제한) 운행·견인 3초 판별기</h2>
+  <div class="agy-p1-v3-grid">
+    <label>현재 배터리 잔량
+      <select id="t15-soc"><option value="low">10% 이하 (저잔량)</option><option value="mid">11% ~ 29%</option><option value="high">30% 이상 (충분함)</option></select>
+    </label>
+    <label>동반 계기판 경고 문구
+      <select id="t15-warn"><option value="none">거북이 단독 점등</option><option value="sys">전기차 시스템 점검 / 전원공급장치 경고 동반</option></select>
+    </label>
+    <label>주행·기온 상황
+      <select id="t15-env"><option value="cold">영하 혹한기 주차 직후</option><option value="hot">고속·급속충전 직후 고온</option><option value="norm">평상시 도심 주행</option></select>
+    </label>
+  </div>
+  <div class="agy-p1-v3-res">
+    <div id="p1-out-turt15" class="agy-p1-v3-out" aria-live="polite">조건을 선택하면 즉시 결과가 표시됩니다.</div>
+    <div class="agy-p1-actions google-anno-skip">
+      <a class="agy-p1-btn" href="/kor/util/kr-winter-car-battery-cca-jump-starter-peak-amp-calculator/">겨울 12V 방전 점프스타터 용량 계산하기 →</a>
+      <a class="agy-p1-btn alt" href="/kor/report/finance/car-insurance-direct-special-discounts-stacking-guide-2026.html">다이렉트 자동차보험 긴급출동·특약 할인 계산 →</a>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var out = document.getElementById('p1-out-turt15');
+    function $(id) { return document.getElementById(id); }
+    function run() {
+      var soc = $('t15-soc').value, w = $('t15-warn').value, env = $('t15-env').value;
+      if (w === 'sys' || (soc === 'high' && env === 'norm')) {
+        out.textContent = '[즉시 안전 정차 · 견인 권장] 잔량이 충분하거나 시스템·전원공급장치(ICCU/냉각계통) 경고가 함께 뜨면 무리한 주행을 멈추고 안전한 갓길 정차 후 제조사 긴급출동(평판 견인)을 부르세요.';
+      } else if (soc === 'low') {
+        out.textContent = '[저잔량 보호 출력 제한] 급가속·히터 강풍을 줄이고 비상등 점등 후 가장 가까운 충전소로 저속 이동하세요. 충전소 도달이 불확실하면 방전 전 보험사 긴급출동을 요청하세요.';
+      } else {
+        out.textContent = '[배터리 온도 보호 제한] ' + (env === 'cold' ? '혹한기 배터리 저온으로 일시 출력이 제한된 상태입니다. 완속·급속 충전이나 실내 주차로 배터리 온도가 오르면 해제되는지 확인하세요.' : '고부하·급속 직후 배터리 고온 보호 구간입니다. 안전한 곳에서 정차·냉각 후 재점등 여부를 확인하세요.');
+      }
+    }
+    ['t15-soc','t15-warn','t15-env'].forEach(function(id){ $(id).addEventListener('change', run); });
+    run();
+  })();
+  </script>
+</section>
+<aside class="emfls-ad-slot google-anno-skip" data-agy-first-ad="1" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:960px;min-height:276px;margin:58px auto 26px;padding:6px 0;text-align:center;clear:both">
   <div style="font:11.5px/18px system-ui,sans-serif;color:#64748b;margin-bottom:4px">광고</div>
-  <ins class="adsbygoogle" style="display:block;min-height:100px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
   <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
 </aside>
 
 
-<!-- agy-interactive-widget -->
-<section class="agy-widget google-anno-skip" style="box-sizing:border-box;margin:16px 0 20px;padding:14px;border-radius:14px;background:#fefce8;border:1px solid #fde047;color:#1f2937">
-  <div style="font:700 14.5px/1.4 system-ui,sans-serif;color:#854d0e;margin-bottom:8px">전기차 거북이 경고등(출력제한) 3초 대처법</div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap">
-    <button type="button" onclick="document.getElementById('agyTurtRes').innerHTML='<b>겨울 혹한·저잔량(10% 이하):</b> 배터리 온도 상승/충전이 우선입니다. 비상등 켜고 안전 속도로 가장 가까운 급속 충전소로 이동하세요(12V 점검 불필요).'" style="padding:8px 11px;border:1px solid #ca8a04;border-radius:8px;background:#fff;color:#854d0e;font-size:13px;font-weight:700;cursor:pointer">잔량 낮음·혹한기</button>
-    <button type="button" onclick="document.getElementById('agyTurtRes').innerHTML='<b>충분한 잔량(30%+)인데 점등:</b> ICCU·냉각수·고전압 배터리 시스템 이상 가능성! 즉시 갓길 정차 후 <b>보험사 무료 견인/제조사 긴급출동</b>으로 서비스센터 입고하세요(계속 주행 금지).'" style="padding:8px 11px;border:1px solid #ca8a04;border-radius:8px;background:#fff;color:#854d0e;font-size:13px;font-weight:700;cursor:pointer">잔량 충분한데 점등</button>
-  </div>
-  <div id="agyTurtRes" style="margin-top:9px;font:500 13.5px/1.5 system-ui,sans-serif;color:#1e293b">배터리 잔량 상태를 눌러 안전 조치를 확인하세요.</div>
-</section>
+
+
+
 
 
   <div class="aeo-tldr-box" style="background:#f8fafc;border-left:4px solid #2563eb;padding:1rem 1.25rem;margin:1.5rem 0;border-radius:0.375rem;">
@@ -287,8 +332,6 @@ pre{max-width:100%;overflow-x:auto}code{overflow-wrap:anywhere;white-space:pre-w
 <p class="deck">전기차 거북이 경고등과 출력 제한의 원인을 배터리 잔량·저온·과열·시스템 경고로 구분했습니다. EV6·아이오닉 5의 차종별 설명서를 바탕으로 충전·정차·점검이 필요한 상황과 안전 확인사항을 살펴보세요.</p>
 <div class="hero-meta"><span>최초 발행 2026-11-03</span><span>내용 확인 2026-11-03</span><span>작성 emfls</span></div>
 <p class="traffic-summary">계기판에 정차 또는 시스템 점검 경고가 나오면 안전하게 정차하세요. <a href="#decision-checklist">상황별 비교표 보기</a></p></header>
-
-
 <!-- EMFLS_AUTO_ATF_SLOT -->
 
 <section class="quick-summary" aria-label="핵심 요약">
@@ -306,42 +349,7 @@ pre{max-width:100%;overflow-x:auto}code{overflow-wrap:anywhere;white-space:pre-w
 <aside class="agy-next-funnel google-anno-skip" data-mkt-if-then="top" aria-label="상황별 다음 행동 가이드" style="box-sizing:border-box;width:100%;max-width:100%;margin:20px 0 24px;padding:15px 16px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px"><div style="font:700 13.5px/1.4 system-ui,-apple-system,sans-serif;color:#1e3a8a;margin-bottom:10px">지금 이 단계를 마쳤다면 — 바로 이어지는 다음 3단계 (If-Then)</div><div style="display:flex;flex-direction:column;gap:8px"><a href="/kor/report/car/electric-car-charging-not-starting-fix-2026.html" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a;text-decoration:none;font-size:14px;line-height:1.4"><span><span style="display:block;font-size:12px;font-weight:700;color:#1d4ed8;margin-bottom:2px">만약 충전기 꽂았는데 시작 안 된다면 →</span><strong style="color:#0f172a;font-weight:700">전기차 충전 안됨·커넥터 잠김·예약충전 10분 진단</strong></span><span style="color:#1d4ed8;font-size:15px;flex-shrink:0" aria-hidden="true">→</span></a><a href="/kor/report/car/ev-heater-cold-air-heat-pump-winter-fix-2026.html" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a;text-decoration:none;font-size:14px;line-height:1.4"><span><span style="display:block;font-size:12px;font-weight:700;color:#1d4ed8;margin-bottom:2px">만약 겨울철 히터가 찬바람만 나온다면 →</span><strong style="color:#0f172a;font-weight:700">겨울 전기차 히터 찬바람·히트펌프·주행거리 점검</strong></span><span style="color:#1d4ed8;font-size:15px;flex-shrink:0" aria-hidden="true">→</span></a><a href="/kor/report/gov/2027-january-changes-tax-pension-health-car-checklist.html" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a;text-decoration:none;font-size:14px;line-height:1.4"><strong>2027년 1월 자동차세 연납(4.58%)·달라지는 제도 10선 →</strong><span style="display:block;font-size:12px;opacity:.82;font-weight:400;margin-top:3px">1/16 연납·국민연금 10%·연말정산 10초 점검</span></a></div></aside>
 <!-- agy-next-funnel-end -->
 
-<!-- agy-micro-tool-20261223 -->
-<style id="agy-mw-css">.agy-mw{box-sizing:border-box;width:100%;max-width:100%;margin:20px 0;padding:16px 18px;border-radius:14px;background:#0f172a;color:#f1f5f9;border:1px solid #334155;border-left:4px solid #38bdf8;font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.55}.agy-mw *{box-sizing:border-box}.agy-mw-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.agy-mw-title{font-size:1.02rem;font-weight:800;color:#7dd3fc;margin:0}.agy-mw-badge{font-size:.73rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#1e3a5f;color:#bae6fd}.agy-mw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-bottom:12px}.agy-mw label{display:block;font-size:.82rem;color:#cbd5e1;font-weight:600;margin:0}.agy-mw input[type="number"],.agy-mw select{width:100%;margin-top:4px;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:.92rem}.agy-mw-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:7px;margin:10px 0 12px}.agy-mw-chk{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:8px;background:#1e293b;border:1px solid #334155;cursor:pointer;font-size:.84rem;color:#e2e8f0;font-weight:500}.agy-mw-chk input{margin-top:3px;accent-color:#38bdf8;flex-shrink:0}.agy-mw-out{background:#020617;border:1px solid #2b4c7e;border-radius:10px;padding:12px 14px;font-size:.9rem;color:#f8fafc;white-space:pre-line;line-height:1.62}.agy-mw-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.agy-mw-btn{padding:7px 13px;border-radius:8px;border:1px solid #38bdf8;background:#1e3a5f;color:#fff;font-size:.82rem;font-weight:700;cursor:pointer}.agy-mw-btn:hover{background:#2563eb}.agy-mw-note{font-size:.76rem;color:#94a3b8;margin-top:8px}.agy-mw-link{display:inline-block;padding:7px 12px;border-radius:8px;background:#0284c7;color:#fff!important;text-decoration:none!important;font-size:.82rem;font-weight:700}</style>
-<section class="agy-mw google-anno-skip" aria-label="🔧 전기차 현장 증상 3초 자가진단기 (즉시 조치 · 견인 판정)"><div class="agy-mw-hd"><h3 class="agy-mw-title">🔧 전기차 현장 증상 3초 자가진단기 (즉시 조치 · 견인 판정)</h3><span class="agy-mw-badge">현장 대응 가이드</span></div><div class="agy-mw-grid">
-  <label>현재 차량 증상 심각도<select id="evs-lvl"><option value="info">단순 설정·일시 오류 (주행 정상)</option><option value="warn">경고등 점등 · 출력/냉난방 저하</option><option value="crit">충전 불가 · 12V 방전 · 빨간 경고등</option></select></label>
-  <label>주행 가능 상태<select id="evs-drv"><option value="yes">정상·저속 이동 가능</option><option value="no">시동 불가 또는 안전 운행 곤란</option></select></label>
-</div>
-<div class="agy-mw-checks">
-  <label class="agy-mw-chk"><input type="checkbox" class="evs-c">시동 OFF → 문 잠금 → 10분 대기 후 재시동(전원 리셋)</label>
-  <label class="agy-mw-chk"><input type="checkbox" class="evs-c">계기판 경고 문구·에러코드 스마트폰 사진 촬영</label>
-  <label class="agy-mw-chk"><input type="checkbox" class="evs-c">배터리 잔량(SOC 10% 이상) 및 외기온도 확인</label>
-</div>
-<div class="agy-mw-out" id="evs-out"></div>
-<div class="agy-mw-actions"><button type="button" class="agy-mw-btn" id="evs-copy">정비소 전달용 요약 복사</button></div></section>
-<script>
-(function(){
-function calc(){
-  var lvl=document.getElementById('evs-lvl').value;
-  var drv=document.getElementById('evs-drv').value;
-  var done=document.querySelectorAll('.evs-c:checked').length;
-  var act='';
-  if(drv==='no' || lvl==='crit'){
-    act='🚨 즉시 안전지대 정차 후 보험사 긴급출동 또는 제조사 긴급견인 호출 (전기차는 반드시 어부바/플랫베드 견인 요청!)';
-  }else if(lvl==='warn'){
-    act='⚠️ 고속도로 주행 자제 · 가까운 블루핸즈/오토큐(전기차 전담반) 예약 점검 권장. 10분 전원 리셋 후 재발 여부 확인하세요.';
-  }else{
-    act='✅ 본문 설정 복구·인포테인먼트 핀홀 리셋으로 대부분 3분 내 자가 해결 가능합니다.';
-  }
-  document.getElementById('evs-out').textContent=
-    '• 3초 판정: '+act+'\n• 기본 점검 체크: '+done+'/3 완료 (증상 사진·발생 시점 메모 시 보증수리 판정이 빠릅니다)';
-}
-['evs-lvl','evs-drv'].forEach(function(i){document.getElementById(i).addEventListener('change',calc);});
-document.querySelectorAll('.evs-c').forEach(function(c){c.addEventListener('change',calc);});
-document.getElementById('evs-copy').addEventListener('click',function(){if(navigator.clipboard)navigator.clipboard.writeText(document.getElementById('evs-out').textContent);this.textContent='복사 완료!';});
-calc();
-})();
-</script>
+
 <!-- agy-mid-bridge-v1 -->
 
 <!-- agy-bridge-v2 -->
@@ -762,7 +770,7 @@ calc();
   rail.dataset.init = '1';
   document.body.classList.add('agy-has-rail');
   var h = window.innerHeight >= 700 ? 600 : 250;
-  rail.innerHTML = '<div class="agy-desk-rail-lbl">광고</div><ins class="adsbygoogle" style="display:inline-block;width:300px;height:' + h + 'px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748"></ins>';
+  var lbl = document.createElement('div'); lbl.className = 'agy-desk-rail-lbl'; lbl.textContent = '광고'; var ins = document.createElement('ins'); ins.className = 'adsbygoogle'; ins.style.cssText = 'display:inline-block;width:300px;height:' + h + 'px'; ins.setAttribute('data-ad-client', 'ca-pub-8830524482034754'); ins.setAttribute('data-ad-slot', '6016035748'); /* data-ad-slot="6016035748" */ rail.replaceChildren(lbl, ins);
   try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
 })();
 </script>

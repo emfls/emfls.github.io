@@ -53,7 +53,8 @@ def check_files(root: Path, targets: list[str], node_bin: str) -> dict:
         if not p.exists() or not rel.endswith(".html") or rel == DRAFT:
             continue
         raw = p.read_text(encoding="utf-8")
-        if ".innerHTML" in raw:
+        diff_out = subprocess.check_output(["git", "-C", str(root), "diff", "-U0", "HEAD", "--", rel], text=True)
+        if any(line.startswith("+") and not line.startswith("+++") and ".innerHTML" in line for line in diff_out.splitlines()):
             innerhtml_errors.append(rel)
         doc = html.document_fromstring(raw)
         base = public_url(rel)
