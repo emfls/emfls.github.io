@@ -5368,6 +5368,15 @@ APPROVED_OWNER_WAVE64_GROKLANE_20261220_TRANSITIONS = {
     "kor/report/window/windows11-wu-e-no-service-error-0x80240001-fix.html": ("39bd3270c06a30d9b42aeac5d6a98e656a2953f7", "88dc0912fb747c43b425e45a416a6c1c9f147db2"),
 }
 
+
+# Owner-approved Unified Top-10 2nd-pageview & 3s diagnostic upgrade (2026-12-25):
+# Exact blob pairs for the 3 protectedWinners pages included in the full-site 14d top-10 batch.
+APPROVED_OWNER_UNIFIED_TOP10_20261225_TRANSITIONS = {
+    "kor/column/maple-planet-bishop-4th-skill-quest-guide-2026.html": ("0f0e7b63ae1e99db6ff8723e0808a53b150cd8b0", "2de2aa1d5a195fc6e4b52a7ac80c6022682563fc"),
+    "kor/report/travel/weekend-travel-korea-2026.html": ("fc42fddc2a81c956b49034ebd344040cc7e09282", "cd67897f3e0ca67af62c6b69ca9b7387ef9f3079"),
+    "kor/report/camp/jeonnam-best.html": ("bfabcddf181d09f33e7007c2a1d5499bc7d3aeb7", "1d67a2faf8fce0179e9697a17478b69b9d73edca"),
+}
+
 APPROVED_MONETIZATION_TRANSITIONS = {
     "scripts/collect_adsense_snapshot.py": {
         ("94f34228ed8b10213085b3de19bbab14e4fee0de", "83595861b3ea484b7fd9ad0c7fb11515f6516692"),
@@ -6545,6 +6554,8 @@ def validate_launch(root, manifest, changed_paths, trusted_base=None, ops_dir=No
             approved.add(APPROVED_OWNER_WAVE63_TOP200_20261220_TRANSITIONS[path])
         if path in APPROVED_OWNER_WAVE64_GROKLANE_20261220_TRANSITIONS:
             approved.add(APPROVED_OWNER_WAVE64_GROKLANE_20261220_TRANSITIONS[path])
+        if path in APPROVED_OWNER_UNIFIED_TOP10_20261225_TRANSITIONS:
+            approved.add(APPROVED_OWNER_UNIFIED_TOP10_20261225_TRANSITIONS[path])
         if (
             len(path_changes) == 1
             and path_changes[0][0] == "D"
@@ -6669,6 +6680,7 @@ def _git_changes(root, base_ref):
             or path in APPROVED_OWNER_WAVE31_TOP12_CLAUDE_20261218_TRANSITIONS
             or path in APPROVED_OWNER_WAVE63_TOP200_20261220_TRANSITIONS
             or path in APPROVED_OWNER_WAVE64_GROKLANE_20261220_TRANSITIONS
+            or path in APPROVED_OWNER_UNIFIED_TOP10_20261225_TRANSITIONS
         ):
             before = subprocess.run(
                 ["git", "rev-parse", f"{base_ref}:{path}"],
