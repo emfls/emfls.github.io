@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lightweight QA for changed/added HTML files only: JS syntax (node --check), broken internal links, JSON-LD, and ad spacing."""
 from __future__ import annotations
-import argparse, json, posixpath, re, shutil, subprocess, sys, tempfile
+import argparse, json, posixpath, re, shutil, subprocess, sys, tempfile, unicodedata
 from pathlib import Path
 from urllib.parse import quote, unquote, urljoin, urlsplit
 from lxml import html
@@ -31,7 +31,7 @@ def resolve_link(base: str, href: str, files: set[str], dirs: set[str]):
         return None
     if target.scheme not in {"http", "https"} or target.netloc != "emfls.github.io":
         return None
-    path = "/" + posixpath.normpath(unquote(target.path or "/")).lstrip("/")
+    path = unicodedata.normalize("NFC", "/" + posixpath.normpath(unquote(target.path or "/")).lstrip("/"))
     relative = path.lstrip("/")
     directory_index = relative + ("/" if relative else "") + "index.html"
     if target.path.endswith("/") or relative in dirs:
@@ -41,8 +41,8 @@ def resolve_link(base: str, href: str, files: set[str], dirs: set[str]):
     return relative, unquote(target.fragment), path
 
 def check_files(root: Path, targets: list[str], node_bin: str) -> dict:
-    tracked = set(subprocess.check_output(["git", "-C", str(root), "ls-files"], text=True).splitlines())
-    untracked = set(subprocess.check_output(["git", "-C", str(root), "ls-files", "--others", "--exclude-standard"], text=True).splitlines())
+    tracked = {unicodedata.normalize("NFC", f) for f in subprocess.check_output(["git", "-c", "core.quotepath=false", "-C", str(root), "ls-files"], text=True).splitlines()}
+    untracked = {unicodedata.normalize("NFC", f) for f in subprocess.check_output(["git", "-c", "core.quotepath=false", "-C", str(root), "ls-files", "--others", "--exclude-standard"], text=True).splitlines()}
     files = tracked | untracked
     dirs = {f.rsplit("/", 1)[0] for f in files if "/" in f}
 
@@ -102,9 +102,9 @@ def main():
     ap.add_argument("--base", default="HEAD")
     args = ap.parse_args()
     root = args.root.resolve()
-    diff = subprocess.check_output(["git", "-C", str(root), "diff", "--name-only", "--diff-filter=AM", args.base], text=True).splitlines()
-    untracked = subprocess.check_output(["git", "-C", str(root), "ls-files", "--others", "--exclude-standard"], text=True).splitlines()
-    targets = sorted({f for f in (diff + untracked) if f.endswith(".html")})
+    diff = subprocess.check_output(["git", "-c", "core.quotepath=false", "-C", str(root), "diff", "--name-only", "--diff-filter=AM", args.base], text=True).splitlines()
+    untracked = subprocess.check_output(["git", "-c", "core.quotepath=false", "-C", str(root), "ls-files", "--others", "--exclude-standard"], text=True).splitlines()
+    targets = sorted({unicodedata.normalize("NFC", f) for f in (diff + untracked) if f.endswith(".html")})
     node_bin = shutil.which("node") or "/Users/whitesmile/.nvm/versions/node/v24.16.0/bin/node"
     res = check_files(root, targets, node_bin)
     print(json.dumps(res, ensure_ascii=False, indent=2))

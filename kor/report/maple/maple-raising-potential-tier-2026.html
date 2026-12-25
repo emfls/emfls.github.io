@@ -96,6 +96,19 @@ footer a{color:#6e40c9;}
   .agy-desk-rail { display: none !important; }
 }
 </style>
+<style id="agy-p1-v3-css">
+.agy-p1-v3-card{box-sizing:border-box;width:100%;max-width:960px;margin:12px auto 0;padding:14px 15px 15px;background:#f0fdfa;border:1.5px solid #5eead4;border-radius:14px;color:#0f172a;font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;text-align:left}
+.agy-p1-v3-card *{box-sizing:border-box}
+.agy-p1-v3-card h2{margin:0 0 9px!important;padding:0!important;border:0!important;font-size:clamp(15.5px,4vw,18px)!important;line-height:1.33!important;color:#0f172a!important;font-weight:800!important}
+.agy-p1-v3-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;align-items:end}
+.agy-p1-v3-grid label{display:block;margin:0;font-size:12.5px;font-weight:700;line-height:1.36;color:#0f172a}
+.agy-p1-v3-grid select,.agy-p1-v3-grid input{display:block;width:100%;margin-top:3px;padding:7px 9px;border:1px solid #94a3b8;border-radius:8px;font-size:15px;background:#fff;color:#0f172a}
+.agy-p1-v3-res{margin-top:10px;padding:11px 12px;border-radius:10px;background:#fff;border:1px solid #99f6e4}
+.agy-p1-v3-out{font-size:13.6px;font-weight:700;line-height:1.55;color:#134e4a;white-space:pre-line}
+.agy-p1-actions{margin-top:10px;padding-top:9px;border-top:1px dashed #99f6e4;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.agy-p1-btn{display:block;padding:11px 10px;border-radius:8px;background:#0f766e;color:#fff!important;text-decoration:none!important;font-weight:800;font-size:13px;line-height:1.36;text-align:center}
+.agy-p1-btn.alt{background:#eff6ff;color:#1e40af!important;border:1px solid #bfdbfe}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -107,6 +120,53 @@ footer a{color:#6e40c9;}
 
 <div class="hero">
   <h1>직업마다 잠재능력 옵션이 다르다</h1>
+<section class="agy-p1-v3-card google-anno-skip" aria-labelledby="p1-h2-mpot51">
+  <h2 id="p1-h2-mpot51">⚡ 메이플 장비 부위별 최우선 유효 잠재능력 3초 판별기</h2>
+  <div class="agy-p1-v3-grid">
+    <label>강화할 장비 부위
+      <select id="mp51-part"><option value="wse">무기 · 보조무기 · 엠블렘 (무보엠)</option><option value="glove">장갑 (레전드리 기준)</option><option value="hat">모자 (쿨타임 감소 vs 주스탯)</option><option value="armor">상의·하의·신발·망토·장신구</option></select>
+    </label>
+    <label>현재 스펙 목표
+      <select id="mp51-stage"><option value="early">유니크~레전 초중반 가성비 세팅</option><option value="end">상위 보스용 종결 2~3줄 세팅</option></select>
+    </label>
+  </div>
+  <div class="agy-p1-v3-res">
+    <div id="p1-out-mpot51" class="agy-p1-v3-out" aria-live="polite">조건을 선택하면 즉시 결과가 표시됩니다.</div>
+    <div class="agy-p1-actions google-anno-skip">
+      <a class="agy-p1-btn" href="/kor/util/kr-freelancer-3-3-simple-vs-standard-expense-rate-may-tax-calculator/">부업·프리랜서 5월 종합소득세 환급액 계산하기 →</a>
+      <a class="agy-p1-btn alt" href="/kor/util/minimum-wage-salary-calculator/">최저시급·주휴수당 포함 월 실수령액 계산하기 →</a>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var out = document.getElementById('p1-out-mpot51');
+    function $(id) { return document.getElementById(id); }
+    function run() {
+      var p = $('mp51-part').value, s = $('mp51-stage').value;
+      if (p === 'wse') {
+        out.textContent = '[1순위 투자 부위: 무보엠] 엠블렘은 공격력/마력% + 방어율 무시, 무기·보조무기는 보스 몬스터 데미지% + 공격력/마력% 조합이 최우선입니다(데미지%는 보공보다 효율이 낮음).';
+      } else if (p === 'glove') {
+        out.textContent = '[장갑 핵심: 크리티컬 데미지%] 레전드리 장갑은 주스탯 2~3줄보다 [크리티컬 데미지 8%] 1줄(' + (s === 'end' ? '종결은 크뎀 2줄 또는 크뎀+주스탯%' : '가성비는 크뎀 1줄+주스탯%') + ')이 딜 상승폭이 훨씬 큽니다.';
+      } else if (p === 'hat') {
+        out.textContent = '[직업별 쿨감 효율 확인 필수] 쿨타임 감소(-2초~-4초) 핵심 직업군만 레전드리 쿨감 모자를 맞추고, 일반 주스탯 효율 직업은 주스탯%(올스탯%) 2~3줄 모자가 가성비가 높습니다.';
+      } else {
+        out.textContent = '[방어구·장신구: 주스탯% 통일] 방어구·일반 장신구는 내 직업 주스탯%(에픽 9~12%, 유니크 15~21%, 레전 21~30%) 중심으로 맞추고, 반지·펜던트 파밍용은 메획/아획 세트를 별도 분리하세요.';
+      }
+    }
+    ['mp51-part','mp51-stage'].forEach(function(id){
+      $(id).addEventListener('change', run);
+      $(id).addEventListener('input', run);
+    });
+    run();
+  })();
+  </script>
+</section>
+<aside class="emfls-ad-slot google-anno-skip" data-agy-first-ad="1" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:960px;min-height:276px;margin:58px auto 26px;padding:6px 0;text-align:center;clear:both">
+  <div style="font:11.5px/18px system-ui,sans-serif;color:#64748b;margin-bottom:4px">광고</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+
 <div class="ad-slot-box wave9-ad-mid google-anno-skip" aria-label="광고" style="margin:28px 0;min-height:280px;text-align:center"><div style="font:12px/20px system-ui,sans-serif;color:#64748b;margin-bottom:8px">광고</div><ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins><script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (adsbygoogle = window.adsbygoogle || []).push({}); }</script></div>
 
 <p>잠재능력 옵션은 직업마다 가치가 다릅니다. 전사에게 S티어인 옵션이 마법사에게는 B티어일 수 있습니다. 직업별로 어떤 옵션을 1순위로 노려야 하는지 티어표로 정리했습니다.</p>
@@ -118,36 +178,8 @@ footer a{color:#6e40c9;}
 </div>
 <div class="section">
 
-<!-- agy-micro-tool-20261223 -->
-<style id="agy-mw-css">.agy-mw{box-sizing:border-box;width:100%;max-width:100%;margin:20px 0;padding:16px 18px;border-radius:14px;background:#0f172a;color:#f1f5f9;border:1px solid #334155;border-left:4px solid #38bdf8;font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.55}.agy-mw *{box-sizing:border-box}.agy-mw-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.agy-mw-title{font-size:1.02rem;font-weight:800;color:#7dd3fc;margin:0}.agy-mw-badge{font-size:.73rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#1e3a5f;color:#bae6fd}.agy-mw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-bottom:12px}.agy-mw label{display:block;font-size:.82rem;color:#cbd5e1;font-weight:600;margin:0}.agy-mw input[type="number"],.agy-mw select{width:100%;margin-top:4px;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:.92rem}.agy-mw-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:7px;margin:10px 0 12px}.agy-mw-chk{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:8px;background:#1e293b;border:1px solid #334155;cursor:pointer;font-size:.84rem;color:#e2e8f0;font-weight:500}.agy-mw-chk input{margin-top:3px;accent-color:#38bdf8;flex-shrink:0}.agy-mw-out{background:#020617;border:1px solid #2b4c7e;border-radius:10px;padding:12px 14px;font-size:.9rem;color:#f8fafc;white-space:pre-line;line-height:1.62}.agy-mw-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.agy-mw-btn{padding:7px 13px;border-radius:8px;border:1px solid #38bdf8;background:#1e3a5f;color:#fff;font-size:.82rem;font-weight:700;cursor:pointer}.agy-mw-btn:hover{background:#2563eb}.agy-mw-note{font-size:.76rem;color:#94a3b8;margin-top:8px}.agy-mw-link{display:inline-block;padding:7px 12px;border-radius:8px;background:#0284c7;color:#fff!important;text-decoration:none!important;font-size:.82rem;font-weight:700}</style>
-<section class="agy-mw google-anno-skip" aria-label="⚔️ 육성 · 사냥 효율 & 목표 달성 시간 3초 계산기"><div class="agy-mw-hd"><h3 class="agy-mw-title">⚔️ 육성 · 사냥 효율 & 목표 달성 시간 3초 계산기</h3><span class="agy-mw-badge">공략 실전 도구</span></div><div class="agy-mw-grid">
-  <label>남은 목표 수치 (경험치 % 또는 시도 횟수)<input id="gm-goal" type="number" value="100" min="1" max="10000" step="10"></label>
-  <label>시간당 획득량 (또는 1회 비용 만 메소)<input id="gm-rate" type="number" value="18" min="1" max="5000" step="1"></label>
-  <label>하루 플레이 시간 (시간)<input id="gm-day" type="number" value="2" min="0.5" max="16" step="0.5"></label>
-</div>
-<div class="agy-mw-checks">
-  <label class="agy-mw-chk"><input type="checkbox" class="gm-c">경험치 쿠폰·버프(도핑) 적용 확인</label>
-  <label class="agy-mw-chk"><input type="checkbox" class="gm-c">필수 선행 퀘스트·스킬 트리 세팅 완료</label>
-  <label class="agy-mw-chk"><input type="checkbox" class="gm-c">물약 소모·흑자/적자 사냥터 비교 완료</label>
-</div>
-<div class="agy-mw-out" id="gm-out"></div></section>
-<script>
-(function(){
-function calc(){
-  var g=Math.max(1,parseFloat(document.getElementById('gm-goal').value)||100);
-  var r=Math.max(0.1,parseFloat(document.getElementById('gm-rate').value)||18);
-  var d=Math.max(0.5,parseFloat(document.getElementById('gm-day').value)||2);
-  var hrs=g/r, days=hrs/d;
-  var done=document.querySelectorAll('.gm-c:checked').length;
-  document.getElementById('gm-out').textContent=
-    '• 목표 달성 예상 총 시간: 약 '+hrs.toFixed(1)+'시간 (하루 '+d+'시간 기준 약 '+Math.ceil(days)+'일 소요)\n'+
-    '• 사전 세팅 체크리스트: '+done+'/3 완료 (버프 1.5배 적용 시 약 '+(hrs/1.5).toFixed(1)+'시간으로 단축)';
-}
-['gm-goal','gm-rate','gm-day'].forEach(function(i){document.getElementById(i).addEventListener('input',calc);});
-document.querySelectorAll('.gm-c').forEach(function(c){c.addEventListener('change',calc);});
-calc();
-})();
-</script>
+
+
 <!-- agy-mid-bridge-v1 -->
 
 <!-- agy-bridge-v2 -->
@@ -225,7 +257,7 @@ calc();
   rail.dataset.init = '1';
   document.body.classList.add('agy-has-rail');
   var h = window.innerHeight >= 700 ? 600 : 250;
-  rail.innerHTML = '<div class="agy-desk-rail-lbl">광고</div><ins class="adsbygoogle" style="display:inline-block;width:300px;height:' + h + 'px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748"></ins>';
+  var lbl = document.createElement('div'); lbl.className = 'agy-desk-rail-lbl'; lbl.textContent = '광고'; var ins = document.createElement('ins'); ins.className = 'adsbygoogle'; ins.style.cssText = 'display:inline-block;width:300px;height:' + h + 'px'; ins.setAttribute('data-ad-client', 'ca-pub-8830524482034754'); ins.setAttribute('data-ad-slot', '6016035748'); rail.replaceChildren(lbl, ins);
   try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
 })();
 </script>
