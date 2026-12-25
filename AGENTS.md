@@ -1,27 +1,23 @@
-# Repository Operating Rules (`emfls.github.io` — 2026-12-23 전체 통합 운영 원칙)
+# Repository Operating Rules (`emfls.github.io` — 2026-12-25 `SINGLE_AGENT_UNIFIED_OPS`)
 
-> 소유자 결정 (`2026-12-23 20:36 KST`): **기존 `Track_A` / `Track_G` 50:50 영역 분할을 전면 해제하고 하나로 통합한다.**
-> - **메인 총괄 (`Primary Owner`)**: **Antigravity** — `emfls.github.io` 전체 페이지·허브·사이트맵·RSS·계산기·광고 구조·배포·색인 파이프라인을 단독 총괄한다.
-> - **보조 역할 (`Assistant Only`)**: **Grok** — 전담 구역 없이 소유자 또는 안티그래비티가 요청한 단위 보조 작업(초안 리서치·개별 글 초안·부분 검수)만 수행한다. 루트 허브·사이트맵·광고 구조 변경 및 단독 PR 병합은 하지 않는다.
-> - (공유 상태 파일: `/Users/whitesmile/Developer/emfls-ops/data/agent_lane_locks.json` · 기존 백업: `docs/legacy-agents-backup-20261221.md`)
+## [최우선 의무] 구글 드라이브 `총괄관제_보고함/01_AI_업무상태판.md` 실시간 하트비트 기록
+웹 제미나이가 구글 드라이브만 보고도 각 AI가 `[진행중 / 완료 후 쉬는 중 / 오류 멈춤]` 중 어떤 상태인지 즉시 판단할 수 있도록, 로컬에서 실행되는 모든 AI 에이전트(Antigravity, Claude Code, Codex 등)는 작업 시 반드시 `/Users/whitesmile/AI_최종산출물/총괄관제_보고함/01_AI_업무상태판.md` (헬퍼: `python3 /Users/whitesmile/Developer/emfls-ops/scripts/update_ai_status_board.py`)의 자기 행(Row)을 아래 4시점마다 즉시 갱신한다:
+1. **작업 착수 직후 (10초 이내)**: `RUNNING (진행중)` — `[시작 시각(KST) / 지시 요약 / 총 단계 및 현재 단계]` 먼저 기록
+2. **단계 전환 시 (10분 이상 작업)**: 큰 단계 진입마다 `[최근 하트비트 시각(KST) / 현재 진행 단계]` 갱신
+3. **작업 완료 직후**: 최종 보고서(`보고_YYYYMMDD_HHMM_...md`)를 드라이브에 저장한 뒤 `IDLE (완료·대기중)` — `[완료 시각(KST) / 최종 커밋 SHA / 업로드된 보고서 파일명]` 기록
+4. **승인 대기·오류 중단 시**: 임의 정지 금지, `BLOCKED (보류/오류)` — `[중단 시각(KST) / 구체적 사유 및 필요한 조치]` 기록
+
+> **단일 통합 운영 체제 (`2026-12-25` 확정 · `SINGLE_AGENT_UNIFIED_OPS`)**:
+> - 안티그래비티 관제 전용 창 및 그록(`Track_G`) 50:50 분할 체제를 모두 폐지한다. 총괄 현황 파악과 전략 지시는 웹 제미나이가 구글 드라이브 `총괄관제_보고함/`(`00_실시간_총괄현황판.md`, `01_AI_업무상태판.md`)을 읽고 수행하며, 로컬 실행과 사이트 개선은 단일 통합 프로젝트에서 전담한다.
+> - 일일/주간 AI 토큰 의무 소진 목표는 전면 폐지하며, 하위 0~1뷰 페이지 대량 일괄 패치를 금지하고 실측 수익 레버에만 집중한다.
+> - (공유 상태 파일: `/Users/whitesmile/Developer/emfls-ops/data/agent_lane_locks.json`)
 
 ## 남기는 절대 최소선 3개
 1. **구글 애드센스·검색 정책 100% 화이트햇 준수**: 클릭 유도·오클릭 배치·자동 새로고침·모바일 광고 밀도 30% 초과·스팸 링크 금지, `localhost` 광고 차단 가드 유지, 금융·세금·건강(YMYL) 공식 근거 및 참고용 면책 표기.
 2. **보호 대상·비밀정보 무접촉**:
-   - 외부 보류 사이트(`www.emfls.com` · `guidehollow.com`), 미완 초안(`util/ca-2026-cra-tax-rrsp-tfsa-real-estate-calculators/index.html`), 비밀정보(`.env`, 키체인, 복구키) 절대 무접촉.
+   - 외부 보류 사이트(`www.emfls.com` · `guidehollow.com`), 파이어컴퍼니(`~/.rsi-bot`)·바이낸스 봇, 미완 보존 초안(`util/ca-2026-cra-tax-rrsp-tfsa-real-estate-calculators/index.html`), 비밀정보(`.env`, 키체인, 복구키) 절대 무접촉·문서 기록 금지.
    - 기존 광고 태그(`ca-pub-8830524482034754`), GA4(`G-QP5Q67GE5B`), `canonical`, `ads.txt`, `robots.txt`, 검색엔진 인증 메타 보존.
 3. **배포 전 최소 점검 통과**:
    - 수정·신규 페이지 내부 깨진 링크 **`0건`**
    - 모바일(`320~390px`)·데스크톱(`1280~1440px`) 가로 넘침 **`0px`** · 콘솔/JS 오류 **`0건`**
-   - 핵심 테스트(`test_sitemap_audit.py`, `test_recent_rss_feed.py`, `test_homepage_seo.py`, `test_home_search_discovery.py`) 통과 및 GitHub Pages 배포 성공 (`200`)
-
-## 폐지·해제된 불필요 절차 (더 이상 막지 말 것)
-- **`Track_A` / `Track_G` 영역 분할 및 공용 허브 동결 해제 (`2026-12-23`)**: Antigravity가 사이트 전체를 일관된 기준으로 직접 통합 개선한다.
-- **만료 잠금 전면 해제**: `protectedWinners` `2,596`개 일괄 잠금, `OBSERVING`, 쿨다운, `scripts/content_launch_guard.py` 사전 차단, `PROJECT_HISTORY.md`·`TASKS.md` 매 PR 수정 의무, 한 번에 1페이지 제한 해제.
-- **레거시 노션 QA 워크플로**: `workflow_dispatch`(수동 전용) 유지. (`pages-build-deployment` · `indexnow-submit.yml`만 자동 유지)
-
-## 기본 수익 개선 루프 (단독 통합 기준)
-1. 최신 GA4·GSC·AdSense 실측 데이터에서 **고유입 저단가(체류시간 누수) 페이지 + 2026/2027 고단가 미개척 검색 수요** 선정
-2. 3초 인터랙티브 계산기·진단기, 4대 광고 엔진, WebSub + HTML 사이트맵 + IndexNow 색인망 일괄 적용
-3. `git fetch origin && git rebase origin/main` → 핵심 테스트 + Playwright 5종 뷰포트 검증 → PR 병합 및 Pages 200 확인 → WebSub/IndexNow 즉시 푸시
-4. 신규 기사 추가 시 `python3 scripts/build_content_index.py` 실행으로 `data/content-index-ko.json` · `data/home-feed-ko.json` 동기화 유지
+   - 핵심 게이트(`seo_audit.py`, `sitemap_audit.py`, `test_sitemap_audit.py`, `test_homepage_seo.py`) 통과 및 GitHub Pages 배포 성공 (`200`)
