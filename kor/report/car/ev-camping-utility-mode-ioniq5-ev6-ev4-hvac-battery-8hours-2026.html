@@ -244,6 +244,19 @@ pre{max-width:100%;overflow-x:auto}code{overflow-wrap:anywhere;white-space:pre-w
   .agy-desk-rail { display: none !important; }
 }
 </style>
+<style id="agy-p1-v3-style">
+.agy-p1-v3-card{box-sizing:border-box;width:100%;max-width:100%;margin:12px 0 26px;padding:14px 15px 15px;background:#f0fdfa;border:1.5px solid #5eead4;border-radius:14px;color:#0f172a;clear:both;text-align:left}
+.agy-p1-v3-card *{box-sizing:border-box}
+.agy-p1-v3-card h2{margin:0 0 9px!important;padding:0!important;border:0!important;font-size:clamp(15.5px,4vw,18px)!important;line-height:1.33!important;color:#0f172a!important;background:none!important}
+.agy-p1-v3-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;align-items:end}
+.agy-p1-v3-grid label{display:block;font-size:12.5px;font-weight:700;color:#0f172a;line-height:1.36}
+.agy-p1-v3-grid select{display:block;width:100%;margin-top:3px;padding:7px 9px;border:1px solid #94a3b8;border-radius:8px;font-size:16px;background:#fff;color:#0f172a}
+.agy-p1-v3-res{margin-top:10px;padding:11px 12px;border-radius:10px;background:#fff;border:1px solid #99f6e4}
+.agy-p1-v3-out{font-size:13.7px;font-weight:700;line-height:1.55;color:#134e4a}
+.agy-p1-actions{margin-top:10px;padding-top:9px;border-top:1px dashed #99f6e4;display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px}
+.agy-p1-btn{display:block;padding:11px;border-radius:8px;background:#0f766e;color:#fff!important;text-decoration:none!important;font-weight:800;font-size:13px;line-height:1.36;text-align:center}
+.agy-p1-btn.alt{background:#eff6ff;color:#1e40af!important;border:1px solid #bfdbfe}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -254,12 +267,47 @@ pre{max-width:100%;overflow-x:auto}code{overflow-wrap:anywhere;white-space:pre-w
 <header class="hero">
 <span class="eyebrow">자동차 · 최신 가이드</span>
 <h1>2026 전기차 차박 유틸리티 모드 사용법: 아이오닉 5·EV6·EV4 공조 8시간 배터리 계산</h1>
+<!-- agy-p1-module:m12:start -->
+<section class="agy-p1-v3-card google-anno-skip" data-agy-p1-v3="1" aria-labelledby="m12-h">
+	<h2 id="m12-h">⚡ 차박 8시간 배터리·출발 잔량 3초 판별기</h2>
+	<div class="agy-p1-v3-grid">
+		<label>밤 기온·공조
+			<select id="m12-a"><option value="0">영하 5~10℃ 히터</option><option value="1">0~10℃ 간절기</option><option value="2">여름 에어컨</option></select>
+		</label>
+		<label>도착 시 배터리 잔량
+			<select id="m12-b"><option value="0">60% 이상</option><option value="1">40~59%</option><option value="2">40% 미만</option></select>
+		</label>
+	</div>
+	<div class="agy-p1-v3-res">
+		<div id="m12-out" class="agy-p1-v3-out" aria-live="polite">자바스크립트를 켜면 판별 결과가 표시됩니다.</div>
+		<div class="agy-p1-actions google-anno-skip">
+			<a class="agy-p1-btn" href="/kor/util/kr-camping-power-station-wh-dc-ac-inverter-loss-runtime-calculator/">파워뱅크 Wh·사용시간 계산기 →</a>
+			<a class="agy-p1-btn alt" href="/kor/report/car/ev-heater-cold-air-heat-pump-winter-fix-2026.html">겨울 히터 찬바람·히트펌프 점검법 →</a>
+		</div>
+	</div>
+	<script>
+	(function () {
+		var table = [["8시간 약 18~26%(14~20kWh) 가정. 잔량 여유가 있는 편이지만 귀가 거리와 다음 충전소를 확인하세요.", "8시간 약 18~26%(14~20kWh) 가정. 아침 잔량이 빠듯할 수 있어 근처 충전소를 먼저 확보하세요.", "8시간 약 18~26%(14~20kWh) 가정. 충전한 뒤 시작하는 것을 권합니다."], ["8시간 약 10~15%(8~12kWh) 가정. 잔량이 20% 이하로 내려가면 자동 종료될 수 있습니다.", "8시간 약 10~15%(8~12kWh) 가정. 귀가 주행거리와 비교하세요.", "8시간 약 10~15%(8~12kWh) 가정. 20% 이하에서 자동 종료될 수 있으니 먼저 충전하세요."], ["8시간 약 8~12%(6~9kWh) 가정. 결로·환기를 위해 내외기 순환을 가끔 전환하세요.", "8시간 약 8~12%(6~9kWh) 가정. 귀가 거리만큼 남는지 확인하세요.", "8시간 약 8~12%(6~9kWh) 가정. 출발 전 충전이 안전합니다."]];
+		var a = document.getElementById('m12-a');
+		var b = document.getElementById('m12-b');
+		var out = document.getElementById('m12-out');
+		function run() {
+			out.textContent = table[Number(a.value)][Number(b.value)];
+		}
+		a.addEventListener('change', run);
+		b.addEventListener('change', run);
+		run();
+	})();
+	</script>
+</section>
+<!-- agy-p1-module:m12:end -->
 <!-- agy-cadence-ad1 -->
-<aside class="emfls-ad-slot google-anno-skip" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:960px;min-height:110px;margin:14px auto 18px;text-align:center;clear:both">
+<aside data-agy-first-ad="1" class="emfls-ad-slot google-anno-skip" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:960px;min-height:276px;margin:54px auto 24px;text-align:center;clear:both">
   <div style="font:11.5px/18px system-ui,sans-serif;color:#64748b;margin-bottom:4px">광고</div>
   <ins class="adsbygoogle" style="display:block;min-height:100px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
   <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
 </aside>
+
 
   <div class="aeo-tldr-box" style="background:#f8fafc;border-left:4px solid #2563eb;padding:1rem 1.25rem;margin:1.5rem 0;border-radius:0.375rem;">
     <strong style="display:block;margin-bottom:0.5rem;color:#1e293b;font-size:1.05rem;">3초 핵심 결론</strong>
@@ -276,39 +324,7 @@ pre{max-width:100%;overflow-x:auto}code{overflow-wrap:anywhere;white-space:pre-w
 <div class="hero-meta"><span>최초 발행 2026-11-03</span><span>내용 확인 2026-11-03</span><span>작성 emfls</span></div>
 <p class="traffic-summary">1시간 공조 시험에서 잔량을 재고 이동에 필요한 잔량을 남겨 두세요. <a href="#decision-checklist">상황별 비교표 보기</a></p></header>
 <!-- agy-micro-diag-20261222 -->
-<section id="evCampUtilWidget" class="agy-micro-diag google-anno-skip" aria-label="5초 차박 유틸리티 모드 8시간 배터리 소모량 예측" style="box-sizing:border-box;width:100%;max-width:100%;margin:16px 0 26px;padding:16px;border-radius:14px;background:#0f172a;border:1px solid #334155;color:#f8fafc">
-  <div style="font:700 15px/1.4 system-ui,-apple-system,sans-serif;color:#93c5fd;margin-bottom:4px">5초 차박 유틸리티 모드 8시간 배터리 소모량 예측</div>
-  <p style="margin:0 0 11px;font-size:13px;color:#cbd5e1;line-height:1.5">외기 기온을 선택하면 8시간(21℃ 기준) 예상 배터리 소모율과 안전 출발 잔량을 계산합니다.</p>
-  <div class="agy-md-btns" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:8px;margin-bottom:12px">
-    <button type="button" data-idx="0" aria-pressed="true" style="padding:9px 12px;border-radius:10px;border:1px solid;font-size:13px;font-weight:700;cursor:pointer;text-align:left;line-height:1.35;background:#2563eb;color:#fff;border-color:#60a5fa;">영하 5~10℃ 한파 차박</button><button type="button" data-idx="1" aria-pressed="false" style="padding:9px 12px;border-radius:10px;border:1px solid;font-size:13px;font-weight:700;cursor:pointer;text-align:left;line-height:1.35;background:#1e293b;color:#e2e8f0;border-color:#475569;">영상 0~10℃ 초겨울·간절기</button><button type="button" data-idx="2" aria-pressed="false" style="padding:9px 12px;border-radius:10px;border:1px solid;font-size:13px;font-weight:700;cursor:pointer;text-align:left;line-height:1.35;background:#1e293b;color:#e2e8f0;border-color:#475569;">여름 열대야 에어컨 차박</button>
-  </div>
-  <div class="agy-md-out" aria-live="polite" style="padding:12px 13px;border-radius:10px;background:#1e293b;border:1px solid #475569;font-size:13.5px;line-height:1.65;color:#f1f5f9">
-    <div>8시간 히터 가동 시 약 <strong>18~26% (약 14~20kWh)</strong> 소모됩니다. 다음 날 귀가 주행거리까지 고려해 캠핑장 도착 시 최소 <strong>55~60% 이상</strong> 충전해 두는 것이 안전합니다(전기매트 병행 시 히터 19℃로 낮춰 5~7% 절감).</div>
-    <div style="margin-top:9px;padding-top:9px;border-top:1px solid #334155"><a href="/kor/report/car/2026-ev-apartment-no-home-charger-public-fast-charging-cost-winter.html" style="color:#7dd3fc;font-weight:700;text-decoration:none;font-size:13px">겨울 전기차 공용 급속 충전비 실측표 →</a></div>
-  </div>
-</section>
-<script>
-(function(){
-  var root=document.getElementById("evCampUtilWidget"); if(!root) return;
-  var opts=[{"label": "영하 5~10℃ 한파 차박", "ans": "8시간 히터 가동 시 약 <strong>18~26% (약 14~20kWh)<\/strong> 소모됩니다. 다음 날 귀가 주행거리까지 고려해 캠핑장 도착 시 최소 <strong>55~60% 이상<\/strong> 충전해 두는 것이 안전합니다(전기매트 병행 시 히터 19℃로 낮춰 5~7% 절감).", "next_href": "/kor/report/car/2026-ev-apartment-no-home-charger-public-fast-charging-cost-winter.html", "next_label": "겨울 전기차 공용 급속 충전비 실측표 →"}, {"label": "영상 0~10℃ 초겨울·간절기", "ans": "8시간 기준 약 <strong>10~15% (약 8~12kWh)<\/strong> 소모됩니다. 유틸리티 모드는 시동 ON(READY) 상태에서 진입해야 12V 보조배터리 방전을 막으며, <strong>차량 잔량 20% 이하<\/strong>로 내려가면 자동 종료될 수 있습니다.", "next_href": "/kor/report/car/ev-charging-heater-ac-time-2026.html", "next_label": "충전 중 히터·에어컨 켜면 늘어나는 시간 →"}, {"label": "여름 열대야 에어컨 차박", "ans": "에어컨(23~24℃) 8시간 가동 시 약 <strong>8~12% (약 6~9kWh)<\/strong>만 소모되어 겨울 대비 효율이 2배 가까이 높습니다. 실내외기 순환을 간헐적으로 전환해 결로·이산화탄소 농도를 관리하세요.", "next_href": "/kor/report/finance/business-car-depreciation-2027-ev-1000man-vs-ice-700man-guide.html", "next_label": "2027 업무용 전기차 1,000만 절세 계산기 →"}];
-  var btns=root.querySelectorAll(".agy-md-btns button");
-  var out=root.querySelector(".agy-md-out");
-  btns.forEach(function(b){
-    b.addEventListener("click",function(){
-      var i=parseInt(b.getAttribute("data-idx")||"0",10);
-      var o=opts[i]||opts[0];
-      btns.forEach(function(x,idx){
-        var on=(idx===i);
-        x.setAttribute("aria-pressed",on?"true":"false");
-        x.style.background=on?"#2563eb":"#1e293b";
-        x.style.color=on?"#fff":"#e2e8f0";
-        x.style.borderColor=on?"#60a5fa":"#475569";
-      });
-      out.innerHTML='<div>'+o.ans+'</div><div style="margin-top:9px;padding-top:9px;border-top:1px solid #334155"><a href="'+o.next_href+'" style="color:#7dd3fc;font-weight:700;text-decoration:none;font-size:13px">'+o.next_label+'</a></div>';
-    });
-  });
-})();
-</script>
+
 
 <!-- EMFLS_AUTO_ATF_SLOT -->
 
@@ -724,7 +740,7 @@ pre{max-width:100%;overflow-x:auto}code{overflow-wrap:anywhere;white-space:pre-w
   rail.dataset.init = '1';
   document.body.classList.add('agy-has-rail');
   var h = window.innerHeight >= 700 ? 600 : 250;
-  rail.innerHTML = '<div class="agy-desk-rail-lbl">광고</div><ins class="adsbygoogle" style="display:inline-block;width:300px;height:' + h + 'px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748"></ins>';
+  var lbl = document.createElement('div'); lbl.className = 'agy-desk-rail-lbl'; lbl.textContent = '광고'; var ins = document.createElement('ins'); ins.className = 'adsbygoogle'; ins.style.cssText = 'display:inline-block;width:300px;height:' + h + 'px'; ins.setAttribute('data-ad-client', 'ca-pub-8830524482034754'); ins.setAttribute('data-ad-slot', '6016035748'); /* data-ad-slot="6016035748" */ rail.replaceChildren(lbl, ins);
   try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
 })();
 </script>
