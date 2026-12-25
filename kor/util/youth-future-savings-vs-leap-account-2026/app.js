@@ -24,6 +24,10 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("res-match-amount").textContent = res.totalGovernmentMatch.toLocaleString() + "원 (" + res.matchPercent + "% 매칭)";
     document.getElementById("res-monthly-match").textContent = res.monthlyMatch.toLocaleString() + "원 / 월";
     document.getElementById("res-tax-saved").textContent = res.taxSaved.toLocaleString() + "원 절세";
+    const tblTotal = document.getElementById("res-table-total");
+    if (tblTotal) tblTotal.textContent = res.totalPayout.toLocaleString() + "원";
+    const matchNote = document.getElementById("res-match-note");
+    if (matchNote) matchNote.textContent = "월 " + res.monthlyMatch.toLocaleString() + "원 × 36개월";
 
     // SVG Bar Chart 업데이트
     const maxVal = Math.max(res.totalPayout, 1);

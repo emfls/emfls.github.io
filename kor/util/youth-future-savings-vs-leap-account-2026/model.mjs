@@ -16,10 +16,16 @@ export function calculateYouthFutureSavings2026(params) {
   const r = bankRatePercent / 100;
   const bankInterestPreTax = Math.floor(monthlyDeposit * r * ((months * (months + 1)) / 24));
 
-  // 3. 정부기여금 매칭 (우대형 12%, 일반형 6%, 비과세전용 0%)
+  // 3. 정부기여금 매칭 (비수도권 중기 우대형 25%, 상향 우대형 15%, 기존 우대형 12%, 일반형·구 비과세구간 6%)
   let matchRate = 0;
   let monthlyMatch = 0;
-  if (incomeType === "preferential") {
+  if (incomeType === "non_capital_sme_25") {
+    matchRate = 0.25;
+    monthlyMatch = Math.floor(monthlyDeposit * matchRate); // 월 최대 125,000원
+  } else if (incomeType === "preferential_15") {
+    matchRate = 0.15;
+    monthlyMatch = Math.floor(monthlyDeposit * matchRate); // 월 최대 75,000원
+  } else if (incomeType === "preferential") {
     matchRate = 0.12;
     monthlyMatch = Math.floor(monthlyDeposit * matchRate); // 월 최대 60,000원
   } else if (incomeType === "standard") {
