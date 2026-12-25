@@ -111,6 +111,19 @@ footer a{color:#58a6ff;text-decoration:none}
   .agy-desk-rail { display: none !important; }
 }
 </style>
+<style id="agy-p1-v3-css">
+.agy-p1-v3-card{box-sizing:border-box;width:100%;max-width:960px;margin:12px auto 0;padding:14px 15px 15px;background:#f0fdfa;border:1.5px solid #5eead4;border-radius:14px;color:#0f172a;font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;text-align:left}
+.agy-p1-v3-card *{box-sizing:border-box}
+.agy-p1-v3-card h2{margin:0 0 9px!important;padding:0!important;border:0!important;font-size:clamp(15.5px,4vw,18px)!important;line-height:1.33!important;color:#0f172a!important;font-weight:800!important}
+.agy-p1-v3-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;align-items:end}
+.agy-p1-v3-grid label{display:block;margin:0;font-size:12.5px;font-weight:700;line-height:1.36;color:#0f172a}
+.agy-p1-v3-grid select,.agy-p1-v3-grid input{display:block;width:100%;margin-top:3px;padding:7px 9px;border:1px solid #94a3b8;border-radius:8px;font-size:15px;background:#fff;color:#0f172a}
+.agy-p1-v3-res{margin-top:10px;padding:11px 12px;border-radius:10px;background:#fff;border:1px solid #99f6e4}
+.agy-p1-v3-out{font-size:13.6px;font-weight:700;line-height:1.55;color:#134e4a;white-space:pre-line}
+.agy-p1-actions{margin-top:10px;padding-top:9px;border-top:1px dashed #99f6e4;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.agy-p1-btn{display:block;padding:11px 10px;border-radius:8px;background:#0f766e;color:#fff!important;text-decoration:none!important;font-weight:800;font-size:13px;line-height:1.36;text-align:center}
+.agy-p1-btn.alt{background:#eff6ff;color:#1e40af!important;border:1px solid #bfdbfe}
+</style>
 </head>
 <body>
 <header class="google-anno-skip site-header">
@@ -124,6 +137,49 @@ footer a{color:#58a6ff;text-decoration:none}
   <div class="hero">
     <span class="badge badge-game">🎮 게임</span>
     <h1>메이플 플래닛 전사<br><span class="h1-sub">레벨 60~70 퀘스트·사냥 선택 가이드</span></h1>
+<section class="agy-p1-v3-card google-anno-skip" aria-labelledby="p1-h2-mpwar77">
+  <h2 id="p1-h2-mpwar77">⚡ 메이플 플래닛 전사 Lv.60~70 폐사구간 탈출(퀘스트 vs 솔플/파사) 3초 판별기</h2>
+  <div class="agy-p1-v3-grid">
+    <label>내 전사 세부 전직
+      <select id="mw77-job"><option value="spear">스피어맨 (명중률·리치 중심)</option><option value="fighter">파이터 (분노·공속 근접 딜링)</option><option value="page">페이지 (위협·속성 안정 사냥)</option></select>
+    </label>
+    <label>현재 명중률·자본 상태
+      <select id="mw77-acc"><option value="hit_ok">상위 몹 미스(MISS) 안 뜨는 명중 세팅 확보</option><option value="hit_low">레벨 높은 몹에서 미스가 자주 뜨고 물약 적자 심함</option></select>
+    </label>
+  </div>
+  <div class="agy-p1-v3-res">
+    <div id="p1-out-mpwar77" class="agy-p1-v3-out" aria-live="polite">조건을 선택하면 즉시 결과가 표시됩니다.</div>
+    <div class="agy-p1-actions google-anno-skip">
+      <a class="agy-p1-btn" href="/kor/util/kr-freelancer-3-3-simple-vs-standard-expense-rate-may-tax-calculator/">부업·프리랜서 5월 종합소득세 환급액 계산 →</a>
+      <a class="agy-p1-btn alt" href="/kor/util/minimum-wage-salary-calculator/">최저시급·주휴수당 포함 월 실수령액 계산 →</a>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var out = document.getElementById('p1-out-mpwar77');
+    function $(id) { return document.getElementById(id); }
+    function run() {
+      var job = $('mw77-job').value, acc = $('mw77-acc').value;
+      if (acc === 'hit_low') {
+        out.textContent = '[무리한 상위 사냥 금지 · 확정 경험치 퀘스트 + 명중 보강 우선!] 미스가 10%만 나도 시간당 경험치와 물약 수지가 급락합니다. 명중 알약·덱스 장비로 명중 컷을 먼저 맞추고 동레벨 고효율 연속 퀘스트를 일괄 완료해 70 3차 전직 구간을 돌파하세요.';
+      } else {
+        out.textContent = '[' + (job === 'spear' ? '스피어맨 긴 리치 지형' : (job === 'fighter' ? '파이터 분노 파티/평지 밀집' : '페이지 위협 피격 경감')) + ' 집중 사냥] 명중 컷이 충분하므로 이동 동선이 긴 잡퀘스트는 과감히 걸러내고 젠 밀도가 높은 핵심 사냥터+반복 토벌 퀘스트만 묶어 70레벨까지 직행하세요.';
+      }
+    }
+    ['mw77-job','mw77-acc'].forEach(function(id){
+      $(id).addEventListener('change', run);
+      $(id).addEventListener('input', run);
+    });
+    run();
+  })();
+  </script>
+</section>
+<aside class="emfls-ad-slot google-anno-skip" data-agy-first-ad="1" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:960px;min-height:276px;margin:58px auto 26px;padding:6px 0;text-align:center;clear:both">
+  <div style="font:11.5px/18px system-ui,sans-serif;color:#64748b;margin-bottom:4px">광고</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+
     <p><strong>최근 검토: 2026-08-10.</strong> 퀘스트 이름·선행 조건과 경험치 효율은 패치 및 캐릭터 상태에 따라 달라질 수 있습니다. 게임 내 퀘스트 창을 최종 기준으로 확인하세요.</p>
     <p>아래 처치 수, 사냥터, 명중, 소요 시간은 예전 플레이 메모입니다. 지금 조건은 퀘스트 창과 화면을 우선하세요.</p>
     <div class="hero-meta">
@@ -150,36 +206,8 @@ footer a{color:#58a6ff;text-decoration:none}
 
   <div class="card">
 
-<!-- agy-micro-tool-20261223 -->
-<style id="agy-mw-css">.agy-mw{box-sizing:border-box;width:100%;max-width:100%;margin:20px 0;padding:16px 18px;border-radius:14px;background:#0f172a;color:#f1f5f9;border:1px solid #334155;border-left:4px solid #38bdf8;font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.55}.agy-mw *{box-sizing:border-box}.agy-mw-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.agy-mw-title{font-size:1.02rem;font-weight:800;color:#7dd3fc;margin:0}.agy-mw-badge{font-size:.73rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#1e3a5f;color:#bae6fd}.agy-mw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-bottom:12px}.agy-mw label{display:block;font-size:.82rem;color:#cbd5e1;font-weight:600;margin:0}.agy-mw input[type="number"],.agy-mw select{width:100%;margin-top:4px;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:.92rem}.agy-mw-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:7px;margin:10px 0 12px}.agy-mw-chk{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:8px;background:#1e293b;border:1px solid #334155;cursor:pointer;font-size:.84rem;color:#e2e8f0;font-weight:500}.agy-mw-chk input{margin-top:3px;accent-color:#38bdf8;flex-shrink:0}.agy-mw-out{background:#020617;border:1px solid #2b4c7e;border-radius:10px;padding:12px 14px;font-size:.9rem;color:#f8fafc;white-space:pre-line;line-height:1.62}.agy-mw-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.agy-mw-btn{padding:7px 13px;border-radius:8px;border:1px solid #38bdf8;background:#1e3a5f;color:#fff;font-size:.82rem;font-weight:700;cursor:pointer}.agy-mw-btn:hover{background:#2563eb}.agy-mw-note{font-size:.76rem;color:#94a3b8;margin-top:8px}.agy-mw-link{display:inline-block;padding:7px 12px;border-radius:8px;background:#0284c7;color:#fff!important;text-decoration:none!important;font-size:.82rem;font-weight:700}</style>
-<section class="agy-mw google-anno-skip" aria-label="⚔️ 육성 · 사냥 효율 & 목표 달성 시간 3초 계산기"><div class="agy-mw-hd"><h3 class="agy-mw-title">⚔️ 육성 · 사냥 효율 & 목표 달성 시간 3초 계산기</h3><span class="agy-mw-badge">공략 실전 도구</span></div><div class="agy-mw-grid">
-  <label>남은 목표 수치 (경험치 % 또는 시도 횟수)<input id="gm-goal" type="number" value="100" min="1" max="10000" step="10"></label>
-  <label>시간당 획득량 (또는 1회 비용 만 메소)<input id="gm-rate" type="number" value="18" min="1" max="5000" step="1"></label>
-  <label>하루 플레이 시간 (시간)<input id="gm-day" type="number" value="2" min="0.5" max="16" step="0.5"></label>
-</div>
-<div class="agy-mw-checks">
-  <label class="agy-mw-chk"><input type="checkbox" class="gm-c">경험치 쿠폰·버프(도핑) 적용 확인</label>
-  <label class="agy-mw-chk"><input type="checkbox" class="gm-c">필수 선행 퀘스트·스킬 트리 세팅 완료</label>
-  <label class="agy-mw-chk"><input type="checkbox" class="gm-c">물약 소모·흑자/적자 사냥터 비교 완료</label>
-</div>
-<div class="agy-mw-out" id="gm-out"></div></section>
-<script>
-(function(){
-function calc(){
-  var g=Math.max(1,parseFloat(document.getElementById('gm-goal').value)||100);
-  var r=Math.max(0.1,parseFloat(document.getElementById('gm-rate').value)||18);
-  var d=Math.max(0.5,parseFloat(document.getElementById('gm-day').value)||2);
-  var hrs=g/r, days=hrs/d;
-  var done=document.querySelectorAll('.gm-c:checked').length;
-  document.getElementById('gm-out').textContent=
-    '• 목표 달성 예상 총 시간: 약 '+hrs.toFixed(1)+'시간 (하루 '+d+'시간 기준 약 '+Math.ceil(days)+'일 소요)\n'+
-    '• 사전 세팅 체크리스트: '+done+'/3 완료 (버프 1.5배 적용 시 약 '+(hrs/1.5).toFixed(1)+'시간으로 단축)';
-}
-['gm-goal','gm-rate','gm-day'].forEach(function(i){document.getElementById(i).addEventListener('input',calc);});
-document.querySelectorAll('.gm-c').forEach(function(c){c.addEventListener('change',calc);});
-calc();
-})();
-</script>
+
+
 <!-- agy-mid-bridge-v1 -->
 
 <!-- agy-bridge-v2 -->
@@ -316,7 +344,7 @@ calc();
   rail.dataset.init = '1';
   document.body.classList.add('agy-has-rail');
   var h = window.innerHeight >= 700 ? 600 : 250;
-  rail.innerHTML = '<div class="agy-desk-rail-lbl">광고</div><ins class="adsbygoogle" style="display:inline-block;width:300px;height:' + h + 'px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748"></ins>';
+  var lbl = document.createElement('div'); lbl.className = 'agy-desk-rail-lbl'; lbl.textContent = '광고'; var ins = document.createElement('ins'); ins.className = 'adsbygoogle'; ins.style.cssText = 'display:inline-block;width:300px;height:' + h + 'px'; ins.setAttribute('data-ad-client', 'ca-pub-8830524482034754'); ins.setAttribute('data-ad-slot', '6016035748'); rail.replaceChildren(lbl, ins);
   try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
 })();
 </script>

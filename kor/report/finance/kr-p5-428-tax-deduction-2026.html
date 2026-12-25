@@ -110,6 +110,19 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
   .agy-desk-rail { display: none !important; }
 }
 </style>
+<style id="agy-p1-v3-css">
+.agy-p1-v3-card{box-sizing:border-box;width:100%;max-width:960px;margin:12px auto 0;padding:14px 15px 15px;background:#f0fdfa;border:1.5px solid #5eead4;border-radius:14px;color:#0f172a;font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;text-align:left}
+.agy-p1-v3-card *{box-sizing:border-box}
+.agy-p1-v3-card h2{margin:0 0 9px!important;padding:0!important;border:0!important;font-size:clamp(15.5px,4vw,18px)!important;line-height:1.33!important;color:#0f172a!important;font-weight:800!important}
+.agy-p1-v3-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;align-items:end}
+.agy-p1-v3-grid label{display:block;margin:0;font-size:12.5px;font-weight:700;line-height:1.36;color:#0f172a}
+.agy-p1-v3-grid select,.agy-p1-v3-grid input{display:block;width:100%;margin-top:3px;padding:7px 9px;border:1px solid #94a3b8;border-radius:8px;font-size:15px;background:#fff;color:#0f172a}
+.agy-p1-v3-res{margin-top:10px;padding:11px 12px;border-radius:10px;background:#fff;border:1px solid #99f6e4}
+.agy-p1-v3-out{font-size:13.6px;font-weight:700;line-height:1.55;color:#134e4a;white-space:pre-line}
+.agy-p1-actions{margin-top:10px;padding-top:9px;border-top:1px dashed #99f6e4;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.agy-p1-btn{display:block;padding:11px 10px;border-radius:8px;background:#0f766e;color:#fff!important;text-decoration:none!important;font-weight:800;font-size:13px;line-height:1.36;text-align:center}
+.agy-p1-btn.alt{background:#eff6ff;color:#1e40af!important;border:1px solid #bfdbfe}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -120,15 +133,59 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <header class="hero">
 <div class="eyebrow">금융·세무 · 2026~2027 부동산 양도소득세율 실전 가이드</div>
 <h1>2026~2027 부동산양도세율 핵심 기준 — 1주택 12억 비과세·단기 70%/60%·기본세율·장특공제·다주택 중과 개편 실전 핵심 기준</h1>
+<section class="agy-p1-v3-card google-anno-skip" aria-labelledby="p1-h2-cgt85">
+  <h2 id="p1-h2-cgt85">⚡ 주택 양도소득세 비과세(12억) vs 단기·일반세율 3초 판별기</h2>
+  <div class="agy-p1-v3-grid">
+    <label>보유 주택 수·거주 요건
+      <select id="cg85-house"><option value="1h_ok">1세대 1주택 + 2년 이상 보유(조정지역 취득 시 2년 거주 충족)</option><option value="short1">주택·입주권 보유 1년 미만 단기 매도</option><option value="short2">주택 보유 1년 이상 ~ 2년 미만 매도</option><option value="multi">과세 대상 2주택 이상 또는 비과세 요건 미충족(2년 이상 보유)</option></select>
+    </label>
+    <label>예상 매도가액 구간
+      <select id="cg85-price"><option value="u12">실지거래가액 12억원 이하</option><option value="o12">실지거래가액 12억원 초과 고가주택</option></select>
+    </label>
+  </div>
+  <div class="agy-p1-v3-res">
+    <div id="p1-out-cgt85" class="agy-p1-v3-out" aria-live="polite">조건을 선택하면 즉시 결과가 표시됩니다.</div>
+    <div class="agy-p1-actions google-anno-skip">
+      <a class="agy-p1-btn" href="/kor/util/one-house-12ok-capital-gains-tax-80-percent-2026/">1주택 12억 초과·장특공제 80% 양도세 계산 →</a>
+      <a class="agy-p1-btn alt" href="/kor/util/comprehensive-real-estate-tax-12ok-18ok-2026/">보유 주택 종합부동산세(12억·18억) 계산하기 →</a>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var out = document.getElementById('p1-out-cgt85');
+    function $(id) { return document.getElementById(id); }
+    function run() {
+      var h = $('cg85-house').value, pr = $('cg85-price').value;
+      if (h === '1h_ok' && pr === 'u12') {
+        out.textContent = '[1세대 1주택 전액 비과세 구간] 보유(및 취득 당시 조정대상지역인 경우 거주) 2년 이상 요건을 충족하고 양도가액이 12억원 이하면 양도소득세가 과세되지 않습니다.';
+      } else if (h === '1h_ok' && pr === 'o12') {
+        out.textContent = '[12억원 초과분만 안분 과세 + 장기보유특별공제 최대 80%] 전체 차익이 아니라 (양도가액-12억)/양도가액 비율만큼만 과세되며, 보유·거주 기간 합산 최대 80% 장기보유특별공제가 적용됩니다.';
+      } else if (h === 'short1') {
+        out.textContent = '[단기 양도 높은 단일세율 주의: 70% 구간 확인] 주택·조합원입주권 1년 미만 단기 양도는 기본 누진세율보다 높은 단기 단일세율(70%)이 적용될 수 있으므로 잔금일(보유기간 기산일) 조정이 가능한지 세무 검토가 필수입니다.';
+      } else if (h === 'short2') {
+        out.textContent = '[1년 이상 ~ 2년 미만 단기 세율(60%) vs 기본세율 비교] 2년 만기 도래 전 매도 시 60% 단기세율이 적용되므로 잔금일을 2년 경과 이후로 늦출 때의 절세 폭을 반드시 아래 계산기로 비교하세요.';
+      } else {
+        out.textContent = '[기본 누진세율 6~45% 적용 구간] 양도차익에서 장기보유특별공제와 기본공제(연 250만원)를 뺀 과세표준에 6~45% 세율(다주택 중과 유예 기한 적용 여부 확인)이 부과됩니다. 잔금일 속한 달의 말일부터 2개월 내 예정신고하세요.';
+      }
+    }
+    ['cg85-house','cg85-price'].forEach(function(id){
+      $(id).addEventListener('change', run);
+      $(id).addEventListener('input', run);
+    });
+    run();
+  })();
+  </script>
+</section>
+<aside class="emfls-ad-slot google-anno-skip" data-agy-first-ad="1" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:960px;min-height:276px;margin:58px auto 26px;padding:6px 0;text-align:center;clear:both">
+  <div style="font:11.5px/18px system-ui,sans-serif;color:#64748b;margin-bottom:4px">광고</div>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+
 <p class="deck">1세대 1주택 12억 원 비과세와 고가주택 안분 공식, 주택·분양권·상가 보유기간별 단기세율(70%/60%·50%/40%), 기본세율 8단계(6~45%) 누진공제, 장기보유특별공제(최대 80% vs 30%)부터 2026~2027 조정대상지역 다주택 중과 유예 일몰·법정 중과(+20%/30%p)·완화 개편안 비교 및 갈아타기 취득세 연계까지 한 번에 정리했습니다.</p>
 <div class="hero-meta"><span>기준 확인 <time datetime="2026-12-08">2026-12-08</time></span><span>카테고리 금융·세무</span><span>작성 emfls</span></div>
 </header>
-<!-- agy-cadence-ad1 -->
-<aside class="emfls-ad-slot google-anno-skip" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:960px;min-height:110px;margin:14px auto 18px;text-align:center;clear:both">
-  <div style="font:11.5px/18px system-ui,sans-serif;color:#64748b;margin-bottom:4px">광고</div>
-  <ins class="adsbygoogle" style="display:block;min-height:100px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
-  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
-</aside>
+
 
 
 <div class="highlight-row" aria-label="핵심 기준 요약">
@@ -169,36 +226,8 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 
 <!-- agy-next-funnel-end -->
 
-<!-- agy-micro-tool-20261223 -->
-<style id="agy-mw-css">.agy-mw{box-sizing:border-box;width:100%;max-width:100%;margin:20px 0;padding:16px 18px;border-radius:14px;background:#0f172a;color:#f1f5f9;border:1px solid #334155;border-left:4px solid #38bdf8;font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.55}.agy-mw *{box-sizing:border-box}.agy-mw-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.agy-mw-title{font-size:1.02rem;font-weight:800;color:#7dd3fc;margin:0}.agy-mw-badge{font-size:.73rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#1e3a5f;color:#bae6fd}.agy-mw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-bottom:12px}.agy-mw label{display:block;font-size:.82rem;color:#cbd5e1;font-weight:600;margin:0}.agy-mw input[type="number"],.agy-mw select{width:100%;margin-top:4px;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:.92rem}.agy-mw-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:7px;margin:10px 0 12px}.agy-mw-chk{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:8px;background:#1e293b;border:1px solid #334155;cursor:pointer;font-size:.84rem;color:#e2e8f0;font-weight:500}.agy-mw-chk input{margin-top:3px;accent-color:#38bdf8;flex-shrink:0}.agy-mw-out{background:#020617;border:1px solid #2b4c7e;border-radius:10px;padding:12px 14px;font-size:.9rem;color:#f8fafc;white-space:pre-line;line-height:1.62}.agy-mw-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.agy-mw-btn{padding:7px 13px;border-radius:8px;border:1px solid #38bdf8;background:#1e3a5f;color:#fff;font-size:.82rem;font-weight:700;cursor:pointer}.agy-mw-btn:hover{background:#2563eb}.agy-mw-note{font-size:.76rem;color:#94a3b8;margin-top:8px}.agy-mw-link{display:inline-block;padding:7px 12px;border-radius:8px;background:#0284c7;color:#fff!important;text-decoration:none!important;font-size:.82rem;font-weight:700}</style>
-<section class="agy-mw google-anno-skip" aria-label="🧾 2026·2027 연말정산 추가 공제 예상 환급액 3초 계산기"><div class="agy-mw-hd"><h3 class="agy-mw-title">🧾 2026·2027 연말정산 추가 공제 예상 환급액 3초 계산기</h3><span class="agy-mw-badge">절세 시뮬레이터</span></div><div class="agy-mw-grid">
-  <label>총급여 (만 원)<input id="td-sal" type="number" value="5500" min="2000" max="20000" step="100"></label>
-  <label>연금저축·IRP 납입액 (만 원)<input id="td-irp" type="number" value="600" min="0" max="900" step="50"></label>
-  <label>연간 월세 지출액 (만 원)<input id="td-rent" type="number" value="0" min="0" max="1000" step="50"></label>
-  <label>신용·체크카드 초과 공제액 (만 원)<input id="td-card" type="number" value="200" min="0" max="600" step="50"></label>
-</div>
-<div class="agy-mw-out" id="td-out"></div></section>
-<script>
-(function(){
-function calc(){
-  var sal=parseFloat(document.getElementById('td-sal').value)||5500;
-  var irp=Math.min(900,parseFloat(document.getElementById('td-irp').value)||0)*10000;
-  var rent=Math.min(1000,parseFloat(document.getElementById('td-rent').value)||0)*10000;
-  var card=(parseFloat(document.getElementById('td-card').value)||0)*10000;
-  var irpRate=sal<=5500?0.165:0.132;
-  var rentRate=sal<=5500?0.187:(sal<=8000?0.165:0);
-  var mtr=sal<=3500?0.066:(sal<=7000?0.165:0.264);
-  var ref=Math.round(irp*irpRate+rent*rentRate+card*mtr);
-  document.getElementById('td-out').textContent=
-    '• 연금·IRP 세액공제('+(irpRate*100).toFixed(1)+'%): 약 '+Math.round(irp*irpRate).toLocaleString()+'원\n'+
-    '• 월세 세액공제: 약 '+Math.round(rent*rentRate).toLocaleString()+'원'+(rentRate===0?' (총급여 8,000만 초과 제외)':'')+'\n'+
-    '• 카드 소득공제 절세 효과(한계세율 '+(mtr*100).toFixed(1)+'%): 약 '+Math.round(card*mtr).toLocaleString()+'원\n'+
-    '• 합산 예상 절세·환급액: 약 '+ref.toLocaleString()+'원 (결정세액 한도 내)';
-}
-['td-sal','td-irp','td-rent','td-card'].forEach(function(i){var e=document.getElementById(i);e.addEventListener('input',calc);});
-calc();
-})();
-</script>
+
+
 <!-- agy-mid-bridge-v1 -->
 
 <!-- agy-bridge-v2 -->
@@ -717,7 +746,7 @@ calc();
   rail.dataset.init = '1';
   document.body.classList.add('agy-has-rail');
   var h = window.innerHeight >= 700 ? 600 : 250;
-  rail.innerHTML = '<div class="agy-desk-rail-lbl">광고</div><ins class="adsbygoogle" style="display:inline-block;width:300px;height:' + h + 'px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748"></ins>';
+  var lbl = document.createElement('div'); lbl.className = 'agy-desk-rail-lbl'; lbl.textContent = '광고'; var ins = document.createElement('ins'); ins.className = 'adsbygoogle'; ins.style.cssText = 'display:inline-block;width:300px;height:' + h + 'px'; ins.setAttribute('data-ad-client', 'ca-pub-8830524482034754'); ins.setAttribute('data-ad-slot', '6016035748'); rail.replaceChildren(lbl, ins);
   try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
 })();
 </script>
