@@ -218,6 +218,19 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
   .agy-desk-rail { display: none !important; }
 }
 </style>
+<style id="agy-p1-v3-css">
+.agy-p1-v3-card{box-sizing:border-box;width:100%;max-width:960px;margin:12px auto 0;padding:14px 15px 15px;background:#f0fdfa;border:1.5px solid #5eead4;border-radius:14px;color:#0f172a;font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;text-align:left}
+.agy-p1-v3-card *{box-sizing:border-box}
+.agy-p1-v3-card h2{margin:0 0 9px!important;padding:0!important;border:0!important;font-size:clamp(15.5px,4vw,18px)!important;line-height:1.33!important;color:#0f172a!important;font-weight:800!important}
+.agy-p1-v3-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;align-items:end}
+.agy-p1-v3-grid label{display:block;margin:0;font-size:12.5px;font-weight:700;line-height:1.36;color:#0f172a}
+.agy-p1-v3-grid select,.agy-p1-v3-grid input{display:block;width:100%;margin-top:3px;padding:7px 9px;border:1px solid #94a3b8;border-radius:8px;font-size:15px;background:#fff;color:#0f172a}
+.agy-p1-v3-res{margin-top:10px;padding:11px 12px;border-radius:10px;background:#fff;border:1px solid #99f6e4}
+.agy-p1-v3-out{font-size:13.6px;font-weight:700;line-height:1.55;color:#134e4a;white-space:pre-line}
+.agy-p1-actions{margin-top:10px;padding-top:9px;border-top:1px dashed #99f6e4;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.agy-p1-btn{display:block;padding:11px 10px;border-radius:8px;background:#0f766e;color:#fff!important;text-decoration:none!important;font-weight:800;font-size:13px;line-height:1.36;text-align:center}
+.agy-p1-btn.alt{background:#eff6ff;color:#1e40af!important;border:1px solid #bfdbfe}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -228,12 +241,55 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <header class="hero">
 <span class="eyebrow">구매 비교 · 최신 가이드</span>
 <h1>2026 게임 쌀먹 시급 계산법: 메이플랜드·아이온2·메이플 플래닛 수익과 현금거래 제재</h1>
-<!-- agy-cadence-ad1 -->
-<aside class="emfls-ad-slot google-anno-skip" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:960px;min-height:110px;margin:14px auto 18px;text-align:center;clear:both">
+<section class="agy-p1-v3-card google-anno-skip" aria-labelledby="p1-h2-rmt37">
+  <h2 id="p1-h2-rmt37">⚡ 게임 파밍 실질 시급 vs 최저시급·전기세 차감 3초 계산기</h2>
+  <div class="agy-p1-v3-grid">
+    <label>하루 평균 플레이 시간(시간)
+      <input id="rm37-hr" type="number" inputmode="numeric" min="0" step="1" value="4">
+    </label>
+    <label>하루 체감 수익(원 · 수수료 전)
+      <input id="rm37-rev" type="number" inputmode="numeric" min="0" step="1000" value="18000">
+    </label>
+    <label>PC 전기세·수수료 차감
+      <select id="rm37-cost"><option value="net">거래 수수료 5% + PC 전기요금(시간당 약 150원) 차감</option><option value="raw">단순 명목 금액만 보기</option></select>
+    </label>
+  </div>
+  <div class="agy-p1-v3-res">
+    <div id="p1-out-rmt37" class="agy-p1-v3-out" aria-live="polite">조건을 선택하면 즉시 결과가 표시됩니다.</div>
+    <div class="agy-p1-actions google-anno-skip">
+      <a class="agy-p1-btn" href="/kor/util/kr-freelancer-3-3-simple-vs-standard-expense-rate-may-tax-calculator/">부업·3.3% 프리랜서 5월 종합소득세 환급 계산하기 →</a>
+      <a class="agy-p1-btn alt" href="/kor/util/minimum-wage-salary-calculator/">최저시급·주휴수당 포함 실질 월급 비교 계산하기 →</a>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var out = document.getElementById('p1-out-rmt37');
+    function $(id) { return document.getElementById(id); }
+    function run() {
+      var hr = Math.max(0.5, Number($('rm37-hr').value) || 1);
+      var rev = Math.max(0, Number($('rm37-rev').value) || 0);
+      var deduct = $('rm37-cost').value === 'net';
+      var netDaily = deduct ? Math.max(0, rev * 0.95 - hr * 150) : rev;
+      var hourly = Math.round(netDaily / hr);
+      var minWage = 10320;
+      var diffTxt = hourly >= minWage ? '법정 최저시급(10,320원) 이상 구간' : '법정 최저시급(10,320원) 대비 시간당 ' + (minWage - hourly).toLocaleString('ko-KR') + '원 낮음';
+      out.textContent = '[실질 시급 약 ' + hourly.toLocaleString('ko-KR') + '원] ' + diffTxt + '\n주의: 약관상 금지된 현금거래(RMT)는 계정 영구 정지·아이템 회수 위험이 있으므로 반드시 각 게임 공식 운영정책을 먼저 확인하세요.';
+    }
+    ['rm37-hr','rm37-rev','rm37-cost'].forEach(function(id){
+      $(id).addEventListener('change', run);
+      $(id).addEventListener('input', run);
+    });
+    run();
+  })();
+  </script>
+</section>
+<aside class="emfls-ad-slot google-anno-skip" data-agy-first-ad="1" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:960px;min-height:276px;margin:58px auto 26px;padding:6px 0;text-align:center;clear:both">
   <div style="font:11.5px/18px system-ui,sans-serif;color:#64748b;margin-bottom:4px">광고</div>
-  <ins class="adsbygoogle" style="display:block;min-height:100px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
   <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
 </aside>
+
+
 
   <div class="aeo-tldr-box" style="background:#f8fafc;border-left:4px solid #2563eb;padding:1rem 1.25rem;margin:1.5rem 0;border-radius:0.375rem;">
     <strong style="display:block;margin-bottom:0.5rem;color:#1e293b;font-size:1.05rem;">3초 핵심 결론</strong>
@@ -263,33 +319,8 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <aside class="agy-next-funnel google-anno-skip" data-mkt-if-then="top" aria-label="상황별 다음 행동 가이드" style="box-sizing:border-box;width:100%;max-width:100%;margin:20px 0 24px;padding:15px 16px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px"><div style="font:700 13.5px/1.4 system-ui,-apple-system,sans-serif;color:#1e3a8a;margin-bottom:10px">지금 이 단계를 마쳤다면 — 바로 이어지는 다음 3단계 (If-Then)</div><div style="display:flex;flex-direction:column;gap:8px"><a href="/kor/util/water-purifier-rental-price-comparison/" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a;text-decoration:none;font-size:14px;line-height:1.4"><span><span style="display:block;font-size:12px;font-weight:700;color:#1d4ed8;margin-bottom:2px">만약 고정 생활비·렌탈 총비용 비교한다면 →</span><strong style="color:#0f172a;font-weight:700">정수기 렌탈 vs 일시불 약정 총비용 계산기</strong></span><span style="color:#1d4ed8;font-size:15px;flex-shrink:0" aria-hidden="true">→</span></a><a href="/kor/util/year-end-tax-adjustment-refund-calculator/" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a;text-decoration:none;font-size:14px;line-height:1.4"><span><span style="display:block;font-size:12px;font-weight:700;color:#1d4ed8;margin-bottom:2px">만약 연말·1월 절세로 실수령 높이려면 →</span><strong style="color:#0f172a;font-weight:700">2026 연말정산 환급금 10초 계산기 바로 확인</strong></span><span style="color:#1d4ed8;font-size:15px;flex-shrink:0" aria-hidden="true">→</span></a><a href="/kor/util/japan-esim-data-calculator/" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a;text-decoration:none;font-size:14px;line-height:1.4"><span><span style="display:block;font-size:12px;font-weight:700;color:#1d4ed8;margin-bottom:2px">만약 해외직구·여행 전 비용 점검한다면 →</span><strong style="color:#0f172a;font-weight:700">일본 eSIM 데이터 3박4일 권장 용량 10초 계산기</strong></span><span style="color:#1d4ed8;font-size:15px;flex-shrink:0" aria-hidden="true">→</span></a></div></aside>
 <!-- agy-next-funnel-end -->
 
-<!-- agy-micro-tool-20261223 -->
-<style id="agy-mw-css">.agy-mw{box-sizing:border-box;width:100%;max-width:100%;margin:20px 0;padding:16px 18px;border-radius:14px;background:#0f172a;color:#f1f5f9;border:1px solid #334155;border-left:4px solid #38bdf8;font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.55}.agy-mw *{box-sizing:border-box}.agy-mw-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.agy-mw-title{font-size:1.02rem;font-weight:800;color:#7dd3fc;margin:0}.agy-mw-badge{font-size:.73rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#1e3a5f;color:#bae6fd}.agy-mw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-bottom:12px}.agy-mw label{display:block;font-size:.82rem;color:#cbd5e1;font-weight:600;margin:0}.agy-mw input[type="number"],.agy-mw select{width:100%;margin-top:4px;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:.92rem}.agy-mw-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:7px;margin:10px 0 12px}.agy-mw-chk{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:8px;background:#1e293b;border:1px solid #334155;cursor:pointer;font-size:.84rem;color:#e2e8f0;font-weight:500}.agy-mw-chk input{margin-top:3px;accent-color:#38bdf8;flex-shrink:0}.agy-mw-out{background:#020617;border:1px solid #2b4c7e;border-radius:10px;padding:12px 14px;font-size:.9rem;color:#f8fafc;white-space:pre-line;line-height:1.62}.agy-mw-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.agy-mw-btn{padding:7px 13px;border-radius:8px;border:1px solid #38bdf8;background:#1e3a5f;color:#fff;font-size:.82rem;font-weight:700;cursor:pointer}.agy-mw-btn:hover{background:#2563eb}.agy-mw-note{font-size:.76rem;color:#94a3b8;margin-top:8px}.agy-mw-link{display:inline-block;padding:7px 12px;border-radius:8px;background:#0284c7;color:#fff!important;text-decoration:none!important;font-size:.82rem;font-weight:700}</style>
-<section class="agy-mw google-anno-skip" aria-label="🎮 게임 파밍 시간당 순수익 · 전기세 차감 3초 계산기"><div class="agy-mw-hd"><h3 class="agy-mw-title">🎮 게임 파밍 시간당 순수익 · 전기세 차감 3초 계산기</h3><span class="agy-mw-badge">현실 수익 점검</span></div><div class="agy-mw-grid">
-  <label>시간당 획득 재화 가치 (원)<input id="rf-hr" type="number" value="4500" min="500" max="50000" step="500"></label>
-  <label>하루 플레이 시간 (시간)<input id="rf-h" type="number" value="4" min="1" max="16" step="1"></label>
-  <label>월 플레이 일수 (일)<input id="rf-d" type="number" value="20" min="1" max="31" step="1"></label>
-  <label>시간당 비용 (집 전기세 200 / PC방 1,500)<input id="rf-c" type="number" value="200" min="0" max="5000" step="100"></label>
-</div>
-<div class="agy-mw-out" id="rf-out"></div></section>
-<script>
-(function(){
-function calc(){
-  var hr=parseFloat(document.getElementById('rf-hr').value)||4500;
-  var h=parseFloat(document.getElementById('rf-h').value)||4;
-  var d=parseFloat(document.getElementById('rf-d').value)||20;
-  var c=parseFloat(document.getElementById('rf-c').value)||200;
-  var netHr=hr-c, moHours=h*d, moNet=netHr*moHours;
-  var minWage=10700;
-  document.getElementById('rf-out').textContent=
-    '• 시간당 순수익(비용 차감): '+netHr.toLocaleString()+'원 (2027 최저시급 10,700원 대비 '+(netHr/minWage*100).toFixed(1)+'%)\n'+
-    '• 월 총 투입 시간: '+moHours+'시간 → 월 예상 순수익: 약 '+moNet.toLocaleString()+'원\n'+
-    '• 주의: 게임사 약관상 영리 목적 현금거래(RMT)는 계정 영구정지 사유가 될 수 있으므로 반드시 본문 약관 가이드를 확인하세요.';
-}
-['rf-hr','rf-h','rf-d','rf-c'].forEach(function(i){document.getElementById(i).addEventListener('input',calc);});
-calc();
-})();
-</script>
+
+
 <!-- agy-mid-bridge-v1 -->
 
 <!-- agy-bridge-v2 -->
@@ -780,7 +811,7 @@ calc();
   rail.dataset.init = '1';
   document.body.classList.add('agy-has-rail');
   var h = window.innerHeight >= 700 ? 600 : 250;
-  rail.innerHTML = '<div class="agy-desk-rail-lbl">광고</div><ins class="adsbygoogle" style="display:inline-block;width:300px;height:' + h + 'px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748"></ins>';
+  var lbl = document.createElement('div'); lbl.className = 'agy-desk-rail-lbl'; lbl.textContent = '광고'; var ins = document.createElement('ins'); ins.className = 'adsbygoogle'; ins.style.cssText = 'display:inline-block;width:300px;height:' + h + 'px'; ins.setAttribute('data-ad-client', 'ca-pub-8830524482034754'); ins.setAttribute('data-ad-slot', '6016035748'); rail.replaceChildren(lbl, ins);
   try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
 })();
 </script>

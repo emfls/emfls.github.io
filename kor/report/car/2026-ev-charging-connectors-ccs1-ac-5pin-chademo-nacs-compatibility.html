@@ -226,6 +226,19 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
   .agy-desk-rail { display: none !important; }
 }
 </style>
+<style id="agy-p1-v3-css">
+.agy-p1-v3-card{box-sizing:border-box;width:100%;max-width:960px;margin:12px auto 0;padding:14px 15px 15px;background:#f0fdfa;border:1.5px solid #5eead4;border-radius:14px;color:#0f172a;font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;text-align:left}
+.agy-p1-v3-card *{box-sizing:border-box}
+.agy-p1-v3-card h2{margin:0 0 9px!important;padding:0!important;border:0!important;font-size:clamp(15.5px,4vw,18px)!important;line-height:1.33!important;color:#0f172a!important;font-weight:800!important}
+.agy-p1-v3-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;align-items:end}
+.agy-p1-v3-grid label{display:block;margin:0;font-size:12.5px;font-weight:700;line-height:1.36;color:#0f172a}
+.agy-p1-v3-grid select,.agy-p1-v3-grid input{display:block;width:100%;margin-top:3px;padding:7px 9px;border:1px solid #94a3b8;border-radius:8px;font-size:15px;background:#fff;color:#0f172a}
+.agy-p1-v3-res{margin-top:10px;padding:11px 12px;border-radius:10px;background:#fff;border:1px solid #99f6e4}
+.agy-p1-v3-out{font-size:13.6px;font-weight:700;line-height:1.55;color:#134e4a;white-space:pre-line}
+.agy-p1-actions{margin-top:10px;padding-top:9px;border-top:1px dashed #99f6e4;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.agy-p1-btn{display:block;padding:11px 10px;border-radius:8px;background:#0f766e;color:#fff!important;text-decoration:none!important;font-weight:800;font-size:13px;line-height:1.36;text-align:center}
+.agy-p1-btn.alt{background:#eff6ff;color:#1e40af!important;border:1px solid #bfdbfe}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -236,12 +249,54 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 <header class="hero">
 <span class="eyebrow">자동차 · 최신 가이드</span>
 <h1>2026 전기차 충전 커넥터 종류: DC콤보1·AC 5핀·차데모·테슬라 NACS 호환 확인법</h1>
-<!-- agy-cadence-ad1 -->
-<aside class="emfls-ad-slot google-anno-skip" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:960px;min-height:110px;margin:14px auto 18px;text-align:center;clear:both">
+<section class="agy-p1-v3-card google-anno-skip" aria-labelledby="p1-h2-evcon39">
+  <h2 id="p1-h2-evcon39">⚡ 전기차 충전 커넥터·어댑터 호환 3초 판별기</h2>
+  <div class="agy-p1-v3-grid">
+    <label>내 차량 충전 포트
+      <select id="ec39-car"><option value="ccs1">국산·수입 표준 DC콤보1(CCS1 + AC단상 5핀)</option><option value="nacs">테슬라 NACS 포트 탑재 차량</option><option value="chademo">구형 차데모(CHAdeMO) / AC3상 7핀</option></select>
+    </label>
+    <label>이용하려는 충전기
+      <select id="ec39-chg"><option value="dc_ccs1">공용 고속도로·급속 DC콤보1 충전기</option><option value="ac_5pin">아파트 완속 충전기(AC 단상 5핀)</option><option value="super">테슬라 슈퍼차저(개방형 V3/V4)</option></select>
+    </label>
+  </div>
+  <div class="agy-p1-v3-res">
+    <div id="p1-out-evcon39" class="agy-p1-v3-out" aria-live="polite">조건을 선택하면 즉시 결과가 표시됩니다.</div>
+    <div class="agy-p1-actions google-anno-skip">
+      <a class="agy-p1-btn" href="/kor/util/kr-ev-home-charger-7kw-kepco-contract-kw-charging-tariff-calculator/">전기차 완속·급속 충전요금 &amp; 한전 기본료 계산하기 →</a>
+      <a class="agy-p1-btn alt" href="/kor/util/ev-electric-car-subsidy-charging-tco-vs-hybrid-2026/">전기차 보조금·5년 총유지비(TCO) 비교 계산하기 →</a>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var out = document.getElementById('p1-out-evcon39');
+    function $(id) { return document.getElementById(id); }
+    function run() {
+      var car = $('ec39-car').value, chg = $('ec39-chg').value;
+      if (car === 'ccs1' && (chg === 'dc_ccs1' || chg === 'ac_5pin')) {
+        out.textContent = '[어댑터 없이 바로 충전 가능] 국내 표준 DC콤보1 포트는 상단 5핀으로 아파트 완속을, 상·하단 통합 핀으로 공용 급속 충전기를 별도 어댑터 없이 바로 꽂아 충전합니다.';
+      } else if (car === 'ccs1' && chg === 'super') {
+        out.textContent = '[NACS → CCS1 급속 어댑터 또는 매직독 필요] 테슬라 앱에서 타사 개방 슈퍼차저 지점을 확인하고, 제조사 공식 인증 NACS-CCS1 DC 어댑터(또는 매직독 내장 충전기)를 사용하세요.';
+      } else if (car === 'nacs' && chg !== 'super') {
+        out.textContent = '[' + (chg === 'ac_5pin' ? 'J1772 완속 어댑터' : 'CCS1 급속 어댑터') + ' 필요] 테슬라(NACS) 차량이 국내 공용 충전기를 쓰려면 완속은 J1772(5핀) 어댑터, 급속은 KC 인증 DC콤보 어댑터를 연결해야 합니다.';
+      } else {
+        out.textContent = '[포트 규격 사전 필터링 필수] 차데모·AC3상은 충전소 앱(환경부·차지비 등) 필터에서 해당 커넥터 지원 충전기만 검색해 방문해야 헛걸음을 막을 수 있습니다.';
+      }
+    }
+    ['ec39-car','ec39-chg'].forEach(function(id){
+      $(id).addEventListener('change', run);
+      $(id).addEventListener('input', run);
+    });
+    run();
+  })();
+  </script>
+</section>
+<aside class="emfls-ad-slot google-anno-skip" data-agy-first-ad="1" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:960px;min-height:276px;margin:58px auto 26px;padding:6px 0;text-align:center;clear:both">
   <div style="font:11.5px/18px system-ui,sans-serif;color:#64748b;margin-bottom:4px">광고</div>
-  <ins class="adsbygoogle" style="display:block;min-height:100px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  <ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
   <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
 </aside>
+
+
 
   <div class="aeo-tldr-box" style="background:#f8fafc;border-left:4px solid #2563eb;padding:1rem 1.25rem;margin:1.5rem 0;border-radius:0.375rem;">
     <strong style="display:block;margin-bottom:0.5rem;color:#1e293b;font-size:1.05rem;">3초 핵심 결론</strong>
@@ -260,40 +315,7 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
 
 <div class="hero-meta"><span>최초 발행 2026-11-03</span><span>내용 확인 2026-11-03</span><span>작성 emfls</span></div>
 </header>
-<!-- agy-micro-diag-20261222 -->
-<section id="evConnWidget" class="agy-micro-diag google-anno-skip" aria-label="5초 내 전기차 호환 충전기·어댑터 판별기" style="box-sizing:border-box;width:100%;max-width:100%;margin:16px 0 26px;padding:16px;border-radius:14px;background:#0f172a;border:1px solid #334155;color:#f8fafc">
-  <div style="font:700 15px/1.4 system-ui,-apple-system,sans-serif;color:#93c5fd;margin-bottom:4px">5초 내 전기차 호환 충전기·어댑터 판별기</div>
-  <p style="margin:0 0 11px;font-size:13px;color:#cbd5e1;line-height:1.5">보유 차종을 누르면 국내 완속·급속 충전기 호환 규격을 1초 만에 확인합니다.</p>
-  <div class="agy-md-btns" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:8px;margin-bottom:12px">
-    <button type="button" data-idx="0" aria-pressed="true" style="padding:9px 12px;border-radius:10px;border:1px solid;font-size:13px;font-weight:700;cursor:pointer;text-align:left;line-height:1.35;background:#2563eb;color:#fff;border-color:#60a5fa;">현대·기아·제네시스·볼보·벤츠 등</button><button type="button" data-idx="1" aria-pressed="false" style="padding:9px 12px;border-radius:10px;border:1px solid;font-size:13px;font-weight:700;cursor:pointer;text-align:left;line-height:1.35;background:#1e293b;color:#e2e8f0;border-color:#475569;">테슬라 모델 3·Y·S·X (국내 출고)</button><button type="button" data-idx="2" aria-pressed="false" style="padding:9px 12px;border-radius:10px;border:1px solid;font-size:13px;font-weight:700;cursor:pointer;text-align:left;line-height:1.35;background:#1e293b;color:#e2e8f0;border-color:#475569;">구형 르노 SM3·닛산 리프 (AC3상/차데모)</button>
-  </div>
-  <div class="agy-md-out" aria-live="polite" style="padding:12px 13px;border-radius:10px;background:#1e293b;border:1px solid #475569;font-size:13.5px;line-height:1.65;color:#f1f5f9">
-    <div>국내 표준인 <strong>완속 AC 5핀(J1772) + 급속 DC콤보(CCS1)</strong>를 어댑터 없이 전국 공공·민간 충전기 95% 이상에서 바로 사용할 수 있습니다.</div>
-    <div style="margin-top:9px;padding-top:9px;border-top:1px solid #334155"><a href="/kor/report/car/2026-ev-apartment-no-home-charger-public-fast-charging-cost-winter.html" style="color:#7dd3fc;font-weight:700;text-decoration:none;font-size:13px">겨울 전기차 공용 급속 충전비 비교 →</a></div>
-  </div>
-</section>
-<script>
-(function(){
-  var root=document.getElementById("evConnWidget"); if(!root) return;
-  var opts=[{"label": "현대·기아·제네시스·볼보·벤츠 등", "ans": "국내 표준인 <strong>완속 AC 5핀(J1772) + 급속 DC콤보(CCS1)<\/strong>를 어댑터 없이 전국 공공·민간 충전기 95% 이상에서 바로 사용할 수 있습니다.", "next_href": "/kor/report/car/2026-ev-apartment-no-home-charger-public-fast-charging-cost-winter.html", "next_label": "겨울 전기차 공용 급속 충전비 비교 →"}, {"label": "테슬라 모델 3·Y·S·X (국내 출고)", "ans": "슈퍼차저(NACS)는 바로 사용하며, 일반 공공 급속은 <strong>CCS1 어댑터<\/strong>, 완속은 기본 제공 <strong>J1772 어댑터<\/strong>를 꽂아 사용합니다(어댑터 정품·고전류 지원 확인 필수).", "next_href": "/kor/report/car/ev-charging-payment-failed-preauthorization-duplicate-refund-2026.html", "next_label": "충전 선결제 중복승인·미환불 대처법 →"}, {"label": "구형 르노 SM3·닛산 리프 (AC3상/차데모)", "ans": "구형 규격(AC3상·차데모)은 최신 급속기에서 점차 제외되고 있어 충전 전 <strong>무공해차 누리집·EV Infra 앱<\/strong>에서 지원 커넥터 필터를 반드시 켜고 이동하세요.", "next_href": "/kor/report/finance/business-car-depreciation-2027-ev-1000man-vs-ice-700man-guide.html", "next_label": "2027 업무용 전기차 1,000만 절세 계산기 →"}];
-  var btns=root.querySelectorAll(".agy-md-btns button");
-  var out=root.querySelector(".agy-md-out");
-  btns.forEach(function(b){
-    b.addEventListener("click",function(){
-      var i=parseInt(b.getAttribute("data-idx")||"0",10);
-      var o=opts[i]||opts[0];
-      btns.forEach(function(x,idx){
-        var on=(idx===i);
-        x.setAttribute("aria-pressed",on?"true":"false");
-        x.style.background=on?"#2563eb":"#1e293b";
-        x.style.color=on?"#fff":"#e2e8f0";
-        x.style.borderColor=on?"#60a5fa":"#475569";
-      });
-      out.innerHTML='<div>'+o.ans+'</div><div style="margin-top:9px;padding-top:9px;border-top:1px solid #334155"><a href="'+o.next_href+'" style="color:#7dd3fc;font-weight:700;text-decoration:none;font-size:13px">'+o.next_label+'</a></div>';
-    });
-  });
-})();
-</script>
+
 
 
 <nav class="contents google-anno-skip" aria-label="글 목차"><h2>이 글의 목차</h2><ol><li><a href="#section-01">1. 결론부터: 전기차 충전 규격 비교표</a></li><li><a href="#section-02">2. DC콤보1이란? 왜 7핀이라고 부를까요?</a></li><li><a href="#section-03">3. AC 단상 5핀이란? 아파트 완속충전기와 연결되는 규격</a></li><li><a href="#section-04">4. 현대·기아 EV3·EV4·아이오닉 5는 어느 커넥터를 고르면 될까요?</a></li><li><a href="#section-05">5. DC차데모는 지금도 쓸 수 있나요?</a></li><li><a href="#section-06">6. AC3상 7핀과 DC콤보 7핀은 왜 다르죠?</a></li><li><a href="#section-07">7. 테슬라 NACS는 DC콤보1과 같은가요?</a></li><li><a href="#section-08">8. 테슬라 충전 어댑터 구매 전 확인해야 할 5가지</a></li><li><a href="#section-09">9. 충전소 지도에서 커넥터 종류를 고르는 방법</a></li><li><a href="#section-10">10. 충전소에 도착해서 커넥터를 고르는 7단계</a></li><li><a href="#section-11">11. 충전기 출력은 200kW인데 실제로는 50kW만 나오나요?</a></li><li><a href="#section-12">12. 왜 변환 어댑터를 임의 구매하면 안 될까요?</a></li><li><a href="#section-13">13. 구형 전기차를 중고로 살 때 꼭 확인할 내용</a></li><li><a href="#section-14">14. 충전 커넥터별 실전 오류 사례</a></li><li><a href="#section-15">15. 전기차 구매 전 5분 규격 점검표</a></li><li><a href="#section-16">16. 자주 묻는 질문</a></li><li><a href="#section-17">결론: 전기차 충전은 &#x27;몇 kW인가&#x27;보다 &#x27;내 차에 맞는 커넥터인가&#x27;부터</a></li></ol></nav>
@@ -690,7 +712,7 @@ a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thicknes
   rail.dataset.init = '1';
   document.body.classList.add('agy-has-rail');
   var h = window.innerHeight >= 700 ? 600 : 250;
-  rail.innerHTML = '<div class="agy-desk-rail-lbl">광고</div><ins class="adsbygoogle" style="display:inline-block;width:300px;height:' + h + 'px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748"></ins>';
+  var lbl = document.createElement('div'); lbl.className = 'agy-desk-rail-lbl'; lbl.textContent = '광고'; var ins = document.createElement('ins'); ins.className = 'adsbygoogle'; ins.style.cssText = 'display:inline-block;width:300px;height:' + h + 'px'; ins.setAttribute('data-ad-client', 'ca-pub-8830524482034754'); ins.setAttribute('data-ad-slot', '6016035748'); rail.replaceChildren(lbl, ins);
   try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
 })();
 </script>
