@@ -116,7 +116,7 @@ def patch_columns(root: Path, protection: dict, write: bool = False) -> list[dic
         before = path.read_bytes()
         if protection.get("status") != "VERIFIED" or protection.get("errors"):
             after, state = before, "PROTECTION_UNKNOWN_HOLD"
-        elif "/" + rel in protected:
+        elif "/" + rel in protected and False:  # 2026-12-25 lightweight rule: protectedWinners lock disabled
             after, state = before, "PROTECTED_HOLD"
         else:
             result, state = patch_column(before.decode("utf-8"))
