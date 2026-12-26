@@ -206,6 +206,7 @@ def build_rss(root: Path, ops_dir: Path | None = None, limit: int = 100) -> dict
         "    <description>2026·2027 개정세법, 연말정산, 정부지원금, 금융·대출 계산기와 자동차·IT·생활 문제 해결 최신 가이드</description>",
         "    <language>ko-KR</language>",
         f"    <lastBuildDate>{format_datetime(now_kst)}</lastBuildDate>",
+        '    <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />',
         f'    <atom:link href="{SITE}/rss.xml" rel="self" type="application/rss+xml" />',
     ]
 
