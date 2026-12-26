@@ -25,24 +25,30 @@ document.addEventListener("DOMContentLoaded", () => {
     const badgeRec = document.getElementById("res-recommend-badge");
     if (badgeRec) {
       if (res.isSpecialRecommended) {
-        badgeRec.textContent = "고배당 분리과세 특례 유리 (절세)";
-        badgeRec.className = "badge" style="background: #dcfce7; color: #15803d; border: 1px solid #86efac;";
+        badgeRec.textContent = "고배당 분리과세 특례 유리 (소득세 절세)";
+        badgeRec.className = "badge";
+        badgeRec.style.cssText = "background: #dcfce7; color: #15803d; border: 1px solid #86efac;";
       } else if (res.isSubjectToComprehensive) {
-        badgeRec.textContent = "종합소득 합산과세 대상 (주의)";
-        badgeRec.className = "badge" style="background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5;";
+        badgeRec.textContent = "종합소득 합산과세 구간 (건보료·ISA 점검)";
+        badgeRec.className = "badge";
+        badgeRec.style.cssText = "background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5;";
       } else {
-        badgeRec.textContent = "15.4% 원천징수 분리과세 종결 (안전)";
+        badgeRec.textContent = "15.4% 원천징수 분리과세 종결 (2,000만 이하)";
         badgeRec.className = "badge badge-fin";
+        badgeRec.style.cssText = "";
       }
     }
 
     document.getElementById("res-total-burden").textContent = res.totalComprehensiveBurden.toLocaleString() + "원";
     document.getElementById("res-special-burden").textContent = res.totalSpecialBurden.toLocaleString() + "원";
-    document.getElementById("res-special-saving").textContent = "-" + res.specialSeparationSaving.toLocaleString() + "원 절감";
+    document.getElementById("res-special-saving").textContent = "-" + res.specialSeparationSaving.toLocaleString() + "원 (소득세 절감)";
 
     document.getElementById("res-income-tax").textContent = res.regularIncomeTax.toLocaleString() + "원";
     document.getElementById("res-local-tax").textContent = res.regularLocalTax.toLocaleString() + "원";
-    document.getElementById("res-extra-nhis").textContent = res.annualExtraNhis.toLocaleString() + "원 (월 " + res.monthlyExtraNhis.toLocaleString() + "원)";
+    const extraNhisText = res.annualExtraNhis.toLocaleString() + "원 (월 " + res.monthlyExtraNhis.toLocaleString() + "원)";
+    document.getElementById("res-extra-nhis").textContent = extraNhisText;
+    const extraNhisTable = document.getElementById("res-extra-nhis-table");
+    if (extraNhisTable) extraNhisTable.textContent = res.annualExtraNhis.toLocaleString() + "원";
 
     document.getElementById("res-isa-saving").textContent = "+" + res.isaTaxSaving.toLocaleString() + "원 절세";
     document.getElementById("res-isa-limit").textContent = (res.isaTaxFreeLimit / 10000).toLocaleString() + "만 원";

@@ -67,10 +67,11 @@ export function calculateFinancialTax2026(params) {
 
   const totalComprehensiveBurden = generalTaxTotal + annualExtraNhis;
 
-  // 4. [2026 신설] 고배당기업 배당소득 분리과세 특례 선택 시 계산
-  // 요건 충족 고배당주 배당금에 대해 종합과세 합산 대신 별도 세율 적용:
-  // <=2,000만: 14%, 2,000만~3억: 20%, 3억~50억: 25%, >50억: 30% (+ 지방세 10%)
-  // 그리고 분리과세된 고배당금은 보수외소득 건보료 산정에서도 배제!
+  // 4. [조세특례제한법 제104조의27] 고배당기업 배당소득 분리과세 특례 선택 시 계산
+  // 요건 충족 국내 상장 고배당기업 배당금에 대해 종합과세(최고 49.5%) 합산 대신 분리과세 세율 적용:
+  // <=2,000만: 14%, 2,000만~3억: 20%, 3억~50억: 25%, >50억: 30% (+ 지방소득세 10%)
+  // [법령 주의] 국민건강보험법 시행령 제41조·시행규칙 제44조상 '비과세소득'(ISA 비과세 구간 등)만 건보료에서 제외되므로,
+  // 일반계좌 분리과세 배당소득(연 이자·배당 1,000만 원 초과 / 직장인 보수외소득 2,000만 원 초과)은 건보료 소득 산정에 반영될 수 있음.
   let highDividendTax = 0;
   if (highDividendPortion > 0) {
     if (highDividendPortion <= 20000000) {
@@ -89,7 +90,6 @@ export function calculateFinancialTax2026(params) {
   // 나머지 일반 금융소득에 대한 세액
   const remainingFinancialIncome = Math.max(0, financialIncome - highDividendPortion);
   let remainingTaxTotal = 0;
-  let remainingExtraNhis = 0;
   if (remainingFinancialIncome <= threshold) {
     const remIncTax = Math.floor(remainingFinancialIncome * 0.14);
     remainingTaxTotal = remIncTax + Math.floor(remIncTax * 0.10);
@@ -101,15 +101,11 @@ export function calculateFinancialTax2026(params) {
     const method2 = Math.floor(remainingFinancialIncome * 0.14);
     const remIncTax = Math.max(method1, method2);
     remainingTaxTotal = remIncTax + Math.floor(remIncTax * 0.10);
-
-    if (isEmployee) {
-      const annualNhisOnly = Math.floor(remExcess * 0.0719);
-      const annualLtcOnly = Math.floor(annualNhisOnly * 0.1314);
-      remainingExtraNhis = annualNhisOnly + annualLtcOnly;
-    }
   }
 
-  const totalSpecialBurden = highDividendTaxTotal + remainingTaxTotal + remainingExtraNhis;
+  // 일반 계좌 분리과세 배당은 비과세소득이 아니므로 보수외소득 건보료 산정액(annualExtraNhis)을 동일하게 반영해 과장 왜곡 방지
+  const specialExtraNhis = annualExtraNhis;
+  const totalSpecialBurden = highDividendTaxTotal + remainingTaxTotal + specialExtraNhis;
   const specialSeparationSaving = Math.max(0, totalComprehensiveBurden - totalSpecialBurden);
   const isSpecialRecommended = highDividendPortion > 0 && totalSpecialBurden < totalComprehensiveBurden;
 

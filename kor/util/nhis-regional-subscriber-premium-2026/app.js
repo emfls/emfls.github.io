@@ -24,10 +24,20 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("res-monthly-total").textContent = res.monthlyTotalPremium.toLocaleString() + "원 / 월";
     document.getElementById("res-annual-total").textContent = res.annualTotalPremium.toLocaleString() + "원 / 연";
 
-    document.getElementById("res-income-nhis").textContent = res.monthlyIncomeNhis.toLocaleString() + "원";
-    document.getElementById("res-property-nhis").textContent = res.monthlyPropertyNhis.toLocaleString() + "원 (" + res.propertyPoints + "점)";
+    const incText = res.monthlyIncomeNhis.toLocaleString() + "원";
+    const propLabel = res.propertyGrade > 0
+      ? res.monthlyPropertyNhis.toLocaleString() + "원 (" + res.propertyGrade + "등급 · " + res.propertyPoints + "점)"
+      : "0원 (1억 공제 내 · 0점)";
+    document.getElementById("res-income-nhis").textContent = incText;
+    document.getElementById("res-property-nhis").textContent = propLabel;
+    const incTbl = document.getElementById("res-income-nhis-table");
+    if (incTbl) incTbl.textContent = incText;
+    const propTbl = document.getElementById("res-property-nhis-table");
+    if (propTbl) propTbl.textContent = propLabel;
     document.getElementById("res-car-nhis").textContent = "0원 (폐지)";
     document.getElementById("res-ltc").textContent = res.monthlyLtc.toLocaleString() + "원 (13.14%)";
+    const totTbl = document.getElementById("res-total-nhis-table");
+    if (totTbl) totTbl.textContent = res.monthlyTotalPremium.toLocaleString() + "원";
 
     // 임의계속가입 결과
     const volBox = document.getElementById("res-voluntary-box");

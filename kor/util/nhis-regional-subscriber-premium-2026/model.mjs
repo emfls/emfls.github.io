@@ -1,6 +1,25 @@
 /**
  * 2026년 국민건강보험 지역가입자 보험료 계산 및 임의계속가입 비교 모델
+ * - 재산 보험료 점수: 국민건강보험법 시행령 별표 4 공식 60등급 구간표 적용
+ * - 단수 처리: 국민건강보험법 제84조 10원 미만 절사
  */
+
+const PROPERTY_BANDS_60 = [
+  [450, 22], [900, 44], [1350, 66], [1800, 97], [2250, 122], [2700, 146],
+  [3150, 171], [3600, 195], [4050, 219], [4500, 244], [5020, 268], [5590, 294],
+  [6220, 320], [6930, 344], [7710, 365], [8590, 386], [9570, 412], [10700, 439],
+  [11900, 465], [13300, 490], [14800, 516], [16400, 535], [18300, 559], [20400, 586],
+  [22700, 611], [25300, 637], [28100, 659], [31300, 681], [34900, 706], [38800, 731],
+  [43200, 757], [48100, 785], [53600, 812], [59700, 841], [66500, 881], [74000, 921],
+  [82400, 961], [91800, 1001], [103000, 1041], [114000, 1091], [127000, 1141], [142000, 1191],
+  [158000, 1241], [176000, 1291], [196000, 1341], [218000, 1391], [242000, 1451], [270000, 1511],
+  [300000, 1571], [330000, 1641], [363000, 1711], [399300, 1781], [439230, 1851], [483153, 1921],
+  [531468, 1991], [584615, 2061], [643077, 2131], [707385, 2201], [778124, 2271], [Infinity, 2341]
+];
+
+function truncate10(val) {
+  return Math.floor(Math.max(0, val) / 10) * 10;
+}
 
 export function calculateRegionalNhis2026(params) {
   const annualBusinessIncome = Math.max(0, Number(params.annualBusinessIncome) || 0);   // 사업/기타소득 (100% 반영)
@@ -10,64 +29,48 @@ export function calculateRegionalNhis2026(params) {
   const jeonseDeposit = Math.max(0, Number(params.jeonseDeposit) || 0);                 // 전월세 보증금 (원, 30% 반영)
   const previousWorkplacePremium = Math.max(0, Number(params.previousWorkplacePremium) || 0); // 이전 직장 건강보험료 (임의계속 비교용)
 
-  // 1. 소득보험료 산정 (소득정률제 7.19%)
-  // 금융소득: 1,000만 원 이하는 0원 반영, 1,000만 원 초과 시 전액 100% 반영
+  // 1. 소득보험료 산정 (소득정률제 7.19%, 연 336만 원 이하 최저보험료 기준 반영)
   let financialCounted = 0;
   if (annualFinancialIncome > 10000000) {
     financialCounted = annualFinancialIncome;
   }
 
-  // 총 부과 대상 연소득
   const countedAnnualIncome = annualBusinessIncome + Math.floor(annualSalaryPensionIncome * 0.50) + financialCounted;
-  
-  // 월 소득보험료 = (연소득 / 12) * 7.19%
   const nhisRate = 0.0719; // 2026 확정 건보료율
-  let monthlyIncomeNhis = Math.floor((countedAnnualIncome / 12) * nhisRate);
-  
-  // 최저보험료 하한 적용 (2026년 월 19,780원)
-  const minPremiumFloor = 19780;
-  const isFloorApplied = monthlyIncomeNhis < minPremiumFloor && countedAnnualIncome > 0;
-  if (monthlyIncomeNhis < minPremiumFloor && countedAnnualIncome > 0) {
-    monthlyIncomeNhis = minPremiumFloor;
-  }
+  const minPremiumFloor = 19780; // 2026 지역 최저 건강보험료
+  const maxPremiumCap = 4591740; // 월 상한액
 
-  // 2. 재산보험료 산정 (점수제, 2026년 점수당 211.5원)
-  // 전월세 보증금의 30%를 재산세 과표로 합산
+  const rawIncomeNhis = countedAnnualIncome <= 3360000
+    ? minPremiumFloor
+    : (countedAnnualIncome / 12) * nhisRate;
+  const isFloorApplied = countedAnnualIncome <= 3360000;
+  const monthlyIncomeNhis = truncate10(rawIncomeNhis);
+
+  // 2. 재산보험료 산정 (국민건강보험법 시행령 별표 4 공식 60등급 구간표, 2026년 점수당 211.5원)
   const jeonseTaxBase = Math.floor(jeonseDeposit * 0.30);
   const totalRawPropertyBase = propertyTaxBase + jeonseTaxBase;
-
-  // 2026년 재산세 과표 기본공제 1억 원 (100,000,000원)
   const netPropertyBase = Math.max(0, totalRawPropertyBase - 100000000);
 
-  // 60등급 재산점수표 (국민건강보험법 시행령 별표 4) 구간별 점수 산정
-  function getPropertyPoints(base) {
-    if (base <= 0) return 0;
-    if (base <= 4500000) return 22;
-    if (base <= 10000000) return Math.floor(22 + ((base - 4500000) / 5500000) * 24); // ~46
-    if (base <= 20000000) return Math.floor(46 + ((base - 10000000) / 10000000) * 51); // ~97
-    if (base <= 50000000) return Math.floor(97 + ((base - 20000000) / 30000000) * 108); // ~205
-    if (base <= 100000000) return Math.floor(205 + ((base - 50000000) / 50000000) * 129); // ~334
-    if (base <= 200000000) return Math.floor(334 + ((base - 100000000) / 100000000) * 178); // ~512
-    if (base <= 300000000) return Math.floor(512 + ((base - 200000000) / 100000000) * 139); // ~651
-    if (base <= 500000000) return Math.floor(651 + ((base - 300000000) / 200000000) * 204); // ~855
-    if (base <= 750000000) return Math.floor(855 + ((base - 500000000) / 250000000) * 218); // ~1073
-    if (base <= 1000000000) return Math.floor(1073 + ((base - 750000000) / 250000000) * 207); // ~1280
-    if (base <= 1500000000) return Math.floor(1280 + ((base - 1000000000) / 500000000) * 290); // ~1570
-    if (base <= 2000000000) return Math.floor(1570 + ((base - 1500000000) / 500000000) * 200); // ~1770
-    return Math.min(2011, Math.floor(1770 + ((base - 2000000000) / 1000000000) * 241));
+  let propertyGrade = 0;
+  let propertyPoints = 0;
+  if (netPropertyBase > 0) {
+    const bandIdx = PROPERTY_BANDS_60.findIndex(([limitMan]) => netPropertyBase <= limitMan * 10000);
+    propertyGrade = bandIdx >= 0 ? bandIdx + 1 : 60;
+    propertyPoints = PROPERTY_BANDS_60[propertyGrade - 1][1];
   }
 
-  const propertyPoints = getPropertyPoints(netPropertyBase);
   const pointRate = 211.5; // 2026년 확정 부과점수당 금액
-  const monthlyPropertyNhis = Math.floor(propertyPoints * pointRate);
+  const rawPropertyNhis = propertyPoints * pointRate;
+  const monthlyPropertyNhis = truncate10(rawPropertyNhis);
 
   // 3. 자동차 보험료: 0원 (2024년 2월 전면 폐지 확인)
   const monthlyCarNhis = 0;
 
-  // 4. 월 건강보험료 합계 & 장기요양보험료 (건보료의 13.14%)
-  const monthlyNhisSubtotal = monthlyIncomeNhis + monthlyPropertyNhis + monthlyCarNhis;
-  const ltcRate = 0.1314; // 2026 장기요양보험료율
-  const monthlyLtc = Math.floor(monthlyNhisSubtotal * ltcRate);
+  // 4. 월 건강보험료 합계(10원 미만 절사, 상·하한 적용) & 장기요양보험료(건보료의 13.14%, 10원 미만 절사)
+  const uncappedHealth = rawIncomeNhis + rawPropertyNhis + monthlyCarNhis;
+  const monthlyNhisSubtotal = truncate10(Math.min(maxPremiumCap, Math.max(minPremiumFloor, uncappedHealth)));
+  const ltcRate = 0.1314; // 2026 장기요양보험료율 (0.9448% / 7.19%)
+  const monthlyLtc = truncate10(monthlyNhisSubtotal * ltcRate);
 
   // 5. 월 총 건강보험료 (건보 + 장기요양)
   const monthlyTotalPremium = monthlyNhisSubtotal + monthlyLtc;
@@ -100,6 +103,7 @@ export function calculateRegionalNhis2026(params) {
     jeonseTaxBase,
     totalRawPropertyBase,
     netPropertyBase,
+    propertyGrade,
     propertyPoints,
     pointRate,
     monthlyPropertyNhis,
