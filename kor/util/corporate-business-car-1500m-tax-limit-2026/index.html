@@ -98,7 +98,7 @@
       "name": "업무전용자동차보험에 가입하지 않으면 어떻게 되나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "법인은 해당 차량 관련비용 전액이 손금불산입되어 절세 효과가 0원이 됩니다. 개인사업자 중 성실신고확인대상자와 전문직은 업무사용금액의 50%만 필요경비로 인정됩니다."
+        "text": "법인은 임직원 전용 자동차보험 미가입 시 해당 차량 관련비용 전액(0%)이 손금불산입되어 절세 효과가 0원이 됩니다. 복식부기의무자 개인사업자도 1대를 초과하는 추가 업무용승용차의 50% 필요경비 인정 유예가 종료되어 2026년 1월 1일 귀속분부터 전용보험 미가입 시 0% 전액 필요경비 불산입이 적용됩니다(단, 사업장별 1대 보유 차량은 가입 의무 제외·과세기간 중 가입 시 실제 가입일수 비율로 안분 인정)."
       }
     }
   ]
@@ -228,11 +228,13 @@
       <div class="card">
         <h2>차량·사업자 정보 입력</h2>
         <div class="form-group">
-          <label for="entity">사업자 유형</label>
+          <label for="entity">사업자 유형 및 보유 대수</label>
           <select id="entity">
-            <option value="corp" selected>법인사업자</option>
-            <option value="individual">개인사업자 (복식부기의무자)</option>
+            <option value="corp" selected>법인사업자 (전 차량 전용보험 의무)</option>
+            <option value="individual">개인사업자·복식부기의무자 (1대 초과 추가 차량 · 전용보험 의무)</option>
+            <option value="individual_single">개인사업자·복식부기의무자 (1대 보유 차량 · 전용보험 의무 제외)</option>
           </select>
+          <div class="input-desc">2026.1.1 귀속분부터 복식부기의무자 1대 초과 추가 차량은 전용보험 미가입 시 50% 유예 종료 → 0% 전액 불산입(1대 보유 차량은 의무 제외).</div>
         </div>
         <div class="form-group">
           <label for="price">차량 취득가액 (부가세 포함, 원)</label>
@@ -242,17 +244,17 @@
         <div class="form-group">
           <label for="taxRate">적용 한계세율 (지방소득세 포함)</label>
           <select id="taxRate">
-            <option value="0.11">법인 과표 2억 이하 11%</option>
-            <option value="0.22" selected>법인 과표 2억~200억 22%</option>
-            <option value="0.242">법인 과표 200억~3,000억 24.2%</option>
-            <option value="0.275">법인 과표 3,000억 초과 27.5%</option>
-            <option value="0.165">개인 과표 1,400만~5,000만 16.5%</option>
-            <option value="0.264">개인 과표 5,000만~8,800만 26.4%</option>
-            <option value="0.385">개인 과표 8,800만~1.5억 38.5%</option>
-            <option value="0.418">개인 과표 1.5억~3억 41.8%</option>
-            <option value="0.44">개인 과표 3억~5억 44%</option>
+            <option value="0.11">법인 과표 2억 이하 10% (지방세 포함 11.0%)</option>
+            <option value="0.22" selected>법인 과표 2억~200억 20% (지방세 포함 22.0%)</option>
+            <option value="0.242">법인 과표 200억~3,000억 22% (지방세 포함 24.2%)</option>
+            <option value="0.275">법인 과표 3,000억 초과 25% (지방세 포함 27.5%)</option>
+            <option value="0.165">개인 과표 1,400만~5,000만 15% (지방세 포함 16.5%)</option>
+            <option value="0.264">개인 과표 5,000만~8,800만 24% (지방세 포함 26.4%)</option>
+            <option value="0.385">개인 과표 8,800만~1.5억 35% (지방세 포함 38.5%)</option>
+            <option value="0.418">개인 과표 1.5억~3억 38% (지방세 포함 41.8%)</option>
+            <option value="0.44">개인 과표 3억~5억 40% (지방세 포함 44.0%)</option>
           </select>
-          <div class="input-desc">2026년 귀속 법인세율 10·20·22·25%(전 구간 1%p 환원)와 종합소득세율 기준입니다.</div>
+          <div class="input-desc">2026년 개시 사업연도 법인세법 제55조(전 구간 1%p 인상 환원: 10%·20%·22%·25%, 지방세 포함 11.0%·22.0%·24.2%·27.5%) 기준입니다.</div>
         </div>
         <div class="form-group">
           <label class="checkbox-wrap"><input type="checkbox" id="logbook" checked><span>운행기록부 작성 (미작성 시 연 1,500만 원 한도)</span></label>
@@ -262,7 +264,11 @@
           <input inputmode="decimal" type="number" id="bizRatio" value="100" min="0" max="100" step="5">
         </div>
         <div class="form-group">
-          <label class="checkbox-wrap"><input type="checkbox" id="insured" checked><span>업무전용자동차보험(임직원 전용) 가입</span></label>
+          <label class="checkbox-wrap"><input type="checkbox" id="insured" checked><span>업무전용자동차보험 가입 (미체크 시 전 기간 미가입 0% 불산입)</span></label>
+          <div style="margin-top:8px">
+            <label for="insuredDays" style="font-size:0.84rem;color:#475569;margin-bottom:4px">과세기간 중 전용보험 실제 가입일수 (연 365일 기준 일수 안분)</label>
+            <input inputmode="numeric" type="number" id="insuredDays" value="365" min="0" max="365" step="1">
+          </div>
         </div>
         <div class="form-group">
           <label for="fuel">연간 유류비·통행료 (원)</label>
@@ -312,7 +318,7 @@
         <div class="alert" id="insAlert" hidden></div>
         <div class="note">세후 TCO = 5년 현금지출 - 5년 절세액 - 매각대금 + 매각이익 세금. 감가상각 한도초과액은 6년차 이후 연 800만 원씩 손금산입되므로 별도로 표시했습니다. 할부이자는 보수적으로 업무용승용차 관련비용(한도 적용 대상)에 포함했습니다.</div>
       </div>
-    </div>
+    </div><div data-kor-result-cta="20261226" role="navigation" aria-label="계산 결과에 이어서" class="google-anno-skip" style="display:block!important;clear:both;grid-column:1/-1;width:100%;min-width:0;position:static!important;box-sizing:border-box;margin:0!important;padding:64px 0!important"><div style="display:flex;gap:8px;flex-wrap:wrap;margin:0;align-items:stretch"><a href="/kor/util/kr-car-acquisition-tax-hybrid-ev-multi-child-bond-calculator/" style="display:flex!important;align-items:center;justify-content:center;flex:1 1 142px;min-width:0;min-height:44px;padding:10px 12px;border-radius:10px;box-sizing:border-box;font-size:15px;font-weight:700;line-height:1.4;text-align:center;text-decoration:none;word-break:keep-all;white-space:normal;overflow-wrap:anywhere;position:static!important;background:#115e59;color:white!important">차량 취득세 계산 →</a><a href="/kor/report/finance/business-car-depreciation-2027-ev-1000man-vs-ice-700man-guide.html" style="display:flex!important;align-items:center;justify-content:center;flex:1 1 142px;min-width:0;min-height:44px;padding:10px 12px;border-radius:10px;box-sizing:border-box;font-size:15px;font-weight:700;line-height:1.4;text-align:center;text-decoration:none;word-break:keep-all;white-space:normal;overflow-wrap:anywhere;position:static!important;background:#eef2ff;color:#1e3a8a!important">2027 감가상각 한도 →</a></div></div>
 
     <div class="ad-slot-card">
       <ins class="adsbygoogle"
@@ -331,8 +337,8 @@
       <p>업무용승용차는 내용연수 5년 정액법으로 강제 상각합니다. 6,000만 원 차량이면 매년 1,200만 원이 감가상각비인데, 업무사용분 감가상각비는 연 800만 원까지만 그해 비용이 되고 초과한 400만 원은 다음 연도로 이월됩니다. 이월액은 이후 연도에 800만 원 한도에 여유가 생길 때, 즉 상각이 끝난 6년차 이후부터 연 800만 원씩 비용으로 인정됩니다. 리스는 리스료에서 보험료·자동차세·수선유지비를 뺀 금액을, 렌트는 렌트료의 70%를 감가상각비 상당액으로 보고 같은 800만 원 한도를 적용합니다. 그래서 '리스나 렌트는 전액 비용'이라는 말은 고가 차량에서는 사실이 아닙니다.</p>
       <h3>2. 운행기록부를 쓰지 않으면 1,500만 원까지만</h3>
       <p>운행기록부를 작성하지 않으면 업무사용금액이 연간 관련비용 중 1,500만 원까지로 제한됩니다. 관련비용이 1,500만 원 이하라면 기록부 없이도 전액 인정되지만, 그 이상이면 초과분은 영구히 비용에서 빠집니다. 운행기록부를 쓰면 '업무용 주행거리 ÷ 총 주행거리' 비율만큼 인정되며 출퇴근도 업무용으로 봅니다. 연간 차량 비용이 1,500만 원을 넘는 사업자라면 국세청 서식의 운행기록부를 꾸준히 남기는 것이 가장 큰 절세 수단입니다.</p>
-      <h3>3. 업무전용자동차보험 미가입의 대가</h3>
-      <p>법인은 임직원만 운전하도록 한 업무전용자동차보험에 가입하지 않으면 해당 차량 관련비용 전액이 손금불산입됩니다. 개인사업자 중 성실신고확인대상자와 전문직 사업자는 미가입 시 업무사용금액의 50%만 필요경비로 인정됩니다. 보험 갱신 시 운전자 범위를 꼭 확인해야 하는 이유입니다.</p>
+      <h3>3. 업무전용자동차보험 미가입 0% 전액 불산입 및 2026 법인세율(제55조)</h3>
+      <p>법인은 임직원 전용 업무용자동차보험 미가입 시 차량 관련비용 전액(0%)이 손금불산입됩니다. 복식부기의무자 개인사업자 역시 <strong>1대를 초과하는 추가 업무용승용차</strong>의 전용보험 미가입 시 50% 인정 유예가 2025년 말로 종료되어, <strong>2026년 1월 1일 귀속분부터 0% 전액 필요경비 불산입</strong>됩니다(단, <strong>사업장별 1대 보유 차량은 가입 의무 제외</strong>, 과세기간 중 일부 기간 가입 시 <strong>가입일수 ÷ 의무가입일수 비율 안분</strong>). 또한 2026년 개시 사업연도 법인세율(법인세법 제55조, 전 구간 1%p 인상 환원)은 <strong>2억 이하 10%(지방세 포함 11.0%) · 2억~200억 20%(22.0%) · 200억~3,000억 22%(24.2%) · 3,000억 초과 25%(27.5%)</strong>가 적용됩니다. 2027년 신규 리스·렌트 한도(전기차 1,000만 vs 내연차 700만) 비교는 <a href="/kor/report/finance/2027-business-car-lease-vs-rent-tax-saving-driving-log-15m-limit-insurance-calculator.html">2027 업무용승용차 리스 vs 렌트 절세 계산기</a>에서 바로 이어서 확인하세요.</p>
       <h3>4. 연두색 번호판(8,000만 원 기준)</h3>
       <p>2024년 1월 1일 이후 등록하는 취득가액 8,000만 원 이상 법인 업무용승용차는 연두색 전용번호판을 달아야 합니다. 리스·장기렌트도 차량가액 기준으로 같은 규정이 적용됩니다. 번호판 자체가 세금을 늘리지는 않지만, 고가 차량일수록 800만 원 감가상각 한도에 걸려 이월액이 커지므로 세후 비용 측면에서도 불리해집니다.</p>
       <h3>5. 현금·할부·리스·렌트 선택 요령</h3>
@@ -347,7 +353,7 @@
         <details><summary>법인차 감가상각비 800만 원 한도를 넘으면 그 금액은 사라지나요?</summary><p>사라지지 않습니다. 업무사용분 감가상각비 중 연 800만 원을 넘는 금액은 다음 연도로 이월되어, 이후 연도에 800만 원 한도에 여유가 생길 때(보통 5년 상각이 끝난 6년차 이후) 연 800만 원씩 비용으로 인정됩니다.</p></details>
         <details><summary>운행기록부를 안 쓰면 차량 비용을 얼마까지 인정받나요?</summary><p>운행기록부를 작성하지 않으면 감가상각비·유류비·보험료 등 연간 관련비용 중 1,500만 원까지만 업무사용금액으로 인정됩니다. 관련비용이 1,500만 원 이하이면 전액 인정되고, 초과분은 영구히 비용에서 제외됩니다.</p></details>
         <details><summary>리스나 장기렌트는 800만 원 한도가 없나요?</summary><p>있습니다. 운용리스는 리스료에서 보험료·자동차세·수선유지비를 뺀 금액, 장기렌트는 렌트료의 70%를 감가상각비 상당액으로 보고 연 800만 원 한도를 똑같이 적용합니다.</p></details>
-        <details><summary>업무전용자동차보험에 가입하지 않으면 어떻게 되나요?</summary><p>법인은 해당 차량 관련비용 전액이 손금불산입되어 절세 효과가 0원이 됩니다. 개인사업자 중 성실신고확인대상자와 전문직은 업무사용금액의 50%만 필요경비로 인정됩니다.</p></details>
+        <details><summary>업무전용자동차보험에 가입하지 않으면 어떻게 되나요?</summary><p>법인은 임직원 전용 자동차보험 미가입 시 해당 차량 관련비용 전액(0%)이 손금불산입되어 절세 효과가 0원이 됩니다. 복식부기의무자 개인사업자도 1대를 초과하는 추가 업무용승용차의 50% 필요경비 인정 유예가 종료되어 2026년 1월 1일 귀속분부터 전용보험 미가입 시 0% 전액 필요경비 불산입이 적용됩니다(단, 사업장별 1대 보유 차량은 가입 의무 제외·과세기간 중 가입 시 실제 가입일수 비율로 안분 인정).</p></details>
       </div>
       <div class="disclaimer">
         <strong>법적 참고 고지:</strong> 업무사용비율, 처분손실 800만 원 한도, 리스 계약 구조(금융·운용), 부가가치세 공제 여부, 최저한세와 이월결손금 등에 따라 실제 절세액은 달라질 수 있으며 화폐의 시간가치는 반영하지 않았습니다. 이 계산기는 2026년 공개 법령·고시를 바탕으로 한 참고용 시뮬레이션이며 법률·세무·노무 자문이 아닙니다. 실제 지급액·세액·분담액은 개별 사실관계, 관할 기관의 결정, 법원 판단과 법령 개정에 따라 달라질 수 있으므로 중요한 의사결정 전에는 반드시 담당 기관 또는 변호사·세무사·공인노무사 등 전문가와 상담하시기 바랍니다.
@@ -370,7 +376,7 @@
 // - 감가상각비(리스·렌트 감가상각비 상당액 포함) 업무사용분 연 800만 원 한도, 초과분 이월
 // - 정액법 내용연수 5년 강제상각
 // - 운행기록부 미작성 시 업무사용금액 = min(관련비용, 1,500만 원)
-// - 업무전용자동차보험 미가입: 법인 전액 손금불산입, 개인(성실신고확인대상·전문직) 50%만 인정
+// - 업무전용자동차보험 미가입: 법인 및 개인(복식부기의무자 1대 초과 추가 차량) 2026.1.1 귀속분부터 0% 전액 불산입 (개인 1대 보유 차량은 의무 제외, 연중 가입 시 가입일수 비율 안분)
 // - 운용리스: 리스료에서 보험료·자동차세 제외 후 수선유지비 7% 간주 차감 = 감가상각비 상당액
 // - 장기렌트: 렌트료의 70% = 감가상각비 상당액
 // - 취득가액 8,000만 원 이상 법인 업무용승용차: 연두색 전용번호판 (2024.1.1. 이후 등록분)
@@ -384,7 +390,7 @@ const CAR_2026 = {
   years: 5
 };
 
-function yearDeduction({ depEq, otherCost, logbook = true, bizRatio = 1, insured = true, entity = 'corp' }) {
+function yearDeduction({ depEq, otherCost, logbook = true, bizRatio = 1, insured = true, insuredDays = 365, entity = 'corp' }) {
   const dep = Math.max(0, depEq);
   const other = Math.max(0, otherCost);
   const total = dep + other;
@@ -396,10 +402,17 @@ function yearDeduction({ depEq, otherCost, logbook = true, bizRatio = 1, insured
   let carry = bizDep - depAllowed;
   let deductible = bizAmount - carry;
   let factor = 1;
-  if (!insured) factor = entity === 'corp' ? 0 : 0.5;
+  if (entity === 'individual_single') {
+    factor = 1;
+  } else if (!insured) {
+    factor = 0;
+  } else {
+    const d = Math.min(365, Math.max(0, Number(insuredDays ?? 365)));
+    factor = d / 365;
+  }
   deductible *= factor;
   carry *= factor;
-  return { total: Math.round(total), bizAmount: Math.round(bizAmount * factor), deductible: Math.round(deductible), carry: Math.round(carry), disallowed: Math.round(total - deductible - carry) };
+  return { total: Math.round(total), bizAmount: Math.round(bizAmount * factor), deductible: Math.round(deductible), carry: Math.round(carry), disallowed: Math.round(total - deductible - carry), factor };
 }
 
 function installmentSchedule(principal, annualRatePct, months = 60) {
@@ -422,7 +435,9 @@ function compareCarOptions(p) {
   const fuel = Math.max(0, Number(p.fuelAnnual) || 0);
   const upkeep = Math.max(0, Number(p.upkeepAnnual) || 0);
   const residual = Math.round(price * Math.max(0, Number(p.residualPct) || 0) / 100);
-  const base = { logbook: !!p.logbook, bizRatio: Number(p.bizRatio ?? 1), insured: !!p.insured, entity: p.entity === 'individual' ? 'individual' : 'corp' };
+  const ent = p.entity === 'individual_single' ? 'individual_single' : (p.entity === 'individual' ? 'individual' : 'corp');
+  const days = p.insured ? Math.min(365, Math.max(0, Number(p.insuredDays ?? 365))) : 0;
+  const base = { logbook: !!p.logbook && days >= 0, bizRatio: Number(p.bizRatio ?? 1), insured: !!p.insured && days > 0, insuredDays: days, entity: ent };
   const Y = CAR_2026.years;
   const scen = {};
 
@@ -458,7 +473,7 @@ function compareCarOptions(p) {
     best,
     installment: inst,
     greenPlate: base.entity === 'corp' && price >= CAR_2026.greenPlate,
-    insuranceWarning: !base.insured
+    insuranceWarning: ent !== 'individual_single' && (!base.insured || days < 365)
   };
 }
 
@@ -470,24 +485,50 @@ function compareCarOptions(p) {
 
 
     const NAMES = { cash: '현금(일시불) 구매', installment: '할부 구매', lease: '운용리스', rent: '장기렌트' };
+    $('insured').addEventListener('change', () => {
+      $('insuredDays').value = $('insured').checked ? '365' : '0';
+    });
+    $('insuredDays').addEventListener('input', () => {
+      const d = Math.min(365, Math.max(0, parseFloat($('insuredDays').value) || 0));
+      $('insured').checked = d > 0;
+    });
     function update() {
-      const p = { price: num('price'), entity: $('entity').value, taxRate: parseFloat($('taxRate').value), logbook: $('logbook').checked, bizRatio: num('bizRatio') / 100, insured: $('insured').checked, fuelAnnual: num('fuel'), upkeepAnnual: num('upkeep'), residualPct: num('residual'), downPct: num('down'), installmentRatePct: num('instRate'), leaseMonthly: num('lease'), rentMonthly: num('rent') };
+      const daysVal = $('insured').checked ? Math.min(365, Math.max(0, num('insuredDays'))) : 0;
+      const p = { price: num('price'), entity: $('entity').value, taxRate: parseFloat($('taxRate').value), logbook: $('logbook').checked, bizRatio: num('bizRatio') / 100, insured: daysVal > 0, insuredDays: daysVal, fuelAnnual: num('fuel'), upkeepAnnual: num('upkeep'), residualPct: num('residual'), downPct: num('down'), installmentRatePct: num('instRate'), leaseMonthly: num('lease'), rentMonthly: num('rent') };
       const r = compareCarOptions(p);
-      $('tcoRows').innerHTML = Object.keys(NAMES).map((k) => {
+      const tbody = $('tcoRows');
+      const trNodes = Object.keys(NAMES).map((k) => {
         const s = r.scenarios[k];
-        return '<tr' + (k === r.best ? ' class="best"' : '') + '><td>' + NAMES[k] + '</td><td>' + won(s.outflow) + '</td><td>' + won(s.deducted) + '</td><td>' + won(s.taxSaving) + '</td><td>' + won(s.carryover) + '</td><td>' + won(s.tco) + '</td></tr>';
-      }).join('');
+        const tr = document.createElement('tr');
+        if (k === r.best) tr.className = 'best';
+        [NAMES[k], won(s.outflow), won(s.deducted), won(s.taxSaving), won(s.carryover), won(s.tco)].forEach((val) => {
+          const td = document.createElement('td');
+          td.textContent = val;
+          tr.appendChild(td);
+        });
+        return tr;
+      });
+      tbody.replaceChildren(...trNodes);
       setText('best', NAMES[r.best] + ' (' + won(r.scenarios[r.best].tco) + ')');
       setText('instPay', won(r.installment.payment));
-      const y1 = yearDeduction({ depEq: p.price / CAR_2026.usefulLife, otherCost: p.fuelAnnual + p.upkeepAnnual, logbook: p.logbook, bizRatio: p.bizRatio, insured: p.insured, entity: p.entity });
+      const y1 = yearDeduction({ depEq: p.price / CAR_2026.usefulLife, otherCost: p.fuelAnnual + p.upkeepAnnual, logbook: p.logbook, bizRatio: p.bizRatio, insured: p.insured, insuredDays: p.insuredDays, entity: p.entity });
       setText('y1Ded', won(y1.deductible));
       setText('y1Carry', won(y1.carry));
       setText('deferred', won(r.scenarios.cash.deferredSaving));
       $('plate').hidden = !r.greenPlate;
       const ins = $('insAlert');
-      if (r.insuranceWarning) {
+      if (p.entity === 'individual_single' && daysVal < 365) {
         ins.hidden = false;
-        ins.textContent = p.entity === 'corp' ? '업무전용자동차보험 미가입 법인: 차량 관련비용 전액이 손금불산입되어 절세액이 0원입니다.' : '업무전용자동차보험 미가입 개인사업자(성실신고확인대상·전문직): 업무사용금액의 50%만 필요경비로 인정됩니다.';
+        ins.textContent = '복식부기의무자 1대 보유 차량은 전용보험 가입 의무에서 제외되어 업무사용비율 기준 비용 인정이 가능합니다(2대째 추가 차량부터 미가입 시 0% 전액 불산입).';
+      } else if (r.insuranceWarning) {
+        ins.hidden = false;
+        if (daysVal <= 0) {
+          ins.textContent = p.entity === 'corp'
+            ? '업무전용자동차보험 미가입 법인: 차량 관련비용 전액(0%)이 손금불산입되어 절세액이 0원입니다.'
+            : '복식부기의무자 1대 초과 추가 차량 전용보험 미가입: 50% 인정 유예가 종료되어 2026.1.1 귀속분부터 0% 전액 필요경비 불산입(절세액 0원)됩니다.';
+        } else {
+          ins.textContent = '과세기간 중 전용보험 일부 가입(' + Math.round(daysVal) + '/365일): 가입일수 비율(' + (daysVal / 365 * 100).toFixed(1) + '%)만큼만 안분하여 손금·필요경비로 인정됩니다.';
+        }
       } else { ins.hidden = true; }
       const b = $('badge');
       if (!p.logbook) { b.className = 'status-badge badge-warn'; b.textContent = '운행기록부 미작성: 연간 관련비용 1,500만 원까지만 인정됩니다.'; }
