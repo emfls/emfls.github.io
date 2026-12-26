@@ -82,12 +82,13 @@ def extract_meta(fp: Path, rel: str) -> dict | None:
 
 
 def build_rss(root: Path, ops_dir: Path | None = None, limit: int = 100) -> dict:
-    w19_slugs, w18_slugs, w17_slugs, w16_slugs, w15_slugs, w14_slugs, w12_slugs, w11_slugs, w10_slugs, w9_slugs, w8_slugs, w7_slugs = (
-        set(), set(), set(), set(), set(), set(), set(), set(), set(), set(), set(), set()
+    w20_slugs, w19_slugs, w18_slugs, w17_slugs, w16_slugs, w15_slugs, w14_slugs, w12_slugs, w11_slugs, w10_slugs, w9_slugs, w8_slugs, w7_slugs = (
+        set(), set(), set(), set(), set(), set(), set(), set(), set(), set(), set(), set(), set()
     )
     refresh_naver300_rels, refresh_naver250_rels, refresh_naver200_rels, refresh_naver150_rels, refresh50_rels = set(), set(), set(), set(), set()
     if ops_dir and ops_dir.is_dir():
         for folder, bag in (
+            ("staging_claude_20261226_w20", w20_slugs),
             ("staging_claude_20261226_w19", w19_slugs),
             ("staging_claude_20261226_w18", w18_slugs),
             ("staging_claude_20261226_w17", w17_slugs),
@@ -143,7 +144,11 @@ def build_rss(root: Path, ops_dir: Path | None = None, limit: int = 100) -> dict
             meta = extract_meta(fp, rel)
             if not meta:
                 continue
-            if fp.name in w19_slugs:
+            if fp.name in w20_slugs:
+                meta["ymd"] = "2026-12-26"
+                meta["tier"] = 16
+                dt_base = datetime(2026, 12, 26, 21, 15, 0, tzinfo=KST)
+            elif fp.name in w19_slugs:
                 meta["ymd"] = "2026-12-26"
                 meta["tier"] = 15
                 dt_base = datetime(2026, 12, 26, 20, 52, 0, tzinfo=KST)
@@ -213,7 +218,7 @@ def build_rss(root: Path, ops_dir: Path | None = None, limit: int = 100) -> dict
     items.sort(key=lambda x: (x["ymd"], x["tier"], x["priority"], x["rel"]), reverse=True)
     selected = items[:limit]
 
-    now_kst = datetime(2026, 12, 26, 20, 53, 0, tzinfo=KST)
+    now_kst = datetime(2026, 12, 26, 21, 18, 0, tzinfo=KST)
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
@@ -254,6 +259,7 @@ def build_rss(root: Path, ops_dir: Path | None = None, limit: int = 100) -> dict
         "rss_path": str(out_path),
         "total_active_candidates": len(items),
         "rss_items_written": len(selected),
+        "w20_in_rss": sum(1 for x in selected if x["tier"] == 16),
         "w19_in_rss": sum(1 for x in selected if x["tier"] == 15),
         "w18_in_rss": sum(1 for x in selected if x["tier"] == 14),
         "w17_in_rss": sum(1 for x in selected if x["tier"] == 13),
