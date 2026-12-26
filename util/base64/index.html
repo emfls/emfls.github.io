@@ -35,6 +35,36 @@
 }
   </script>
 <meta property="og:title" content="Base64 Encoder and Decoder for UTF-8 Text and Emoji">
+<style id="agy-desk-rail-css">
+@media (min-width: 1280px) {
+  body.agy-has-rail {
+    box-sizing: border-box !important;
+    max-width: none !important;
+    width: 100% !important;
+    padding-left: max(20px, calc(50vw - 620px)) !important;
+    padding-right: calc(max(16px, calc(50vw - 620px)) + 384px) !important;
+  }
+  body.agy-has-rail > :not(#agy-desk-rail) {
+    max-width: 100% !important;
+  }
+  .agy-desk-rail {
+    position: fixed;
+    top: 84px;
+    right: max(16px, calc(50vw - 620px));
+    width: 300px;
+    z-index: 20;
+    text-align: center;
+  }
+  .agy-desk-rail-lbl {
+    font: 11px/16px system-ui, sans-serif;
+    color: #64748b;
+    margin-bottom: 4px;
+  }
+}
+@media (max-width: 1279px) {
+  .agy-desk-rail { display: none !important; }
+}
+</style>
 </head><body><main class="tool-shell"><header class="hero"><h1>Base64 Encoder & Decoder</h1><p>Convert UTF-8 text to Base64 or decode Base64 back to readable text.</p></header><section class="panel"><label for="input">Input</label><textarea id="input" placeholder="Enter text or Base64"></textarea><div class="actions"><button type="button" onclick="runBase64('encode')">Encode</button><button type="button" onclick="runBase64('decode')">Decode</button><button class="secondary" type="button" onclick="copyResult()">Copy result</button></div><div id="error" class="error hidden" role="alert"></div><pre id="result" class="result" aria-live="polite">Result appears here.</pre></section>
 <!-- EMFLS_AUTO_CALC_SLOT_1_START -->
 <aside class="emfls-ad-slot" aria-label="Advertisement" style="width:100%;max-width:100%;min-height:278px;margin:36px auto;overflow:hidden;text-align:center;box-sizing:border-box;">
@@ -154,4 +184,30 @@ const input=document.getElementById('input'),result=document.getElementById('res
 function bytesToBase64(bytes){let binary='';bytes.forEach(b=>binary+=String.fromCharCode(b));return btoa(binary)}
 function runBase64(mode){error.classList.add('hidden');try{if(mode==='encode'){result.textContent=bytesToBase64(new TextEncoder().encode(input.value))}else{const clean=input.value.trim().replace(/\s+/g,'');if(!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(clean))throw new Error('Enter valid Base64 text.');const binary=atob(clean),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));result.textContent=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}}catch(e){error.textContent=e.message;error.classList.remove('hidden');result.textContent='No result.'}}
 async function copyResult(){await navigator.clipboard.writeText(result.textContent)}
-</script></body></html>
+</script><!-- agy-desk-rail-v2 -->
+<aside class="agy-desk-rail google-anno-skip" id="agy-desk-rail"></aside>
+<script>
+(function(){
+  if (['127.0.0.1','localhost',''].includes(location.hostname)) return;
+  if (!window.matchMedia || !window.matchMedia('(min-width: 1280px)').matches) return;
+  var rail = document.getElementById('agy-desk-rail');
+  if (!rail || rail.dataset.init) return;
+  rail.dataset.init = '1';
+  document.body.classList.add('agy-has-rail');
+  var isEn = ((document.documentElement.getAttribute('lang') || '').toLowerCase().indexOf('en') === 0);
+  var labelText = isEn ? 'Advertisement' : '광고';
+  rail.setAttribute('aria-label', labelText);
+  var h = window.innerHeight >= 720 ? 600 : 250;
+  var lbl = document.createElement('div');
+  lbl.className = 'agy-desk-rail-lbl';
+  lbl.textContent = labelText;
+  var ins = document.createElement('ins');
+  ins.className = 'adsbygoogle';
+  ins.style.cssText = 'display:inline-block;width:300px;height:' + h + 'px';
+  ins.setAttribute('data-ad-client', 'ca-pub-8830524482034754');
+  ins.setAttribute('data-ad-slot', '6016035748');
+  rail.replaceChildren(lbl, ins);
+  try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+})();
+</script>
+</body></html>

@@ -205,7 +205,37 @@
 
 textarea, input, select { box-sizing: border-box !important; max-width: 100% !important; }
 </style>
-  </head>
+  <style id="agy-desk-rail-css">
+@media (min-width: 1280px) {
+  body.agy-has-rail {
+    box-sizing: border-box !important;
+    max-width: none !important;
+    width: 100% !important;
+    padding-left: max(20px, calc(50vw - 620px)) !important;
+    padding-right: calc(max(16px, calc(50vw - 620px)) + 384px) !important;
+  }
+  body.agy-has-rail > :not(#agy-desk-rail) {
+    max-width: 100% !important;
+  }
+  .agy-desk-rail {
+    position: fixed;
+    top: 84px;
+    right: max(16px, calc(50vw - 620px));
+    width: 300px;
+    z-index: 20;
+    text-align: center;
+  }
+  .agy-desk-rail-lbl {
+    font: 11px/16px system-ui, sans-serif;
+    color: #64748b;
+    margin-bottom: 4px;
+  }
+}
+@media (max-width: 1279px) {
+  .agy-desk-rail { display: none !important; }
+}
+</style>
+</head>
   <body>
     <main>
       <div class="container" itemscope itemtype="https://schema.org/WebApplication">
@@ -328,5 +358,31 @@ textarea, input, select { box-sizing: border-box !important; max-width: 100% !im
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"이 도구는 무엇에 사용할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"텍스트를 대문자, 소문자, 단어별 첫글자 대문자, 문장 첫글자 대문자, 토글 케이스 등으로 즉시 변환할 수 있습니다."}},{"@type":"Question","name":"내 텍스트가 업로드되거나 저장되나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 모든 변환은 브라우저에서 100% 처리되며, 데이터는 업로드되거나 저장되지 않습니다."}},{"@type":"Question","name":"결과를 복사할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네, 결과 영역 옆의 \"복사\" 버튼을 클릭하면 변환된 텍스트를 클립보드에 복사합니다."}},{"@type":"Question","name":"이 도구는 무료인가요?","acceptedAnswer":{"@type":"Answer","text":"네, 완전 무료로 사용 가능하며 회원가입이나 설치가 필요 없습니다."}},{"@type":"Question","name":"모바일에서도 작동하나요?","acceptedAnswer":{"@type":"Answer","text":"물론입니다! 이 도구는 모바일 친화적으로 반응형 디자인이 적용되어 있습니다."}}]}</script>
 
 <aside class="agy-next-funnel google-anno-skip" data-mkt-util-guide="1" aria-label="영문 대소문자 표기 기준 및 관련 도구" style="max-width:720px;width:calc(100% - 24px);margin:20px auto 86px;padding:15px 16px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;color:#1e293b;font-size:.88rem;line-height:1.65;box-sizing:border-box"><strong style="display:block;color:#0f172a;margin-bottom:6px">영문 문서·이력서 대소문자 실무 3줄 기준</strong><ul style="margin:0 0 12px;padding-left:18px"><li><strong>제목(Title Case):</strong> 영문 논문·블로그 제목은 단어 첫 글자 대문자 변환 후 관사·전치사(a, the, of, in)만 소문자로 다듬으면 깔끔합니다.</li><li><strong>문장(Sentence case):</strong> 번역문이나 이메일 본문은 문장 첫 글자만 대문자로 바꾸고, 고유명사(Seoul, PDF, API)만 예외로 확인하세요.</li><li><strong>코드·슬러그:</strong> 파일명·URL 슬러그는 모두 소문자(lowercase)로 통일하면 대소문자 구분 서버 오류를 막을 수 있습니다.</li></ul><div style="font-weight:700;color:#1e3a8a;margin-bottom:6px">함께 많이 쓰는 관련 무료 도구</div><div style="display:flex;flex-wrap:wrap;gap:8px"><a href="/kor/util/unitconverter/" style="padding:7px 11px;border-radius:8px;background:#fff;border:1px solid #cbd5e1;color:#1d4ed8;text-decoration:none;font-weight:600">단위 변환기 →</a><a href="/kor/util/time-diff/" style="padding:7px 11px;border-radius:8px;background:#fff;border:1px solid #cbd5e1;color:#1d4ed8;text-decoration:none;font-weight:600">세계 시차 계산기 →</a><a href="/kor/util/year-end-tax-adjustment-refund-calculator/" style="padding:7px 11px;border-radius:8px;background:#fff;border:1px solid #cbd5e1;color:#1d4ed8;text-decoration:none;font-weight:600">2026 연말정산 환급금 계산기 →</a></div></aside>
+<!-- agy-desk-rail-v2 -->
+<aside class="agy-desk-rail google-anno-skip" id="agy-desk-rail"></aside>
+<script>
+(function(){
+  if (['127.0.0.1','localhost',''].includes(location.hostname)) return;
+  if (!window.matchMedia || !window.matchMedia('(min-width: 1280px)').matches) return;
+  var rail = document.getElementById('agy-desk-rail');
+  if (!rail || rail.dataset.init) return;
+  rail.dataset.init = '1';
+  document.body.classList.add('agy-has-rail');
+  var isEn = ((document.documentElement.getAttribute('lang') || '').toLowerCase().indexOf('en') === 0);
+  var labelText = isEn ? 'Advertisement' : '광고';
+  rail.setAttribute('aria-label', labelText);
+  var h = window.innerHeight >= 720 ? 600 : 250;
+  var lbl = document.createElement('div');
+  lbl.className = 'agy-desk-rail-lbl';
+  lbl.textContent = labelText;
+  var ins = document.createElement('ins');
+  ins.className = 'adsbygoogle';
+  ins.style.cssText = 'display:inline-block;width:300px;height:' + h + 'px';
+  ins.setAttribute('data-ad-client', 'ca-pub-8830524482034754');
+  ins.setAttribute('data-ad-slot', '6016035748');
+  rail.replaceChildren(lbl, ins);
+  try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+})();
+</script>
 </body>
 </html>
