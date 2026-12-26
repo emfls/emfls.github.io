@@ -82,10 +82,11 @@ def extract_meta(fp: Path, rel: str) -> dict | None:
 
 
 def build_rss(root: Path, ops_dir: Path | None = None, limit: int = 100) -> dict:
-    w12_slugs, w11_slugs, w10_slugs, w9_slugs, w8_slugs, w7_slugs = set(), set(), set(), set(), set(), set()
+    w14_slugs, w12_slugs, w11_slugs, w10_slugs, w9_slugs, w8_slugs, w7_slugs = set(), set(), set(), set(), set(), set(), set()
     refresh_naver250_rels, refresh_naver200_rels, refresh_naver150_rels, refresh50_rels = set(), set(), set(), set()
     if ops_dir and ops_dir.is_dir():
         for folder, bag in (
+            ("staging_claude_20261226_w14", w14_slugs),
             ("staging_claude_20261226_w12", w12_slugs),
             ("staging_claude_20261226_w11", w11_slugs),
             ("staging_claude_20261226_w10", w10_slugs),
@@ -129,7 +130,11 @@ def build_rss(root: Path, ops_dir: Path | None = None, limit: int = 100) -> dict
             meta = extract_meta(fp, rel)
             if not meta:
                 continue
-            if fp.name in w12_slugs:
+            if fp.name in w14_slugs:
+                meta["ymd"] = "2026-12-26"
+                meta["tier"] = 10
+                dt_base = datetime(2026, 12, 26, 11, 45, 0, tzinfo=KST)
+            elif fp.name in w12_slugs:
                 meta["ymd"] = "2026-12-26"
                 meta["tier"] = 9
                 dt_base = datetime(2026, 12, 26, 11, 25, 0, tzinfo=KST)
@@ -175,7 +180,7 @@ def build_rss(root: Path, ops_dir: Path | None = None, limit: int = 100) -> dict
     items.sort(key=lambda x: (x["ymd"], x["tier"], x["priority"], x["rel"]), reverse=True)
     selected = items[:limit]
 
-    now_kst = datetime(2026, 12, 26, 11, 26, 0, tzinfo=KST)
+    now_kst = datetime(2026, 12, 26, 11, 46, 0, tzinfo=KST)
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
@@ -215,6 +220,7 @@ def build_rss(root: Path, ops_dir: Path | None = None, limit: int = 100) -> dict
         "rss_path": str(out_path),
         "total_active_candidates": len(items),
         "rss_items_written": len(selected),
+        "w14_in_rss": sum(1 for x in selected if x["tier"] == 10),
         "w12_in_rss": sum(1 for x in selected if x["tier"] == 9),
         "w11_in_rss": sum(1 for x in selected if x["tier"] == 8),
         "w10_in_rss": sum(1 for x in selected if x["tier"] == 7),
