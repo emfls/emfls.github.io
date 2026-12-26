@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Generate valid RSS 2.0 /rss.xml for Naver Search Advisor & feed readers.
-- Includes latest 100 active Korean articles (prioritizing 12/25~12/26 newly published & refreshed high-CPC guides).
+- Includes latest 100 active Korean articles (prioritizing 12/25~12/26 newly published W1~W9 & refreshed high-CPC guides).
 - 100% excludes any noindex pages, hubs (index/archive/top50), and non-Korean/utility pages.
 - Sorted strictly by pubDate descending with valid RFC-2822 timestamps.
 """
@@ -22,9 +22,10 @@ SITE = "https://emfls.github.io"
 HIGH_CPC_CAT_BONUS = {
     "finance": 50,
     "gov": 45,
+    "car": 38,
     "it": 35,
-    "car": 30,
     "health": 28,
+    "travel": 22,
     "column": 20,
     "report_root": 20,
 }
@@ -48,7 +49,6 @@ def extract_meta(fp: Path, rel: str) -> dict | None:
         m_desc = re.search(r'<meta\s+content=["\'](.*?)["\']\s+name=["\']description["\']', head, re.S | re.I)
     desc = re.sub(r"\s+", " ", m_desc.group(1)).strip() if m_desc else title
 
-    # Extract dateModified or datePublished (YYYY-MM-DD)
     dates = re.findall(r'"date(?:Modified|Published)"\s*:\s*"(\d{4}-\d{2}-\d{2})', raw[:16384])
     if not dates:
         m_vis = re.search(r"(?:발행·확인|최근 확인|업데이트)[:\s]*(\d{4}-\d{2}-\d{2})", raw[:16384])
@@ -66,8 +66,8 @@ def extract_meta(fp: Path, rel: str) -> dict | None:
     else:
         cat = "other"
 
-    is_new_w1_w8 = 'class="agy-p1-v3-card"' in raw and ymd >= "2026-12-25"
-    bonus = HIGH_CPC_CAT_BONUS.get(cat, 10) + (100 if is_new_w1_w8 else 0)
+    is_new_wave = 'class="agy-p1-v3-card"' in raw and ymd >= "2026-12-25"
+    bonus = HIGH_CPC_CAT_BONUS.get(cat, 10) + (100 if is_new_wave else 0)
 
     return {
         "rel": rel,
@@ -76,25 +76,30 @@ def extract_meta(fp: Path, rel: str) -> dict | None:
         "description": desc,
         "ymd": ymd,
         "cat": cat,
-        "is_new": is_new_w1_w8,
+        "is_new": is_new_wave,
         "priority": bonus,
     }
 
 
 def build_rss(root: Path, ops_dir: Path | None = None, limit: int = 100) -> dict:
-    w8_slugs = set()
-    w7_slugs = set()
-    refresh50_rels = set()
+    w9_slugs, w8_slugs, w7_slugs = set(), set(), set()
+    refresh_naver150_rels, refresh50_rels = set(), set()
     if ops_dir and ops_dir.is_dir():
-        w8_dir = ops_dir / "staging_claude_20261226_w8"
-        if w8_dir.is_dir():
-            w8_slugs = {p.name for p in w8_dir.glob("*.html")}
-        w7_dir = ops_dir / "staging_claude_20261225_w7"
-        if w7_dir.is_dir():
-            w7_slugs = {p.name for p in w7_dir.glob("*.html")}
-        ref_man = ops_dir / "yearend_existing_refresh_20261226/refresh_manifest.json"
-        if ref_man.is_file():
-            data = json.loads(ref_man.read_text(encoding="utf-8"))
+        for folder, bag in (
+            ("staging_claude_20261226_w9", w9_slugs),
+            ("staging_claude_20261226_w8", w8_slugs),
+            ("staging_claude_20261225_w7", w7_slugs),
+        ):
+            d = ops_dir / folder
+            if d.is_dir():
+                bag.update(p.name for p in d.glob("*.html"))
+        n150 = ops_dir / "naver_winners_refresh_w2_20261226/naver_150_manifest.json"
+        if n150.is_file():
+            data = json.loads(n150.read_text(encoding="utf-8"))
+            refresh_naver150_rels = {r["path"] for r in data.get("pages", [])}
+        r50 = ops_dir / "yearend_existing_refresh_20261226/refresh_manifest.json"
+        if r50.is_file():
+            data = json.loads(r50.read_text(encoding="utf-8"))
             refresh50_rels = {r["path"] for r in data.get("pages", [])}
 
     items: list[dict] = []
@@ -109,17 +114,25 @@ def build_rss(root: Path, ops_dir: Path | None = None, limit: int = 100) -> dict
             meta = extract_meta(fp, rel)
             if not meta:
                 continue
-            if fp.name in w8_slugs:
+            if fp.name in w9_slugs:
                 meta["ymd"] = "2026-12-26"
-                meta["tier"] = 4  # Wave 10 W8 newest
+                meta["tier"] = 6
+                dt_base = datetime(2026, 12, 26, 9, 52, 0, tzinfo=KST)
+            elif fp.name in w8_slugs:
+                meta["ymd"] = "2026-12-26"
+                meta["tier"] = 5
                 dt_base = datetime(2026, 12, 26, 8, 40, 0, tzinfo=KST)
             elif fp.name in w7_slugs:
                 meta["ymd"] = "2026-12-26"
-                meta["tier"] = 3  # Wave 9 W7 morning
+                meta["tier"] = 4
                 dt_base = datetime(2026, 12, 26, 7, 10, 0, tzinfo=KST)
+            elif rel in refresh_naver150_rels:
+                meta["ymd"] = "2026-12-26"
+                meta["tier"] = 3
+                dt_base = datetime(2026, 12, 26, 9, 30, 0, tzinfo=KST)
             elif rel in refresh50_rels:
                 meta["ymd"] = "2026-12-26"
-                meta["tier"] = 2  # 12/26 refreshed 50 high-CPC year-end pages
+                meta["tier"] = 2
                 dt_base = datetime(2026, 12, 26, 6, 30, 0, tzinfo=KST)
             else:
                 meta["tier"] = 1
@@ -135,24 +148,21 @@ def build_rss(root: Path, ops_dir: Path | None = None, limit: int = 100) -> dict
     items.sort(key=lambda x: (x["ymd"], x["tier"], x["priority"], x["rel"]), reverse=True)
     selected = items[:limit]
 
-    # Assign monotonic strictly non-increasing pubDate timestamps within each tier so readers sort deterministically
-    now_kst = datetime(2026, 12, 26, 8, 45, 0, tzinfo=KST)
+    now_kst = datetime(2026, 12, 26, 9, 55, 0, tzinfo=KST)
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
         "  <channel>",
         "    <title>emfls 한국어 금융·세무·생활정보 최신 가이드</title>",
         f"    <link>{SITE}/kor/</link>",
-        "    <description>2026·2027 개정세법, 연말정산, 정부지원금, 금융·대출 계산기와 IT·생활 문제 해결 최신 가이드</description>",
+        "    <description>2026·2027 개정세법, 연말정산, 정부지원금, 금융·대출 계산기와 자동차·IT·생활 문제 해결 최신 가이드</description>",
         "    <language>ko-KR</language>",
         f"    <lastBuildDate>{format_datetime(now_kst)}</lastBuildDate>",
         f'    <atom:link href="{SITE}/rss.xml" rel="self" type="application/rss+xml" />',
     ]
 
     for idx, it in enumerate(selected):
-        pub_dt = it["dt_base"] - timedelta(seconds=idx * 15)
-        if pub_dt > now_kst:
-            pub_dt = now_kst - timedelta(seconds=idx * 15)
+        pub_dt = now_kst - timedelta(seconds=idx * 15)
         lines.extend([
             "    <item>",
             f"      <title>{xml_escape(it['title'])}</title>",
@@ -164,14 +174,10 @@ def build_rss(root: Path, ops_dir: Path | None = None, limit: int = 100) -> dict
             "    </item>",
         ])
 
-    lines.extend([
-        "  </channel>",
-        "</rss>",
-        "",
-    ])
+    lines.extend(["  channel_end", "</rss>", ""])
+    lines[-3] = "  </channel>"
     xml_text = "\n".join(lines)
 
-    # Validate well-formed XML and item count before writing
     root_el = ET.fromstring(xml_text.encode("utf-8"))
     parsed_items = root_el.findall("./channel/item")
     assert len(parsed_items) == len(selected), f"Expected {len(selected)} RSS items, got {len(parsed_items)}"
@@ -182,10 +188,11 @@ def build_rss(root: Path, ops_dir: Path | None = None, limit: int = 100) -> dict
         "rss_path": str(out_path),
         "total_active_candidates": len(items),
         "rss_items_written": len(selected),
-        "w8_in_rss": sum(1 for x in selected if x["tier"] == 4),
-        "w7_in_rss": sum(1 for x in selected if x["tier"] == 3),
+        "w9_in_rss": sum(1 for x in selected if x["tier"] == 6),
+        "w8_in_rss": sum(1 for x in selected if x["tier"] == 5),
+        "w7_in_rss": sum(1 for x in selected if x["tier"] == 4),
+        "naver150_in_rss": sum(1 for x in selected if x["tier"] == 3),
         "refresh50_in_rss": sum(1 for x in selected if x["tier"] == 2),
-        "dec25_26_in_rss": sum(1 for x in selected if x["ymd"] >= "2026-12-25"),
     }
 
 
