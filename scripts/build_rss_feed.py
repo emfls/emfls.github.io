@@ -82,10 +82,11 @@ def extract_meta(fp: Path, rel: str) -> dict | None:
 
 
 def build_rss(root: Path, ops_dir: Path | None = None, limit: int = 100) -> dict:
-    w15_slugs, w14_slugs, w12_slugs, w11_slugs, w10_slugs, w9_slugs, w8_slugs, w7_slugs = set(), set(), set(), set(), set(), set(), set(), set()
-    refresh_naver250_rels, refresh_naver200_rels, refresh_naver150_rels, refresh50_rels = set(), set(), set(), set()
+    w16_slugs, w15_slugs, w14_slugs, w12_slugs, w11_slugs, w10_slugs, w9_slugs, w8_slugs, w7_slugs = set(), set(), set(), set(), set(), set(), set(), set(), set()
+    refresh_naver300_rels, refresh_naver250_rels, refresh_naver200_rels, refresh_naver150_rels, refresh50_rels = set(), set(), set(), set(), set()
     if ops_dir and ops_dir.is_dir():
         for folder, bag in (
+            ("staging_claude_20261226_w16", w16_slugs),
             ("staging_claude_20261226_w15", w15_slugs),
             ("staging_claude_20261226_w14", w14_slugs),
             ("staging_claude_20261226_w12", w12_slugs),
@@ -98,6 +99,12 @@ def build_rss(root: Path, ops_dir: Path | None = None, limit: int = 100) -> dict
             d = ops_dir / folder
             if d.is_dir():
                 bag.update(p.name for p in d.glob("*.html"))
+        n300_txt = ops_dir / "wave16_codex_naver300_visa18_gsc_ctr/indexnow_naver_300.txt"
+        if n300_txt.is_file():
+            for ln in n300_txt.read_text(encoding="utf-8").splitlines():
+                s = ln.strip().replace(SITE + "/", "")
+                if s:
+                    refresh_naver300_rels.add(s)
         n250_txt = ops_dir / "naver_w4_and_visa7_20261226/indexnow_naver_250.txt"
         if n250_txt.is_file():
             for ln in n250_txt.read_text(encoding="utf-8").splitlines():
@@ -131,7 +138,11 @@ def build_rss(root: Path, ops_dir: Path | None = None, limit: int = 100) -> dict
             meta = extract_meta(fp, rel)
             if not meta:
                 continue
-            if fp.name in w15_slugs:
+            if fp.name in w16_slugs:
+                meta["ymd"] = "2026-12-26"
+                meta["tier"] = 12
+                dt_base = datetime(2026, 12, 26, 19, 25, 0, tzinfo=KST)
+            elif fp.name in w15_slugs:
                 meta["ymd"] = "2026-12-26"
                 meta["tier"] = 11
                 dt_base = datetime(2026, 12, 26, 13, 50, 0, tzinfo=KST)
@@ -163,7 +174,7 @@ def build_rss(root: Path, ops_dir: Path | None = None, limit: int = 100) -> dict
                 meta["ymd"] = "2026-12-26"
                 meta["tier"] = 4
                 dt_base = datetime(2026, 12, 26, 7, 10, 0, tzinfo=KST)
-            elif rel in refresh_naver250_rels or rel in refresh_naver200_rels or rel in refresh_naver150_rels:
+            elif rel in refresh_naver300_rels or rel in refresh_naver250_rels or rel in refresh_naver200_rels or rel in refresh_naver150_rels:
                 meta["ymd"] = "2026-12-26"
                 meta["tier"] = 3
                 dt_base = datetime(2026, 12, 26, 10, 15, 0, tzinfo=KST)
@@ -185,7 +196,7 @@ def build_rss(root: Path, ops_dir: Path | None = None, limit: int = 100) -> dict
     items.sort(key=lambda x: (x["ymd"], x["tier"], x["priority"], x["rel"]), reverse=True)
     selected = items[:limit]
 
-    now_kst = datetime(2026, 12, 26, 13, 52, 0, tzinfo=KST)
+    now_kst = datetime(2026, 12, 26, 19, 28, 0, tzinfo=KST)
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
@@ -225,6 +236,7 @@ def build_rss(root: Path, ops_dir: Path | None = None, limit: int = 100) -> dict
         "rss_path": str(out_path),
         "total_active_candidates": len(items),
         "rss_items_written": len(selected),
+        "w16_in_rss": sum(1 for x in selected if x["tier"] == 12),
         "w15_in_rss": sum(1 for x in selected if x["tier"] == 11),
         "w14_in_rss": sum(1 for x in selected if x["tier"] == 10),
         "w12_in_rss": sum(1 for x in selected if x["tier"] == 9),
