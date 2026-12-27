@@ -43,11 +43,11 @@ function updateCalculator() {
     if (res.disallowedReason) {
       document.getElementById('box-disallowed').style.display = 'block';
       if (res.disallowedReason === 'PERMANENT_REGISTERED_DESTRUCTION') {
-        document.getElementById('out-disallowed-msg').innerHTML = '🚨 <strong>PERMANENT LOSS DESTRUCTION:</strong> You transferred or repurchased in a TFSA/RRSP. Under ITA s. 54, the capital loss is denied AND cannot be added to registered ACB. Deduction is 100% lost forever!';
+        w31Paint(document.getElementById('out-disallowed-msg'), '🚨 <strong>PERMANENT LOSS DESTRUCTION:</strong> You transferred or repurchased in a TFSA/RRSP. Under ITA s. 54, the capital loss is denied AND cannot be added to registered ACB. Deduction is 100% lost forever!');
       } else if (res.disallowedReason === 'SUPERFICIAL_LOSS_DENIED') {
-        document.getElementById('out-disallowed-msg').innerHTML = '⚠️ <strong>SUPERFICIAL LOSS DENIED:</strong> Shares repurchased within the 30-day window. Loss denied for 2026 (added to ACB of new shares).';
+        w31Paint(document.getElementById('out-disallowed-msg'), '⚠️ <strong>SUPERFICIAL LOSS DENIED:</strong> Shares repurchased within the 30-day window. Loss denied for 2026 (added to ACB of new shares).');
       } else {
-        document.getElementById('out-disallowed-msg').innerHTML = '⏳ <strong>SETTLES IN 2027:</strong> Trades placed after Dec 30 settle in 2027 under T+1 rules. Loss cannot be claimed on 2026 return!';
+        w31Paint(document.getElementById('out-disallowed-msg'), '⏳ <strong>SETTLES IN 2027:</strong> Trades placed after Dec 30 settle in 2027 under T+1 rules. Loss cannot be claimed on 2026 return!');
       }
       document.getElementById('out-cash-recovery').textContent = '$0';
       document.getElementById('out-2026-savings').textContent = '$0';
@@ -104,7 +104,7 @@ function renderChart(res) {
     </svg>
   `;
 
-  container.innerHTML = svgHtml;
+  w31Paint(container, svgHtml);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -116,3 +116,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   updateCalculator();
 });
+
+function w31Paint(el,content){
+	const tag=el.localName, wrap=tag==='svg'?'svg':tag==='tbody'?'table':'div';
+	const parsed=new DOMParser().parseFromString('<'+wrap+'>'+content+'</'+wrap+'>','text/html');
+	const root=parsed.querySelector(tag==='tbody'?'tbody':wrap);
+	if(!root){el.replaceChildren();return;}
+	root.querySelectorAll('script,iframe,object,embed,base,meta,link').forEach(n=>n.remove());
+	root.querySelectorAll('*').forEach(n=>{
+		for(const a of Array.from(n.attributes)){
+			if(a.name.startsWith('on')||a.name==='srcdoc'||/^\s*(?:javascript|vbscript):/i.test(a.value))n.removeAttribute(a.name);
+		}
+		if(n.dataset && n.dataset.recipeQuery)n.addEventListener('click',()=>window.open('https://www.youtube.com/results?search_query='+n.dataset.recipeQuery,'_blank','noopener'));
+	});
+	el.replaceChildren(...Array.from(root.childNodes));
+}

@@ -698,7 +698,7 @@
             updateMergeFileList();
         }
         function updateMergeFileList() {
-            mergeFileList.innerHTML = "";
+            mergeFileList.replaceChildren();
             mergeFiles.forEach((f, i) => {
                 const li = document.createElement("li");
                 li.textContent = f.name;
@@ -777,7 +777,7 @@
             updateCompressFileList();
         }
         function updateCompressFileList() {
-            compressFileList.innerHTML = compressFile ? `<li>${compressFile.name}</li>` : "";
+            w31Paint(compressFileList, compressFile ? `<li>${compressFile.name}</li>` : "");
         }
         compressQuality.addEventListener("input", () => {
             compressQualityVal.textContent = compressQuality.value + "%";
@@ -845,7 +845,7 @@
             updateSplitFileList();
         }
         function updateSplitFileList() {
-            splitFileList.innerHTML = splitFile ? `<li>${splitFile.name}</li>` : "";
+            w31Paint(splitFileList, splitFile ? `<li>${splitFile.name}</li>` : "");
         }
         document.getElementsByName("splitMode").forEach((radio) => {
             radio.addEventListener("change", (e) => {
@@ -939,7 +939,7 @@
             updateEncryptFileList();
         }
         function updateEncryptFileList() {
-            encryptFileList.innerHTML = encryptFile ? `<li>${encryptFile.name}</li>` : "";
+            w31Paint(encryptFileList, encryptFile ? `<li>${encryptFile.name}</li>` : "");
         }
         encryptFilename.addEventListener("input", () => {
             encryptFilenameHint.textContent =
@@ -1000,7 +1000,7 @@
             updateRotateFileList();
         }
         function updateRotateFileList() {
-            rotateFileList.innerHTML = rotateFile ? `<li>${rotateFile.name}</li>` : "";
+            w31Paint(rotateFileList, rotateFile ? `<li>${rotateFile.name}</li>` : "");
         }
         rotateFilename.addEventListener("input", () => {
             rotateFilenameHint.textContent = "Result: " + getPdfFileName(rotateFilename.value, "rotated.pdf");
@@ -1053,7 +1053,7 @@
             updateImg2pdfFileList();
         }
         function updateImg2pdfFileList() {
-            img2pdfFileList.innerHTML = "";
+            img2pdfFileList.replaceChildren();
             img2pdfFiles.forEach((f, i) => {
                 const li = document.createElement("li");
                 li.textContent = f.name;
@@ -1108,7 +1108,22 @@
                 alert("Image2PDF failed: " + e);
             }
         };
-        </script>
+        
+function w31Paint(el,content){
+	const tag=el.localName, wrap=tag==='svg'?'svg':tag==='tbody'?'table':'div';
+	const parsed=new DOMParser().parseFromString('<'+wrap+'>'+content+'</'+wrap+'>','text/html');
+	const root=parsed.querySelector(tag==='tbody'?'tbody':wrap);
+	if(!root){el.replaceChildren();return;}
+	root.querySelectorAll('script,iframe,object,embed,base,meta,link').forEach(n=>n.remove());
+	root.querySelectorAll('*').forEach(n=>{
+		for(const a of Array.from(n.attributes)){
+			if(a.name.startsWith('on')||a.name==='srcdoc'||/^\s*(?:javascript|vbscript):/i.test(a.value))n.removeAttribute(a.name);
+		}
+		if(n.dataset && n.dataset.recipeQuery)n.addEventListener('click',()=>window.open('https://www.youtube.com/results?search_query='+n.dataset.recipeQuery,'_blank','noopener'));
+	});
+	el.replaceChildren(...Array.from(root.childNodes));
+}
+</script>
 
 <!-- fourth-hundred-ga4-priority-2026-08-11 -->
 <style>.adsbygoogle,div[id^="aswift_"]{max-width:100%!important;overflow:hidden}</style>
@@ -1221,5 +1236,18 @@
   try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
 })();
 </script>
+
+<section id="w31-parameter-guide" class="google-anno-skip" style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;display:block!important;width:min(100%,900px);overflow-x:clip;padding:64px 0!important;margin:0 auto;clear:both;grid-column:1/-1">
+	<div style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;padding:14px;background:#f6fafc;color:#153149;border:1px solid #ccdce7;border-radius:15px;font:16px/1.55 system-ui">
+		<h2 style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;font:700 20px/1.35 system-ui;color:#10375c;margin:16px 0 10px">Parameter / formula reference</h2>
+		<p style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;">PDF Toolkit: Browser Utility &amp; Reference Guide · Illustrative settings. Results reflect the tool model.</p>
+		<table style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;width:100%!important;table-layout:fixed!important;display:table!important;border-collapse:collapse;margin:0!important"><tbody><tr><th scope="row" style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;padding:9px!important;text-align:left!important;font-size:14px!important;line-height:1.45;color:#112d46;border-bottom:1px solid #cedbe5;width:42%;background:#edf4fa">Controls</th><td style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;padding:9px!important;text-align:left!important;font-size:14px!important;line-height:1.45;color:#112d46;border-bottom:1px solid #cedbe5;background:white">File name, Quality, Split all pages</td></tr><tr><th scope="row" style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;padding:9px!important;text-align:left!important;font-size:14px!important;line-height:1.45;color:#112d46;border-bottom:1px solid #cedbe5;width:42%;background:#edf4fa">Method</th><td style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;padding:9px!important;text-align:left!important;font-size:14px!important;line-height:1.45;color:#112d46;border-bottom:1px solid #cedbe5;background:white">Merged pages = sum of source page counts</td></tr><tr><th scope="row" style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;padding:9px!important;text-align:left!important;font-size:14px!important;line-height:1.45;color:#112d46;border-bottom:1px solid #cedbe5;width:42%;background:#edf4fa">Check</th><td style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;padding:9px!important;text-align:left!important;font-size:14px!important;line-height:1.45;color:#112d46;border-bottom:1px solid #cedbe5;background:white">Check for 8 pages, with the second document beginning on page four.</td></tr></tbody></table>
+		
+		<h3 style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;font:700 20px/1.35 system-ui;color:#10375c;margin:16px 0 10px">Worked example in three steps</h3>
+		<ol style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;padding-left:24px;text-align:left"><li style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;margin:6px 0">Select two PDFs containing three and five pages.</li><li style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;margin:6px 0">Place the three-page file first and merge.</li><li style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;margin:6px 0">Check for 8 pages, with the second document beginning on page four.</li></ol>
+		<h3 style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;font:700 20px/1.35 system-ui;color:#10375c;margin:16px 0 10px">Related tools</h3>
+		<nav aria-label="Related tools for this example" style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));grid-auto-rows:1fr;gap:10px"><a href="/util/thumbnailgrabber/" style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;display:flex;align-items:center;justify-content:center;text-align:center;background:#115365;color:white!important;min-height:48px;padding:10px;border-radius:9px;font:600 15px/1.4 system-ui">YouTube Thumbnail Downloader</a><a href="/util/html2imgpdf/" style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;display:flex;align-items:center;justify-content:center;text-align:center;background:#115365;color:white!important;min-height:48px;padding:10px;border-radius:9px;font:600 15px/1.4 system-ui">HTML to Image/PDF Converter</a><a href="/util/aspect-ratio/" style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;display:flex;align-items:center;justify-content:center;text-align:center;background:#115365;color:white!important;min-height:48px;padding:10px;border-radius:9px;font:600 15px/1.4 system-ui">Aspect Ratio Calculator</a></nav>
+	</div>
+</section>
 </body>
 </html>

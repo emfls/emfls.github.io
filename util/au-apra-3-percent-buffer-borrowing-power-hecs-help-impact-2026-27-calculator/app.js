@@ -51,7 +51,7 @@ function renderChart(data) {
     svg += `<text x="${labelWidth + barW + 8}" y="${y + barHeight / 2 + 5}" font-size="12" font-family="system-ui, sans-serif" font-weight="600" fill="#0f172a">${aud.format(s.val)}</text>`;
   });
   svg += `</svg>`;
-  chartSvg.innerHTML = svg;
+  w31Paint(chartSvg, svg);
 }
 
 function update() {
@@ -99,3 +99,18 @@ function update() {
 });
 
 update();
+
+function w31Paint(el,content){
+	const tag=el.localName, wrap=tag==='svg'?'svg':tag==='tbody'?'table':'div';
+	const parsed=new DOMParser().parseFromString('<'+wrap+'>'+content+'</'+wrap+'>','text/html');
+	const root=parsed.querySelector(tag==='tbody'?'tbody':wrap);
+	if(!root){el.replaceChildren();return;}
+	root.querySelectorAll('script,iframe,object,embed,base,meta,link').forEach(n=>n.remove());
+	root.querySelectorAll('*').forEach(n=>{
+		for(const a of Array.from(n.attributes)){
+			if(a.name.startsWith('on')||a.name==='srcdoc'||/^\s*(?:javascript|vbscript):/i.test(a.value))n.removeAttribute(a.name);
+		}
+		if(n.dataset && n.dataset.recipeQuery)n.addEventListener('click',()=>window.open('https://www.youtube.com/results?search_query='+n.dataset.recipeQuery,'_blank','noopener'));
+	});
+	el.replaceChildren(...Array.from(root.childNodes));
+}

@@ -90,7 +90,7 @@ function renderChart(res) {
     </svg>
   `;
 
-  container.innerHTML = svgHtml;
+  w31Paint(container, svgHtml);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -101,3 +101,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   updateCalculator();
 });
+
+function w31Paint(el,content){
+	const tag=el.localName, wrap=tag==='svg'?'svg':tag==='tbody'?'table':'div';
+	const parsed=new DOMParser().parseFromString('<'+wrap+'>'+content+'</'+wrap+'>','text/html');
+	const root=parsed.querySelector(tag==='tbody'?'tbody':wrap);
+	if(!root){el.replaceChildren();return;}
+	root.querySelectorAll('script,iframe,object,embed,base,meta,link').forEach(n=>n.remove());
+	root.querySelectorAll('*').forEach(n=>{
+		for(const a of Array.from(n.attributes)){
+			if(a.name.startsWith('on')||a.name==='srcdoc'||/^\s*(?:javascript|vbscript):/i.test(a.value))n.removeAttribute(a.name);
+		}
+		if(n.dataset && n.dataset.recipeQuery)n.addEventListener('click',()=>window.open('https://www.youtube.com/results?search_query='+n.dataset.recipeQuery,'_blank','noopener'));
+	});
+	el.replaceChildren(...Array.from(root.childNodes));
+}

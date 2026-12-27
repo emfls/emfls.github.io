@@ -63,7 +63,7 @@ function renderChart(data) {
   });
 
   svg += `</svg>`;
-  chartSvg.innerHTML = svg;
+  w31Paint(chartSvg, svg);
 }
 
 function update() {
@@ -92,7 +92,7 @@ function update() {
 
     if (scheduleBody) {
       const sampleYears = [1, 5, 10, 15, 20, 25];
-      scheduleBody.innerHTML = res.annualSchedule.filter(s => sampleYears.includes(s.year)).map(s => `
+      w31Paint(scheduleBody, res.annualSchedule.filter(s => sampleYears.includes(s.year)).map(s => `
         <tr>
           <td>Year ${s.year}</td>
           <td>${Math.round(s.solarKwh).toLocaleString()} kWh</td>
@@ -100,7 +100,7 @@ function update() {
           <td>${usd.format(s.leaseCumulativeSavings)}</td>
           <td>${usd.format(s.buyoutCumulativeSavings)}</td>
         </tr>
-      `).join('');
+      `).join(''));
     }
 
     renderChart(res);
@@ -114,3 +114,18 @@ function update() {
 });
 
 update();
+
+function w31Paint(el,content){
+	const tag=el.localName, wrap=tag==='svg'?'svg':tag==='tbody'?'table':'div';
+	const parsed=new DOMParser().parseFromString('<'+wrap+'>'+content+'</'+wrap+'>','text/html');
+	const root=parsed.querySelector(tag==='tbody'?'tbody':wrap);
+	if(!root){el.replaceChildren();return;}
+	root.querySelectorAll('script,iframe,object,embed,base,meta,link').forEach(n=>n.remove());
+	root.querySelectorAll('*').forEach(n=>{
+		for(const a of Array.from(n.attributes)){
+			if(a.name.startsWith('on')||a.name==='srcdoc'||/^\s*(?:javascript|vbscript):/i.test(a.value))n.removeAttribute(a.name);
+		}
+		if(n.dataset && n.dataset.recipeQuery)n.addEventListener('click',()=>window.open('https://www.youtube.com/results?search_query='+n.dataset.recipeQuery,'_blank','noopener'));
+	});
+	el.replaceChildren(...Array.from(root.childNodes));
+}

@@ -392,7 +392,7 @@
 
       // 자동완성 (아주 심플하게)
       function showAutocomplete(val) {
-        autocompleteBox.innerHTML = "";
+        autocompleteBox.replaceChildren();
         if (!val) {
           autocompleteBox.style.display = "none";
           return;
@@ -450,7 +450,7 @@
       // 3. 요리 매칭 및 출력 (YouTube 링크 포함)
       function showRecipes() {
         if (selectedIngredients.length === 0) {
-          recipesList.innerHTML = `<div style="color:#aaa;font-size:1.11em;text-align:center;">Type your ingredients above!</div>`;
+          w31Paint(recipesList, `<div style="color:#aaa;font-size:1.11em;text-align:center;">Type your ingredients above!</div>`);
           return;
         }
         const matches = RECIPES.map((r) => {
@@ -466,10 +466,10 @@
           .filter((r) => r.matchedCount > 0)
           .sort((a, b) => b.matchedCount - a.matchedCount || a.total - b.total);
         if (matches.length === 0) {
-          recipesList.innerHTML = `<div style="color:#e57272;text-align:center;">No recipes found. Try different ingredients!</div>`;
+          w31Paint(recipesList, `<div style="color:#e57272;text-align:center;">No recipes found. Try different ingredients!</div>`);
           return;
         }
-        recipesList.innerHTML = matches
+        w31Paint(recipesList, matches
           .map(
             (r) => `
         <div class="recipe-card">
@@ -478,13 +478,13 @@
           <div class="all-ings">Ingredients: ${r.ingredients
             .map((i) => (r.matched.includes(i) ? `<b style="color:#228e6f">${i}</b>` : i))
             .join(", ")}</div>
-          <button class="yt-link-btn" onclick="window.open('https://www.youtube.com/results?search_query=${encodeURIComponent(r.name + " recipe")}', '_blank')">
+          <button class="yt-link-btn" data-recipe-query="${encodeURIComponent(r.name + ' recipe')}">
             ▶ See on YouTube
           </button>
         </div>
       `
           )
-          .join("");
+          .join(""));
       }
       document.addEventListener("DOMContentLoaded", () => {
         RECIPES = window.RECIPES_DB || [];
@@ -510,7 +510,22 @@
         // 첫 화면 안내
         showRecipes();
       });
-    </script>
+    
+function w31Paint(el,content){
+	const tag=el.localName, wrap=tag==='svg'?'svg':tag==='tbody'?'table':'div';
+	const parsed=new DOMParser().parseFromString('<'+wrap+'>'+content+'</'+wrap+'>','text/html');
+	const root=parsed.querySelector(tag==='tbody'?'tbody':wrap);
+	if(!root){el.replaceChildren();return;}
+	root.querySelectorAll('script,iframe,object,embed,base,meta,link').forEach(n=>n.remove());
+	root.querySelectorAll('*').forEach(n=>{
+		for(const a of Array.from(n.attributes)){
+			if(a.name.startsWith('on')||a.name==='srcdoc'||/^\s*(?:javascript|vbscript):/i.test(a.value))n.removeAttribute(a.name);
+		}
+		if(n.dataset && n.dataset.recipeQuery)n.addEventListener('click',()=>window.open('https://www.youtube.com/results?search_query='+n.dataset.recipeQuery,'_blank','noopener'));
+	});
+	el.replaceChildren(...Array.from(root.childNodes));
+}
+</script>
     <section
       style="
         max-width: 320px;
@@ -654,5 +669,18 @@
   try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
 })();
 </script>
+
+<section id="w31-parameter-guide" class="google-anno-skip" style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;display:block!important;width:min(100%,900px);overflow-x:clip;padding:64px 0!important;margin:0 auto;clear:both;grid-column:1/-1">
+	<div style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;padding:14px;background:#f6fafc;color:#153149;border:1px solid #ccdce7;border-radius:15px;font:16px/1.55 system-ui">
+		<h2 style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;font:700 20px/1.35 system-ui;color:#10375c;margin:16px 0 10px">Parameter / formula reference</h2>
+		<p style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;">Easy Recipe Finder – What Can I Cook? · Illustrative settings. Results reflect the tool model.</p>
+		<table style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;width:100%!important;table-layout:fixed!important;display:table!important;border-collapse:collapse;margin:0!important"><tbody><tr><th scope="row" style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;padding:9px!important;text-align:left!important;font-size:14px!important;line-height:1.45;color:#112d46;border-bottom:1px solid #cedbe5;width:42%;background:#edf4fa">Controls</th><td style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;padding:9px!important;text-align:left!important;font-size:14px!important;line-height:1.45;color:#112d46;border-bottom:1px solid #cedbe5;background:white">E.g. egg, cheese, milk</td></tr><tr><th scope="row" style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;padding:9px!important;text-align:left!important;font-size:14px!important;line-height:1.45;color:#112d46;border-bottom:1px solid #cedbe5;width:42%;background:#edf4fa">Method</th><td style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;padding:9px!important;text-align:left!important;font-size:14px!important;line-height:1.45;color:#112d46;border-bottom:1px solid #cedbe5;background:white">Distinct ingredients = unique search terms</td></tr><tr><th scope="row" style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;padding:9px!important;text-align:left!important;font-size:14px!important;line-height:1.45;color:#112d46;border-bottom:1px solid #cedbe5;width:42%;background:#edf4fa">Check</th><td style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;padding:9px!important;text-align:left!important;font-size:14px!important;line-height:1.45;color:#112d46;border-bottom:1px solid #cedbe5;background:white">The sample contains 2 distinct ingredients, regardless of the number of matching recipes.</td></tr></tbody></table>
+		
+		<h3 style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;font:700 20px/1.35 system-ui;color:#10375c;margin:16px 0 10px">Worked example in three steps</h3>
+		<ol style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;padding-left:24px;text-align:left"><li style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;margin:6px 0">Start with egg and rice.</li><li style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;margin:6px 0">Check the list before adding egg a second time.</li><li style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;margin:6px 0">The sample contains 2 distinct ingredients, regardless of the number of matching recipes.</li></ol>
+		<h3 style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;font:700 20px/1.35 system-ui;color:#10375c;margin:16px 0 10px">Related tools</h3>
+		<nav aria-label="Related tools for this example" style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));grid-auto-rows:1fr;gap:10px"><a href="/util/quickmemo/" style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;display:flex;align-items:center;justify-content:center;text-align:center;background:#115365;color:white!important;min-height:48px;padding:10px;border-radius:9px;font:600 15px/1.4 system-ui">📝 Quick Memo</a><a href="/util/ipa-convert/" style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;display:flex;align-items:center;justify-content:center;text-align:center;background:#115365;color:white!important;min-height:48px;padding:10px;border-radius:9px;font:600 15px/1.4 system-ui">🔤 English Pronunciation Converter</a><a href="/util/fortune/" style="min-width:0!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;display:flex;align-items:center;justify-content:center;text-align:center;background:#115365;color:white!important;min-height:48px;padding:10px;border-radius:9px;font:600 15px/1.4 system-ui">Daily Fortune Teller</a></nav>
+	</div>
+</section>
 </body>
 </html>
