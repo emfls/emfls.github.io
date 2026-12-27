@@ -91,7 +91,7 @@ function savings(input, months, useIsa, annualSavingsRate) {
     const { psa, rate } = taxParameters(regime, input.band);
     // Existing non-ISA interest is a recurring annual estimate.
     const availablePsa = Math.max(0, psa - input.existingInterest);
-    const cashLimit = regime === CURRENT || input.age65 ? 20000 : 12000;
+    const cashLimit = 20000;
     const usedIsa = start === 0 ? input.usedIsa : 0;
     const usedCashIsa = start === 0 ? input.usedCashIsa : 0;
     const isaRoom = Math.max(0, Math.min(cashLimit - usedCashIsa, 20000 - usedIsa));
