@@ -28,7 +28,7 @@
       gtag("config", "G-QP5Q67GE5B");
     </script>
 <!-- SEO & Social meta -->
-    <meta name="description" content="서바이버 미니는 빠른 속도의 브라우저 서바이벌 게임입니다. 몬스터를 피하고 레벨 업하며 가능한 오래 살아남으세요! 무료로 플레이 가능, 별도 다운로드 필요 없습니다.">
+    <meta name="description" content="서바이버 미니는 빠른 속도의 브라우저 서바이벌 게임입니다. 몬스터를 피하고 레벨 업하며 가능한 오래 살아남으세요! 무료로 플레이 가능, 별도 다운로드 필요 없습니다. 화면 아래 조이스틱을 움직이면 캐릭터가 해당 방향으로 이동합니다." data-w43="summary">
     <meta
       name="keywords"
       content="서바이버, 미니 게임, 액션 게임, 생존, 슈터, 아케이드, 브라우저 게임, 무료, 서바이브, 웨이브, 슈팅게임, 서바이벌, 좀비, 아케이드, 웹게임" />
@@ -39,7 +39,7 @@
     <link rel="icon" href="https://emfls.github.io/icon-192.png" />
     <!-- Open Graph (Facebook, Kakao, etc) -->
     <meta property="og:title" content="서바이버 미니 – 액션 웹 게임" />
-    <meta property="og:description" content="서바이버 미니는 빠른 속도의 브라우저 서바이벌 게임입니다. 몬스터를 피하고 레벨 업하며 가능한 오래 살아남으세요! 무료로 플레이 가능, 별도 다운로드 필요 없습니다.">
+    <meta property="og:description" content="서바이버 미니는 빠른 속도의 브라우저 서바이벌 게임입니다. 몬스터를 피하고 레벨 업하며 가능한 오래 살아남으세요! 무료로 플레이 가능, 별도 다운로드 필요 없습니다. 화면 아래 조이스틱을 움직이면 캐릭터가 해당 방향으로 이동합니다." data-w43="summary">
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://emfls.github.io/kor/game/SurvivorMini/" />
     <meta property="og:image" content="https://emfls.github.io/thumbnail.png" />
@@ -650,8 +650,7 @@
           let i = Math.floor(Math.random() * upgrades.length);
           if (!pick.includes(i)) pick.push(i);
         }
-        levelup.innerHTML =
-          `<b>레벨 업!<br>업그레이드를 선택하세요</b>
+        w43Paint(levelup, `<b>레벨 업!<br>업그레이드를 선택하세요</b>
     <div class='popupButtons'>` +
           pick
             .map(
@@ -659,7 +658,7 @@
                 `<button class="popupBtn" onclick="upgrade(${i})">${upgrades[i].name}<br><span style='font-size:0.93em;color:#aad;'>${upgrades[i].desc}</span></button>`
             )
             .join("") +
-          `</div>`;
+          `</div>`);
         levelup.style.display = "block";
         state.pause = 1;
       }
@@ -695,12 +694,12 @@
           hiscore = state.score;
           localStorage.surv_hi = hiscore;
         }
-        gameover.innerHTML = `<b>게임 오버</b><br>
+        w43Paint(gameover, `<b>게임 오버</b><br>
     점수: <b>${state.score}</b><br>
     웨이브: <b>${state.wave}</b><br>
     시간: <b>${Math.floor(state.time / 60)}:${("0" + (state.time % 60)).slice(-2)}</b><br>
     <span style="font-size:0.9em;color:#bbf;">최고 점수: ${hiscore}</span><br>
-    <div class="popupButtons"><button class="popupBtn" onclick="restart()">다시 시작</button></div>`;
+    <div class="popupButtons"><button class="popupBtn" onclick="restart()">다시 시작</button></div>`);
         gameover.style.display = "block";
       }
       window.restart = () => {
@@ -804,7 +803,51 @@
         hpbar.style.width = (100 * state.player.hp) / state.player.maxhp + "%";
         xpbar.style.width = (100 * state.player.xp) / state.player.xpNext + "%";
       }
-    </script>
+    
+function w43Paint(target, value) {
+	const fragment = document.createDocumentFragment(), stack = [fragment];
+	const tags = /<\/?(div|b|span|button|br)(?=[\s/>])[^>]*>/gi;
+	let n = 0;
+	function append(s) {
+		if (s) stack[stack.length-1].appendChild(document.createTextNode(s.replace(/&#x2726;/gi, '✦')));
+	}
+	for (const m of String(value).matchAll(tags)) {
+		append(String(value).slice(n, m.index));
+		n = m.index + m[0].length;
+		if (m[0].startsWith('</')) {
+			if (stack.length > 1) stack.pop();
+			continue;
+		}
+		const tag = m[1].toLowerCase(), elem = document.createElement(tag);
+		for (const a of m[0].matchAll(/\s(class|style|id|aria-hidden|onclick)=(["'])(.*?)\2/g)) {
+			if (a[1] === 'onclick') {
+				const call = /^(restart|upgrade|startSearch|searchPlace|cancelSearch|rest|move|useItem|chooseItem|render)\((.*?)\)$/.exec(a[3]);
+				if (!call || tag !== 'button') continue;
+				const arg = call[2].replace(/^'|'$/g, '');
+				elem.addEventListener('click', () => {
+					switch (call[1]) {
+						case 'upgrade': upgrade(Number(arg)); break;
+						case 'searchPlace': searchPlace(Number(arg)); break;
+						case 'chooseItem': chooseItem(arg); break;
+						case 'restart': restart(); break;
+						case 'startSearch': startSearch(); break;
+						case 'cancelSearch': cancelSearch(); break;
+						case 'move': move(); break;
+						case 'rest': rest(); break;
+						case 'render': render(); break;
+						case 'useItem': useItem(); break;
+					}
+				});
+			} else if (a[1] !== 'style' || !/url\s*\(|expression/i.test(a[3])) elem.setAttribute(a[1],a[3]);
+		}
+		if (tag === 'button' && /\sdisabled\b/.test(m[0])) elem.disabled = true;
+		stack[stack.length-1].appendChild(elem);
+		if (tag !== 'br') stack.push(elem);
+	}
+	append(String(value).slice(n));
+	target.replaceChildren(fragment);
+}
+</script>
     <section
       style="
         max-width: 320px;
@@ -851,5 +894,5 @@
     <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
     <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (adsbygoogle = window.adsbygoogle || []).push({}); }</script>
   </aside>
-</body>
+<nav id="w43-next" class="google-anno-skip" aria-label="관련 계산과 후속 가이드" style="display:block!important;position:static!important;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:100%;clear:both;margin:0 auto!important;padding:72px 0!important;overflow-wrap:anywhere;white-space:normal"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px"><a href="/kor/report/it/2027-gaming-pc-gpu-wattage-kepco-progressive-electricity-bill-calculator.html" style="display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;line-height:1.5;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:650;background:#164e63;color:#fff;white-space:normal">게임 시간별 PC 전기료 계산</a><a href="/kor/report/it/monitor.html" style="display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;line-height:1.5;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:650;background:#e7f0f7;color:#123753;white-space:normal">모니터 주사율과 응답 속도 비교</a></div></nav><section id="w43-faq" class="google-anno-skip" style="display:block!important;position:static!important;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:100%;clear:both;margin:0 auto!important;padding:72px 0!important;overflow-wrap:anywhere;white-space:normal"><h2>SurvivorMini 관련 질문</h2><details style="padding:12px 4px;border-bottom:1px solid #8996a7"><summary style="cursor:pointer;font-weight:650">모바일에서 캐릭터를 어떻게 옮기나요?</summary><p>화면 아래 조이스틱을 움직이면 캐릭터가 해당 방향으로 이동합니다.</p></details><details style="padding:12px 4px;border-bottom:1px solid #8996a7"><summary style="cursor:pointer;font-weight:650">공격 대상을 직접 골라야 하나요?</summary><p>가장 가까운 적을 자동으로 조준하므로 이동 경로를 정하는 데 집중할 수 있습니다.</p></details><details style="padding:12px 4px;border-bottom:1px solid #8996a7"><summary style="cursor:pointer;font-weight:650">결과 화면에서 무엇을 비교할 수 있나요?</summary><p>점수와 웨이브, 생존 시간을 확인하고 최고 점수와 비교할 수 있습니다.</p></details></section><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"모바일에서 캐릭터를 어떻게 옮기나요?","acceptedAnswer":{"@type":"Answer","text":"화면 아래 조이스틱을 움직이면 캐릭터가 해당 방향으로 이동합니다."}},{"@type":"Question","name":"공격 대상을 직접 골라야 하나요?","acceptedAnswer":{"@type":"Answer","text":"가장 가까운 적을 자동으로 조준하므로 이동 경로를 정하는 데 집중할 수 있습니다."}},{"@type":"Question","name":"결과 화면에서 무엇을 비교할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"점수와 웨이브, 생존 시간을 확인하고 최고 점수와 비교할 수 있습니다."}}]}</script></body>
 </html>

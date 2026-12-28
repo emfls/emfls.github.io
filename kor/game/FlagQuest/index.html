@@ -15,7 +15,7 @@
     document.head.append(adScript);
   }
   </script>
-        <meta name="description" content="지리 지식을 시험해 보세요! '국기 퀘스트'에서 국기를 보고 나라를 맞춰보세요. 무료로 즐길 수 있는 재미있고 모바일 친화적인 브라우저 퀴즈 게임입니다.">
+        <meta name="description" content="지리 지식을 시험해 보세요! &#x27;국기 퀘스트&#x27;에서 국기를 보고 나라를 맞춰보세요. 무료로 즐길 수 있는 재미있고 모바일 친화적인 브라우저 퀴즈 게임입니다. 표시된 국기를 보고 네 가지 보기 중에서 올바른 나라를 선택하세요. 한 번 틀리면 게임이 종료됩니다!" data-w43="summary">
         <meta
             name="keywords"
             content="국기 퀘스트, 국기 퀴즈, 지리, 나라 퀴즈, 국기 게임, 무료 온라인 게임, 퀴즈, 브라우저 게임, 모바일, 세계 국기, 교육, 퀴즈 게임"
@@ -26,7 +26,7 @@
         <link rel="canonical" href="https://emfls.github.io/kor/game/FlagQuest/" />
 
         <meta property="og:title" content="국기 퀘스트 – 무료 온라인 국기 퀴즈 게임!" />
-        <meta property="og:description" content="지리 지식을 시험해 보세요! '국기 퀘스트'에서 국기를 보고 나라를 맞춰보세요. 무료로 즐길 수 있는 재미있고 모바일 친화적인 브라우저 퀴즈 게임입니다.">
+        <meta property="og:description" content="지리 지식을 시험해 보세요! &#x27;국기 퀘스트&#x27;에서 국기를 보고 나라를 맞춰보세요. 무료로 즐길 수 있는 재미있고 모바일 친화적인 브라우저 퀴즈 게임입니다. 표시된 국기를 보고 네 가지 보기 중에서 올바른 나라를 선택하세요. 한 번 틀리면 게임이 종료됩니다!" data-w43="summary">
         <meta property="og:image" content="https://emfls.github.io/thumbnail.png" />
         <meta property="og:url" content="https://emfls.github.io/kor/game/FlagQuest" />
         <meta property="og:type" content="website" />
@@ -214,7 +214,7 @@
 
                 document.getElementById("flag").src = answer.img;
                 const optionsDiv = document.getElementById("options");
-                optionsDiv.innerHTML = "";
+                optionsDiv.replaceChildren();
 
                 questionSet.forEach((item) => {
                     const btn = document.createElement("button");
@@ -241,9 +241,9 @@
             function endGame(message) {
                 document.getElementById("feedback").textContent = "";
                 document.getElementById("score").textContent = "";
-                document.getElementById("finalMessage").innerHTML = `${message}<br><br>총 ${score}개를 맞췄습니다.`;
+                w43Paint(document.getElementById("finalMessage"), `${message}<br><br>총 ${score}개를 맞췄습니다.`);
                 document.getElementById("gameover").style.display = "flex";
-                document.getElementById("options").innerHTML = "";
+                document.getElementById("options").replaceChildren();
                 document.getElementById("flag").style.display = "none";
             }
 
@@ -278,7 +278,51 @@
             }
 
             loadQuestion();
-        </script>
+        
+function w43Paint(target, value) {
+	const fragment = document.createDocumentFragment(), stack = [fragment];
+	const tags = /<\/?(div|b|span|button|br)(?=[\s/>])[^>]*>/gi;
+	let n = 0;
+	function append(s) {
+		if (s) stack[stack.length-1].appendChild(document.createTextNode(s.replace(/&#x2726;/gi, '✦')));
+	}
+	for (const m of String(value).matchAll(tags)) {
+		append(String(value).slice(n, m.index));
+		n = m.index + m[0].length;
+		if (m[0].startsWith('</')) {
+			if (stack.length > 1) stack.pop();
+			continue;
+		}
+		const tag = m[1].toLowerCase(), elem = document.createElement(tag);
+		for (const a of m[0].matchAll(/\s(class|style|id|aria-hidden|onclick)=(["'])(.*?)\2/g)) {
+			if (a[1] === 'onclick') {
+				const call = /^(restart|upgrade|startSearch|searchPlace|cancelSearch|rest|move|useItem|chooseItem|render)\((.*?)\)$/.exec(a[3]);
+				if (!call || tag !== 'button') continue;
+				const arg = call[2].replace(/^'|'$/g, '');
+				elem.addEventListener('click', () => {
+					switch (call[1]) {
+						case 'upgrade': upgrade(Number(arg)); break;
+						case 'searchPlace': searchPlace(Number(arg)); break;
+						case 'chooseItem': chooseItem(arg); break;
+						case 'restart': restart(); break;
+						case 'startSearch': startSearch(); break;
+						case 'cancelSearch': cancelSearch(); break;
+						case 'move': move(); break;
+						case 'rest': rest(); break;
+						case 'render': render(); break;
+						case 'useItem': useItem(); break;
+					}
+				});
+			} else if (a[1] !== 'style' || !/url\s*\(|expression/i.test(a[3])) elem.setAttribute(a[1],a[3]);
+		}
+		if (tag === 'button' && /\sdisabled\b/.test(m[0])) elem.disabled = true;
+		stack[stack.length-1].appendChild(elem);
+		if (tag !== 'br') stack.push(elem);
+	}
+	append(String(value).slice(n));
+	target.replaceChildren(fragment);
+}
+</script>
         <button
             style="
                 margin-top: 20px;
@@ -297,7 +341,7 @@
         >
             다른 게임들
         </button>
-        <section
+        <div class="google-anno-skip" style="display:block!important;position:static!important;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:100%;clear:both;margin:0 auto!important;padding:72px 0!important;overflow-wrap:anywhere;white-space:normal" id="w43-game-questions"><section
             style="
                 width: 90%;
                 max-width: 440px;
@@ -344,11 +388,11 @@
                 <strong>Q6. 점수를 어떻게 공유하나요?</strong><br />
                 A. 게임이 끝난 후 "공유" 버튼을 클릭하여 게임 링크와 점수를 친구에게 복사하거나 보낼 수 있습니다!
             </div>
-        </section>
+        </section></div><script type="application/ld+json" data-w43="qa">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"국기 퀘스트는 어떻게 플레이하나요?","acceptedAnswer":{"@type":"Answer","text":"표시된 국기를 보고 네 가지 보기 중에서 올바른 나라를 선택하세요. 한 번 틀리면 게임이 종료됩니다!"}},{"@type":"Question","name":"정답을 맞히면 어떻게 되나요?","acceptedAnswer":{"@type":"Answer","text":"점수가 1점 오르고 새로운 국기가 나타납니다. 실수하거나 모든 국기를 클리어할 때까지 계속 진행됩니다!"}},{"@type":"Question","name":"국기는 몇 개가 있나요?","acceptedAnswer":{"@type":"Answer","text":"이 게임에는 250개 이상의 국가 국기가 포함되어 있습니다. 매 라운드마다 새로운 국기가 무작위로 선택됩니다."}}]}</script>
       <aside class="google-anno-skip emfls-ad-slot" aria-label="광고" style="margin:1.5rem auto;text-align:center;max-width:960px;">
     <div style="font-size:0.7rem;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.25rem;">광고</div>
     <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
     <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (adsbygoogle = window.adsbygoogle || []).push({}); }</script>
   </aside>
-</body>
+<nav id="w43-next" class="google-anno-skip" aria-label="관련 계산과 후속 가이드" style="display:block!important;position:static!important;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:100%;clear:both;margin:0 auto!important;padding:72px 0!important;overflow-wrap:anywhere;white-space:normal"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px"><a href="/kor/report/it/2027-gaming-pc-gpu-wattage-kepco-progressive-electricity-bill-calculator.html" style="display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;line-height:1.5;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:650;background:#164e63;color:#fff;white-space:normal">게임 시간별 PC 전기료 계산</a><a href="/kor/report/it/monitor.html" style="display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;line-height:1.5;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:650;background:#e7f0f7;color:#123753;white-space:normal">모니터 주사율과 응답 속도 비교</a></div></nav></body>
 </html>

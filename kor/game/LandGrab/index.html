@@ -15,7 +15,7 @@
     document.head.append(adScript);
   }
   </script>
-        <meta name="description" content="Land Grab: 영토를 확장하고, 빨간 공을 피하며 레벨업하세요! 빠르고 재미있고 모바일 친화적인 웹 게임을 브라우저에서 무료로 플레이하세요.">
+        <meta name="description" content="Land Grab: 영토를 확장하고, 빨간 공을 피하며 레벨업하세요! 빠르고 재미있고 모바일 친화적인 웹 게임을 브라우저에서 무료로 플레이하세요. 화면을 이동하며 선을 긋고, 영토를 확장하세요. 모든 빈 공간을 채우고 다음 레벨로 나아가세요!" data-w43="summary">
         <meta
             name="keywords"
             content="Land Grab, 웹 게임, 영토 점령, 온라인, 브라우저 게임, 무료, 모바일, 퍼즐, 액션, 아케이드, 중독성, 공 게임, 캐주얼, 전략" />
@@ -25,7 +25,7 @@
         <link rel="canonical" href="https://emfls.github.io/kor/game/LandGrab/" />
 
         <meta property="og:title" content="Land Grab: LANDGRAB·land grab·자주 묻는 질문 (2026)">
-        <meta property="og:description" content="Land Grab: 영토를 확장하고, 빨간 공을 피하며 레벨업하세요! 빠르고 재미있고 모바일 친화적인 웹 게임을 브라우저에서 무료로 플레이하세요.">
+        <meta property="og:description" content="Land Grab: 영토를 확장하고, 빨간 공을 피하며 레벨업하세요! 빠르고 재미있고 모바일 친화적인 웹 게임을 브라우저에서 무료로 플레이하세요. 화면을 이동하며 선을 긋고, 영토를 확장하세요. 모든 빈 공간을 채우고 다음 레벨로 나아가세요!" data-w43="summary">
         <meta property="og:image" content="https://emfls.github.io/thumbnail.png" />
         <meta property="og:url" content="https://emfls.github.io/kor/game/LandGrab" />
         <meta property="og:type" content="website" />
@@ -637,7 +637,7 @@
                 cancelAnimationFrame(anim);
                 level++;
                 document.getElementById("gameover").style.color = "#18a600";
-                document.getElementById("gameover").innerHTML = `레벨업!<br>레벨 ${level}로 진행 중...`;
+                w43Paint(document.getElementById("gameover"), `레벨업!<br>레벨 ${level}로 진행 중...`);
                 document.getElementById("gameover").style.display = "block";
                 setTimeout(() => {
                     document.getElementById("gameover").style.display = "none";
@@ -654,7 +654,7 @@
                 running = false;
                 cancelAnimationFrame(anim);
                 document.getElementById("gameover").style.color = "#d11";
-                document.getElementById("gameover").innerHTML = `게임 오버<br>레벨: ${level} | 영역: ${percent}%`;
+                w43Paint(document.getElementById("gameover"), `게임 오버<br>레벨: ${level} | 영역: ${percent}%`);
                 document.getElementById("gameover").style.display = "block";
                 document.getElementById("restartBtn").style.display = "";
                 document.getElementById("shareBtn").style.display = "";
@@ -707,8 +707,52 @@
             resetGame();
             draw();
             loop();
-        </script>
-        <section
+        
+function w43Paint(target, value) {
+	const fragment = document.createDocumentFragment(), stack = [fragment];
+	const tags = /<\/?(div|b|span|button|br)(?=[\s/>])[^>]*>/gi;
+	let n = 0;
+	function append(s) {
+		if (s) stack[stack.length-1].appendChild(document.createTextNode(s.replace(/&#x2726;/gi, '✦')));
+	}
+	for (const m of String(value).matchAll(tags)) {
+		append(String(value).slice(n, m.index));
+		n = m.index + m[0].length;
+		if (m[0].startsWith('</')) {
+			if (stack.length > 1) stack.pop();
+			continue;
+		}
+		const tag = m[1].toLowerCase(), elem = document.createElement(tag);
+		for (const a of m[0].matchAll(/\s(class|style|id|aria-hidden|onclick)=(["'])(.*?)\2/g)) {
+			if (a[1] === 'onclick') {
+				const call = /^(restart|upgrade|startSearch|searchPlace|cancelSearch|rest|move|useItem|chooseItem|render)\((.*?)\)$/.exec(a[3]);
+				if (!call || tag !== 'button') continue;
+				const arg = call[2].replace(/^'|'$/g, '');
+				elem.addEventListener('click', () => {
+					switch (call[1]) {
+						case 'upgrade': upgrade(Number(arg)); break;
+						case 'searchPlace': searchPlace(Number(arg)); break;
+						case 'chooseItem': chooseItem(arg); break;
+						case 'restart': restart(); break;
+						case 'startSearch': startSearch(); break;
+						case 'cancelSearch': cancelSearch(); break;
+						case 'move': move(); break;
+						case 'rest': rest(); break;
+						case 'render': render(); break;
+						case 'useItem': useItem(); break;
+					}
+				});
+			} else if (a[1] !== 'style' || !/url\s*\(|expression/i.test(a[3])) elem.setAttribute(a[1],a[3]);
+		}
+		if (tag === 'button' && /\sdisabled\b/.test(m[0])) elem.disabled = true;
+		stack[stack.length-1].appendChild(elem);
+		if (tag !== 'br') stack.push(elem);
+	}
+	append(String(value).slice(n));
+	target.replaceChildren(fragment);
+}
+</script>
+        <div class="google-anno-skip" style="display:block!important;position:static!important;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:100%;clear:both;margin:0 auto!important;padding:72px 0!important;overflow-wrap:anywhere;white-space:normal" id="w43-game-questions"><section
             style="
                 max-width: 320px;
                 width: 100%;
@@ -753,7 +797,7 @@
                 <strong>Q6. 친구들과 게임을 공유할 수 있나요?</strong><br />
                 A. 네! <strong>공유</strong> 버튼을 탭하여 링크를 복사하거나 모바일 공유 기능을 사용할 수 있습니다.
             </div>
-        </section>
+        </section></div><script type="application/ld+json" data-w43="qa">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"랜드 그랩 게임은 어떻게 플레이하나요?","acceptedAnswer":{"@type":"Answer","text":"화면을 이동하며 선을 긋고, 영토를 확장하세요. 모든 빈 공간을 채우고 다음 레벨로 나아가세요!"}},{"@type":"Question","name":"레벨업은 무엇을 의미하나요?","acceptedAnswer":{"@type":"Answer","text":"현재 스테이지를 성공적으로 클리어하고 다음 단계로 넘어가는 것을 의미합니다."}},{"@type":"Question","name":"게임은 언제 끝나나요?","acceptedAnswer":{"@type":"Answer","text":"이동 중에 빨간 공에 부딪히거나, 이동 경로에 빨간 공이 닿으면 게임 오버입니다!"}}]}</script>
       <aside class="google-anno-skip emfls-ad-slot" aria-label="광고" style="margin:1.5rem auto;text-align:center;max-width:960px;">
     <div style="font-size:0.7rem;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.25rem;">광고</div>
     <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
@@ -770,5 +814,5 @@
       <a href="/util/uk-tax-finance-calculators-2026/" style="color:#9ca3af;text-decoration:none;">🇬🇧 영국 세무 허브</a>
     </div>
   </nav>
-</body>
+<nav id="w43-next" class="google-anno-skip" aria-label="관련 계산과 후속 가이드" style="display:block!important;position:static!important;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:100%;clear:both;margin:0 auto!important;padding:72px 0!important;overflow-wrap:anywhere;white-space:normal"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px"><a href="/kor/report/it/2027-gaming-pc-gpu-wattage-kepco-progressive-electricity-bill-calculator.html" style="display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;line-height:1.5;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:650;background:#164e63;color:#fff;white-space:normal">게임 시간별 PC 전기료 계산</a><a href="/kor/report/it/monitor.html" style="display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;line-height:1.5;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:650;background:#e7f0f7;color:#123753;white-space:normal">모니터 주사율과 응답 속도 비교</a></div></nav></body>
 </html>

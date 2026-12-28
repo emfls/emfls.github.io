@@ -15,7 +15,7 @@
     document.head.append(adScript);
   }
   </script>
-        <meta name="description" content="카드를 뒤집고, 기억력을 시험하며, 시간과 경쟁하세요! 카드 매치를 무료로 플레이하세요 – 재미있고, 빠르며, 모바일 친화적입니다.">
+        <meta name="description" content="카드를 뒤집고, 기억력을 시험하며, 시간과 경쟁하세요! 카드 매치를 무료로 플레이하세요 – 재미있고, 빠르며, 모바일 친화적입니다. 한 번에 두 장의 카드를 뒤집으세요. 짝이 맞으면 뒤집힌 상태로 유지됩니다. 시간이 다 떨어지기 전에 모든 짝을 맞추세요!" data-w43="summary">
         <meta
             name="keywords"
             content="카드 매치, 기억력 게임, 짝맞추기 게임, 두뇌 게임, 카드 뒤집기, 집중력, 퍼즐 게임, 무료 온라인 게임, 모바일, 빠른 게임, 어린이, 이모지, 짝 맞추기" />
@@ -25,7 +25,7 @@
         <link rel="canonical" href="https://emfls.github.io/kor/game/CardMatch/" />
 
         <meta property="og:title" content="카드 매치: 카드매치·카드 매칭 게임·자주 묻는 질문 (FAQ) (2026)">
-        <meta property="og:description" content="카드를 뒤집고, 기억력을 시험하며, 시간과 경쟁하세요! 카드 매치를 무료로 플레이하세요 – 재미있고, 빠르며, 모바일 친화적입니다.">
+        <meta property="og:description" content="카드를 뒤집고, 기억력을 시험하며, 시간과 경쟁하세요! 카드 매치를 무료로 플레이하세요 – 재미있고, 빠르며, 모바일 친화적입니다. 한 번에 두 장의 카드를 뒤집으세요. 짝이 맞으면 뒤집힌 상태로 유지됩니다. 시간이 다 떨어지기 전에 모든 짝을 맞추세요!" data-w43="summary">
         <meta property="og:image" content="https://emfls.github.io/thumbnail.png" />
         <meta property="og:url" content="https://emfls.github.io/kor/game/CardMatch" />
         <meta property="og:type" content="website" />
@@ -284,7 +284,7 @@
                 startScreen.style.display = "none";
                 infoContainer.style.display = "flex";
                 board.style.display = "grid";
-                confettiContainer.innerHTML = "";
+                confettiContainer.replaceChildren();
 
                 totalPairs = 3 + level;
                 timeLimit = Math.max(5, 20 - level * 2);
@@ -294,7 +294,7 @@
                 previewing = true;
 
                 clearInterval(timerInterval);
-                board.innerHTML = "";
+                board.replaceChildren();
 
                 let pairEmojis = emojis.slice(0, totalPairs);
                 let pair = [...pairEmojis, ...pairEmojis];
@@ -304,7 +304,7 @@
                     const card = document.createElement("div");
                     card.classList.add("card", "open");
                     card.dataset.emoji = emoji;
-                    card.innerHTML = `<span>${emoji}</span>`;
+                    w43Paint(card, `<span>${emoji}</span>`);
                     card.addEventListener("click", onCardClick);
                     board.appendChild(card);
                     return card;
@@ -313,7 +313,7 @@
                 setTimeout(() => {
                     cards.forEach((card) => {
                         card.classList.remove("open");
-                        card.innerHTML = "";
+                        card.replaceChildren();
                     });
                     previewing = false;
                     startTimer();
@@ -337,7 +337,7 @@
 
             function endGame() {
                 gameOverDiv.style.display = "block";
-                board.innerHTML = "";
+                board.replaceChildren();
                 board.style.display = "none";
                 infoContainer.style.display = "none";
             }
@@ -369,7 +369,7 @@
                     return;
 
                 card.classList.add("open");
-                card.innerHTML = `<span>${card.dataset.emoji}</span>`;
+                w43Paint(card, `<span>${card.dataset.emoji}</span>`);
                 openedCards.push(card);
 
                 if (openedCards.length === 2) {
@@ -388,8 +388,8 @@
                         setTimeout(() => {
                             first.classList.remove("open");
                             second.classList.remove("open");
-                            first.innerHTML = "";
-                            second.innerHTML = "";
+                            first.replaceChildren();
+                            second.replaceChildren();
                             openedCards = [];
                         }, 700);
                     }
@@ -405,7 +405,51 @@
                     confettiContainer.appendChild(conf);
                 }
             }
-        </script>
+        
+function w43Paint(target, value) {
+	const fragment = document.createDocumentFragment(), stack = [fragment];
+	const tags = /<\/?(div|b|span|button|br)(?=[\s/>])[^>]*>/gi;
+	let n = 0;
+	function append(s) {
+		if (s) stack[stack.length-1].appendChild(document.createTextNode(s.replace(/&#x2726;/gi, '✦')));
+	}
+	for (const m of String(value).matchAll(tags)) {
+		append(String(value).slice(n, m.index));
+		n = m.index + m[0].length;
+		if (m[0].startsWith('</')) {
+			if (stack.length > 1) stack.pop();
+			continue;
+		}
+		const tag = m[1].toLowerCase(), elem = document.createElement(tag);
+		for (const a of m[0].matchAll(/\s(class|style|id|aria-hidden|onclick)=(["'])(.*?)\2/g)) {
+			if (a[1] === 'onclick') {
+				const call = /^(restart|upgrade|startSearch|searchPlace|cancelSearch|rest|move|useItem|chooseItem|render)\((.*?)\)$/.exec(a[3]);
+				if (!call || tag !== 'button') continue;
+				const arg = call[2].replace(/^'|'$/g, '');
+				elem.addEventListener('click', () => {
+					switch (call[1]) {
+						case 'upgrade': upgrade(Number(arg)); break;
+						case 'searchPlace': searchPlace(Number(arg)); break;
+						case 'chooseItem': chooseItem(arg); break;
+						case 'restart': restart(); break;
+						case 'startSearch': startSearch(); break;
+						case 'cancelSearch': cancelSearch(); break;
+						case 'move': move(); break;
+						case 'rest': rest(); break;
+						case 'render': render(); break;
+						case 'useItem': useItem(); break;
+					}
+				});
+			} else if (a[1] !== 'style' || !/url\s*\(|expression/i.test(a[3])) elem.setAttribute(a[1],a[3]);
+		}
+		if (tag === 'button' && /\sdisabled\b/.test(m[0])) elem.disabled = true;
+		stack[stack.length-1].appendChild(elem);
+		if (tag !== 'br') stack.push(elem);
+	}
+	append(String(value).slice(n));
+	target.replaceChildren(fragment);
+}
+</script>
         <button
             style="
                 margin-top: 80px;
@@ -425,7 +469,7 @@
             onclick="window.location.href='/'">
             다른 게임
         </button>
-        <section
+        <div class="google-anno-skip" style="display:block!important;position:static!important;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:100%;clear:both;margin:0 auto!important;padding:72px 0!important;overflow-wrap:anywhere;white-space:normal" id="w43-game-questions"><section
             style="
                 width: 90%;
                 max-width: 420px;
@@ -473,12 +517,12 @@
                 <strong>Q6. 게임을 어떻게 공유하나요?</strong><br />
                 A. 게임이 끝나면 <strong>공유</strong> 버튼을 클릭하여 친구들에게 링크를 보내세요!
             </div>
-        </section>
+        </section></div><script type="application/ld+json" data-w43="qa">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"카드 매치는 어떻게 플레이하나요?","acceptedAnswer":{"@type":"Answer","text":"한 번에 두 장의 카드를 뒤집으세요. 짝이 맞으면 뒤집힌 상태로 유지됩니다. 시간이 다 떨어지기 전에 모든 짝을 맞추세요!"}},{"@type":"Question","name":"레벨을 완료하면 어떻게 되나요?","acceptedAnswer":{"@type":"Answer","text":"폭죽이 터지고 🎉 다음 레벨로 넘어갑니다. 각 레벨마다 카드가 추가되어 더 어려워집니다."}},{"@type":"Question","name":"시간은 어떻게 계산되나요?","acceptedAnswer":{"@type":"Answer","text":"20초로 시작하며, 각 레벨마다 시간이 조금씩 줄어듭니다. 빠르게 행동하세요!"}}]}</script>
       <aside class="google-anno-skip emfls-ad-slot" aria-label="광고" style="margin:1.5rem auto;text-align:center;max-width:960px;">
     <div style="font-size:0.7rem;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.25rem;">광고</div>
     <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
     <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (adsbygoogle = window.adsbygoogle || []).push({}); }</script>
   </aside>
   <nav class="emfls-hub-nav" aria-label="같은 주제 가이드" style="margin:1.5rem auto;max-width:960px;padding:1rem;background:#111827;border-radius:8px;border:1px solid #1f2937;font-size:0.85rem;"><strong style="color:#e5e7eb;display:block;margin-bottom:0.5rem;">같은 주제에서 이어서 볼 가이드</strong><div style="display:flex;gap:12px;flex-wrap:wrap;"><a href="/kor/game/" style="color:#79c0ff;text-decoration:none;font-weight:600;">무료 브라우저 게임 모음 | 설치 없이 바로 플레이</a><a href="/kor/game/2048/" style="color:#79c0ff;text-decoration:none;font-weight:600;">2048 게임: 2048게임·2048게임 공략·자주 묻는 질문 (FAQ) (2026)</a><a href="/kor/game/AeroJump/" style="color:#79c0ff;text-decoration:none;font-weight:600;">에어로 점프: 에어로점프·자주 묻는 질문 (FAQ)·핵심 정리 (2026)</a><a href="/kor/game/BlockBreaker/" style="color:#79c0ff;text-decoration:none;font-weight:600;">블록 브레이커: 블록브레이커·블록 배색 윈드 브레이커·자주 묻는 질문 (FAQ) (2026)</a><a href="/kor/game/ConnectFour/" style="color:#79c0ff;text-decoration:none;font-weight:600;">무료 4목 게임 (Connect Four) — 2인용 보드게임 전략 두뇌 대결 | 온라인 플레이</a></div></nav>
-</body>
+<nav id="w43-next" class="google-anno-skip" aria-label="관련 계산과 후속 가이드" style="display:block!important;position:static!important;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:100%;clear:both;margin:0 auto!important;padding:72px 0!important;overflow-wrap:anywhere;white-space:normal"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px"><a href="/kor/report/it/2027-gaming-pc-gpu-wattage-kepco-progressive-electricity-bill-calculator.html" style="display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;line-height:1.5;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:650;background:#164e63;color:#fff;white-space:normal">게임 시간별 PC 전기료 계산</a><a href="/kor/report/it/gaming-keyboard.html" style="display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;line-height:1.5;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:650;background:#e7f0f7;color:#123753;white-space:normal">게이밍 키보드 축 비교</a></div></nav></body>
 </html>

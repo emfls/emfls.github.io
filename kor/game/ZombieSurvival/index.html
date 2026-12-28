@@ -28,7 +28,7 @@
       gtag("config", "G-QP5Q67GE5B");
     </script>
 <!-- SEO & Social meta -->
-    <meta name="description" content="텍스트 기반 좀비 아포칼립스에서 최대한 오래 살아남으세요! 랜덤 이벤트, 아이템 관리, 위험한 좀비 등장. 100% 무료 브라우저 게임입니다.">
+    <meta name="description" content="텍스트 기반 좀비 아포칼립스에서 최대한 오래 살아남으세요! 랜덤 이벤트, 아이템 관리, 위험한 좀비 등장. 100% 무료 브라우저 게임입니다. 체력과 허기, 정신력 표시를 보고 탐색과 휴식 중 다음 행동을 고릅니다." data-w43="summary">
     <meta
       name="keywords"
       content="좀비, 생존, 아포칼립스, 웹게임, 텍스트 게임, 브라우저 게임, 서바이벌, 무료 게임, 웹게임, 브라우저 게임, 텍스트 게임" />
@@ -39,7 +39,7 @@
     <link rel="icon" href="https://emfls.github.io/icon-192.png" />
     <!-- Open Graph (Facebook, Kakao, etc) -->
     <meta property="og:title" content="좀비 생존: 좀비생존·좀비 생존 게임·이용 범위와 한계 (2026)">
-    <meta property="og:description" content="텍스트 기반 좀비 아포칼립스에서 최대한 오래 살아남으세요! 랜덤 이벤트, 아이템 관리, 위험한 좀비 등장. 100% 무료 브라우저 게임입니다.">
+    <meta property="og:description" content="텍스트 기반 좀비 아포칼립스에서 최대한 오래 살아남으세요! 랜덤 이벤트, 아이템 관리, 위험한 좀비 등장. 100% 무료 브라우저 게임입니다. 체력과 허기, 정신력 표시를 보고 탐색과 휴식 중 다음 행동을 고릅니다." data-w43="summary">
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://emfls.github.io/kor/game/ZombieSurvival/" />
     <meta property="og:image" content="https://emfls.github.io/thumbnail.png" />
@@ -507,7 +507,7 @@
       const itemDescText = document.getElementById("itemDescText");
 
       function render() {
-        statusEl.innerHTML = `<div style="font-size:1.09em;"><b>일 ${state.day}</b></div>
+        w43Paint(statusEl, `<div style="font-size:1.09em;"><b>일 ${state.day}</b></div>
          <div id="barGroup">
            <div class="bar"><span class="fill-hp" style="width:${state.hp}%"></span></div>
            <div class="bar"><span class="fill-hunger" style="width:${clamp(100 - state.hunger, 0, 100)}%"></span></div>
@@ -515,28 +515,27 @@
          </div>
          <div style="font-size:0.97em; margin:0 2px 0 2px;">
             ❤️체력 ${state.hp} &nbsp;|&nbsp; 🍞허기 ${state.hunger} &nbsp;|&nbsp; 🧠정신력 ${state.mental}
-         </div>`;
-        inventoryEl.innerHTML = `<b>🎒가방:</b> ${invStr(state.items)}`;
+         </div>`);
+        w43Paint(inventoryEl, `<b>🎒가방:</b> ${invStr(state.items)}`);
         if (!state.alive) {
-          actionsEl.innerHTML = `<button class="actBtn" onclick="restart()">다시 시작</button>`;
+          w43Paint(actionsEl, `<button class="actBtn" onclick="restart()">다시 시작</button>`);
         } else if (state.searching) {
-          actionsEl.innerHTML =
-            state.locations
+          w43Paint(actionsEl, state.locations
               .map((loc, i) => `<button class="locBtn" onclick="searchPlace(${i})">${loc.name}</button>`)
-              .join("") + `<button class="actBtn" onclick="cancelSearch()">취소</button>`;
+              .join("") + `<button class="actBtn" onclick="cancelSearch()">취소</button>`);
         } else {
-          actionsEl.innerHTML = `
+          w43Paint(actionsEl, `
           <button class="actBtn" onclick="startSearch()" ${state.locations.length == 0 ? 'disabled style="opacity:0.5;"' : ""}>🔍 탐색</button>
           <button class="actBtn" onclick="rest()">🛏 휴식</button>
           <button class="actBtn" onclick="move()">➡️ 이동</button>
           <button class="actBtn" onclick="useItem()">🎒 아이템 사용</button>
-        `;
+        `);
         }
       }
 
       function log(msg, type = "") {
         let d = document.createElement("div");
-        d.innerHTML = msg;
+        w43Paint(d, msg);
         if (type) d.classList.add(type);
         logEl.appendChild(d);
         logEl.scrollTop = logEl.scrollHeight;
@@ -616,13 +615,12 @@
           log("🎒 사용할 아이템이 없습니다.");
           return;
         }
-        actionsEl.innerHTML =
-          keys
+        w43Paint(actionsEl, keys
             .map((item, i) => {
               let info = ITEM_LIST.find((x) => x.key === item);
               return `<button class="locBtn" onclick="chooseItem('${item}')">${item} x${state.items[item]} <span style="font-size:0.8em;color:#ffc;">${info ? info.text : ""}</span></button>`;
             })
-            .join("") + `<button class="actBtn" onclick="render()">취소</button>`;
+            .join("") + `<button class="actBtn" onclick="render()">취소</button>`);
       }
       function chooseItem(item) {
         state.items[item]--;
@@ -665,7 +663,7 @@
       function showDesc(item) {
         let info = ITEM_LIST.find((x) => x.key === item);
         if (!info) return;
-        itemDescText.innerHTML = `<b>${item}</b><br><span style="font-size:1.07em;color:#fe9;">${info.desc || ""}</span><br><span style="color:#ffec;">효과: ${info.text || ""}</span>`;
+        w43Paint(itemDescText, `<b>${item}</b><br><span style="font-size:1.07em;color:#fe9;">${info.desc || ""}</span><br><span style="color:#ffec;">효과: ${info.text || ""}</span>`);
         itemDescBg.style.display = "flex";
       }
       function closeDesc() {
@@ -687,11 +685,55 @@
           locations: randomPlaces(),
           died: false
         };
-        logEl.innerHTML = "";
+        logEl.replaceChildren();
         render();
         log("새로운 생존자가 도시로 들어왔습니다...");
       }
-    </script>
+    
+function w43Paint(target, value) {
+	const fragment = document.createDocumentFragment(), stack = [fragment];
+	const tags = /<\/?(div|b|span|button|br)(?=[\s/>])[^>]*>/gi;
+	let n = 0;
+	function append(s) {
+		if (s) stack[stack.length-1].appendChild(document.createTextNode(s.replace(/&#x2726;/gi, '✦')));
+	}
+	for (const m of String(value).matchAll(tags)) {
+		append(String(value).slice(n, m.index));
+		n = m.index + m[0].length;
+		if (m[0].startsWith('</')) {
+			if (stack.length > 1) stack.pop();
+			continue;
+		}
+		const tag = m[1].toLowerCase(), elem = document.createElement(tag);
+		for (const a of m[0].matchAll(/\s(class|style|id|aria-hidden|onclick)=(["'])(.*?)\2/g)) {
+			if (a[1] === 'onclick') {
+				const call = /^(restart|upgrade|startSearch|searchPlace|cancelSearch|rest|move|useItem|chooseItem|render)\((.*?)\)$/.exec(a[3]);
+				if (!call || tag !== 'button') continue;
+				const arg = call[2].replace(/^'|'$/g, '');
+				elem.addEventListener('click', () => {
+					switch (call[1]) {
+						case 'upgrade': upgrade(Number(arg)); break;
+						case 'searchPlace': searchPlace(Number(arg)); break;
+						case 'chooseItem': chooseItem(arg); break;
+						case 'restart': restart(); break;
+						case 'startSearch': startSearch(); break;
+						case 'cancelSearch': cancelSearch(); break;
+						case 'move': move(); break;
+						case 'rest': rest(); break;
+						case 'render': render(); break;
+						case 'useItem': useItem(); break;
+					}
+				});
+			} else if (a[1] !== 'style' || !/url\s*\(|expression/i.test(a[3])) elem.setAttribute(a[1],a[3]);
+		}
+		if (tag === 'button' && /\sdisabled\b/.test(m[0])) elem.disabled = true;
+		stack[stack.length-1].appendChild(elem);
+		if (tag !== 'br') stack.push(elem);
+	}
+	append(String(value).slice(n));
+	target.replaceChildren(fragment);
+}
+</script>
     <section
       style="
         max-width: 320px;
@@ -747,5 +789,5 @@
     <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
     <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (adsbygoogle = window.adsbygoogle || []).push({}); }</script>
   </aside>
-</body>
+<nav id="w43-next" class="google-anno-skip" aria-label="관련 계산과 후속 가이드" style="display:block!important;position:static!important;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:100%;clear:both;margin:0 auto!important;padding:72px 0!important;overflow-wrap:anywhere;white-space:normal"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px"><a href="/kor/report/it/2027-gaming-pc-gpu-wattage-kepco-progressive-electricity-bill-calculator.html" style="display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;line-height:1.5;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:650;background:#164e63;color:#fff;white-space:normal">게임 시간별 PC 전기료 계산</a><a href="/kor/report/it/monitor.html" style="display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;line-height:1.5;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:650;background:#e7f0f7;color:#123753;white-space:normal">모니터 주사율과 응답 속도 비교</a></div></nav><section id="w43-faq" class="google-anno-skip" style="display:block!important;position:static!important;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:100%;clear:both;margin:0 auto!important;padding:72px 0!important;overflow-wrap:anywhere;white-space:normal"><h2>ZombieSurvival 관련 질문</h2><details style="padding:12px 4px;border-bottom:1px solid #8996a7"><summary style="cursor:pointer;font-weight:650">하루를 시작할 때 어떤 수치를 보나요?</summary><p>체력과 허기, 정신력 표시를 보고 탐색과 휴식 중 다음 행동을 고릅니다.</p></details><details style="padding:12px 4px;border-bottom:1px solid #8996a7"><summary style="cursor:pointer;font-weight:650">가방에 있는 물건은 어디에서 고르나요?</summary><p>아이템 사용을 누르고 남은 수량과 효과를 비교해 고릅니다.</p></details><details style="padding:12px 4px;border-bottom:1px solid #8996a7"><summary style="cursor:pointer;font-weight:650">기록을 비교하는 기준은 무엇인가요?</summary><p>게임 종료 화면의 생존 일수를 이전 판과 비교합니다.</p></details></section><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"하루를 시작할 때 어떤 수치를 보나요?","acceptedAnswer":{"@type":"Answer","text":"체력과 허기, 정신력 표시를 보고 탐색과 휴식 중 다음 행동을 고릅니다."}},{"@type":"Question","name":"가방에 있는 물건은 어디에서 고르나요?","acceptedAnswer":{"@type":"Answer","text":"아이템 사용을 누르고 남은 수량과 효과를 비교해 고릅니다."}},{"@type":"Question","name":"기록을 비교하는 기준은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"게임 종료 화면의 생존 일수를 이전 판과 비교합니다."}}]}</script></body>
 </html>

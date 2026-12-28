@@ -19,7 +19,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
     <meta
       name="description"
-      content="모바일 사다리 게임 - 숫자를 선택하고 운명을 확인하세요! 아이폰 SE 및 모든 스마트폰에 최적화된 빠르고 재미있는 운 기반 웹 게임입니다." />
+      content="모바일 사다리 게임 - 숫자를 선택하고 운명을 확인하세요! 아이폰 SE 및 모든 스마트폰에 최적화된 빠르고 재미있는 운 기반 웹 게임입니다. 상단의 숫자를 탭하여 사다리를 타고 내려가 결과를 확인하세요!" data-w43="summary">
     <meta
       name="keywords"
       content="사다리 게임, 모바일 게임, 웹게임, 사다리타기, 운 게임, 미니게임, 모바일 캐주얼, 아이폰 게임, 아이폰 SE, 사다리, 랜덤 게임, 브라우저 게임, 운 게임, 숫자 선택, 소셜게임, html5 게임" />
@@ -29,7 +29,7 @@
     <meta property="og:title" content="사다리 게임: 사다리게임·사다리게임 네이버·자주 묻는 질문 (FAQ) (2026)">
     <meta
       property="og:description"
-      content="숫자를 선택하고 운명을 확인하세요! 재미있고 빠르며 모바일에 최적화된 사다리 게임입니다." />
+      content="모바일 사다리 게임 - 숫자를 선택하고 운명을 확인하세요! 아이폰 SE 및 모든 스마트폰에 최적화된 빠르고 재미있는 운 기반 웹 게임입니다. 상단의 숫자를 탭하여 사다리를 타고 내려가 결과를 확인하세요!" data-w43="summary">
     <meta property="og:image" content="https://emfls.github.io/thumbnail.png" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://emfls.github.io/kor/game/LadderGame" />
@@ -346,7 +346,7 @@
       }
 
       function renderTopChoices() {
-        topChoices.innerHTML = "";
+        topChoices.replaceChildren();
         if (!playing || busy) return;
         for (let i = 0; i < ladderCols; i++) {
           let btn = document.createElement("button");
@@ -403,7 +403,7 @@
             setTimeout(() => {
               let endIdx = path[path.length - 1].col;
               let endRes = ladder.ends[endIdx];
-              resultMsg.innerHTML = endRes === "LEVELUP" ? "🎉 <b>레벨 업!</b> 다음 웨이브 →" : "💀 <b>게임 오버!</b>";
+              w43Paint(resultMsg, endRes === "LEVELUP" ? "🎉 <b>레벨 업!</b> 다음 웨이브 →" : "💀 <b>게임 오버!</b>");
               renderTopChoices();
               playing = endRes === "LEVELUP";
               busy = false;
@@ -468,7 +468,7 @@
         maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
         showMask(false);
         resultMsg.innerText = "";
-        topChoices.innerHTML = "";
+        topChoices.replaceChildren();
         startBtn.classList.remove("hide");
         retryBtn.classList.add("hide");
       }
@@ -489,8 +489,52 @@
       }
       window.addEventListener("resize", resizeAll);
       setTimeout(resizeAll, 100);
-    </script>
-    <section
+    
+function w43Paint(target, value) {
+	const fragment = document.createDocumentFragment(), stack = [fragment];
+	const tags = /<\/?(div|b|span|button|br)(?=[\s/>])[^>]*>/gi;
+	let n = 0;
+	function append(s) {
+		if (s) stack[stack.length-1].appendChild(document.createTextNode(s.replace(/&#x2726;/gi, '✦')));
+	}
+	for (const m of String(value).matchAll(tags)) {
+		append(String(value).slice(n, m.index));
+		n = m.index + m[0].length;
+		if (m[0].startsWith('</')) {
+			if (stack.length > 1) stack.pop();
+			continue;
+		}
+		const tag = m[1].toLowerCase(), elem = document.createElement(tag);
+		for (const a of m[0].matchAll(/\s(class|style|id|aria-hidden|onclick)=(["'])(.*?)\2/g)) {
+			if (a[1] === 'onclick') {
+				const call = /^(restart|upgrade|startSearch|searchPlace|cancelSearch|rest|move|useItem|chooseItem|render)\((.*?)\)$/.exec(a[3]);
+				if (!call || tag !== 'button') continue;
+				const arg = call[2].replace(/^'|'$/g, '');
+				elem.addEventListener('click', () => {
+					switch (call[1]) {
+						case 'upgrade': upgrade(Number(arg)); break;
+						case 'searchPlace': searchPlace(Number(arg)); break;
+						case 'chooseItem': chooseItem(arg); break;
+						case 'restart': restart(); break;
+						case 'startSearch': startSearch(); break;
+						case 'cancelSearch': cancelSearch(); break;
+						case 'move': move(); break;
+						case 'rest': rest(); break;
+						case 'render': render(); break;
+						case 'useItem': useItem(); break;
+					}
+				});
+			} else if (a[1] !== 'style' || !/url\s*\(|expression/i.test(a[3])) elem.setAttribute(a[1],a[3]);
+		}
+		if (tag === 'button' && /\sdisabled\b/.test(m[0])) elem.disabled = true;
+		stack[stack.length-1].appendChild(elem);
+		if (tag !== 'br') stack.push(elem);
+	}
+	append(String(value).slice(n));
+	target.replaceChildren(fragment);
+}
+</script>
+    <div class="google-anno-skip" style="display:block!important;position:static!important;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:100%;clear:both;margin:0 auto!important;padding:72px 0!important;overflow-wrap:anywhere;white-space:normal" id="w43-game-questions"><section
       style="
         width: 80%;
         max-width: 420px;
@@ -535,12 +579,12 @@
         <strong>Q6. 이 게임을 공유할 수 있나요?</strong><br />
         A. 네! <strong>공유</strong>를 탭하여 링크를 복사하거나 모바일 공유 옵션을 사용하세요.
       </div>
-    </section>
+    </section></div><script type="application/ld+json" data-w43="qa">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"사다리 게임은 어떻게 플레이하나요?","acceptedAnswer":{"@type":"Answer","text":"상단의 숫자를 탭하여 사다리를 타고 내려가 결과를 확인하세요!"}},{"@type":"Question","name":"'레벨 업'은 무엇을 의미하나요?","acceptedAnswer":{"@type":"Answer","text":"현재 웨이브를 통과하고 더 어려운 다음 라운드로 넘어갑니다."}},{"@type":"Question","name":"게임은 언제 끝나나요?","acceptedAnswer":{"@type":"Answer","text":"결과가 게임 오버 (X)이면 게임이 종료됩니다."}}]}</script>
     <aside class="emfls-ad-slot" aria-label="광고" style="margin:1.5rem auto;text-align:center;max-width:960px;">
     <div style="font-size:0.7rem;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.25rem;">광고</div>
     <ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
     <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (adsbygoogle = window.adsbygoogle || []).push({}); }</script>
   </aside>
   <nav class="emfls-hub-nav" aria-label="같은 주제 가이드" style="margin:1.5rem auto;max-width:960px;padding:1rem;background:#111827;border-radius:8px;border:1px solid #1f2937;font-size:0.85rem;"><strong style="color:#e5e7eb;display:block;margin-bottom:0.5rem;">같은 주제에서 이어서 볼 가이드</strong><div style="display:flex;gap:12px;flex-wrap:wrap;"><a href="/kor/game/" style="color:#79c0ff;text-decoration:none;font-weight:600;">무료 브라우저 게임 모음 | 설치 없이 바로 플레이</a><a href="/kor/game/2048/" style="color:#79c0ff;text-decoration:none;font-weight:600;">2048 게임: 2048게임·2048게임 공략·자주 묻는 질문 (FAQ) (2026)</a><a href="/kor/game/AeroJump/" style="color:#79c0ff;text-decoration:none;font-weight:600;">에어로 점프: 에어로점프·자주 묻는 질문 (FAQ)·핵심 정리 (2026)</a><a href="/kor/game/BlockBreaker/" style="color:#79c0ff;text-decoration:none;font-weight:600;">블록 브레이커: 블록브레이커·블록 배색 윈드 브레이커·자주 묻는 질문 (FAQ) (2026)</a><a href="/kor/game/CardMatch/" style="color:#79c0ff;text-decoration:none;font-weight:600;">카드 매치: 카드매치·카드 매칭 게임·자주 묻는 질문 (FAQ) (2026)</a></div></nav>
-</body>
+<nav id="w43-next" class="google-anno-skip" aria-label="관련 계산과 후속 가이드" style="display:block!important;position:static!important;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:100%;clear:both;margin:0 auto!important;padding:72px 0!important;overflow-wrap:anywhere;white-space:normal"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px"><a href="/kor/report/it/2027-gaming-pc-gpu-wattage-kepco-progressive-electricity-bill-calculator.html" style="display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;line-height:1.5;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:650;background:#164e63;color:#fff;white-space:normal">게임 시간별 PC 전기료 계산</a><a href="/kor/report/it/gaming-keyboard.html" style="display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;line-height:1.5;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:650;background:#e7f0f7;color:#123753;white-space:normal">게이밍 키보드 축 비교</a></div></nav></body>
 </html>

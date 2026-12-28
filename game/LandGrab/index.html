@@ -635,7 +635,7 @@
                 cancelAnimationFrame(anim);
                 level++;
                 document.getElementById("gameover").style.color = "#18a600";
-                document.getElementById("gameover").innerHTML = `Level up!<br>Proceeding to Level ${level}...`;
+                w43Paint(document.getElementById("gameover"), `Level up!<br>Proceeding to Level ${level}...`);
                 document.getElementById("gameover").style.display = "block";
                 setTimeout(() => {
                     document.getElementById("gameover").style.display = "none";
@@ -652,7 +652,7 @@
                 running = false;
                 cancelAnimationFrame(anim);
                 document.getElementById("gameover").style.color = "#d11";
-                document.getElementById("gameover").innerHTML = `Game Over<br>Level: ${level} | Area: ${percent}%`;
+                w43Paint(document.getElementById("gameover"), `Game Over<br>Level: ${level} | Area: ${percent}%`);
                 document.getElementById("gameover").style.display = "block";
                 document.getElementById("restartBtn").style.display = "";
                 document.getElementById("shareBtn").style.display = "";
@@ -705,7 +705,51 @@
             resetGame();
             draw();
             loop();
-        </script>
+        
+function w43Paint(target, value) {
+	const fragment = document.createDocumentFragment(), stack = [fragment];
+	const tags = /<\/?(div|b|span|button|br)(?=[\s/>])[^>]*>/gi;
+	let n = 0;
+	function append(s) {
+		if (s) stack[stack.length-1].appendChild(document.createTextNode(s.replace(/&#x2726;/gi, '✦')));
+	}
+	for (const m of String(value).matchAll(tags)) {
+		append(String(value).slice(n, m.index));
+		n = m.index + m[0].length;
+		if (m[0].startsWith('</')) {
+			if (stack.length > 1) stack.pop();
+			continue;
+		}
+		const tag = m[1].toLowerCase(), elem = document.createElement(tag);
+		for (const a of m[0].matchAll(/\s(class|style|id|aria-hidden|onclick)=(["'])(.*?)\2/g)) {
+			if (a[1] === 'onclick') {
+				const call = /^(restart|upgrade|startSearch|searchPlace|cancelSearch|rest|move|useItem|chooseItem|render)\((.*?)\)$/.exec(a[3]);
+				if (!call || tag !== 'button') continue;
+				const arg = call[2].replace(/^'|'$/g, '');
+				elem.addEventListener('click', () => {
+					switch (call[1]) {
+						case 'upgrade': upgrade(Number(arg)); break;
+						case 'searchPlace': searchPlace(Number(arg)); break;
+						case 'chooseItem': chooseItem(arg); break;
+						case 'restart': restart(); break;
+						case 'startSearch': startSearch(); break;
+						case 'cancelSearch': cancelSearch(); break;
+						case 'move': move(); break;
+						case 'rest': rest(); break;
+						case 'render': render(); break;
+						case 'useItem': useItem(); break;
+					}
+				});
+			} else if (a[1] !== 'style' || !/url\s*\(|expression/i.test(a[3])) elem.setAttribute(a[1],a[3]);
+		}
+		if (tag === 'button' && /\sdisabled\b/.test(m[0])) elem.disabled = true;
+		stack[stack.length-1].appendChild(elem);
+		if (tag !== 'br') stack.push(elem);
+	}
+	append(String(value).slice(n));
+	target.replaceChildren(fragment);
+}
+</script>
         <section
             style="
                 max-width: 320px;
@@ -773,5 +817,5 @@
 	<h2 style="margin:0 0 4px!important;padding:0!important;border:0!important;font-size:15px!important;font-weight:800;color:#7dd3fc!important">Quick Answers to Common Search Questions</h2>
 	<details open style="margin-top:9px;padding:10px 12px;border-radius:10px;background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.25)"><summary style="cursor:pointer;font-weight:800;color:#e2e8f0;font-size:14px;line-height:1.45">Can I play Land Grab Arcade Game instantly in my mobile or desktop browser without downloading?</summary><p style="margin:7px 0 0;color:#cbd5e1;font-size:13.5px;line-height:1.62">Yes. The game runs directly in modern mobile and desktop web browsers using touch or keyboard/mouse controls with zero download or registration.</p></details>
 </section>
-</body>
+<nav id="w43-next" class="google-anno-skip" aria-label="Related tools and guides" style="display:block!important;position:static!important;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:100%;clear:both;margin:0 auto!important;padding:72px 0!important;overflow-wrap:anywhere;white-space:normal"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px"><a href="/kor/report/it/2027-gaming-pc-gpu-wattage-kepco-progressive-electricity-bill-calculator.html" style="display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;line-height:1.5;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:650;background:#164e63;color:#fff;white-space:normal">Gaming PC electricity cost (KR)</a><a href="/kor/report/it/gaming-keyboard.html" style="display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;line-height:1.5;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:650;background:#e7f0f7;color:#123753;white-space:normal">Compare keyboard switches (KR)</a></div></nav></body>
 </html>

@@ -347,7 +347,7 @@
       }
 
       function renderTopChoices() {
-        topChoices.innerHTML = "";
+        topChoices.replaceChildren();
         if (!playing || busy) return;
         for (let i = 0; i < ladderCols; i++) {
           let btn = document.createElement("button");
@@ -404,7 +404,7 @@
             setTimeout(() => {
               let endIdx = path[path.length - 1].col;
               let endRes = ladder.ends[endIdx];
-              resultMsg.innerHTML = endRes === "LEVELUP" ? "🎉 <b>Level Up!</b> Next Wave →" : "💀 <b>Game Over!</b>";
+              w43Paint(resultMsg, endRes === "LEVELUP" ? "🎉 <b>Level Up!</b> Next Wave →" : "💀 <b>Game Over!</b>");
               renderTopChoices();
               playing = endRes === "LEVELUP";
               busy = false;
@@ -467,7 +467,7 @@
         maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
         showMask(false);
         resultMsg.innerText = "";
-        topChoices.innerHTML = "";
+        topChoices.replaceChildren();
         startBtn.classList.remove("hide");
         retryBtn.classList.add("hide");
       }
@@ -488,7 +488,51 @@
       }
       window.addEventListener("resize", resizeAll);
       setTimeout(resizeAll, 100);
-    </script>
+    
+function w43Paint(target, value) {
+	const fragment = document.createDocumentFragment(), stack = [fragment];
+	const tags = /<\/?(div|b|span|button|br)(?=[\s/>])[^>]*>/gi;
+	let n = 0;
+	function append(s) {
+		if (s) stack[stack.length-1].appendChild(document.createTextNode(s.replace(/&#x2726;/gi, '✦')));
+	}
+	for (const m of String(value).matchAll(tags)) {
+		append(String(value).slice(n, m.index));
+		n = m.index + m[0].length;
+		if (m[0].startsWith('</')) {
+			if (stack.length > 1) stack.pop();
+			continue;
+		}
+		const tag = m[1].toLowerCase(), elem = document.createElement(tag);
+		for (const a of m[0].matchAll(/\s(class|style|id|aria-hidden|onclick)=(["'])(.*?)\2/g)) {
+			if (a[1] === 'onclick') {
+				const call = /^(restart|upgrade|startSearch|searchPlace|cancelSearch|rest|move|useItem|chooseItem|render)\((.*?)\)$/.exec(a[3]);
+				if (!call || tag !== 'button') continue;
+				const arg = call[2].replace(/^'|'$/g, '');
+				elem.addEventListener('click', () => {
+					switch (call[1]) {
+						case 'upgrade': upgrade(Number(arg)); break;
+						case 'searchPlace': searchPlace(Number(arg)); break;
+						case 'chooseItem': chooseItem(arg); break;
+						case 'restart': restart(); break;
+						case 'startSearch': startSearch(); break;
+						case 'cancelSearch': cancelSearch(); break;
+						case 'move': move(); break;
+						case 'rest': rest(); break;
+						case 'render': render(); break;
+						case 'useItem': useItem(); break;
+					}
+				});
+			} else if (a[1] !== 'style' || !/url\s*\(|expression/i.test(a[3])) elem.setAttribute(a[1],a[3]);
+		}
+		if (tag === 'button' && /\sdisabled\b/.test(m[0])) elem.disabled = true;
+		stack[stack.length-1].appendChild(elem);
+		if (tag !== 'br') stack.push(elem);
+	}
+	append(String(value).slice(n));
+	target.replaceChildren(fragment);
+}
+</script>
     <section
       style="
         width: 80%;
@@ -550,5 +594,5 @@
       <a href="/util/" style="color:#9ca3af;text-decoration:none;font-weight:600;">🌐 Global Financial Directory</a>
     </div>
   </nav>
-</body>
+<nav id="w43-next" class="google-anno-skip" aria-label="Related tools and guides" style="display:block!important;position:static!important;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:100%;clear:both;margin:0 auto!important;padding:72px 0!important;overflow-wrap:anywhere;white-space:normal"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px"><a href="/kor/report/it/2027-gaming-pc-gpu-wattage-kepco-progressive-electricity-bill-calculator.html" style="display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;line-height:1.5;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:650;background:#164e63;color:#fff;white-space:normal">Gaming PC electricity cost (KR)</a><a href="/kor/report/it/monitor.html" style="display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;line-height:1.5;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:650;background:#e7f0f7;color:#123753;white-space:normal">Monitor refresh rates (KR)</a></div></nav></body>
 </html>
