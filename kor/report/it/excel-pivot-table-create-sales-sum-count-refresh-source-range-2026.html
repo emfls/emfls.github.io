@@ -7,14 +7,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>엑셀 피벗 테이블 만들기, 날짜를 월별로 묶어 매출 합계 구하기</title>
-<meta name="description" content="거래처 매출표·쇼핑몰 주문 내역·재고 데이터를 엑셀로 정리할 때 지역별 합계, 월별 매출, 상품별 주문 건수를 계산하려고 복잡한 수식을 만들 필요는 없습니다.">
+<meta name="description" content="피벗 테이블에서 매출 합계 대신 개수가 나오는 이유는 무엇인가요? 값 필드 설정이 &#x27;합계&#x27;가 아닌 &#x27;개수&#x27;로 되어 있거나, 원본 데이터에 숫자가 아닌 텍스트가 섞여 있을 경우 개수가 표시될 수 있습니다." data-w42="summary">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0d1117">
 <link rel="canonical" href="https://emfls.github.io/kor/report/it/excel-pivot-table-create-sales-sum-count-refresh-source-range-2026.html">
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <meta property="og:type" content="article">
 <meta property="og:title" content="엑셀 피벗 테이블 만들기, 날짜를 월별로 묶어 매출 합계 구하기">
-<meta property="og:description" content="거래처 매출표·쇼핑몰 주문 내역·재고 데이터를 엑셀로 정리할 때 지역별 합계, 월별 매출, 상품별 주문 건수를 계산하려고 복잡한 수식을 만들 필요는 없습니다.">
+<meta property="og:description" content="피벗 테이블에서 매출 합계 대신 개수가 나오는 이유는 무엇인가요? 값 필드 설정이 &#x27;합계&#x27;가 아닌 &#x27;개수&#x27;로 되어 있거나, 원본 데이터에 숫자가 아닌 텍스트가 섞여 있을 경우 개수가 표시될 수 있습니다." data-w42="summary">
 <meta property="og:url" content="https://emfls.github.io/kor/report/it/excel-pivot-table-create-sales-sum-count-refresh-source-range-2026.html">
 <meta property="og:site_name" content="emfls">
 <meta name="twitter:card" content="summary">
@@ -277,7 +277,7 @@ aside.emfls-ad-slot,div.emfls-ad-slot,section.emfls-ad-slot{margin-top:58px!impo
   <ins class="adsbygoogle" style="display:block;text-align:center;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="3423411629" data-ad-format="fluid" data-ad-layout="in-article"></ins>
   <script data-agy-lazy-ad="1">(function(){if(['127.0.0.1','localhost',''].includes(location.hostname))return;var sc=document.currentScript,p=sc&&sc.previousElementSibling,el=(p&&p.matches&&p.matches('ins.adsbygoogle'))?p:(p&&p.querySelector?p.querySelector('ins.adsbygoogle'):(sc&&sc.parentElement?sc.parentElement.querySelector('ins.adsbygoogle:not([data-agy-pushed])'):null));if(!el||el.dataset.agyPushed)return;function go(){if(el.dataset.agyPushed)return;el.dataset.agyPushed='1';try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(e){}}if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){if(es[i].isIntersecting){io.disconnect();go();break;}}},{rootMargin:'550px 0px',threshold:0.01});io.observe(el);}else{go();}})();</script>
 </aside>
-<h2 id="section-02">2. 실습용 주문 데이터 8줄을 직접 입력해 보기</h2><p>다음 표를 엑셀 새 시트의 A1:D9에 그대로 입력하면 별도 파일 다운로드 없이 실습할 수 있습니다.</p>
+<nav id="w42-next" class="google-anno-skip" aria-label="관련 계산과 후속 가이드" style="display:block!important;position:static!important;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:100%;clear:both;margin:0 auto!important;padding:72px 0!important;overflow-wrap:anywhere;white-space:normal"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px"><a href="/kor/report/it/2027-google-workspace-vs-microsoft-365-family-business-price-storage-calculator.html" style="display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;line-height:1.5;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:650;background:#164e63;color:#fff;white-space:normal">업무용 구독료 비교</a><a href="/kor/report/it/excel-formulas-not-calculating-manual-auto-text-show-formulas-spill-2026.html" style="display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;line-height:1.5;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:650;background:#e7f0f7;color:#123753;white-space:normal">엑셀 수식 결과가 안 바뀔 때 자동 계산과 셀 서식 확인법</a></div></nav><h2 id="section-02">2. 실습용 주문 데이터 8줄을 직접 입력해 보기</h2><p>다음 표를 엑셀 새 시트의 A1:D9에 그대로 입력하면 별도 파일 다운로드 없이 실습할 수 있습니다.</p>
 <div class="details-table"><table><thead><tr><th scope="col">주문일</th><th scope="col">지역</th><th scope="col">채널</th><th scope="col">매출액</th></tr></thead><tbody><tr><td>2026-10-03</td><td>서울</td><td>온라인</td><td>120000</td></tr><tr><td>2026-10-04</td><td>부산</td><td>오프라인</td><td>90000</td></tr><tr><td>2026-10-10</td><td>서울</td><td>온라인</td><td>80000</td></tr><tr><td>2026-10-13</td><td>서울</td><td>오프라인</td><td>60000</td></tr><tr><td>2026-11-01</td><td>부산</td><td>온라인</td><td>70000</td></tr><tr><td>2026-11-02</td><td>부산</td><td>오프라인</td><td>50000</td></tr><tr><td>2026-11-03</td><td>서울</td><td>오프라인</td><td>100000</td></tr><tr><td>2026-11-04</td><td>부산</td><td>온라인</td><td>30000</td></tr></tbody></table></div>
 <p>모든 값은 설명을 위한 <strong>가상 주문 데이터</strong>입니다. 실제 판매 자료나 통계가 아닙니다.</p>
 <p>실습 데이터의 총합은 <strong>600,000원</strong>입니다. 지역별로 서울 360,000원·부산 240,000원, 채널별로 온라인 300,000원·오프라인 300,000원입니다. 피벗 테이블로 만든 뒤 이 숫자와 일치하면 집계가 정상인지 확인하기 좋습니다.</p>

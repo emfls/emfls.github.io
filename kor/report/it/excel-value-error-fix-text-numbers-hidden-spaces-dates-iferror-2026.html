@@ -7,14 +7,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>엑셀 #VALUE! 오류, 숫자처럼 보이는 문자와 공백 찾기</title>
-<meta name="description" content="엑셀에서 금액을 더하거나 날짜 차이를 계산했는데 #VALUE!가 나타나면 수식을 다시 입력하기 전에 참조한 셀의 값이 숫자인지, 텍스트인지 확인해야 합니다.">
+<meta name="description" content="엑셀에서 금액을 더하거나 날짜 차이를 계산했는데 #VALUE!가 나타나면 수식을 다시 입력하기 전에 참조한 셀의 값이 숫자인지, 텍스트인지 확인해야 합니다. 더하기 기호는 텍스트가 섞이면 #VALUE!" data-w42="summary">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0d1117">
 <link rel="canonical" href="https://emfls.github.io/kor/report/it/excel-value-error-fix-text-numbers-hidden-spaces-dates-iferror-2026.html">
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <meta property="og:type" content="article">
 <meta property="og:title" content="엑셀 #VALUE! 오류, 숫자처럼 보이는 문자와 공백 찾기">
-<meta property="og:description" content="엑셀에서 금액을 더하거나 날짜 차이를 계산했는데 #VALUE!가 나타나면 수식을 다시 입력하기 전에 참조한 셀의 값이 숫자인지, 텍스트인지 확인해야 합니다.">
+<meta property="og:description" content="엑셀에서 금액을 더하거나 날짜 차이를 계산했는데 #VALUE!가 나타나면 수식을 다시 입력하기 전에 참조한 셀의 값이 숫자인지, 텍스트인지 확인해야 합니다. 더하기 기호는 텍스트가 섞이면 #VALUE!" data-w42="summary">
 <meta property="og:url" content="https://emfls.github.io/kor/report/it/excel-value-error-fix-text-numbers-hidden-spaces-dates-iferror-2026.html">
 <meta property="og:site_name" content="emfls">
 <meta name="twitter:card" content="summary">
@@ -278,7 +278,7 @@ aside.emfls-ad-slot,div.emfls-ad-slot,section.emfls-ad-slot{margin-top:58px!impo
   <ins class="adsbygoogle" style="display:block;text-align:center;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="3423411629" data-ad-format="fluid" data-ad-layout="in-article"></ins>
   <script data-agy-lazy-ad="1">(function(){if(['127.0.0.1','localhost',''].includes(location.hostname))return;var sc=document.currentScript,p=sc&&sc.previousElementSibling,el=(p&&p.matches&&p.matches('ins.adsbygoogle'))?p:(p&&p.querySelector?p.querySelector('ins.adsbygoogle'):(sc&&sc.parentElement?sc.parentElement.querySelector('ins.adsbygoogle:not([data-agy-pushed])'):null));if(!el||el.dataset.agyPushed)return;function go(){if(el.dataset.agyPushed)return;el.dataset.agyPushed='1';try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(e){}}if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){if(es[i].isIntersecting){io.disconnect();go();break;}}},{rootMargin:'550px 0px',threshold:0.01});io.observe(el);}else{go();}})();</script>
 </aside>
-<h2 id="section-02">2. 3분 진단: 원본은 건드리지 않고 문제 셀 찾기</h2><p>실제 업무 파일에서 바로 대량 수정하지 마세요. 먼저 <strong>통합 문서 사본</strong>을 만들거나, 새 시트의 빈 셀에 진단용 수식을 넣어 원인을 찾습니다.</p>
+<nav id="w42-next" class="google-anno-skip" aria-label="관련 계산과 후속 가이드" style="display:block!important;position:static!important;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:100%;clear:both;margin:0 auto!important;padding:72px 0!important;overflow-wrap:anywhere;white-space:normal"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px"><a href="/kor/report/it/2027-google-workspace-vs-microsoft-365-family-business-price-storage-calculator.html" style="display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;line-height:1.5;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:650;background:#164e63;color:#fff;white-space:normal">업무용 구독료 비교</a><a href="/kor/report/it/excel-formulas-not-calculating-manual-auto-text-show-formulas-spill-2026.html" style="display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;line-height:1.5;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:650;background:#e7f0f7;color:#123753;white-space:normal">엑셀 수식 결과가 안 바뀔 때 자동 계산과 셀 서식 확인법</a></div></nav><h2 id="section-02">2. 3분 진단: 원본은 건드리지 않고 문제 셀 찾기</h2><p>실제 업무 파일에서 바로 대량 수정하지 마세요. 먼저 <strong>통합 문서 사본</strong>을 만들거나, 새 시트의 빈 셀에 진단용 수식을 넣어 원인을 찾습니다.</p>
 <ol>
 <li><strong>#VALUE!가 나온 셀을 선택</strong>합니다.</li>
 <li>상단의 <strong>수식 입력줄</strong>에서 참조하는 셀을 확인합니다.</li>
