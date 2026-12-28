@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Post-Mortem Pipeline vs 164(6) Loss Carryback Calculator</title>
+<meta name="description" content="Compare tax on private company shares at death: do nothing, subsection 164(6) loss carryback or a pipeline. Includes the new three-year window and Ontario 2027.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://emfls.github.io/util/ca-post-mortem-pipeline-vs-164-6-loss-carryback-double-tax-estate-calculator/">
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Post-Mortem Pipeline vs 164(6) Loss Carryback Calculator">
+<meta property="og:description" content="Compare tax on private company shares at death: do nothing, subsection 164(6) loss carryback or a pipeline. Includes the new three-year window and Ontario 2027.">
+<meta property="og:url" content="https://emfls.github.io/util/ca-post-mortem-pipeline-vs-164-6-loss-carryback-double-tax-estate-calculator/">
+<meta property="og:image" content="https://emfls.github.io/assets/og/ca-post-mortem-pipeline-vs-164-6-loss-carryback-double-tax-estate-calculator.svg">
+<meta property="og:image:type" content="image/svg+xml">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Post-Mortem Pipeline vs 164(6) Loss Carryback Calculator">
+<meta name="twitter:description" content="Compare tax on private company shares at death: do nothing, subsection 164(6) loss carryback or a pipeline. Includes the new three-year window and Ontario 2027.">
+<meta name="twitter:image" content="https://emfls.github.io/assets/og/ca-post-mortem-pipeline-vs-164-6-loss-carryback-double-tax-estate-calculator.svg">
+<link rel="stylesheet" href="../new-tools.css">
+<meta name="google-adsense-account" content="ca-pub-8830524482034754">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754" crossorigin="anonymous"></script>
+<script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) {
+	var ga = document.createElement('script');
+	ga.async = true;
+	ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B';
+	document.head.appendChild(ga);
+	window.dataLayer = window.dataLayer || [];
+	window.gtag = function () { window.dataLayer.push(arguments); };
+	window.gtag('js', new Date());
+	window.gtag('config', 'G-QP5Q67GE5B');
+}</script>
+<script type="application/ld+json">
+{
+	"@context": "https://schema.org",
+	"@type": "Article",
+	"headline": "Post-Mortem Pipeline vs 164(6) Loss Carryback Calculator",
+	"description": "Compare tax on private company shares at death: do nothing, subsection 164(6) loss carryback or a pipeline. Includes the new three-year window and Ontario 2027.",
+	"datePublished": "2026-12-28",
+	"dateModified": "2026-12-28",
+	"inLanguage": "en-CA",
+	"mainEntityOfPage": "https://emfls.github.io/util/ca-post-mortem-pipeline-vs-164-6-loss-carryback-double-tax-estate-calculator/",
+	"image": "https://emfls.github.io/assets/og/ca-post-mortem-pipeline-vs-164-6-loss-carryback-double-tax-estate-calculator.svg",
+	"author": {
+		"@type": "Organization",
+		"name": "emfls",
+		"url": "https://emfls.github.io/"
+	},
+	"publisher": {
+		"@type": "Organization",
+		"name": "emfls",
+		"url": "https://emfls.github.io/"
+	}
+}
+</script>
+<script type="application/ld+json">
+{
+	"@context": "https://schema.org",
+	"@type": "FAQPage",
+	"mainEntity": [
+		{
+			"@type": "Question",
+			"name": "What is a post-mortem pipeline?",
+			"acceptedAnswer": {
+				"@type": "Answer",
+				"text": "It is a plan that lets an estate take value out of a private company as repayment of a note, not as a dividend. The capital gain at death is still taxed. The plan usually takes more than one year."
+			}
+		},
+		{
+			"@type": "Question",
+			"name": "What is a 164(6) loss carryback?",
+			"acceptedAnswer": {
+				"@type": "Answer",
+				"text": "The company redeems the estate's shares. The estate gets a dividend and a capital loss. The executor moves that loss to the final return, where it cancels the capital gain at death."
+			}
+		},
+		{
+			"@type": "Question",
+			"name": "How long do I have for a 164(6) election?",
+			"acceptedAnswer": {
+				"@type": "Answer",
+				"text": "For deaths on or after 12 August 2024, the loss can arise in the first three taxation years of a graduated rate estate. For earlier deaths, only the first year counts."
+			}
+		},
+		{
+			"@type": "Question",
+			"name": "Which plan costs less tax?",
+			"acceptedAnswer": {
+				"@type": "Answer",
+				"text": "A pipeline usually costs less when the company has only retained earnings. The carryback can win when there is a large capital dividend account or refundable tax balance."
+			}
+		},
+		{
+			"@type": "Question",
+			"name": "What is the 50% solution?",
+			"acceptedAnswer": {
+				"@type": "Answer",
+				"text": "If tax-free capital dividends are at most half of the loss, the stop-loss rule normally does not reduce the loss. The other half is paid as a taxable dividend."
+			}
+		},
+		{
+			"@type": "Question",
+			"name": "How long must the business continue in a pipeline?",
+			"acceptedAnswer": {
+				"@type": "Answer",
+				"text": "Published rulings normally involve at least one year of normal business, followed by slow repayment of the note. This is practice and not a time limit in the Act."
+			}
+		},
+		{
+			"@type": "Question",
+			"name": "What is the Ontario dividend rate in 2027?",
+			"acceptedAnswer": {
+				"@type": "Answer",
+				"text": "The top combined rate on non-eligible dividends is 48.89% in 2027. It was 47.74% in 2026. The top rate on capital gains stays at 26.76%."
+			}
+		},
+		{
+			"@type": "Question",
+			"name": "Does the capital gains exemption help at death?",
+			"acceptedAnswer": {
+				"@type": "Answer",
+				"text": "It can remove tax on the final return. But section 84.1 limits how much of that sheltered value a pipeline can take out, so compare both effects."
+			}
+		},
+		{
+			"@type": "Question",
+			"name": "Can I do a pipeline without a ruling?",
+			"acceptedAnswer": {
+				"@type": "Answer",
+				"text": "Yes, a ruling is not required. Large estates often ask for one because the penalty and the tax at stake are high. A tax lawyer should review the steps first."
+			}
+		}
+	]
+}
+</script>
+<script type="application/ld+json">
+{
+	"@context": "https://schema.org",
+	"@type": "BreadcrumbList",
+	"itemListElement": [
+		{
+			"@type": "ListItem",
+			"position": 1,
+			"name": "Home",
+			"item": "https://emfls.github.io/"
+		},
+		{
+			"@type": "ListItem",
+			"position": 2,
+			"name": "Calculators",
+			"item": "https://emfls.github.io/util/"
+		},
+		{
+			"@type": "ListItem",
+			"position": 3,
+			"name": "Pipeline vs 164(6) calculator",
+			"item": "https://emfls.github.io/util/ca-post-mortem-pipeline-vs-164-6-loss-carryback-double-tax-estate-calculator/"
+		}
+	]
+}
+</script>
+<script type="application/ld+json">
+{
+	"@context": "https://schema.org",
+	"@type": "SoftwareApplication",
+	"name": "Pipeline and loss carryback comparison",
+	"description": "Compare tax on private company shares at death: do nothing, subsection 164(6) loss carryback or a pipeline. Includes the new three-year window and Ontario 2027.",
+	"url": "https://emfls.github.io/util/ca-post-mortem-pipeline-vs-164-6-loss-carryback-double-tax-estate-calculator/",
+	"applicationCategory": "FinanceApplication",
+	"operatingSystem": "Web",
+	"inLanguage": "en-CA",
+	"isAccessibleForFree": true,
+	"offers": {
+		"@type": "Offer",
+		"price": "0",
+		"priceCurrency": "CAD"
+	},
+	"publisher": {
+		"@type": "Organization",
+		"name": "emfls",
+		"url": "https://emfls.github.io/"
+	}
+}
+</script>
+<style>
+.tool-nav{display:flex;justify-content:space-between;margin-bottom:12px}.tool-nav a{color:#e2e8f0;font-weight:700;text-decoration:none;padding:10px 0}
+.breadcrumb{color:#cbd5e1;font-size:.88rem;margin:0 0 12px}.breadcrumb a{color:#bfdbfe}
+.hero{padding:20px 24px}.hero h1{font-size:clamp(1.45rem,4.6vw,2.2rem)}
+.panel h2{font-size:1.35rem;line-height:1.3;margin:30px 0 10px}.panel>h2:first-child{margin-top:0}.panel h3{margin:20px 0 8px}.panel a{color:#174ea6}
+.table-wrap{max-width:100%;overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.92rem;margin:10px 0 16px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left;vertical-align:top}th{background:#eaf3ff}
+#calc-out{background:#eaf3ff;border:1px solid #9ac2ff;border-radius:10px;margin-top:16px;padding:14px}#calc-out strong{display:block;font-size:1.08rem}#calc-out p{margin:8px 0 0}
+.agy-p1-btn{flex:1 1 220px;display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border-radius:10px;font-weight:800;text-align:center;text-decoration:none}
+.panel a.agy-p1-btn{background:#115e59;color:#fff}.panel a.agy-p1-btn+.agy-p1-btn{background:#eef2ff;color:#1e3a8a}
+.answer{border-left:4px solid #2563eb;background:#f8fafc;padding:12px 14px;margin:0 0 18px}
+footer a{color:#bfdbfe}
+@media(max-width:650px){.panel{padding:18px 14px}.hero{padding:16px}.calc-grid{grid-template-columns:1fr}.calc-grid input,.calc-grid select{padding:9px 8px}th,td{padding:6px 5px}table{font-size:.82rem}}
+</style>
+<style>aside.emfls-ad-slot{margin-top:80px!important;margin-bottom:80px!important;clear:both}html,body{overflow-x:hidden;max-width:100%}input,select,button,a{max-width:100%;box-sizing:border-box}</style>
+<style id="agy-w53-ad-gap">aside.emfls-ad-slot,div.emfls-ad-slot,section.emfls-ad-slot,.ad-slot,.ad-slot-card,.ad-container,.ad-unit{margin-top:78px!important;margin-bottom:78px!important;clear:both}.agy-w53-coexist,.agy-w53-role-split,.agy-w53-champ-top,.agy-w52-coexist,.agy-w52-role-split,.agy-w52-champ-top{margin-top:26px!important;margin-bottom:26px!important;clear:both}</style>
+<style id="agy-mob-overflow-fix">html,body{overflow-x:hidden;max-width:100%}table{max-width:100%;overflow-x:auto}pre,code{max-width:100%;overflow-x:auto;overflow-wrap:anywhere}input,select,textarea,button,a{max-width:100%;box-sizing:border-box}</style>
+<style id="agy-desk-rail-css">
+@media (min-width: 1280px) {
+	body.agy-has-rail {
+		box-sizing: border-box !important;
+		max-width: none !important;
+		width: 100% !important;
+		padding-left: max(20px, calc(50vw - 620px)) !important;
+		padding-right: calc(max(16px, calc(50vw - 620px)) + 384px) !important;
+	}
+	body.agy-has-rail > :not(#agy-desk-rail) {
+		max-width: 100% !important;
+	}
+	.agy-desk-rail {
+		position: fixed;
+		top: 84px;
+		right: max(16px, calc(50vw - 620px));
+		width: 300px;
+		z-index: 20;
+		text-align: center;
+	}
+	.agy-desk-rail-lbl {
+		font: 11px/16px system-ui, sans-serif;
+		color: #64748b;
+		margin-bottom: 4px;
+	}
+}
+@media (max-width: 1279px) {
+	.agy-desk-rail { display: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="tool-shell">
+	<nav class="tool-nav google-anno-skip" aria-label="Site navigation"><a href="/" aria-label="EMFLS home">emfls.</a><a href="/util/">All tools</a></nav>
+	<div class="breadcrumb google-anno-skip"><a href="/">Home</a> › <a href="/util/">Calculators</a> › Pipeline vs 164(6) calculator</div>
+	<header class="hero"><h1>Post-Mortem Pipeline or 164(6) Loss Carryback: Double Tax Calculator for Private Company Shares</h1></header>
+	<section class="panel google-anno-skip" aria-labelledby="calc-title">
+		<h2 id="calc-title">Pipeline and loss carryback comparison</h2>
+		<div class="grid calc-grid">
+			<div>
+				<label for="i-prov">Province</label>
+				<select id="i-prov"><option value="ON">Ontario</option><option value="BC">British Columbia</option><option value="AB">Alberta</option><option value="SK">Saskatchewan</option><option value="MB">Manitoba</option><option value="NB">New Brunswick</option><option value="NS">Nova Scotia</option><option value="PE">Prince Edward Island</option><option value="NL">Newfoundland and Labrador</option></select>
+			</div>
+			<div>
+				<label for="i-yr">Year of the dividend or redemption</label>
+				<select id="i-yr"><option value="27">2027</option><option value="26">2026</option></select>
+			</div>
+			<div>
+				<label for="i-fmv">Value of the shares at death ($)</label>
+				<input id="i-fmv" type="number" inputmode="decimal" min="0" step="any" value="2000000">
+			</div>
+			<div>
+				<label for="i-acb">Adjusted cost base of the shares ($)</label>
+				<input id="i-acb" type="number" inputmode="decimal" min="0" step="any" value="100">
+			</div>
+			<div>
+				<label for="i-puc">Paid-up capital of the shares ($)</label>
+				<input id="i-puc" type="number" inputmode="decimal" min="0" step="any" value="100">
+			</div>
+			<div>
+				<label for="i-cda">Capital dividend account of the company ($)</label>
+				<input id="i-cda" type="number" inputmode="decimal" min="0" step="any" value="0">
+			</div>
+			<div>
+				<label for="i-rdt">Refundable tax (non-eligible RDTOH) ($)</label>
+				<input id="i-rdt" type="number" inputmode="decimal" min="0" step="any" value="0">
+			</div>
+			<div>
+				<label for="i-lcge">Capital gains exemption used on the final return ($)</label>
+				<input id="i-lcge" type="number" inputmode="decimal" min="0" step="any" value="0">
+			</div>
+			<div>
+				<label for="i-vday">Cost base from 1971 value or old family sales ($)</label>
+				<input id="i-vday" type="number" inputmode="decimal" min="0" step="any" value="0">
+			</div>
+			<div>
+				<label for="i-fee">Legal and tax cost of the pipeline ($)</label>
+				<input id="i-fee" type="number" inputmode="decimal" min="0" step="any" value="30000">
+			</div>
+			<div>
+				<label for="i-day">Date of death</label>
+				<input id="i-day" type="date" value="2026-10-15">
+			</div>
+		</div>
+		<div id="calc-out" aria-live="polite">Turn on JavaScript to see your result.</div>
+		<div role="navigation" aria-label="Related calculators" class="google-anno-skip" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:18px">
+			<a class="agy-p1-btn" href="/util/ca-capital-dividend-account-cda-form-t2054-tax-free-extraction-2026-calculator/">Check the capital dividend account</a>
+			<a class="agy-p1-btn" href="/util/ca-section-86-estate-freeze-preferred-shares-death-tax-cap-lcge-calculator/">Plan a freeze before death</a>
+		</div>
+	</section>
+	<article>
+	<section class="panel">
+<p class="answer">Shares of a private company can be taxed twice at death: a capital gain on the final return and a dividend when the estate takes the money out. For shares worth $2 million in Ontario with almost no cost base, both taxes together are about <strong>$1,513,024</strong>. A 164(6) loss carryback removes the gain and leaves about $977,751. A pipeline removes the dividend and leaves about <strong>$535,273</strong> plus fees. For most deaths since 12 August 2024, the carryback can use a loss from the first <strong>three</strong> taxation years of the estate.</p>
+<h2 id="quick-answer">Quick answer</h2>
+<div class="table-wrap"><table>
+	<tr><th scope="col">Question</th><th scope="col">164(6) carryback</th><th scope="col">Pipeline</th></tr>
+	<tr><td>Which tax stays?</td><td>Dividend tax</td><td>Capital gains tax</td></tr>
+	<tr><td>Top rate in Ontario, 2027</td><td>48.89% (non-eligible)</td><td>26.76%</td></tr>
+	<tr><td>Best when</td><td>The company has a capital dividend account or refundable tax</td><td>The company is mostly retained earnings</td></tr>
+	<tr><td>Deadline</td><td>Loss in the first three taxation years of the graduated rate estate</td><td>No fixed deadline, but it takes a year or longer</td></tr>
+	<tr><td>Main risk</td><td>Late redemption or stop-loss rule</td><td>Subsection 84(2) if cash comes out too fast</td></tr>
+	<tr><td>Needs a graduated rate estate?</td><td>Yes</td><td>No</td></tr>
+</table></div>
+<p class="note">Updated <time datetime="2026-12-28">28 December 2026</time>. Figures come from the sources listed below.</p>
+	</section>
+<aside class="emfls-ad-slot google-anno-skip" data-agy-first-ad="1" aria-label="Advertisement" style="box-sizing:border-box;width:100%;min-height:276px;margin:80px auto;padding:6px 0;text-align:center;clear:both">
+	<div style="font:11.5px/18px system-ui,sans-serif;color:#64748b;margin-bottom:4px">Advertisement</div>
+	<ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+	<script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+	<section class="panel">
+<h2>Why the same money is taxed twice</h2>
+<ol>
+	<li><strong>At death.</strong> Subsection 70(5) treats the shares as sold at fair market value. The gain goes on the final tax return.</li>
+	<li><strong>After death.</strong> The estate owns the shares with a new, high cost base. But the money is still inside the company. If the company pays it out or redeems the shares, the amount above paid-up capital is a dividend.</li>
+</ol>
+<p>The estate also has a capital loss from the redemption. Without an election, that loss stays in the estate and usually helps nobody. The two plans on this page solve the problem in opposite ways.</p>
+<div class="table-wrap"><table>
+	<tr><th scope="col">Shares worth $1 million, no cost base, Ontario</th><th scope="col">Dividend in 2026</th><th scope="col">Dividend in 2027</th></tr>
+	<tr><td>No planning</td><td>$745,050</td><td>$756,550</td></tr>
+	<tr><td>164(6) loss carryback</td><td>$477,400</td><td>$488,900</td></tr>
+	<tr><td>Pipeline, before fees</td><td>$267,650</td><td>$267,650</td></tr>
+</table></div>
+<p>Ontario's top rate on non-eligible dividends goes from 47.74% to <strong>48.89%</strong> in 2027. A redemption in January therefore costs more than one in December. The gain rate does not change.</p>
+<h2>The 164(6) loss carryback now has three years</h2>
+<p>The old rule accepted a capital loss only from the first taxation year of the estate. Many families missed it because the valuation or probate took too long. Bill C-15 became law on 26 March 2026 and changed this for deaths on or after 12 August 2024. A loss from any of the first three taxation years of a graduated rate estate can go back to the final return.</p>
+<div class="table-wrap"><table>
+	<tr><th scope="col">Date of death</th><th scope="col">First year ends no later than</th><th scope="col">Last taxation year that counts ends</th><th scope="col">Return due (90 days later)</th></tr>
+	<tr><td>10 June 2024</td><td>10 June 2025</td><td>10 June 2025</td><td>8 September 2025</td></tr>
+	<tr><td>12 August 2024</td><td>12 August 2025</td><td>12 August 2027</td><td>10 November 2027</td></tr>
+	<tr><td>20 May 2025</td><td>20 May 2026</td><td>20 May 2028</td><td>18 August 2028</td></tr>
+	<tr><td>31 January 2026</td><td>31 January 2027</td><td>31 January 2029</td><td>1 May 2029</td></tr>
+	<tr><td>15 October 2026</td><td>15 October 2027</td><td>15 October 2029</td><td>13 January 2030</td></tr>
+</table></div>
+<p>The dates assume that the executor uses the longest possible years. If the estate chose 31 December as its first year-end, all three years end earlier. Look at the first T3 return before you plan the redemption.</p>
+<h3>Steps for the election</h3>
+<ol>
+	<li>Get a valuation of the shares on the date of death.</li>
+	<li>The company redeems shares or is wound up while the estate is still a graduated rate estate.</li>
+	<li>The estate reports the dividend and calculates the loss.</li>
+	<li>The executor files the election and an amended final return for the person who died.</li>
+</ol>
+<p>The loss can go only to the final return. It cannot go to earlier years. An estate stops being a graduated rate estate after 36 months, or earlier if it breaks the rules. Our <a href="/util/ca-graduated-rate-estate-gre-36-month-progressive-tax-testamentary-trust-calculator/">graduated rate estate calculator</a> explains those rules.</p>
+<h2>The capital dividend account changes the winner</h2>
+<p>Life insurance often fills the capital dividend account. The company can pay this amount without tax. But a stop-loss rule reduces the loss when more than half of it comes from tax-free dividends.</p>
+<div class="table-wrap"><table>
+	<tr><th scope="col">$1 million, Ontario 2027</th><th scope="col">Loss that is lost</th><th scope="col">164(6) tax</th><th scope="col">Pipeline tax</th></tr>
+	<tr><td>Capital dividend account $0</td><td>$0</td><td>$488,900</td><td>$267,650</td></tr>
+	<tr><td>Capital dividend account $250,000</td><td>$0</td><td>$366,675</td><td>$267,650</td></tr>
+	<tr><td>Capital dividend account $500,000</td><td>$0</td><td>$244,450</td><td>$267,650</td></tr>
+	<tr><td>Capital dividend account $750,000</td><td>$250,000</td><td>$189,138</td><td>$267,650</td></tr>
+	<tr><td>Capital dividend account $1,000,000</td><td>$500,000</td><td>$133,825</td><td>$267,650</td></tr>
+</table></div>
+<p>With a capital dividend account of half the share value, the loss is not reduced at all. Advisers call this the <strong>50% solution</strong>. The other half is a taxable dividend. In this example, the carryback then costs about the same as a pipeline or less, and it is simpler.</p>
+<h3>Refundable tax can help too</h3>
+<p>A company with investment income may have refundable dividend tax on hand. It gets back 38⅓% of a taxable dividend, up to its balance. A pipeline does not release this refund. Enter the balance to see the effect.</p>
+<div class="table-wrap"><table>
+	<tr><th scope="col">$1 million, Ontario 2027</th><th scope="col">Refund to the company</th><th scope="col">164(6) net tax</th></tr>
+	<tr><td>Balance $0</td><td>$0</td><td>$488,900</td></tr>
+	<tr><td>Balance $100,000</td><td>$100,000</td><td>$388,900</td></tr>
+	<tr><td>Balance $200,000</td><td>$200,000</td><td>$288,900</td></tr>
+	<tr><td>Balance $383,333</td><td>$383,333</td><td>$105,567</td></tr>
+</table></div>
+<p>A law of December 2026 delays some refunds when a dividend goes to a connected company with a different year-end. Ask the accountant if a holding company is between the estate and the business.</p>
+	</section>
+<aside class="emfls-ad-slot google-anno-skip" aria-label="Advertisement" style="box-sizing:border-box;width:100%;min-height:276px;margin:80px auto;padding:6px 0;text-align:center;clear:both">
+	<div style="font:11.5px/18px system-ui,sans-serif;color:#64748b;margin-bottom:4px">Advertisement</div>
+	<ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="3423411629" data-ad-format="fluid" data-ad-layout="in-article"></ins>
+	<script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+	<section class="panel">
+<h2>How a pipeline works</h2>
+<ol>
+	<li>The estate pays the capital gains tax on the final return. Its new cost base equals the value at death.</li>
+	<li>The estate sells the shares to a new company and takes a promissory note for that cost base.</li>
+	<li>The old business continues for about a year.</li>
+	<li>The two companies then combine, and the note is repaid step by step. Repayment of a debt is not a dividend.</li>
+</ol>
+<p>In published rulings, the tax agency has accepted plans where the business continues for at least one year and the note is then repaid slowly, often not more than 15% in each quarter of the first year. If the company is wound up at once and pays out its cash, subsection 84(2) can turn the money into a dividend. The general anti-avoidance rule now also has a 25% penalty.</p>
+<h3>The part of the cost base that does not work</h3>
+<p>Under section 84.1, some cost base is &ldquo;soft&rdquo;. This includes a gain that was sheltered by the capital gains exemption and value from before 1972. You cannot take that part out as a note. The final return may still save tax with the exemption, but the pipeline becomes smaller.</p>
+<div class="table-wrap"><table>
+	<tr><th scope="col">$2 million, Ontario 2027, no fees</th><th scope="col">Gains tax at death</th><th scope="col">Largest safe note</th><th scope="col">Later dividend tax on the rest</th><th scope="col">Pipeline in total</th></tr>
+	<tr><td>Exemption used: $0</td><td>$535,273</td><td>$2,000,000</td><td>$0</td><td>$535,273</td></tr>
+	<tr><td>Exemption used: $500,000</td><td>$401,448</td><td>$1,500,000</td><td>$244,450</td><td>$645,898</td></tr>
+	<tr><td>Exemption used: $1,000,000</td><td>$267,623</td><td>$1,000,000</td><td>$488,900</td><td>$756,523</td></tr>
+	<tr><td>Exemption used: $1,275,000</td><td>$194,019</td><td>$725,000</td><td>$623,348</td><td>$817,367</td></tr>
+</table></div>
+<p>The exemption saves 26.76% now, but the same money can cost 48.89% when it comes out as a dividend. It is worth using if the shares will be sold to a buyer outside the family. It can be a mistake if the family wants to empty the company. The exemption limit is $1,275,000 for 2026 and $1,308,150 for 2027. See the <a href="/util/ca-lifetime-capital-gains-exemption-lcge-1-25m-amt-2026-calculator/">exemption calculator</a>. If the children will run the business, a sale during life under the family transfer rules can avoid section 84.1; compare it with the <a href="/util/ca-intergenerational-business-transfer-section-84-1-immediate-vs-gradual-lcge-calculator/">family business transfer calculator</a>.</p>
+<h2>Compare the provinces</h2>
+<div class="table-wrap"><table>
+	<tr><th scope="col">$2 million, no cost base</th><th scope="col">No planning</th><th scope="col">164(6)</th><th scope="col">Pipeline, before fees</th></tr>
+	<tr><td>Ontario</td><td>$1,513,100</td><td>$977,800</td><td>$535,300</td></tr>
+	<tr><td>British Columbia</td><td>$1,512,800</td><td>$977,800</td><td>$535,000</td></tr>
+	<tr><td>Alberta</td><td>$1,326,000</td><td>$846,000</td><td>$480,000</td></tr>
+	<tr><td>Saskatchewan</td><td>$1,301,800</td><td>$826,800</td><td>$475,000</td></tr>
+	<tr><td>Manitoba</td><td>$1,437,400</td><td>$933,400</td><td>$504,000</td></tr>
+	<tr><td>New Brunswick</td><td>$1,461,600</td><td>$936,600</td><td>$525,000</td></tr>
+	<tr><td>Nova Scotia</td><td>$1,539,800</td><td>$999,800</td><td>$540,000</td></tr>
+	<tr><td>Prince Edward Island</td><td>$1,511,400</td><td>$981,400</td><td>$530,000</td></tr>
+	<tr><td>Newfoundland and Labrador</td><td>$1,527,200</td><td>$979,200</td><td>$548,000</td></tr>
+</table></div>
+<p>The pipeline wins everywhere when the company has no capital dividend account and no refundable tax. The advantage is largest where dividend rates are high.</p>
+<h2>Using both plans together</h2>
+<p>Many estates split the shares. They redeem enough shares to use the capital dividend account and the refund, and run a pipeline for the rest. Tax agency rulings have looked at both together. This page shows each plan alone, so use the two results as limits for the discussion with your adviser.</p>
+<h2>Cash and deadlines for the executor</h2>
+<ul>
+	<li><strong>Final return:</strong> 30 April of the next year, or six months after death if that is later. Tax on the gain is due then, even if no share has been sold.</li>
+	<li><strong>Estate return:</strong> 90 days after the end of each estate year.</li>
+	<li><strong>Clearance certificate:</strong> get it before the last payment to the heirs. Without it, the executor can be personally liable.</li>
+	<li><strong>Probate:</strong> in Ontario about $15 for each $1,000 above $50,000. A second will for private shares can avoid it. See the <a href="/util/ca-estate-probate-fee-deemed-disposition-rrsp-terminal-return-2026-calculator/">probate and final return calculator</a>.</li>
+</ul>
+<p>If the company has no cash for the tax, ask early about paying in instalments with security. Interest applies. Alternative minimum tax does not apply in the year of death.</p>
+<h2>When neither plan is needed</h2>
+<p>If the shares go to a spouse or a qualifying spousal trust, there is normally no tax until that person sells or dies. The double tax then waits for the second death. A freeze during life can also fix the gain at a known value; see the <a href="/util/ca-section-86-estate-freeze-preferred-shares-death-tax-cap-lcge-calculator/">section 86 freeze calculator</a>. A buyer who purchases the shares from the estate also solves the problem, because the estate gets sale proceeds and not a dividend.</p>
+<h2>Papers to collect first</h2>
+<ol>
+	<li>Share certificates, articles and the shareholder register</li>
+	<li>Paid-up capital and cost base history</li>
+	<li>Balances of the capital dividend account and refundable tax</li>
+	<li>Life insurance policies owned by the company</li>
+	<li>Old exemption claims and family share sales since 1971</li>
+</ol>
+	</section>
+	<section class="panel faq">
+<h2>Frequently asked questions</h2>
+<details open><summary>What is a post-mortem pipeline?</summary><p>It is a plan that lets an estate take value out of a private company as repayment of a note, not as a dividend. The capital gain at death is still taxed. The plan usually takes more than one year.</p></details>
+<details open><summary>What is a 164(6) loss carryback?</summary><p>The company redeems the estate&#x27;s shares. The estate gets a dividend and a capital loss. The executor moves that loss to the final return, where it cancels the capital gain at death.</p></details>
+<details open><summary>How long do I have for a 164(6) election?</summary><p>For deaths on or after 12 August 2024, the loss can arise in the first three taxation years of a graduated rate estate. For earlier deaths, only the first year counts.</p></details>
+<details open><summary>Which plan costs less tax?</summary><p>A pipeline usually costs less when the company has only retained earnings. The carryback can win when there is a large capital dividend account or refundable tax balance.</p></details>
+<details open><summary>What is the 50% solution?</summary><p>If tax-free capital dividends are at most half of the loss, the stop-loss rule normally does not reduce the loss. The other half is paid as a taxable dividend.</p></details>
+<details open><summary>How long must the business continue in a pipeline?</summary><p>Published rulings normally involve at least one year of normal business, followed by slow repayment of the note. This is practice and not a time limit in the Act.</p></details>
+<details open><summary>What is the Ontario dividend rate in 2027?</summary><p>The top combined rate on non-eligible dividends is 48.89% in 2027. It was 47.74% in 2026. The top rate on capital gains stays at 26.76%.</p></details>
+<details open><summary>Does the capital gains exemption help at death?</summary><p>It can remove tax on the final return. But section 84.1 limits how much of that sheltered value a pipeline can take out, so compare both effects.</p></details>
+<details open><summary>Can I do a pipeline without a ruling?</summary><p>Yes, a ruling is not required. Large estates often ask for one because the penalty and the tax at stake are high. A tax lawyer should review the steps first.</p></details>
+	</section>
+<aside class="emfls-ad-slot google-anno-skip" aria-label="Advertisement" style="box-sizing:border-box;width:100%;min-height:276px;margin:80px auto;padding:6px 0;text-align:center;clear:both">
+	<div style="font:11.5px/18px system-ui,sans-serif;color:#64748b;margin-bottom:4px">Advertisement</div>
+	<ins class="adsbygoogle" style="display:block;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="9012329205" data-ad-format="autorelaxed"></ins>
+	<script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+</aside>
+	<section class="panel">
+<h2>Related calculators</h2>
+<ul>
+	<li><a href="/util/ca-section-86-estate-freeze-preferred-shares-death-tax-cap-lcge-calculator/">Section 86 estate freeze calculator</a></li>
+	<li><a href="/util/ca-intergenerational-business-transfer-section-84-1-immediate-vs-gradual-lcge-calculator/">Section 84.1 and family business transfer calculator</a></li>
+	<li><a href="/util/ca-graduated-rate-estate-gre-36-month-progressive-tax-testamentary-trust-calculator/">Graduated rate estate tax calculator</a></li>
+	<li><a href="/util/ca-capital-dividend-account-cda-form-t2054-tax-free-extraction-2026-calculator/">Capital dividend account and Form T2054</a></li>
+	<li><a href="/util/ca-lifetime-capital-gains-exemption-lcge-1-25m-amt-2026-calculator/">Lifetime capital gains exemption and AMT</a></li>
+	<li><a href="/util/ca-estate-probate-fee-deemed-disposition-rrsp-terminal-return-2026-calculator/">Probate fees and the terminal return</a></li>
+	<li><a href="/util/ca-executor-compensation-trustee-fee-5-percent-ontario-bc-2026-calculator/">Executor compensation calculator</a></li>
+</ul>
+<h2>Sources</h2>
+<ul>
+	<li><a href="https://www.parl.ca/DocumentViewer/en/45-1/bill/C-15/royal-assent" rel="noopener noreferrer" target="_blank">Bill C-15, S.C. 2026, c. 3</a></li>
+	<li><a href="https://laws-lois.justice.gc.ca/eng/acts/i-3.3/section-164.html" rel="noopener noreferrer" target="_blank">Income Tax Act, section 164</a></li>
+	<li><a href="https://laws-lois.justice.gc.ca/eng/acts/i-3.3/section-112.html" rel="noopener noreferrer" target="_blank">Income Tax Act, section 112 (stop-loss)</a></li>
+	<li><a href="https://laws-lois.justice.gc.ca/eng/acts/i-3.3/section-84.html" rel="noopener noreferrer" target="_blank">Income Tax Act, section 84</a></li>
+	<li><a href="https://laws-lois.justice.gc.ca/eng/acts/i-3.3/section-84.1.html" rel="noopener noreferrer" target="_blank">Income Tax Act, section 84.1</a></li>
+	<li><a href="https://laws-lois.justice.gc.ca/eng/acts/i-3.3/section-70.html" rel="noopener noreferrer" target="_blank">Income Tax Act, section 70</a></li>
+	<li><a href="https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4013/t3-trust-guide.html" rel="noopener noreferrer" target="_blank">CRA T4013 trust guide</a></li>
+	<li><a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/life-events/doing-taxes-someone-died/prepare-returns/filing-deadlines.html" rel="noopener noreferrer" target="_blank">CRA: filing dates after a death</a></li>
+	<li><a href="https://budget.ontario.ca/2026/annex.html" rel="noopener noreferrer" target="_blank">Ontario Budget 2026, tax annex</a></li>
+</ul>
+<p class="note">The model uses top personal rates for the person who died and for the estate, so smaller estates may pay less. It uses 2027 non-eligible dividend rates that we calculated from published federal and provincial rates. It ignores eligible dividends, losses from other assets, interest, safe income and corporate attribution. The pipeline total adds later dividend tax on the soft cost base. A real plan needs a tax lawyer and a valuation. This page is not legal or tax advice.</p>
+	</section>
+	</article>
+</main>
+<footer class="google-anno-skip">© 2026 emfls · <a href="/util/">All calculators</a></footer>
+<script>
+(function () {
+	var FIELDS = [["prov", 0], ["yr", 0], ["fmv", 1], ["acb", 1], ["puc", 1], ["cda", 1], ["rdt", 1], ["lcge", 1], ["vday", 1], ["fee", 1], ["day", 0]];
+	function money(v) { return (v < -0.004 ? '-$' : '$') + Math.abs(v).toLocaleString('en-CA', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+	function days(iso, y, k) {
+		var p = iso.split('-').map(Number);
+		return Date.UTC(p[0] + (y || 0), p[1] - 1 + (k || 0), 1) / 864e5 + p[2] - 1;
+	}
+	function iso(v) { return new Date(v * 864e5).toISOString().slice(0, 10); }
+	var TOP = {ON: [26.765, 47.74], BC: [26.75, 48.89], AB: [24, 42.3], SK: [23.75, 41.34], MB: [25.2, 46.67], NB: [26.25, 46.83], NS: [27, 49.99], PE: [26.5, 49.07], NL: [27.4, 48.96]};
+	function calc(o) {
+		var g = TOP[o.prov][0] / 100, ne = (o.prov === 'ON' && o.yr === '27' ? 48.89 : TOP[o.prov][1]) / 100, gain = Math.max(0, o.fmv - o.acb), free = Math.min(gain, 1308150, o.lcge), cap = (gain - free) * g, div = Math.max(0, o.fmv - o.puc), cd = Math.min(o.cda, div);
+		var red = Math.max(0, cd - Math.min(div, gain) / 2), use = Math.min(gain, div - red), rfd = Math.min(o.rdt, (div - cd) * 0.383333), back = (div - cd) * ne + Math.max(0, gain - use - free) * g - rfd, soft = Math.min(o.fmv, free + o.vday), lock = soft * ne, pipe = cap + o.fee, best = Math.min(back, pipe + lock), fresh = o.day >= '2024-08-12', k = fresh ? 3 : 1;
+		return {gain: gain, cap: cap, div: div, none: cap + div * ne, cd: cd, red: red, use: use, back: back, rfd: rfd, note: o.fmv - soft, soft: soft, pipe: pipe, lock: lock, best: best, diff: back - pipe - lock, save: cap + div * ne - best, 'new': fresh ? 1 : 0, d1: days(o.day, 1), d3: days(o.day, k), lim: days(o.day, k) + 90};
+	}
+	function show(o, r) {
+		put([Math.abs(r.diff) < 1 ? 'Both plans cost about the same.' : r.diff > 0 ? 'The pipeline costs about ' + money(r.diff) + ' less than the carryback.' : 'The 164(6) carryback costs about ' + money(-r.diff) + ' less than the pipeline.', 'Without planning, the two taxes are about ' + money(r.none) + '. The cheaper plan saves about ' + money(r.save) + '.', r['new'] ? 'The loss can arise in the first three taxation years of the estate. The last one ends no later than ' + iso(r.d3) + '.' : 'This death is before 12 August 2024, so only the first taxation year counts. It ends no later than ' + iso(r.d3) + '.', r.red > 0 ? 'The stop-loss rule removes ' + money(r.red) + ' of the loss. A smaller tax-free dividend may help.' : 'The stop-loss rule does not reduce the loss.', r.soft > 0 ? money(r.soft) + ' of the value cannot come out through the note.' : 'The whole value can be in the note in this simple model.']);
+		grid(['Result', '164(6) carryback', 'Pipeline'], [['Capital gains tax at death', money(Math.max(0, r.gain - r.use - Math.min(r.gain, 1308150, o.lcge)) * TOP[o.prov][0] / 100), money(r.cap)], ['Dividend tax, less refund', money(r.back - Math.max(0, r.gain - r.use - Math.min(r.gain, 1308150, o.lcge)) * TOP[o.prov][0] / 100), money(r.lock)], ['Fees that you entered', money(0), money(o.fee)], ['Total', money(r.back), money(r.pipe + r.lock)]]);
+	}
+	function $(id) { return document.getElementById(id); }
+	function put(lines) {
+		var box = $('calc-out');
+		while (box.firstChild) {
+			box.removeChild(box.firstChild);
+		}
+		lines.forEach(function (text, i) {
+			var row = document.createElement(i ? 'p' : 'strong');
+			row.textContent = text;
+			box.appendChild(row);
+		});
+	}
+	function grid(head, rows) {
+		var t = document.createElement('table'), h = document.createElement('tr');
+		head.forEach(function (x) {
+			var c = document.createElement('th');
+			c.textContent = x;
+			c.style.background = '#ccfbf1';
+			c.style.color = '#134e4a';
+			h.appendChild(c);
+		});
+		t.appendChild(h);
+		rows.forEach(function (r) {
+			var row = document.createElement('tr');
+			r.forEach(function (x) {
+				var c = document.createElement('td');
+				c.textContent = x;
+				row.appendChild(c);
+			});
+			t.appendChild(row);
+		});
+		$('calc-out').appendChild(t);
+	}
+	function read() {
+		var o = {};
+		FIELDS.forEach(function (f) {
+			var v = $('i-' + f[0]).value;
+			o[f[0]] = f[1] ? Math.max(0, Number(v) || 0) : v;
+		});
+		return o;
+	}
+	function run() {
+		var o = read();
+		if (FIELDS.some(function (f) { return !f[1] && !o[f[0]]; })) {
+			return;
+		}
+		show(o, calc(o));
+	}
+	FIELDS.forEach(function (f) {
+		$('i-' + f[0]).addEventListener('input', run);
+		$('i-' + f[0]).addEventListener('change', run);
+	});
+	run();
+})();
+</script>
+<!-- agy-desk-rail-v2 -->
+<aside class="agy-desk-rail google-anno-skip" id="agy-desk-rail"></aside>
+<script>
+(function(){
+	if (['127.0.0.1','localhost',''].includes(location.hostname)) return;
+	if (!window.matchMedia || !window.matchMedia('(min-width: 1280px)').matches) return;
+	var rail = document.getElementById('agy-desk-rail');
+	if (!rail || rail.dataset.init) return;
+	rail.dataset.init = '1';
+	document.body.classList.add('agy-has-rail');
+	var isEn = ((document.documentElement.getAttribute('lang') || '').toLowerCase().indexOf('en') === 0);
+	var labelText = isEn ? 'Advertisement' : '광고';
+	rail.setAttribute('aria-label', labelText);
+	var h = window.innerHeight >= 720 ? 600 : 250;
+	var lbl = document.createElement('div');
+	lbl.className = 'agy-desk-rail-lbl';
+	lbl.textContent = labelText;
+	var ins = document.createElement('ins');
+	ins.className = 'adsbygoogle';
+	ins.style.cssText = 'display:inline-block;width:300px;height:' + h + 'px';
+	ins.setAttribute('data-ad-client', 'ca-pub-8830524482034754');
+	ins.setAttribute('data-ad-slot', '6016035748');
+	rail.replaceChildren(lbl, ins);
+	try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+})();
+</script>
+</body>
+</html>
