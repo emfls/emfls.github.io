@@ -576,17 +576,18 @@ th{background:var(--surface)}
 		b = ok ? 0 : Math.round(total / n);
 		year = (a + b) * n;
 		over = cap === '0' ? 0 : Math.max(0, a * n - CAP[cap]);
+		var aNet = Math.max(0, a - over / n);
 		if (ok || oral || gen.charAt(0) === '1' || gen.charAt(0) === '2') {
-			back = fn(gen, kind, a, b, false, rate) * n;
+			back = fn(gen, kind, aNet, b, false, rate) * n;
 		} else {
-			back = fn(gen, kind, a, 0, false, rate) * n + inj(gen, b, n, reg);
+			back = fn(gen, kind, aNet, 0, false, rate) * n + inj(gen, b, n, reg);
 		}
 		back = Math.max(0, Math.min(back, year - over));
 		return {rate: ok ? rate : 1, one: a + b, year: year, over: over, back: back, left: year - over - back};
 	}
-	function mix(gen, kind, cap, rate, s, v, n) {
-		var pay = s.a + s.b + (v.a + v.b) * n, over = cap === '0' ? 0 : Math.max(0, s.cap + v.a * n - CAP[cap]);
-		var back = severe(gen, kind, Math.max(0, s.a - over), s.b, true, rate) + severe(gen, kind, v.a, v.b, false, rate) * n;
+	function mix(gen, kind, cap, rate, s, v, n, plain) {
+		var fn = plain ? silson : severe, pay = s.a + s.b + (v.a + v.b) * n, over = cap === '0' ? 0 : Math.max(0, s.cap + v.a * n - CAP[cap]);
+		var used = Math.min(s.cap, over), back = fn(gen, kind, Math.max(0, s.a - used), s.b, true, rate) + fn(gen, kind, Math.max(0, v.a - (over - used) / n), v.b, false, rate) * n;
 		back = Math.max(0, Math.min(back, pay - over));
 		return {pay: pay, over: over, back: back, left: pay - over - back};
 	}

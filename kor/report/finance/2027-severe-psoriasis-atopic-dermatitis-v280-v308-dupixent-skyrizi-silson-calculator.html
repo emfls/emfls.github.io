@@ -546,10 +546,11 @@ th{background:var(--surface)}
 		b = ok ? 0 : Math.round(total / n);
 		year = (a + b) * n;
 		over = cap === '0' ? 0 : Math.max(0, a * n - CAP[cap]);
+		var aNet = Math.max(0, a - over / n);
 		if (ok || oral || gen.charAt(0) === '1' || gen.charAt(0) === '2') {
-			back = fn(gen, kind, a, b, false, rate) * n;
+			back = fn(gen, kind, aNet, b, false, rate) * n;
 		} else {
-			back = fn(gen, kind, a, 0, false, rate) * n + inj(gen, b, n, reg);
+			back = fn(gen, kind, aNet, 0, false, rate) * n + inj(gen, b, n, reg);
 		}
 		back = Math.max(0, Math.min(back, year - over));
 		return {rate: ok ? rate : 1, one: a + b, year: year, over: over, back: back, left: year - over - back};
