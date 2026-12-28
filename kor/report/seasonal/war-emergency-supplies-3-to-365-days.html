@@ -427,7 +427,20 @@ let inventory=readStock();
 function owned(id){const x=Number(inventory[id]);return Number.isSafeInteger(x)&&x>=0?x:0;}
 function persist(){try{localStorage.setItem("emfls-war-stock-v1",JSON.stringify(inventory));}catch(e){}}
 function shortage(x,t){return Math.max(0,requirement(x,t).count-owned(x.id));}
-function offer(x){const o=x.id==="water"&&state.days===3?KIT.offers.water3:(x.offer?KIT.offers[x.offer]:null);return o?'<div class="product-row"><div class="product-copy"><span>연결 제품</span><strong>'+safe(o.name)+'</strong></div><a class="product-button" href="'+safe(o.url)+'" target="_blank" rel="sponsored nofollow noopener noreferrer" aria-label="'+safe(o.name)+' 쿠팡에서 상세 확인">쿠팡에서 상세 확인 ↗</a></div>':"";}
+function mkEl(tag,attrs,kids){
+ const node=document.createElement(tag);
+ if(attrs){for(const [k,v] of Object.entries(attrs)){if(v===null||v===undefined||v===false)continue;if(k==="class")node.className=String(v);else if(k==="text")node.textContent=String(v);else if(v===true)node.setAttribute(k,"");else node.setAttribute(k,String(v));}}
+ if(kids){for(const c of kids){if(c===null||c===undefined||c===false)continue;node.appendChild(typeof c==="string"?document.createTextNode(c):c);}}
+ return node;
+}
+function offerNode(x){
+ const o=x.id==="water"&&state.days===3?KIT.offers.water3:(x.offer?KIT.offers[x.offer]:null);
+ if(!o)return null;
+ return mkEl("div",{class:"product-row"},[
+  mkEl("div",{class:"product-copy"},[mkEl("span",{text:"연결 제품"}),mkEl("strong",{text:o.name})]),
+  mkEl("a",{class:"product-button",href:o.url,target:"_blank",rel:"sponsored nofollow noopener noreferrer","aria-label":o.name+" 쿠팡에서 상세 확인",text:"쿠팡에서 상세 확인 ↗"})
+ ]);
+}
 function waterBundleText(missing){const pack=state.days===3?KIT.offers.water3.packBottles:KIT.offers.water.packBottles;return "연결 상품 "+pack+"병/묶음 기준 · 추가 구매 "+Math.ceil(missing/pack)+"묶음 · 제품 구성 확인 후 주문";}
 function soyBundleText(missing){const o=KIT.offers.soy;return "연결 상품 "+o.mlPerPack+"mL × "+o.packsPerBox+"팩/박스 · 추가 구매 "+Math.ceil(missing/o.packsPerBox)+"박스 · 소비기한·실제 구성 확인";}
 function beansBundleText(missing){const o=KIT.offers.beans,each=KIT.foods.beans.pack,weight=o.drainedGramsPerCan*o.cansPerBundle;return "연결 상품 "+o.netGramsPerCan+"g(콩 고형량 "+o.drainedGramsPerCan+"g)/캔 × "+o.cansPerBundle+"캔/묶음 · 추가 구매 "+Math.ceil(missing*each/weight)+"묶음 · 실제 구성·소비기한 확인";}
@@ -443,12 +456,49 @@ function maskBundleText(missing){return "연결 상품 50매/묶음 · 추가 �
 function whistleBundleText(missing){return "연결 상품 5개/묶음 · 추가 구매 "+Math.ceil(missing/5)+"묶음 · 부속품 및 배송비 확인";}
 function ponchoBundleText(missing){return "연결 상품 10벌/묶음 · 추가 구매 "+Math.ceil(missing/10)+"묶음 · 체형·형태 확인";}
 function foilBlanketBundleText(missing){return "연결 상품 10장/묶음 표기 · 추가 구매 "+Math.ceil(missing/10)+"묶음 · 실제 구성·규격 확인";}
-function row(x,t){const q=requirement(x,t),s=shortage(x,t);
- return '<article class="stock-card'+(s===0?" complete":"")+'" data-item="'+safe(x.id)+'"><div class="stock-top"><div class="stock-emoji">'+safe(x.emoji||"📦")+'</div><div class="stock-copy"><h3>'+safe(x.name)+'</h3><p>'+safe(x.note)+'</p></div></div>'+(x.why?'<p class="stock-why"><strong>왜 필요할까요?</strong> '+safe(x.why)+'</p>':'')+'<div class="stock-math"><div class="math-number"><span>총 필요 수량</span><strong>'+fmt(q.count)+q.unit+'</strong></div><label class="math-number owned"><span>현재 보유 수 ('+(x.id==="food-soy"?"190mL 팩":q.unit)+')</span><input type="number" inputmode="numeric" min="0" max="999999" step="1" value="'+owned(x.id)+'" data-stock="'+safe(x.id)+'" aria-label="'+safe(x.name)+' 현재 보유 수"></label><div class="math-number shortage-box"><span>추가 준비</span><strong data-shortage="'+safe(x.id)+'">'+fmt(s)+q.unit+'</strong></div></div><div class="usage-note">'+safe(q.detail)+' · 보유 수는 '+q.unit+' 단위'+(x.id==='food-soy'?'(190mL 실제 팩 기준)':'')+(x.id==='food-beans'?'(200g 환산, 실제 캔 수와 다름)':'')+'</div>'+(x.id==="food-soy"?'<div class="water-bundle" data-soy-bundle>'+safe(soyBundleText(s))+'</div>':'')+(x.id==="food-beans"?'<div class="water-bundle" data-beans-bundle>'+safe(beansBundleText(s))+'</div>':'')+(x.id==="food-crackers"?'<div class="water-bundle" data-cracker-bundle>'+safe(crackerBundleText(s))+'</div>':'')+(x.id==="water"?'<div class="water-bundle" data-water-bundle>'+safe(waterBundleText(s))+'</div>':'')+(x.id==="cable"?'<div class="water-bundle" data-cable-bundle>'+safe(cableBundleText(s))+'</div>':'')+(x.id==="toilet-bags"?'<div class="water-bundle" data-toilet-bags-bundle>'+safe(toiletBagsBundleText(s))+'</div>':'')+(x.id==="trash"?'<div class="water-bundle" data-trash-bundle>'+safe(trashBundleText(s))+'</div>':'')+(x.id==="paper"?'<div class="water-bundle" data-paper-bundle>'+safe(paperBundleText(s))+'</div>':'')+(x.id==="wipes"?'<div class="water-bundle" data-wipes-bundle>'+safe(wipesBundleText(s))+'</div>':'')+(x.id==="soap"?'<div class="water-bundle" data-soap-bundle>'+safe(soapBundleText(s))+'</div>':'')+(x.id==="gloves"?'<div class="water-bundle" data-gloves-bundle>'+safe(glovesBundleText(s))+'</div>':'')+(x.id==="mask"?'<div class="water-bundle" data-mask-bundle>'+safe(maskBundleText(s))+'</div>':'')+(x.id==="whistle"?'<div class="water-bundle" data-whistle-bundle>'+safe(whistleBundleText(s))+'</div>':'')+(x.id==="poncho"?'<div class="water-bundle" data-poncho-bundle>'+safe(ponchoBundleText(s))+'</div>':'')+(x.id==="foil-blanket"?'<div class="water-bundle" data-foil-blanket-bundle>'+safe(foilBlanketBundleText(s))+'</div>':'')+offer(x)+'</article>';
+const BUNDLE_ATTRS={"food-soy":["data-soy-bundle",soyBundleText],"food-beans":["data-beans-bundle",beansBundleText],"food-crackers":["data-cracker-bundle",crackerBundleText],water:["data-water-bundle",waterBundleText],cable:["data-cable-bundle",cableBundleText],"toilet-bags":["data-toilet-bags-bundle",toiletBagsBundleText],trash:["data-trash-bundle",trashBundleText],paper:["data-paper-bundle",paperBundleText],wipes:["data-wipes-bundle",wipesBundleText],soap:["data-soap-bundle",soapBundleText],gloves:["data-gloves-bundle",glovesBundleText],mask:["data-mask-bundle",maskBundleText],whistle:["data-whistle-bundle",whistleBundleText],poncho:["data-poncho-bundle",ponchoBundleText],"foil-blanket":["data-foil-blanket-bundle",foilBlanketBundleText]};
+function rowNode(x,t){
+ const q=requirement(x,t),s=shortage(x,t);
+ const whyEl=x.why?mkEl("p",{class:"stock-why"},[mkEl("strong",{text:"왜 필요할까요?"})," "+x.why]):null;
+ const inp=mkEl("input",{type:"number",inputmode:"numeric",min:"0",max:"999999",step:"1",value:String(owned(x.id)),"data-stock":x.id,"aria-label":x.name+" 현재 보유 수"});
+ inp.value=String(owned(x.id));
+ const usageTxt=q.detail+" · 보유 수는 "+q.unit+" 단위"+(x.id==="food-soy"?"(190mL 실제 팩 기준)":"")+(x.id==="food-beans"?"(200g 환산, 실제 캔 수와 다름)":"");
+ const bSpec=BUNDLE_ATTRS[x.id];
+ const bEl=bSpec?mkEl("div",{class:"water-bundle",[bSpec[0]]:true,text:bSpec[1](s)}):null;
+ return mkEl("article",{class:"stock-card"+(s===0?" complete":""),"data-item":x.id},[
+  mkEl("div",{class:"stock-top"},[mkEl("div",{class:"stock-emoji",text:x.emoji||"📦"}),mkEl("div",{class:"stock-copy"},[mkEl("h3",{text:x.name}),mkEl("p",{text:x.note})])]),
+  whyEl,
+  mkEl("div",{class:"stock-math"},[
+   mkEl("div",{class:"math-number"},[mkEl("span",{text:"총 필요 수량"}),mkEl("strong",{text:fmt(q.count)+q.unit})]),
+   mkEl("label",{class:"math-number owned"},[mkEl("span",{text:"현재 보유 수 ("+(x.id==="food-soy"?"190mL 팩":q.unit)+")"}),inp]),
+   mkEl("div",{class:"math-number shortage-box"},[mkEl("span",{text:"추가 준비"}),mkEl("strong",{"data-shortage":x.id,text:fmt(s)+q.unit})])
+  ]),
+  mkEl("div",{class:"usage-note",text:usageTxt}),
+  bEl,
+  offerNode(x)
+ ]);
 }
 function progress(){const t=foodTotals(),xs=applicable(t);const done=xs.filter(x=>shortage(x,t)===0).length;$("#progress-label").textContent="추가 준비가 필요한 품목 "+(xs.length-done)+"개 / 전체 "+xs.length+"개";$("#progress-bar").style.width=(xs.length?Math.round(done/xs.length*100):0)+"%";}
-function mealCell(m){return '<b>'+safe(m.title)+'</b><div class="meal-ingredients">'+m.list.map(([f,q])=>'<span>'+safe(KIT.foods[f].name.split(" (")[0])+" "+fmt(q)+KIT.foods[f].unit+'</span>').join("")+'</div>';}
-function renderMeals(){const s=state.week*7+1,e=Math.min(state.days,s+6);$("#week-caption").textContent=s+"~"+e+"일차 · 전체 "+state.days+"일";$("#prev-week").disabled=state.week===0;$("#next-week").disabled=e===state.days;$("#jump-day").innerHTML=Array.from({length:state.days},(_,i)=>'<option value="'+(i+1)+'"'+(i+1===s?" selected":"")+'>'+(i+1)+'일차</option>').join("");let rows=[];for(let day=s;day<=e;day++){let ms=menuFor(day),n=nutrition(ms);rows.push('<tr><td>'+day+'일차</td>'+ms.map(m=>'<td>'+mealCell(m)+'</td>').join("")+'<td class="kcal">약 '+fmt(Math.round(n.kcal/10)*10)+'kcal<div class="meal-ingredients">단백질 '+fmt(Math.round(n.protein))+'g<br>식이섬유 '+fmt(Math.round(n.fiber))+'g</div></td></tr>');}$("#meal-rows").innerHTML=rows.join("");$("#cook-swaps").hidden=state.days<30;}
+function mealCellNode(m){
+ return mkEl("td",null,[mkEl("b",{text:m.title}),mkEl("div",{class:"meal-ingredients"},m.list.map(([f,q])=>mkEl("span",{text:KIT.foods[f].name.split(" (")[0]+" "+fmt(q)+KIT.foods[f].unit})))]);
+}
+function renderMeals(){
+ const s=state.week*7+1,e=Math.min(state.days,s+6);
+ $("#week-caption").textContent=s+"~"+e+"일차 · 전체 "+state.days+"일";
+ $("#prev-week").disabled=state.week===0;$("#next-week").disabled=e===state.days;
+ const jump=$("#jump-day");
+ const opts=[];
+ for(let i=0;i<state.days;i++){const opt=mkEl("option",{value:String(i+1),text:(i+1)+"일차"});if(i+1===s)opt.selected=true;opts.push(opt);}
+ jump.replaceChildren(...opts);
+ const trs=[];
+ for(let day=s;day<=e;day++){
+  const ms=menuFor(day),n=nutrition(ms);
+  const kcalTd=mkEl("td",{class:"kcal"},["약 "+fmt(Math.round(n.kcal/10)*10)+"kcal",mkEl("div",{class:"meal-ingredients"},["단백질 "+fmt(Math.round(n.protein))+"g",mkEl("br"),"식이섬유 "+fmt(Math.round(n.fiber))+"g"])]);
+  trs.push(mkEl("tr",null,[mkEl("td",{text:day+"일차"}),...ms.map(mealCellNode),kcalTd]));
+ }
+ $("#meal-rows").replaceChildren(...trs);
+ $("#cook-swaps").hidden=state.days<30;
+}
 function render(){
  const t=foodTotals(),xs=applicable(t);
  $("#stat-water").textContent=fmt(Math.ceil(state.days*state.people*3.8))+"L";
@@ -456,10 +506,18 @@ function render(){
  let kcal=0;for(let day=1;day<=state.days;day++)kcal+=nutrition(menuFor(day)).kcal;
  $("#stat-kcal").textContent=fmt(Math.round(kcal*state.people))+"kcal";
  $("#stat-phase").textContent=state.days+"일";$("#stat-desc").textContent=KIT.desc[state.days];
- $("#phase-note").innerHTML=state.days===3?"<strong>3일 비조리 식단</strong> — 시리얼·크래커·익힌콩·실온 파우치·멸균우유를 포함하며, 각 재료는 식단에 사용된 양만 합산했습니다.":state.days<=14?"<strong>"+state.days+"일 비조리 식단</strong> — 단백질·지방·식이섬유·채소·과일을 분산해 사용량을 합산합니다.":"<strong>"+state.days+"일 장기 비축</strong> — 장기 유통기한·비타민·물 보급·보관 공간을 고려하며, 각 품목을 매일 같은 양 먹는 것이 아닙니다.";
+ const pn=$("#phase-note");
+ if(state.days===3)pn.replaceChildren(mkEl("strong",{text:"3일 비조리 식단"})," — 시리얼·크래커·익힌콩·실온 파우치·멸균우유를 포함하며, 각 재료는 식단에 사용된 양만 합산했습니다.");
+ else if(state.days<=14)pn.replaceChildren(mkEl("strong",{text:state.days+"일 비조리 식단"})," — 단백질·지방·식이섬유·채소·과일을 분산해 사용량을 합산합니다.");
+ else pn.replaceChildren(mkEl("strong",{text:state.days+"일 장기 비축"})," — 장기 유통기한·비타민·물 보급·보관 공간을 고려하며, 각 품목을 매일 같은 양 먹는 것이 아닙니다.");
  document.querySelectorAll(".tab").forEach(b=>{let on=Number(b.dataset.days)===state.days;b.setAttribute("aria-selected",on?"true":"false");b.tabIndex=on?0:-1;});
- $("#kit-panel").setAttribute("aria-labelledby","tab-"+state.days);
- $("#kit-panel").innerHTML=KIT.categories.filter(c=>c.id!=="family").map(c=>'<section class="group revamp-group" data-group="'+safe(c.id)+'"><div class="group-heading"><span aria-hidden="true">'+c.icon+'</span><div><h2>'+safe(c.title)+'</h2><p>'+safe(c.sub)+'</p></div></div><div class="stock-list">'+xs.filter(x=>x.category===c.id).map(x=>row(x,t)).join("")+'</div></section>').join("");
+ const kp=$("#kit-panel");
+ kp.setAttribute("aria-labelledby","tab-"+state.days);
+ const secs=KIT.categories.filter(c=>c.id!=="family").map(c=>mkEl("section",{class:"group revamp-group","data-group":c.id},[
+  mkEl("div",{class:"group-heading"},[mkEl("span",{"aria-hidden":"true",text:c.icon}),mkEl("div",null,[mkEl("h2",{text:c.title}),mkEl("p",{text:c.sub})])]),
+  mkEl("div",{class:"stock-list"},xs.filter(x=>x.category===c.id).map(x=>rowNode(x,t)))
+ ]));
+ kp.replaceChildren(...secs);
  renderMeals();progress();
 }
 function selectDay(d,focus){if(!KIT.daysList.includes(d))return;state.days=d;state.week=0;history.replaceState(null,"",location.pathname+"?days="+d);render();if(focus)$("#tab-"+d).focus();}

@@ -279,13 +279,8 @@ aside.emfls-ad-slot,div.emfls-ad-slot,section.emfls-ad-slot{margin-top:58px!impo
   const pageTitle=(document.querySelector('h1')||{}).textContent?.trim()||document.title;
   const modDate=(document.body.innerText.match(/최종 확인\s*(\d{4}-\d{2}-\d{2})/)||[,'2026-12-19'])[1];
   const plainCite=`출처: emfls — ${pageTitle} (확인일: ${modDate}) ${pageUrl}`;
-  const buildHtmlCite=()=>{
-    const a=document.createElement('a');
-    a.setAttribute('href',pageUrl);
-    a.setAttribute('rel','nofollow noopener');
-    a.textContent=pageTitle;
-    return `출처: ${a.outerHTML} (emfls, 확인일: ${modDate})`;
-  };
+  const escCite=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const buildHtmlCite=()=>`출처: <a href="${escCite(pageUrl)}" rel="nofollow noopener">${escCite(pageTitle)}</a> (emfls, 확인일: ${modDate})`;
   const htmlCite=buildHtmlCite();
   document.querySelectorAll('.details-table').forEach((wrap,idx)=>{
     const table=wrap.querySelector('table');
