@@ -412,7 +412,7 @@
 <h1>✈✈️旅行ガイドのウェブサイト</h1>
 <p>世界中から旅行情報を提供する便利なWebサイト</p>
 </header>
-<aside class="emfls-ad-slot google-anno-skip" aria-label="Advertisement" style="box-sizing:border-box;width:100%;max-width:100%;min-height:100px;margin:18px 0 22px;text-align:center;clear:both">
+<aside class="emfls-ad-slot" aria-label="Advertisement" style="box-sizing:border-box;width:100%;max-width:100%;min-height:100px;margin:18px 0 22px;text-align:center;clear:both">
   <div style="font:11.5px/18px system-ui,sans-serif;color:#64748b;margin-bottom:4px">Advertisement</div>
   <ins class="adsbygoogle" style="display:block;min-height:100px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
   <script>if(!['127.0.0.1','localhost',''].includes(location.hostname)){(window.adsbygoogle=window.adsbygoogle||[]).push({});}</script>
@@ -427,174 +427,105 @@
 <div class="loading" id="content">ロード中...</div>
 </div>
 <script>
-            // script.js
-            class TravelGuideIndex {
-                constructor() {
-                    this.websites = [];
-                    this.filteredWebsites = [];
-                    this.init();
-                }
-
-                async init() {
-                    try {
-                        await this.loadWebsites();
-                        this.setupEventListeners();
-                        this.renderWebsites();
-                        this.addScrollAnimations();
-                    } catch (error) {
-                        this.showError("Webサイトデータのロードに失敗しました。");
-                    }
-                }
-
-                async loadWebsites() {
-                    const response = await fetch("travel-websites.json");
-                    if (!response.ok) {
-                        throw new Error("Failed to load websites data");
-                    }
-                    const data = await response.json();
-                    this.websites = data.websites;
-                    this.filteredWebsites = [...this.websites];
-                }
-
-                setupEventListeners() {
-                    const searchInput = document.getElementById("searchInput");
-                    let searchTimeout;
-
-                    searchInput.addEventListener("input"、（e）=> {
-                        ClearTimeout（SearchTimeout）;
-                        SearchTimeout = setimeout（（）=> {
-                            this.filterwebsites（e.target.value）;
-                        }、300）;
-                    }）;
-                }
-
-                filterwebsites（searchterm）{
-                    if（！searchterm.trim（））{
-                        this.filteredwebsites = [... this.websites];
-                    } それ以外 {
-                        constターム= searchterm.tolowercase（）;
-                        this.filteredwebsites = this.websites.filter（
-                            （ウェブサイト）=>
-                                website.title.tolowercase（）。含まれる（用語）||
-                                website.description.tolowercase（）。
-                        ）;
-                    }
-                    this.renderwebsites（）;
-                }
-
-                getWebsiteIcon（タイトル）{
-                    const icons = {
-                        한국："🇰🇷"、
-                        ソウル："🏙️"、
-                        日本："🇯🇵"、
-                        東京："🗼",
-                        Lonely: "🌍",
-                        TripAdvisor: "✈️"、
-                        英国："🇬🇧"、
-                        ロンドン："🏰"、
-                        フランス："🇫🇷"、
-                        飛ぶ："🗼"、
-                        イタリア："🇮🇹"、
-                        ローマ："🏛️"、
-                        ドイツ："🇩🇪"、
-                        ベルリン："🏛️"、
-                        スペイン："🇪🇸"、
-                        バルセロナ："🏖️"
-                    };
-
-                    for (const [key, icon] of Object.entries(icons)) {
-                        if (title.includes(key)) {
-                            return icon;
-                        }
-                    }
-                    return "🌐";
-                }
-
-                renderWebsites() {
-                    const content = document.getElementById("content");
-
-                    if (this.filteredWebsites.length === 0) {
-                        content.innerHTML = `
-                <div class="no-results">
-                    <h3>🔍検索結果はありません</h3>
-                    <p>他のキーワードで検索します。 </p>
-                </div>
-            `;
-                        戻る;
-                    }
-
-                    const html = `
-            <div class ="posts-count">
-                total $ {this.filteredwebsites.length}
-            </div>
-            <div class ="cards-grid">
-                ${this.filteredWebsites
-                    .map(
-                        (website, index) => `
-                    <div class="card" style="animation-delay: ${index * 0.1}s">
-
-                        <a href="${website.link}" target="_blank" class="card-title">
-                            ${website.title}
-                        </a>
-                        <div class="card-description">
-                            ${website.description}
-                        </div>
-                        <div class="card-footer">
-                            <a href="${website.link}" target="_blank" class="card-link">
-                                <span>🌐</span>
-                                サイトにアクセスしてください
-                            </a>
-                        </div>
-                    </div>
-                `
-                    ））
-                    。参加する （"")}
-            </div>
-        `;
-
-                    content.innerHTML = html;
-                    this.addFadeInAnimation();
-                }
-
-                addFadeInAnimation() {
-                    const cards = document.querySelectorAll(".card");
-                    cards.forEach((card, index) => {
-                        card.style.opacity = "0";
-                        card.style.transform = "translateY(30px)";
-
-                        setTimeout(() => {
-                            card.style.transition = "all 0.6s ease";
-                            card.style.opacity = "1";
-                            card.style.transform = "translateY(0)";
-                        }, index * 150);
-                    });
-                }
-
-                addScrollAnimations() {
-                    const observer = new IntersectionObserver((entries) => {
-                        entries.forEach((entry) => {
-                            if (entry.isIntersecting) {
-                                entry.target.style.opacity = "1";
-                                entry.target.style.transform = "translateY(0)";
-                            }
-                        });
-                    });
-
-                    document.querySelectorAll(".card").forEach((item) => {
-                        observer.observe(item);
-                    });
-                }
-
-                showError(message) {
-                    const content = document.getElementById("content");
-                    content.innerHTML = `<div class="error">⚠️ ${message}</div>`;
-                }
-            }
-
-            // ページロードの初期化
-            document.addEventListener("DOMContentLoaded", () => {
-                new TravelGuideIndex();
-            });
-        </script>
+	class TravelGuideIndex {
+		constructor() {
+			this.websites = [];
+			this.filteredWebsites = [];
+			this.init();
+		}
+		async init() {
+			try {
+				await this.loadWebsites();
+				this.setupEventListeners();
+				this.renderWebsites();
+			} catch (err) {
+				this.showError("Webサイトデータのロードに失敗しました。");
+			}
+		}
+		async loadWebsites() {
+			const response = await fetch("travel-websites.json");
+			if (!response.ok) throw new Error("Failed to load websites data");
+			const data = await response.json();
+			this.websites = Array.isArray(data.websites) ? data.websites : [];
+			this.filteredWebsites = this.websites.slice();
+		}
+		setupEventListeners() {
+			const searchInput = document.getElementById("searchInput");
+			if (!searchInput) return;
+			let searchTimeout = null;
+			searchInput.addEventListener("input", (e) => {
+				if (searchTimeout) clearTimeout(searchTimeout);
+				const val = e.target.value || "";
+				searchTimeout = setTimeout(() => this.filterWebsites(val), 300);
+			});
+		}
+		filterWebsites(searchTerm) {
+			const term = (searchTerm || "").trim().toLowerCase();
+			if (!term) {
+				this.filteredWebsites = this.websites.slice();
+			} else {
+				this.filteredWebsites = this.websites.filter((w) =>
+					String(w.title || "").toLowerCase().includes(term) ||
+					String(w.description || "").toLowerCase().includes(term)
+				);
+			}
+			this.renderWebsites();
+		}
+		renderWebsites() {
+			const content = document.getElementById("content");
+			if (!content) return;
+			if (this.filteredWebsites.length === 0) {
+				const empty = document.createElement("div");
+				empty.className = "no-results";
+				const h3 = document.createElement("h3");
+				h3.textContent = "検索結果はありません";
+				const p = document.createElement("p");
+				p.textContent = "他のキーワードで検索してください。";
+				empty.append(h3, p);
+				content.replaceChildren(empty);
+				return;
+			}
+			const countEl = document.createElement("div");
+			countEl.className = "posts-count";
+			countEl.textContent = "total " + this.filteredWebsites.length;
+			const grid = document.createElement("div");
+			grid.className = "cards-grid";
+			this.filteredWebsites.forEach((website) => {
+				const card = document.createElement("div");
+				card.className = "card";
+				const titleLink = document.createElement("a");
+				titleLink.href = String(website.link || "#");
+				titleLink.target = "_blank";
+				titleLink.rel = "noopener noreferrer";
+				titleLink.className = "card-title";
+				titleLink.textContent = String(website.title || "");
+				const desc = document.createElement("div");
+				desc.className = "card-description";
+				desc.textContent = String(website.description || "");
+				const footer = document.createElement("div");
+				footer.className = "card-footer";
+				const goLink = document.createElement("a");
+				goLink.href = String(website.link || "#");
+				goLink.target = "_blank";
+				goLink.rel = "noopener noreferrer";
+				goLink.className = "card-link";
+				goLink.textContent = "サイトにアクセス";
+				footer.append(goLink);
+				card.append(titleLink, desc, footer);
+				grid.append(card);
+			});
+			content.replaceChildren(countEl, grid);
+		}
+		showError(message) {
+			const content = document.getElementById("content");
+			if (!content) return;
+			const errDiv = document.createElement("div");
+			errDiv.className = "error";
+			errDiv.textContent = message;
+			content.replaceChildren(errDiv);
+		}
+	}
+	document.addEventListener("DOMContentLoaded", () => { new TravelGuideIndex(); });
+</script>
 </body>
 </html>
