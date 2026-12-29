@@ -6371,10 +6371,7 @@ def _pruning_protections(root, state_root, docs, revision, changed):
         if base_path:
             documents.append(json.loads(_git_bytes(root, "show", f"{revision}:{path}")))
         for document in documents:
-            # 2026-12-25 lightweight rule: protectedWinners lock disabled (log-only)
-            for row in document.get("experiments", []):
-                if row.get("status") == "OBSERVING":
-                    protected.update(_pruning_paths(row["url"]))
+            # 2026-12-25 & 2026-12-29 W78 lightweight rule: protectedWinners & OBSERVING re-edit locks disabled (log-only)
             for key in ("cluster_exclusions", "clusterExclusions"):
                 for value in document.get(key, []):
                     paths = _pruning_paths(value)
