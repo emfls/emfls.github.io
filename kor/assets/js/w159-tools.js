@@ -1,3 +1,302 @@
+/* 159차 매칭기·서식 공통 엔진. DOM 은 createElement/textContent 만 쓴다. */
+(function () {
+	'use strict';
+	var form = document.getElementById('w159-form');
+	if (!form) return;
+	var tool = form.getAttribute('data-tool');
+	var out = document.getElementById('w159-out');
+	var msg = document.getElementById('w159-msg');
+	var fields = Array.prototype.slice.call(form.querySelectorAll('[name]'));
+
+	function $(n) { var e = form.elements[n]; return e ? e.value.trim() : ''; }
+	function num(n) { var v = parseFloat($(n).replace(/,/g, '')); return isFinite(v) && v >= 0 ? v : 0; }
+	function toNum(s) { var v = parseFloat(String(s).replace(/[^0-9.\-]/g, '')); return isFinite(v) ? v : 0; }
+	function won(v) { return Math.round(v).toLocaleString('ko-KR') + '원'; }
+	function lines(n) {
+		return $(n).split('\n').map(function (l) { return l.split(/[,\t;|]/).map(function (x) { return x.trim(); }); })
+			.filter(function (r) { return r.join('') !== ''; });
+	}
+	function el(tag, cls, text) {
+		var e = document.createElement(tag);
+		if (cls) e.className = cls;
+		if (text !== undefined) e.textContent = text;
+		return e;
+	}
+	function table(rows, head) {
+		var t = el('table', 'w159-t');
+		var body = document.createElement('tbody');
+		if (head) rows = [head].concat(rows);
+		rows.forEach(function (r, i) {
+			var tr = document.createElement('tr');
+			r.forEach(function (c, j) { tr.appendChild(el((head && i === 0) || (!head && j === 0) ? 'th' : 'td', '', String(c))); });
+			body.appendChild(tr);
+		});
+		if (!head && rows[0] && rows[0][0] === '□') {
+			t.style.tableLayout = 'auto';
+			Array.prototype.forEach.call(body.rows, function (tr) { tr.cells[0].style.width = '28px'; });
+		}
+		t.appendChild(body);
+		return t;
+	}
+	function H(t) { return el('h3', 'w159-h', t); }
+	function P(t) { return el('p', '', t); }
+	function need(text) { return [P(text)]; }
+	function day(s) { var d = s ? new Date(s + 'T00:00:00') : null; return d && !isNaN(d) ? d : null; }
+	function fmt(d) { return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
+	function addMonths(d, m) {
+		var r = new Date(d.getFullYear(), d.getMonth() + m, 1);
+		r.setDate(Math.min(d.getDate(), new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate()));
+		return r;
+	}
+	function blank(v) { return v || '________'; }
+	function rank(list, label) {
+		list.sort(function (a, b) { return a[1] - b[1]; });
+		var rows = list.map(function (x, i) { return [(i + 1) + '위', x[0], won(x[1]), x[2] || '']; });
+		var nodes = [table(rows, ['순위', label, '비용', '비고'])];
+		if (list.length > 1) nodes.unshift(P('가장 싼 선택은 ' + list[0][0] + '이며, 다음 순위보다 ' + won(list[1][1] - list[0][1]) + ' 적습니다.'));
+		return nodes;
+	}
+
+	/* 159차 도구 */
+	function opt(s) { return s || '________'; }
+	function top(list, label, desc) {
+		list.sort(function (a, b) { return desc ? b[1] - a[1] : a[1] - b[1]; });
+		var nodes = [table(list.map(function (x, i) { return [(i + 1) + '위', x[0], won(x[1]), x[2] || '']; }), ['순위', label, desc ? '금액' : '비용', '비고'])];
+		if (list.length > 1 && Math.round(list[0][1]) === Math.round(list[1][1])) nodes.unshift(P('1위와 2위의 금액이 같습니다. 비고의 조건을 비교하세요.'));
+		else if (list.length > 1) nodes.unshift(P((desc ? '가장 유리한 선택은 ' : '가장 싼 선택은 ') + list[0][0] + '이며, 다음 순위와 ' + won(Math.abs(list[1][1] - list[0][1])) + ' 차이입니다.'));
+		return nodes;
+	}
+	var TOOLS = {
+		japan: function () {
+			var legs = lines('legs').filter(function (r) { return toNum(r[1]); });
+			if (!legs.length) return need('이동 구간의 1회 요금(엔)과 이용 횟수를 입력해 주세요.');
+			var single = 0, n = Math.max(1, num('people')), rate = num('rate') / 100;
+			var rows = legs.map(function (r) { var c = toNum(r[2]) || 1, s = toNum(r[1]) * c; single += s; return [r[0] || '구간', toNum(r[1]) + '엔', c + '회', s + '엔']; });
+			var list = [['구간별 개별 결제(IC카드·승차권)', single, '패스 없음']];
+			lines('passes').forEach(function (r) { if (toNum(r[1])) list.push([r[0] || '패스', toNum(r[1]) + toNum(r[2]), '패스 ' + toNum(r[1]) + '엔 + 미포함 ' + toNum(r[2]) + '엔']); });
+			list.sort(function (a, b) { return a[1] - b[1]; });
+			var nodes = [H($('city') + ' 이동 계획'), table(rows, ['구간', '1회', '횟수', '합계']),
+				table(list.map(function (x) { return [x[0], x[1] + '엔', rate ? won(x[1] * n * rate) : '환율 입력', x[2]]; }), ['방식', '1인', n + '명 원화', '구성'])];
+			nodes.unshift(P(list[0][2] === '패스 없음' ? '입력한 일정에서는 패스 없이 개별 결제가 가장 쌉니다.' : list[0][0] + '이 개별 결제보다 1인 ' + (single - list[0][1]) + '엔 적습니다.'));
+			return nodes;
+		},
+		air: function () {
+			var n = Math.max(1, num('people'));
+			var l = lines('fares').filter(function (r) { return toNum(r[1]); }).map(function (r) {
+				var per = toNum(r[1]) + toNum(r[2]) + toNum(r[3]);
+				return [r[0] || '항공권', per * n, '1인 ' + won(per) + ' · 취소 때 수수료 ' + (r[4] ? won(toNum(r[4]) * n) : '미입력')];
+			});
+			return l.length ? [P(n + '명 왕복 총액')].concat(top(l, '항공권')) : need('항공권별 운임, 수하물, 좌석 요금을 입력해 주세요.');
+		},
+		parking: function () {
+			var d = num('days'), n = Math.max(1, num('people')), l = [];
+			if (!d) return need('여행 일수와 교통수단 요금을 입력해 주세요.');
+			if (num('park')) l.push(['공항 장기주차', Math.max(0, num('park') * d - num('disc')) + num('drive'), d + '일 주차 + 왕복 연료·통행료']);
+			if (num('valet')) l.push(['발렛 + 주차', num('valet') + num('park') * d - num('disc') + num('drive'), '대행료 포함']);
+			if (num('bus')) l.push(['공항리무진', num('bus') * 2 * n, n + '명 왕복']);
+			if (num('rail')) l.push(['공항철도·지하철', num('rail') * 2 * n, n + '명 왕복']);
+			if (num('van')) l.push(['콜밴·점보택시', num('van') * 2, '편도 × 2']);
+			return l.length ? top(l, '이동 방법') : need('비교할 교통수단의 요금을 하나 이상 입력해 주세요.');
+		},
+		duty: function () {
+			var g = num('usd'), L = num('liter'), lv = num('liquorusd'), c = num('cig'), pf = num('perfume');
+			var rows = [['일반 물품 (기본 800달러)', g > 800 ? '초과 ' + (g - 800).toFixed(0) + '달러: 신고 대상' : '한도 안 (' + g + '달러)'],
+				['술 (2L 이하·400달러 이하)', L > 2 || lv > 400 ? '초과: 신고 대상' : '한도 안'],
+				['담배 (궐련 200개비)', c > 200 ? '초과: 신고 대상' : '한도 안'],
+				['향수 (100mL)', pf > 100 ? '초과: 신고 대상' : '한도 안']];
+			var nodes = [table(rows), P('19세 미만은 술·담배 면세가 없습니다. 초과분을 자진신고하면 관세의 30%(20만원 한도)를 경감받을 수 있고, 신고하지 않으면 가산세 40%가 붙을 수 있습니다.')];
+			var l = lines('shops').filter(function (r) { return toNum(r[1]); }).map(function (r) { return [r[0] || '판매처', Math.max(0, toNum(r[1]) - toNum(r[2])), '쿠폰·적립 ' + won(toNum(r[2]))]; });
+			if (l.length) nodes = nodes.concat(H('같은 상품 판매처 비교'), top(l, '판매처'));
+			return nodes;
+		},
+		tcard: function () {
+			var pay = num('pay'), cash = num('cash'), k = num('atm');
+			if (!pay && !cash) return need('현지 결제액과 현금 인출액을 입력해 주세요.');
+			var l = lines('cards').map(function (r) {
+				var cost = pay * (toNum(r[1]) + toNum(r[2])) / 100 + cash * toNum(r[2]) / 100 + toNum(r[3]) * k;
+				return [r[0] || '카드', cost, '결제 ' + toNum(r[1]) + '% · 환전 ' + toNum(r[2]) + '% · ATM ' + won(toNum(r[3]))];
+			});
+			return l.length ? [P($('country') + ' 여행 예상 수수료 (현지 ATM 운영사 수수료는 별도일 수 있음)')].concat(top(l, '카드')) : need('카드별 수수료 조건을 입력해 주세요.');
+		},
+		charge: function () {
+			var k = num('kwh');
+			var l = lines('plans').filter(function (r) { return toNum(r[2]); }).map(function (r) {
+				var cost = toNum(r[1]) + Math.max(0, k - toNum(r[3])) * toNum(r[2]);
+				return [r[0] || '요금제', cost, '월 ' + won(toNum(r[1])) + ' + ' + toNum(r[2]) + '원/kWh' + (toNum(r[3]) ? ' · 포함 ' + toNum(r[3]) + 'kWh' : '')];
+			});
+			return k && l.length ? [P('월 ' + k + 'kWh 기준')].concat(top(l, '요금 조합')) : need('월 충전량과 요금 조건을 입력해 주세요.');
+		},
+		tire: function () {
+			var yr = num('annual'), now = num('now'), due = num('due');
+			var l = lines('shops').filter(function (r) { return toNum(r[1]); }).map(function (r) {
+				return [r[0] || '구매처', toNum(r[1]) + toNum(r[2]) + toNum(r[3]), '타이어 ' + won(toNum(r[1])) + ' · 장착 ' + won(toNum(r[2])) + ' · 기타 ' + won(toNum(r[3]))];
+			});
+			var rows = [['규격', opt($('spec'))], ['종류', $('kind')]];
+			if (due > now && yr) rows.push(['내 기준 교체까지', (due - now).toLocaleString('ko-KR') + 'km, 약 ' + Math.round((due - now) / yr * 12) + '개월']);
+			else if (due && now >= due) rows.push(['내 기준 교체까지', '도래: 점검을 먼저 받으세요']);
+			var nodes = [table(rows)];
+			return l.length ? nodes.concat(top(l, '구매·장착')) : nodes.concat(need('구매처별 타이어 4본 가격과 장착비를 입력해 주세요.'));
+		},
+		dashcam: function () {
+			var wh = num('wh'), w = num('watt'), h = num('hours'), eff = (num('eff') || 80) / 100;
+			if (!w) return need('블랙박스 소비전력과 보조배터리 용량을 입력해 주세요.');
+			var rows = [];
+			if (wh) rows.push(['주차녹화 가능 시간', (wh * eff / w).toFixed(1) + '시간 (완충 기준)']);
+			if (h) rows.push(['하루 ' + h + '시간에 필요한 용량', Math.ceil(w * h / eff) + 'Wh 이상'], ['하루 다시 채울 전력', Math.round(w * h / eff) + 'Wh']);
+			if (num('gb') && num('gbh')) rows.push(['메모리 덮어쓰기 주기', (num('gb') / num('gbh')).toFixed(1) + '시간 분량']);
+			return rows.length ? [table(rows), P('저온에서는 실제 용량이 줄고, 충전은 주행 시간과 배선 방식에 따라 달라집니다.')] : need('배터리 용량이나 하루 주차 시간을 입력해 주세요.');
+		},
+		hipass: function () {
+			var f = num('fuel'), t = num('toll');
+			var l = lines('cards').map(function (r) {
+				var d = f * toNum(r[1]) / 100; if (toNum(r[2])) d = Math.min(d, toNum(r[2]));
+				var net = d + t * toNum(r[3]) / 100 - toNum(r[4]) / 12;
+				return [r[0] || '카드', net, '연회비 ' + won(toNum(r[4])) + ' · 전월 실적 확인'];
+			});
+			if (!l.length || (!f && !t)) return need('월 주유·충전비, 통행료와 카드 조건을 입력해 주세요.');
+			var nodes = [P('월 순혜택(할인액 − 연회비 12분의 1)')].concat(top(l, '카드', true));
+			var save = t * num('hpdisc') / 100;
+			if (num('device')) nodes.push(P(save > 0 ? '하이패스 단말기값 ' + won(num('device')) + '은 월 통행료 할인 ' + won(save) + ' 기준 약 ' + Math.ceil(num('device') / save) + '개월에 회수됩니다.' : '통행료 할인율이 없으면 단말기값은 할인으로 회수되지 않습니다.'));
+			return nodes;
+		},
+		sellcar: function () {
+			var loan = num('loan');
+			var l = lines('offers').filter(function (r) { return toNum(r[1]); }).map(function (r) {
+				return [r[0] || '방식', toNum(r[1]) - toNum(r[2]) - toNum(r[3]) - loan, '제시가 ' + won(toNum(r[1])) + ' · 수수료 ' + won(toNum(r[2])) + ' · 기타 ' + won(toNum(r[3]))];
+			});
+			if (!l.length) return need('판매 방식별 제시가와 비용을 입력해 주세요.');
+			return [P('예상 실수령액' + (loan ? ' (남은 할부·대출 ' + won(loan) + ' 상환 후)' : ''))].concat(top(l, '판매 방식', true), H('서류 체크리스트'),
+				table(['자동차등록증', '자동차양도증명서(매매)', '양도인 인감증명서 또는 본인서명사실확인서(용도 확인)', '저당·압류·과태료·미납 통행료 확인', '매수인의 이전등록 확인(매수한 날부터 15일 이내)', '보험 해지는 이전등록 확인 뒤'].map(function (x) { return ['□', x]; })));
+		},
+		proxy: function () {
+			var k = $('kind'), task = $('task');
+			if (!task) return need('위임할 일을 입력하면 위임장이 만들어집니다.');
+			var d = day($('date'));
+			return [H(k), table([['위임인', opt($('from'))], ['위임인 생년월일·연락처', opt($('frominfo'))], ['대리인', opt($('to'))], ['대리인 생년월일·연락처', opt($('toinfo'))], ['위임인과의 관계', opt($('rel'))], ['제출처', opt($('place'))], ['위임 내용', task], ['유효기간', opt($('until'))]]),
+				P('위임인은 위 대리인에게 위 업무의 처리를 위임합니다. 위임 범위를 넘는 일은 위임하지 않습니다.'),
+				P('작성일 ' + (d ? fmt(d) : '______________') + '   위임인 ______________ (서명 또는 인)'),
+				H('방문 전 확인'), table(['제출처가 정한 위임장 양식이 있는지', '위임인 신분증(사본) 필요 여부', '대리인 신분증 원본', '인감증명서·본인서명사실확인서 요구 여부', '가족관계증명서 등 관계 서류'].map(function (x) { return ['□', x]; }))];
+		},
+		demand: function () {
+			var amt = num('amount'), d = day($('due')), s = day($('send')), days = num('grace') || 7, rate = num('rate');
+			if (!amt || !d || !s) return need('미수금, 원래 지급일, 발송 예정일을 입력해 주세요.');
+			var late = Math.max(0, Math.round((s - d) / 864e5)), intr = amt * rate / 100 * late / 365;
+			var limit = new Date(s.getFullYear(), s.getMonth(), s.getDate() + days);
+			var rows = [['원금', won(amt)], ['원래 지급일', fmt(d)], ['발송일 기준 지연', late + '일']];
+			if (rate) rows.push(['약정 지연손해금 (연 ' + rate + '%)', won(intr)], ['합계', won(amt + intr)]);
+			return [H('지급요청서(독촉장)'), table([['수신', opt($('to'))], ['발신', opt($('from'))], ['거래 내용', opt($('basis'))], ['입금 계좌', opt($('account'))]]), table(rows),
+				P('귀하께서 지급해야 할 위 대금이 지급되지 않았습니다. ' + fmt(limit) + '까지 ' + won(amt + intr) + '을 위 계좌로 지급해 주시기 바랍니다. 기한까지 지급이나 협의가 없으면 법원에 지급명령 신청 등 법적 절차를 검토하겠습니다.'),
+				P('작성일 ______________   발신인 ______________ (서명)'),
+				H('준비 타임라인'), table([['요청서 발송', fmt(s)], ['지급 기한', fmt(limit)], ['기한 경과', '증빙 정리 후 지급명령 신청 검토'], ['지급명령 송달 후', '채무자는 2주 이내 이의신청 가능'], ['시효 확인', '상품대금 등은 3년 단기시효 대상일 수 있음']])];
+		},
+		biz: function () {
+			var doc = $('doc'), rows = lines('items');
+			if (!rows.length) return need('항목을 한 줄에 하나씩 입력해 주세요.');
+			var head = doc === '회의록' ? ['안건·결정', '담당', '기한'] : doc === '업무 인수인계서' ? ['업무·자료', '인수자', '상태·비고'] : ['지출 내용', '증빙', '금액(원)'];
+			var sum = 0;
+			var body = rows.map(function (r) { var c = r.slice(0, 3); while (c.length < 3) c.push(''); if (doc === '지출결의서') { var v = toNum(r.slice(2).join('')); sum += v; c[2] = won(v); } return c; });
+			var nodes = [H(doc), table([['제목', opt($('title'))], ['일자', opt($('date'))], ['작성자', opt($('writer'))], [doc === '회의록' ? '참석자' : '관련자', opt($('members'))]]), table(body, head)];
+			if (doc === '지출결의서') nodes.push(table([['지출 합계', won(sum)]]));
+			nodes.push(P('작성 ______________   검토 ______________   승인 ______________'));
+			return nodes;
+		},
+		noise: function () {
+			var k = $('kind'), rows = lines('log');
+			if (!rows.length) return need('날짜, 시각, 유형, 지속 시간(분), 내용을 한 줄씩 입력해 주세요.');
+			var night = 0, mins = 0;
+			rows.forEach(function (r) { var h = parseInt(r[1], 10); if (h >= 22 || h < 6) night++; mins += toNum(r[3]); });
+			var nodes = [H(k + ' 피해 기록 보고서'), table([['제출처', opt($('place'))], ['동·호수', opt($('unit'))], ['작성자', opt($('writer'))]]),
+				table(rows.map(function (r) { return [r[0] || '', r[1] || '', r[2] || '', r[3] || '', r.slice(4).join(', ')]; }), ['날짜', '시각', '유형', '분', '내용']),
+				table([['기록 건수', rows.length + '건'], ['야간(22~06시)', night + '건'], ['지속 시간 합계', mins + '분']])];
+			if (k === '층간소음') nodes.push(P('참고 기준 dB(A): 직접충격 1분 등가 주간 39·야간 34, 최고 주간 57·야간 52 / 공기전달 5분 등가 주간 45·야간 40. 기록일지는 측정 결과가 아닙니다.'));
+			else nodes.push(P('누수는 날짜별 사진, 젖은 범위, 수리·점검 결과를 함께 첨부하세요.'));
+			nodes.push(P('요청 사항: ' + opt($('ask'))), P('작성일 ______________   작성자 ______________ (서명)'));
+			return nodes;
+		},
+		billing: function () {
+			var total = num('total'), a = num('dep'), b = num('mid'), mode = $('mode');
+			if (!total) return need('계약 금액(공급가액)을 입력해 주세요.');
+			if (a + b > 100) return need('착수금과 중도금 비율의 합이 100%를 넘습니다.');
+			function net(s) {
+				if (mode === '부가세 10%') return s * 1.1;
+				var r = mode.indexOf('3.3') >= 0 ? 0.03 : 0.02, t = Math.floor(s * r / 10) * 10;
+				return s - t - Math.floor(t * 0.1 / 10) * 10;
+			}
+			var parts = [['착수금', a, $('d1')], ['중도금', b, $('d2')], ['잔금', 100 - a - b, $('d3')]];
+			var step = $('step'), cur;
+			var rows = parts.map(function (p) {
+				var s = total * p[1] / 100, v = net(s);
+				if (p[0] === step) cur = [s, v];
+				return [p[0] + ' ' + p[1] + '%', won(s), won(v), p[2] || '미정'];
+			});
+			return [H('대금 청구서 · ' + step), table([['프로젝트', opt($('title'))], ['청구인', opt($('from'))], ['청구처', opt($('to'))], ['입금 계좌', opt($('account'))]]),
+				table([['이번 청구 공급가액', won(cur[0])], [mode === '부가세 10%' ? '청구 금액(부가세 포함)' : '예상 실수령액(원천징수 후)', won(cur[1])]]),
+				H('착수금·중도금·잔금 정산표'), table(rows, ['구분', '공급가액', mode === '부가세 10%' ? '부가세 포함' : '실수령', '예정일']),
+				P('청구일 ______________   청구인 ______________ (서명)')];
+		}
+	};
+
+	if (!TOOLS[tool]) return;
+	function render() {
+		while (out.firstChild) out.removeChild(out.firstChild);
+		TOOLS[tool]().forEach(function (n) { out.appendChild(n); });
+	}
+
+	/* 공유 링크: 이름·주소 같은 data-private 항목은 담지 않고, 목록은 이름을 번호로 바꾼다. */
+	function anonymize(name) {
+		var kind = form.elements[name].getAttribute('data-anon');
+		if (!kind) return $(name);
+		var people = lines('names').map(function (r) { return r[0]; });
+		return lines(name).map(function (r, i) {
+			if (kind === 'nlog') return r.slice(0, 4).join(',');
+			if (kind === 'rows') return ['항목' + (i + 1), '', toNum(r.slice(2).join(''))].join(',');
+			if (kind === 'names') return '참여자' + (i + 1);
+			if (kind === 'split') return ['참여자' + (people.indexOf(r[0]) + 1), '지출' + (i + 1), toNum(r[2])].join(',');
+			if (kind === 'items') return ['품목' + (i + 1), toNum(r[1]) || 1, toNum(r[2])].join(',');
+			if (kind === 'log') return ['D' + (i + 1), toNum(r[1]), toNum(r[2]), (r[3] || '').indexOf('사적') >= 0 ? '사적' : '업무'].join(',');
+			return r.join(',');
+		}).join('\n');
+	}
+	function link() {
+		var q = new URLSearchParams();
+		fields.forEach(function (f) {
+			if (f.hasAttribute('data-private') || !f.value.trim()) return;
+			q.set(f.name, anonymize(f.name));
+		});
+		return location.origin + location.pathname + (q.toString() ? '?' + q.toString() : '');
+	}
+	function say(t) { msg.textContent = t; }
+	function share() {
+		var url = link();
+		if (navigator.share) {
+			navigator.share({title: document.title, url: url}).catch(function () {});
+		} else if (navigator.clipboard) {
+			navigator.clipboard.writeText(url).then(function () { say('링크를 복사했습니다. 카톡에 붙여 넣으세요.'); }, function () { say(url); });
+		} else say(url);
+	}
+
+	var q = new URLSearchParams(location.search);
+	fields.forEach(function (f) {
+		if (f.hasAttribute('data-private') || !q.has(f.name)) return;
+		var v = q.get(f.name).slice(0, 4000);
+		if (f.tagName === 'SELECT' && !Array.prototype.some.call(f.options, function (o) { return o.value === v; })) return;
+		f.value = v;
+	});
+	form.addEventListener('input', render);
+	form.addEventListener('change', render);
+	form.addEventListener('submit', function (e) { e.preventDefault(); render(); });
+	document.getElementById('w159-share').addEventListener('click', share);
+	var ex = document.getElementById('w159-example');
+	if (ex) ex.addEventListener('click', function () {
+		fields.forEach(function (f) { if (f.hasAttribute('data-ex')) f.value = f.getAttribute('data-ex').replace(/\\n/g, '\n'); });
+		render();
+		say('예시 값을 채웠습니다. 실제 가격이 아니니 내 견적으로 바꿔 주세요.');
+	});
+	var pr = document.getElementById('w159-print');
+	if (pr) pr.addEventListener('click', function () { window.print(); });
+	render();
+})();
+
 /* Wave 159: B2B 즉시 A4 PDF 서식 6종 + 고전환 제휴·CPA 구매·개통 매칭기 6종 공통 순수 DOM 엔진 (innerHTML 0건) */
 (function () {
 	'use strict';
@@ -746,8 +1045,8 @@
 		}
 	};
 
+	if (!TOOLS[tool]) return;
 	function render() {
-		if (!TOOLS[tool]) return;
 		while (out.firstChild) out.removeChild(out.firstChild);
 		TOOLS[tool]().forEach(function (node) { out.appendChild(node); });
 	}
@@ -823,3 +1122,4 @@
 
 	render();
 })();
+
