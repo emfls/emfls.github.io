@@ -6,8 +6,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754" crossorigin="anonymous"></script>
-  <title>클로드(Claude) API 아침 주식 포트폴리오 브리핑 자동화</title>
-  <meta name="description" content="관심 종목의 공시와 주가 변동 요인을 매일 아침 카카오톡으로 받아보려면 어떤 구성이 필요할까요? 파이썬으로 자료를 모아 Claude API로 요약하고 나에게 보내기를 예약하는 흐름과 호출량에 따른 월간 비용 계산법을 소개합니다.">
+  <title>클로드 API 아침 주식 브리핑 자동화｜설계 순서</title>
+  <meta name="description" content="공식 API·공시 자료 연결과 예약 전송 구조, 환각 검증 주의점을 정리했습니다.">
   <meta name="keywords" content="클로드 주식 비서,Claude Messages API,MCP,Open DART,KRX Open API,카카오톡 나에게 보내기 API,포트폴리오 브리핑 자동화,리밸런싱 괴리 점검,자본시장법 유사투자자문업">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="author" content="emfls 금융·테크 리서치팀">
@@ -15,8 +15,8 @@
   <meta property="article:modified_time" content="2026-12-20">
   <meta name="last-modified" content="2026-12-20">
   <meta name="google-adsense-account" content="ca-pub-8830524482034754">
-  <meta property="og:title" content="클로드(Claude) API 아침 주식 포트폴리오 브리핑 자동화">
-  <meta property="og:description" content="[월요일 업무 메신저·계정 복구] 카톡·캘린더·유튜브 동기화 및 저장공간 점검 순서와 유튜브 프리미엄·넷플릭스 통신사·카드 결합 최저가: 관심 미국·국내 주식 공시와 변동 요인을 매일 아침 요약해 카카오톡 나에게 보내기로 발송하는 파이썬+Claude API 스케줄러 구성법과 월.">
+  <meta property="og:title" content="클로드 API 아침 주식 브리핑 자동화｜설계 순서">
+  <meta property="og:description" content="공식 API·공시 자료 연결과 예약 전송 구조, 환각 검증 주의점을 정리했습니다.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://emfls.github.io/kor/column/claude-stock-portfolio-kakao-2026.html">
   <meta property="og:site_name" content="emfls.github.io">
@@ -24,8 +24,8 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="클로드(Claude) API 아침 주식 포트폴리오 브리핑 자동화">
-  <meta name="twitter:description" content="[월요일 업무 메신저·계정 복구] 카톡·캘린더·유튜브 동기화 및 저장공간 점검 순서와 유튜브 프리미엄·넷플릭스 통신사·카드 결합 최저가: 관심 미국·국내 주식 공시와 변동 요인을 매일 아침 요약해 카카오톡 나에게 보내기로 발송하는 파이썬+Claude API 스케줄러 구성법과 월.">
+  <meta name="twitter:title" content="클로드 API 아침 주식 브리핑 자동화｜설계 순서">
+  <meta name="twitter:description" content="공식 API·공시 자료 연결과 예약 전송 구조, 환각 검증 주의점을 정리했습니다.">
   <meta name="twitter:image" content="https://emfls.github.io/assets/og/claude-stock-briefing-api-tax-2027.svg">
   <link rel="canonical" href="https://emfls.github.io/kor/column/claude-stock-portfolio-kakao-2026.html">
   <link rel="icon" href="https://emfls.github.io/favicon.ico" type="image/x-icon">
@@ -283,27 +283,19 @@ aside.emfls-ad-slot,div.emfls-ad-slot,section.emfls-ad-slot{margin-top:58px!impo
 	<tr><th scope="row" style="padding:5px 8px;border-bottom:1px solid #c9dbe6;vertical-align:top;text-align:left;width:34%;background:#e4f1ff;color:#123c68">전송</th><td style="padding:5px 8px;border-bottom:1px solid #c9dbe6;vertical-align:top;text-align:left;background:#fff;color:#162e42">매일 오전 7시 개인 브리핑</td></tr>
 	<tr><th scope="row" style="padding:5px 8px;border-bottom:1px solid #c9dbe6;vertical-align:top;text-align:left;width:34%;background:#e4f1ff;color:#123c68">주의</th><td style="padding:5px 8px;border-bottom:1px solid #c9dbe6;vertical-align:top;text-align:left;background:#fff;color:#162e42">자동 매매는 손실 위험</td></tr>
 </table>
-	<div data-w131-top="1" style="display:block;clear:both;grid-column:1/-1;box-sizing:border-box;width:100%;padding:4px 0 80px">
-<nav data-w131-nav="1" aria-label="이어서 바로 확인" style="display:block;clear:both;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:720px;margin:0 auto;padding:0 12px">
+	<div data-w147-top="1" style="display:block;clear:both;grid-column:1/-1;box-sizing:border-box;width:100%;padding:4px 0 80px">
+<nav data-w147-nav="1" aria-label="이어서 바로 확인" style="display:block;clear:both;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:720px;margin:0 auto;padding:0 12px">
 	<div class="google-anno-skip" style="display:grid;gap:9px">
-		<a href="/kor/column/no-code-ai-stock-agent-claude-2026.html" style="display:block;box-sizing:border-box;min-height:52px;padding:13px 14px;border-radius:10px;background:#123b60;color:#fff!important;text-decoration:none;font-weight:700;line-height:1.45;word-break:keep-all">코드 없이 주식 에이전트 →</a>
-		<a href="/kor/column/stock-ai-assistant-gemini-2026.html" style="display:block;box-sizing:border-box;min-height:52px;padding:13px 14px;border-radius:10px;background:#123b60;color:#fff!important;text-decoration:none;font-weight:700;line-height:1.45;word-break:keep-all">AI 주식 비서 비교 →</a>
+		<a href="/kor/column/no-code-ai-stock-agent-claude-2026.html" style="display:block;box-sizing:border-box;min-height:52px;padding:13px 14px;border-radius:10px;background:#123b60;color:#fff!important;text-decoration:none;font-weight:700;line-height:1.45;word-break:keep-all">노코드 주식 에이전트 →</a>
+		<a href="/kor/column/stock-ai-assistant-gemini-2026.html" style="display:block;box-sizing:border-box;min-height:52px;padding:13px 14px;border-radius:10px;background:#123b60;color:#fff!important;text-decoration:none;font-weight:700;line-height:1.45;word-break:keep-all">제미나이 활용 →</a>
 	</div>
 </nav>
 </div>
-<aside data-w77-cal-ad="1" class="emfls-ad-slot emfls-slot-top" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:860px;min-width:0;min-height:100px;margin:20px auto;padding:0 16px;text-align:center;clear:both;;padding-top:78px;padding-bottom:78px;box-sizing:border-box;margin:0 auto!important;padding-top:213px!important;padding-bottom:80px!important;box-sizing:border-box" data-w74-first="1">
+<aside data-w147-ad1="1" data-w77-cal-ad="1" class="emfls-ad-slot emfls-slot-top" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:860px;min-width:0;min-height:100px;margin:20px auto;padding:0 16px;text-align:center;clear:both;;padding-top:78px;padding-bottom:78px;box-sizing:border-box;margin:0 auto!important;padding-top:213px!important;padding-bottom:80px!important;box-sizing:border-box;margin-top:0!important;padding-top:0!important;min-height:0!important" data-w74-first="1">
   <div style="font:12px/20px system-ui,sans-serif;color:#a6b5c5;margin-bottom:6px;">광고</div>
   <ins class="adsbygoogle" style="display:block;text-align:center;min-height:100px;width:100%;max-width:100%;" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
   <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
 </aside>
-<nav data-w95-2hop="1" aria-label="이어서 확인할 글을 선택하세요" style="display:block;clear:both;grid-column:1/-1;width:100%;box-sizing:border-box;max-width:720px;margin:0 auto!important;padding:80px 12px 80px!important;position:static;text-align:left"><div style="padding:14px;background:#f3f8fd;color:#102f51;border:1px solid #ccdae5;border-radius:14px"><strong style="display:block;font-size:17px;line-height:24px;margin-bottom:12px">이어서 확인할 글을 선택하세요</strong>
-		<div class="google-anno-skip" style="display:grid;grid-template-columns:minmax(0,1fr);gap:9px">
-			<a href="/kor/column/no-code-ai-stock-agent-claude-2026.html" style="display:flex!important;align-items:center;gap:9px;background:#123f75!important;color:white!important;padding:11px 13px;min-height:50px!important;border-radius:10px;text-align:left;line-height:1.4;font-weight:700;font-size:15px;box-sizing:border-box;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;word-break:keep-all"><span aria-hidden="true">1</span><span>노코드 클로드 주식 AI 에이전트 팀 구축 가이드</span><span style="margin-left:auto" aria-hidden="true">›</span></a>
-			<a href="/kor/column/stock-ai-assistant-gemini-2026.html" style="display:flex!important;align-items:center;gap:9px;background:#085653!important;color:white!important;padding:11px 13px;min-height:50px!important;border-radius:10px;text-align:left;line-height:1.4;font-weight:700;font-size:15px;box-sizing:border-box;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;word-break:keep-all"><span aria-hidden="true">2</span><span>구글 제미나이 AI 주식 비서 구축·공시 검증 가이드</span><span style="margin-left:auto" aria-hidden="true">›</span></a>
-			<a href="/kor/column/claude-vs-chatgpt-practical-2026.html" style="display:flex!important;align-items:center;gap:9px;background:#343961!important;color:white!important;padding:11px 13px;min-height:50px!important;border-radius:10px;text-align:left;line-height:1.4;font-weight:700;font-size:15px;box-sizing:border-box;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;word-break:keep-all"><span aria-hidden="true">3</span><span>Claude vs ChatGPT, 실무에서 진짜 차이는 무엇인가2026년</span><span style="margin-left:auto" aria-hidden="true">›</span></a>
-		</div>
-	</div>
-</nav>
 <details data-w95-more="1" style="width:100%;max-width:720px;margin:0 auto 16px;text-align:left;grid-column:1/-1"><summary style="cursor:pointer;min-height:50px;line-height:50px">기존 관련 자료 더 보기</summary><section class="agy-w89-step2-action" data-w79-step2-action="1" data-agy-w89-hop="1" aria-label="구축 구조를 익혔다면 코딩 없는 노코드 AI 브리핑 제작법과 해외주식 양도세 계산기도 확인하세요" style="box-sizing:border-box;width:100%;max-width:880px;margin:88px auto;padding:14px 15px;border-radius:14px;background:linear-gradient(135deg,#0f172a 0%,#172554 100%);border:2px solid #f59e0b;color:#f8fafc;clear:both;text-align:left;grid-column:1/-1!important">
 	<strong style="display:block;font-size:15.2px;line-height:1.36;color:#fde68a;margin-bottom:5px">구축 구조를 익혔다면 코딩 없는 노코드 AI 브리핑 제작법과 해외주식 양도세 계산기도 확인하세요</strong>
 	<p style="margin:0 0 11px!important;font-size:13px;line-height:1.45;color:#e2e8f0!important;font-weight:600">파이썬 설치 없이 만드는 노코드 주식 요약 에이전트와 250만 원 공제 해외주식 세금을 바로 계산합니다.</p>
@@ -734,7 +726,13 @@ aside.emfls-ad-slot,div.emfls-ad-slot,section.emfls-ad-slot{margin-top:58px!impo
     </ol>
   </section>
 
-  <section id="faq" class="card">
+  <nav data-w147-hop="1" aria-label="다음 단계 바로 확인" style="display:block;clear:both;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:720px;margin:0 auto;padding:80px 12px">
+	<div class="google-anno-skip" style="display:grid;gap:9px">
+		<a href="/kor/column/claude-vs-chatgpt-practical-2026.html" style="display:block;box-sizing:border-box;min-height:52px;padding:13px 14px;border-radius:10px;background:#123b60;color:#fff!important;text-decoration:none;font-weight:700;line-height:1.45;word-break:keep-all">클로드·챗GPT 비교 →</a>
+		<a href="/kor/column/overseas-stock-tax-2026.html" style="display:block;box-sizing:border-box;min-height:52px;padding:13px 14px;border-radius:10px;background:#123b60;color:#fff!important;text-decoration:none;font-weight:700;line-height:1.45;word-break:keep-all">해외주식 세금 →</a>
+	</div>
+</nav>
+<section id="faq" class="card">
     <h2>자주 묻는 질문 (FAQ)</h2>
     <details open>
       <summary>매일 아침 7시 클로드 주식 브리핑의 월간 API 비용은 얼마인가요?</summary>

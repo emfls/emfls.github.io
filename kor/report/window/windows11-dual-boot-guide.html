@@ -1,1017 +1,1109 @@
 <!doctype html>
 <html lang="ko">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta name="description" content="한 컴퓨터에서 윈도우 11과 다른 운영체제를 번갈아 쓰고 싶다면 설치할 디스크와 파티션부터 구분하세요. 듀얼부팅을 준비할 때 확인할 백업 항목과 설치 후 부트 메뉴에서 기본 운영체제와 선택 대기 시간을 설정하는 방법을 정리했습니다.">
-        <meta
-            name="keywords"
-            content="Windows 11, 듀얼부팅, 멀티부팅, Linux, Windows 10, 파티션, GRUB, 부트로더, 듀얼 OS" />
-        <meta name="robots" content="index, follow, max-image-preview:large">
-        <link rel="canonical" href="https://emfls.github.io/kor/report/window/windows11-dual-boot-guide.html" />
-        <meta name="author" content="Itagi" />
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Windows 11 듀얼부팅 설정: 파티션 분할 용량·부트 메뉴(BCDEdit·GRUB)·부팅 오류 해결 (2027)</title>
+	<meta name="description" content="2027년 Windows 11·우분투·Win10 듀얼부팅 시 BitLocker 해제와 파티션 분할 용량(250GB·50GB), EFI 부트로더 보존, BCDEdit·GRUB 대기시간 및 9시간 시차 해결법을 정리했습니다." />
+	<meta name="keywords" content="Windows 11, 윈도우11 듀얼부팅, 멀티부팅, 우분투 듀얼부팅, Windows 10, 파티션 분할, GRUB, BCDEdit, 부트로더, 시간 오류" />
+	<meta name="robots" content="index, follow, max-image-preview:large" />
+	<link rel="canonical" href="https://emfls.github.io/kor/report/window/windows11-dual-boot-guide.html" />
+	<meta name="author" content="Itagi" />
 
-        <!-- Google 태그 (gtag.js) -->
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
-        <script>
-            window.dataLayer = window.dataLayer || [];
-            function gtag() {
-                dataLayer.push(arguments);
-            }
-            gtag("js", new Date());
+	<meta property="og:type" content="article" />
+	<meta property="og:url" content="https://emfls.github.io/kor/report/window/windows11-dual-boot-guide.html" />
+	<meta property="og:title" content="Windows 11 듀얼부팅 설정: 파티션 분할 용량·부트 메뉴(BCDEdit·GRUB)·부팅 오류 해결 (2027)" />
+	<meta property="og:description" content="2027년 Windows 11·우분투·Win10 듀얼부팅 시 BitLocker 해제와 파티션 분할 용량(250GB·50GB), EFI 부트로더 보존, BCDEdit·GRUB 대기시간 및 9시간 시차 해결법을 정리했습니다." />
+	<meta property="og:image" content="https://emfls.github.io/assets/og/default-emfls-1200x630.svg" />
+	<meta property="og:image:type" content="image/svg+xml" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content="Windows 11 듀얼부팅 설정: 파티션 분할 용량·부트 메뉴(BCDEdit·GRUB)·부팅 오류 해결 (2027)" />
+	<meta name="twitter:description" content="2027년 Windows 11·우분투·Win10 듀얼부팅 시 BitLocker 해제와 파티션 분할 용량(250GB·50GB), EFI 부트로더 보존, BCDEdit·GRUB 대기시간 및 9시간 시차 해결법을 정리했습니다." />
 
-            gtag("config", "G-QP5Q67GE5B");
-        </script>
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754" crossorigin="anonymous"></script>
+	<!-- Google 태그 (gtag.js) -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-QP5Q67GE5B"></script>
+	<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag() {
+			dataLayer.push(arguments);
+		}
+		gtag("js", new Date());
+		gtag("config", "G-QP5Q67GE5B");
+	</script>
+	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8830524482034754" crossorigin="anonymous"></script>
 
-        <title>Windows 11 듀얼부팅 | 파티션·부트 메뉴 설정 확인 (2027)</title>
-        <style>
-            body {
-                font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-                line-height: 1.6;
-                margin: 0;
-                padding: 20px;
-                background-color: #f5f5f5;
-                color: #333;
-            }
-            .container {
-                max-width: 1200px;
-                margin: 0 auto;
-                background-color: white;
-                padding: 30px;
-                border-radius: 10px;
-                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            }
-            h1 {
-                color: #0078d4;
-                text-align: center;
-                border-bottom: 3px solid #0078d4;
-                padding-bottom: 10px;
-                margin-bottom: 30px;
-            }
-            h2 {
-                color: #106ebe;
-                border-left: 4px solid #0078d4;
-                padding-left: 15px;
-                margin-top: 30px;
-            }
-            h3 {
-                color: #2c5282;
-                margin-top: 25px;
-            }
-            .warning {
-                background-color: #fff3cd;
-                border: 1px solid #ffeaa7;
-                border-radius: 5px;
-                padding: 15px;
-                margin: 20px 0;
-            }
-            .info {
-                background-color: #d1ecf1;
-                border: 1px solid #bee5eb;
-                border-radius: 5px;
-                padding: 15px;
-                margin: 20px 0;
-            }
-            .success {
-                background-color: #d4edda;
-                border: 1px solid #c3e6cb;
-                border-radius: 5px;
-                padding: 15px;
-                margin: 20px 0;
-            }
-            .danger {
-                background-color: #f8d7da;
-                border: 1px solid #f5c6cb;
-                border-radius: 5px;
-                padding: 15px;
-                margin: 20px 0;
-            }
-            .timeline-item {
-                background-color: #f8f9fa;
-                border: 1px solid #dee2e6;
-                border-radius: 8px;
-                padding: 20px;
-                margin: 20px 0;
-                position: relative;
-                padding-left: 80px;
-            }
-            .timeline-badge {
-                position: absolute;
-                top: 20px;
-                left: 20px;
-                width: 40px;
-                height: 40px;
-                border-radius: 50%;
-                background-color: #0078d4;
-                color: white;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-weight: bold;
-                font-size: 14px;
-            }
-            .priority-high {
-                border-left: 4px solid #dc3545;
-            }
-            .priority-medium {
-                border-left: 4px solid #ffc107;
-            }
-            .priority-low {
-                border-left: 4px solid #28a745;
-            }
-            ul,
-            ol {
-                padding-left: 20px;
-            }
-            li {
-                margin: 8px 0;
-            }
-            code {
-                background-color: #f1f1f1;
-                padding: 2px 4px;
-                border-radius: 3px;
-                font-family: "Courier New", monospace;
-            }
-            .code-block {
-                background-color: #2d3748;
-                color: #e2e8f0;
-                padding: 15px;
-                border-radius: 5px;
-                overflow-x: auto;
-                margin: 15px 0;
-            }
-            table {
-                width: 100%;
-                border-collapse: collapse;
-                margin: 20px 0;
-            }
-            th,
-            td {
-                border: 1px solid #ddd;
-                padding: 12px;
-                text-align: left;
-            }
-            th {
-                background-color: #0078d4;
-                color: white;
-            }
-            tr:nth-child(even) {
-                background-color: #f9f9f9;
-            }
-            .checklist {
-                background-color: #f8f9fa;
-                border: 1px solid #dee2e6;
-                border-radius: 5px;
-                padding: 15px;
-                margin: 15px 0;
-            }
-            .checklist input[type="checkbox"] {
-                margin-right: 10px;
-                transform: scale(1.2);
-            }
-            .highlight {
-                background-color: #fff3cd;
-                padding: 2px 4px;
-                border-radius: 3px;
-                font-weight: bold;
-            }
-            .boot-option {
-                background-color: #e7f3ff;
-                border: 1px solid #b3d9ff;
-                border-radius: 5px;
-                padding: 10px;
-                margin: 10px 0;
-            }
-            .partition-diagram {
-                background-color: #f8f9fa;
-                border: 2px solid #dee2e6;
-                padding: 15px;
-                margin: 15px 0;
-                font-family: monospace;
-                text-align: center;
-            }
-        </style>
-    <style id="trackg-mobile-fit">html,body{max-width:100%;overflow-x:hidden}img,table,pre,code,.code-block{max-width:100%}table{display:block;overflow-x:auto}code,pre,.code-block{overflow-x:auto;word-break:break-word}strong,p,li,td,th,h1,h2,h3{overflow-wrap:anywhere}</style>
-<style id="agy-desk-rail-css">
-@media (min-width: 1280px) {
-  body.agy-has-rail > main,
-  body.agy-has-rail > .shell,
-  body.agy-has-rail > .wrap,
-  body.agy-has-rail > .container,
-  body.agy-has-rail > article {
-    margin-left: max(24px, calc(50vw - 590px)) !important;
-    margin-right: auto !important;
-    max-width: 820px !important;
-  }
-  .agy-desk-rail {
-    position: fixed;
-    top: 82px;
-    right: max(16px, calc(50vw - 590px));
-    width: 300px;
-    z-index: 20;
-    text-align: center;
-  }
-  .agy-desk-rail-lbl {
-    font: 11px/16px system-ui, sans-serif;
-    color: #64748b;
-    margin-bottom: 4px;
-  }
-}
-@media (max-width: 1279px) {
-  .agy-desk-rail { display: none !important; }
-}
-</style>
-<style id="agy-v8-2btn-css">
-aside.emfls-ad-slot,div.emfls-ad-slot,section.emfls-ad-slot{margin-top:58px!important;margin-bottom:58px!important;clear:both}
-.agy-v8-2btn{box-sizing:border-box;width:100%;max-width:960px;margin:22px auto;padding:13px 15px;border-radius:13px;background:#0f172a;border:1.5px solid #1e3a8a;color:#f8fafc;font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;text-align:left;clear:both}
-.agy-v8-2btn-hd{font-size:12.5px;font-weight:800;color:#5eead4;margin:0 0 9px;line-height:1.4}
-.agy-v8-2btn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:9px}
-.agy-v8-btn{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:11px 13px;border-radius:10px;background:#0f766e;border:1px solid #14b8a6;color:#ffffff!important;text-decoration:none!important;line-height:1.38}
-.agy-v8-btn.calc{background:#1e293b;border:1px solid #38bdf8;color:#f0f9ff!important}
-.agy-v8-btn small{font-size:11.2px;font-weight:700;color:#ccfbf1;opacity:.95}
-.agy-v8-btn.calc small{color:#7dd3fc}
-.agy-v8-btn strong{font-size:13.4px;font-weight:800;color:#ffffff!important}
-</style>
-<meta property="og:title" content="Windows 11 듀얼부팅 | 파티션·부트 메뉴 설정 확인 (2027)">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "url": "https://emfls.github.io/kor/report/window/windows11-dual-boot-guide.html", "dateModified": "2026-12-26"}</script>
-<style id="agy-w30-ad-gap">aside.emfls-ad-slot,div.emfls-ad-slot,section.emfls-ad-slot,.ad-slot,.ad-slot-card,.ad-container,.ad-unit,#w30-calc-top,#w30-calc-bottom{margin-top:68px!important;margin-bottom:68px!important;clear:both}</style>
-<style id="agy-w32-ad-gap">aside.emfls-ad-slot,div.emfls-ad-slot,section.emfls-ad-slot,.ad-slot,.ad-slot-card,.ad-container,.ad-unit{margin-top:78px!important;margin-bottom:78px!important;clear:both}.agy-w32-top250-card,.agy-w31-top100-card,.agy-w32-coexist,.agy-w32-parent-direct,.agy-w32-en-related{margin-top:26px!important;margin-bottom:26px!important;clear:both}</style>
-<style id="agy-w39-ad-gap">aside.emfls-ad-slot,div.emfls-ad-slot,section.emfls-ad-slot,.ad-slot,.ad-slot-card,.ad-container,.ad-unit,.ad-box,.ad-wrap{margin-top:78px!important;margin-bottom:78px!important;clear:both}.agy-w39-hub-highcpc,.agy-w39-dday-box,.agy-w39-parent-direct,.agy-hub-spotlight{margin-top:26px!important;margin-bottom:26px!important;clear:both}</style>
-<style id="agy-mob-overflow-fix">html,body{overflow-x:hidden;max-width:100%}table{max-width:100%;overflow-x:auto}pre,code{max-width:100%;overflow-wrap:anywhere;overflow-x:auto}input,select,button,a{max-width:100%;box-sizing:border-box}</style>
-<style id="agy-w48-ad-gap">aside.emfls-ad-slot,div.emfls-ad-slot,section.emfls-ad-slot,.ad-slot,.ad-slot-card,.ad-container,.ad-unit{margin-top:78px!important;margin-bottom:78px!important;clear:both}.agy-w48-coexist,.agy-w48-pump-card{margin-top:26px!important;margin-bottom:26px!important;clear:both}</style>
-<meta property="og:image" content="https://emfls.github.io/assets/og/default-emfls-1200x630.svg">
-<meta property="og:image:type" content="image/svg+xml">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<style id="agy-w65-ad-gap">aside.emfls-ad-slot,div.emfls-ad-slot,section.emfls-ad-slot,.ad-slot,.ad-slot-card,.ad-slot-box,.ad-container,.ad-unit,.ad-box,.ad-wrap{margin-top:82px!important;margin-bottom:82px!important;clear:both!important}.agy-w65-role-split,.agy-w65-vignette-bar,.agy-w64-coexist,.agy-w64-vignette-bar,.agy-w62-coexist,.agy-w62-role-split{margin-top:28px!important;margin-bottom:28px!important;clear:both}.home-button-container{position:static!important;bottom:auto!important;left:auto!important;transform:none!important;margin:14px auto!important;text-align:center}@media (max-width:767px){header.hero,section.hero{padding-top:14px!important;padding-bottom:14px!important;margin-bottom:12px!important}header.hero h1,section.hero h1{margin-bottom:8px!important}}</style>
-	<script type="application/ld+json" data-w74-path="1">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "홈", "item": "https://emfls.github.io/"}, {"@type": "ListItem", "position": 2, "name": "🪟 윈도우 가이드", "item": "https://emfls.github.io/kor/report/window/"}, {"@type": "ListItem", "position": 3, "name": "Windows 11 듀얼부팅 | 파티션·부트 메뉴 설정 확인", "item": "https://emfls.github.io/kor/report/window/windows11-dual-boot-guide.html"}]}</script>
-<style id="agy-w78-step2-gap">aside.emfls-ad-slot:not([data-w77-cal-ad]):not([data-w74-first-ad]):not([data-w72-first-ad]):not([data-w74-first]):not([data-w75-first]):not([data-w76-first]),div.emfls-ad-slot:not([data-w77-cal-ad]):not([data-w74-first-ad]):not([data-w72-first-ad]):not([data-w74-first]):not([data-w75-first]):not([data-w76-first]),section.emfls-ad-slot:not([data-w77-cal-ad]):not([data-w74-first-ad]):not([data-w72-first-ad]):not([data-w74-first]):not([data-w75-first]):not([data-w76-first]){margin-top:86px!important;margin-bottom:86px!important;clear:both!important;grid-column:1/-1!important}#agy-desk-rail{margin-top:0!important;margin-bottom:0!important}</style>
-<style id="agy-w79-ad2-gap">html body [data-w79-ad2-pulled="1"]{margin-top:86px!important;margin-bottom:86px!important;clear:both!important;grid-column:1/-1!important}</style>
+	<script type="application/ld+json">
+	{
+		"@context": "https://schema.org",
+		"@type": "WebPage",
+		"url": "https://emfls.github.io/kor/report/window/windows11-dual-boot-guide.html",
+		"name": "Windows 11 듀얼부팅 설정: 파티션 분할 용량·부트 메뉴(BCDEdit·GRUB)·부팅 오류 해결 (2027)",
+		"description": "2027년 Windows 11·우분투·Win10 듀얼부팅 시 BitLocker 해제와 파티션 분할 용량(250GB·50GB), EFI 부트로더 보존, BCDEdit·GRUB 대기시간 및 9시간 시차 해결법을 정리했습니다.",
+		"dateModified": "2027-01-02"
+	}
+	</script>
+	<script type="application/ld+json">
+	{
+		"@context": "https://schema.org",
+		"@type": "BreadcrumbList",
+		"itemListElement": [
+			{"@type": "ListItem", "position": 1, "name": "홈", "item": "https://emfls.github.io/"},
+			{"@type": "ListItem", "position": 2, "name": "윈도우 가이드", "item": "https://emfls.github.io/kor/report/window/"},
+			{"@type": "ListItem", "position": 3, "name": "Windows 11 듀얼부팅 설정: 파티션 분할 용량·부트 메뉴·오류 해결", "item": "https://emfls.github.io/kor/report/window/windows11-dual-boot-guide.html"}
+		]
+	}
+	</script>
+	<script type="application/ld+json">
+	{
+		"@context": "https://schema.org",
+		"@type": "FAQPage",
+		"mainEntity": [
+			{
+				"@type": "Question",
+				"name": "C드라이브 여유 공간이 200GB 넘게 남았는데 디스크 관리에서 볼륨 축소 가능 용량이 몇 GB밖에 안 잡힐 때는 어떻게 하나요?",
+				"acceptedAnswer": {
+					"@type": "Answer",
+					"text": "최대 절전 모드 파일(hiberfil.sys), 가상 메모리 페이지 파일(pagefile.sys), 시스템 보호 스냅샷이 파티션 끝부분에 이동 불가 파일로 고정되어 있기 때문입니다. 관리자 권한 명령 프롬프트에서 powercfg /h off 명령으로 최대 절전 모드를 잠시 끄고, 고급 시스템 설정에서 페이징 파일을 일시 해제한 뒤 재부팅하면 실제 여유 공간만큼 볼륨을 축소할 수 있습니다. 분할 완료 후에는 가상 메모리와 시스템 보호를 다시 켜 두세요."
+				}
+			},
+			{
+				"@type": "Question",
+				"name": "우분투(Linux) 설치 후 GRUB 메뉴에 Windows Boot Manager가 안 뜨거나, Windows 업데이트 후 바로 윈도우로만 부팅될 때 해결법은?",
+				"acceptedAnswer": {
+					"@type": "Answer",
+					"text": "Ubuntu 22.04·24.04 LTS 이상은 보안상 타 OS 자동 탐색(os-prober)이 기본 비활성화되어 있으므로 /etc/default/grub에 GRUB_DISABLE_OS_PROBER=false를 추가하고 sudo update-grub을 실행하면 Windows 11 항목이 복구됩니다. 반대로 Windows 업데이트 직후 바로 윈도우로 진입한다면 UEFI 부팅 우선순위만 변경된 경우가 대부분이므로 BIOS(F2·Del) 부팅 순서에서 ubuntu를 Windows Boot Manager 위로 올리면 즉시 복원됩니다."
+				}
+			},
+			{
+				"@type": "Question",
+				"name": "듀얼부팅 작업 중 48자리 BitLocker 복구 키를 요구하거나 윈도우에서 리눅스 파티션을 포맷하라는 알림이 뜰 때는 어떻게 대처하나요?",
+				"acceptedAnswer": {
+					"@type": "Answer",
+					"text": "Windows 11(특히 24H2 이후 기본 장치 암호화 적용 PC)은 부트로더나 Secure Boot 설정이 바뀌면 보안 변경으로 감지해 BitLocker 잠금을 활성화합니다. 파티션 축소 전 반드시 설정의 장치 암호화 또는 BitLocker 관리에서 보호를 일시 중지하고 Microsoft 계정에 48자리 복구 키를 백업해야 합니다. 또한 Windows 탐색기가 Linux ext4 파티션을 인식하지 못해 띄우는 디스크 포맷 알림에서는 절대 포맷을 누르지 말고 디스크 관리에서 해당 파티션의 드라이브 문자만 제거하세요."
+				}
+			}
+		]
+	}
+	</script>
+
+	<style>
+		*, *::before, *::after {
+			box-sizing: border-box;
+		}
+		html, body {
+			max-width: 100%;
+			overflow-x: hidden;
+			margin: 0;
+			padding: 0;
+		}
+		body {
+			font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", system-ui, -apple-system, sans-serif;
+			line-height: 1.62;
+			padding: 18px;
+			background-color: #f4f6f9;
+			color: #1e293b;
+		}
+		.container {
+			max-width: 960px;
+			margin: 0 auto;
+			background-color: #ffffff;
+			padding: 26px 28px;
+			border-radius: 12px;
+			box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+		}
+		h1 {
+			color: #0b4f8a;
+			font-size: 1.62rem;
+			line-height: 1.35;
+			text-align: left;
+			border-bottom: 3px solid #0078d4;
+			padding-bottom: 10px;
+			margin: 0 0 12px;
+			word-break: keep-all;
+			overflow-wrap: anywhere;
+		}
+		h2 {
+			color: #0f4c81;
+			font-size: 1.28rem;
+			line-height: 1.4;
+			border-left: 4px solid #0078d4;
+			padding-left: 12px;
+			margin: 34px 0 14px;
+			word-break: keep-all;
+		}
+		h3 {
+			color: #1e3a8a;
+			font-size: 1.1rem;
+			line-height: 1.4;
+			margin: 8px 0 12px;
+			word-break: keep-all;
+		}
+		h4 {
+			color: #1e293b;
+			font-size: 0.98rem;
+			margin: 18px 0 8px;
+		}
+		p, li, td, th, summary {
+			word-break: keep-all;
+			overflow-wrap: anywhere;
+		}
+		ul, ol {
+			padding-left: 20px;
+			margin: 8px 0 14px;
+		}
+		li {
+			margin: 6px 0;
+		}
+		code, kbd {
+			background-color: #f1f5f9;
+			border: 1px solid #cbd5e1;
+			padding: 1px 5px;
+			border-radius: 4px;
+			font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+			font-size: 0.88em;
+			overflow-wrap: anywhere;
+		}
+		.code-block {
+			background-color: #1e293b;
+			color: #e2e8f0;
+			padding: 13px 15px;
+			border-radius: 8px;
+			margin: 14px 0;
+			font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+			font-size: 0.86rem;
+			line-height: 1.55;
+			max-width: 100%;
+			overflow-wrap: anywhere;
+			word-break: break-word;
+		}
+		table {
+			display: table;
+			width: 100%;
+			max-width: 100%;
+			table-layout: fixed;
+			border-collapse: collapse;
+			margin: 16px 0;
+			font-size: 0.92rem;
+		}
+		th, td {
+			border: 1px solid #cbd5e1;
+			padding: 10px 10px;
+			text-align: left;
+			vertical-align: top;
+		}
+		th {
+			background-color: #0f4c81;
+			color: #ffffff;
+			font-weight: 700;
+		}
+		tr:nth-child(even) td {
+			background-color: #f8fafc;
+		}
+		.instant-answer-table {
+			width: 100%;
+			max-width: 760px;
+			margin: 8px auto 0;
+			border-collapse: collapse;
+			table-layout: fixed;
+			font-size: 0.88rem;
+			line-height: 1.38;
+		}
+		.instant-answer-table th {
+			width: 28%;
+			padding: 6px 8px;
+			background-color: #e0f2fe;
+			color: #0c4a6e;
+			border: 1px solid #bae6fd;
+			font-weight: 800;
+		}
+		.instant-answer-table td {
+			width: 72%;
+			padding: 6px 9px;
+			background-color: #ffffff;
+			color: #0f172a;
+			border: 1px solid #bae6fd;
+		}
+		.top-2hop-bar {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 8px;
+			width: 100%;
+			max-width: 760px;
+			margin: 10px auto 0;
+			padding: 0;
+		}
+		.top-2hop-link {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+			min-height: 44px;
+			padding: 9px 13px;
+			border-radius: 9px;
+			background-color: #123b60;
+			border: 1px solid #1d4ed8;
+			color: #ffffff !important;
+			text-decoration: none !important;
+			font-size: 0.88rem;
+			font-weight: 700;
+			line-height: 1.35;
+		}
+		.top-2hop-link.secondary {
+			background-color: #0f5257;
+			border-color: #0d9488;
+		}
+		.warning {
+			background-color: #fffbeb;
+			border: 1px solid #fcd34d;
+			border-left: 4px solid #d97706;
+			border-radius: 8px;
+			padding: 13px 15px;
+			margin: 18px 0;
+		}
+		.info {
+			background-color: #f0f9ff;
+			border: 1px solid #bae6fd;
+			border-left: 4px solid #0284c7;
+			border-radius: 8px;
+			padding: 13px 15px;
+			margin: 18px 0;
+		}
+		.success {
+			background-color: #f0fdf4;
+			border: 1px solid #bbf7d0;
+			border-left: 4px solid #16a34a;
+			border-radius: 8px;
+			padding: 13px 15px;
+			margin: 18px 0;
+		}
+		.danger {
+			background-color: #fef2f2;
+			border: 1px solid #fecaca;
+			border-left: 4px solid #dc2626;
+			border-radius: 8px;
+			padding: 13px 15px;
+			margin: 18px 0;
+		}
+		.timeline-item {
+			background-color: #f8fafc;
+			border: 1px solid #e2e8f0;
+			border-radius: 10px;
+			padding: 18px 20px 18px 74px;
+			margin: 20px 0;
+			position: relative;
+		}
+		.timeline-badge {
+			position: absolute;
+			top: 18px;
+			left: 18px;
+			width: 42px;
+			height: 42px;
+			border-radius: 50%;
+			background-color: #0078d4;
+			color: #ffffff;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-weight: 800;
+			font-size: 13px;
+		}
+		.priority-high {
+			border-left: 4px solid #dc2626;
+		}
+		.priority-medium {
+			border-left: 4px solid #d97706;
+		}
+		.priority-low {
+			border-left: 4px solid #16a34a;
+		}
+		.checklist {
+			background-color: #ffffff;
+			border: 1px solid #cbd5e1;
+			border-radius: 8px;
+			padding: 12px 15px;
+			margin: 14px 0 4px;
+		}
+		.checklist ul {
+			list-style: none;
+			padding-left: 0;
+			margin: 6px 0 0;
+		}
+		.checklist li {
+			margin: 5px 0;
+			font-size: 0.91rem;
+		}
+		.highlight {
+			background-color: #fef3c7;
+			padding: 1px 5px;
+			border-radius: 3px;
+			font-weight: 700;
+		}
+		.boot-option {
+			background-color: #eff6ff;
+			border: 1px solid #bfdbfe;
+			border-radius: 8px;
+			padding: 12px 14px;
+			margin: 12px 0;
+		}
+		.partition-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+			gap: 8px;
+			background-color: #ffffff;
+			border: 1.5px solid #cbd5e1;
+			border-radius: 8px;
+			padding: 12px;
+			margin: 12px 0;
+		}
+		.partition-cell {
+			padding: 8px 10px;
+			border-radius: 6px;
+			background-color: #f1f5f9;
+			border: 1px solid #94a3b8;
+			font-size: 0.84rem;
+			line-height: 1.4;
+		}
+		.partition-cell strong {
+			display: block;
+			color: #0f172a;
+			font-size: 0.88rem;
+		}
+		.emfls-ad-slot, .ad-slot-box {
+			box-sizing: border-box;
+			width: 100%;
+			max-width: 920px;
+			margin-top: 84px !important;
+			margin-bottom: 84px !important;
+			padding-top: 0 !important;
+			padding-bottom: 0 !important;
+			text-align: center;
+			clear: both !important;
+		}
+		.faq-wrap {
+			display: grid;
+			gap: 10px;
+			margin: 14px 0 24px;
+		}
+		.faq-wrap details {
+			border: 1px solid #cbd5e1;
+			border-radius: 9px;
+			background-color: #f8fafc;
+			padding: 12px 15px;
+		}
+		.faq-wrap summary {
+			cursor: pointer;
+			font-weight: 700;
+			color: #0f172a;
+			font-size: 0.96rem;
+			line-height: 1.45;
+		}
+		.faq-wrap details p {
+			margin: 10px 0 2px;
+			color: #334155;
+			font-size: 0.92rem;
+			line-height: 1.62;
+		}
+		.related-guides {
+			margin: 30px 0 20px;
+			padding: 16px 18px;
+			border: 1px solid #cbd5e1;
+			border-left: 4px solid #0f4c81;
+			border-radius: 10px;
+			background-color: #f8fafc;
+		}
+		.related-guides h2 {
+			border-left: 0;
+			padding-left: 0;
+			margin: 0 0 10px;
+			font-size: 1.08rem;
+		}
+		.related-guides ul {
+			margin: 0;
+			padding-left: 18px;
+		}
+		.related-guides a {
+			color: #0f4c81;
+			font-weight: 700;
+			text-decoration: none;
+		}
+		@media (max-width: 767px) {
+			body {
+				padding: 8px;
+			}
+			.container {
+				padding: 12px 12px 18px;
+				border-radius: 10px;
+			}
+			h1 {
+				font-size: 1.24rem;
+				line-height: 1.34;
+				padding-bottom: 7px;
+				margin: 0 0 8px;
+			}
+			h2 {
+				font-size: 1.12rem;
+				margin: 26px 0 12px;
+			}
+			table {
+				font-size: 0.83rem;
+			}
+			th, td {
+				padding: 7px 6px;
+			}
+			.instant-answer-table {
+				font-size: 0.82rem;
+				line-height: 1.34;
+			}
+			.instant-answer-table th,
+			.instant-answer-table td {
+				padding: 5px 7px;
+			}
+			.top-2hop-link {
+				font-size: 0.84rem;
+				min-height: 43px;
+				padding: 8px 11px;
+			}
+			.timeline-item {
+				padding: 14px 13px;
+			}
+			.timeline-badge {
+				position: static;
+				display: inline-flex;
+				width: auto;
+				height: auto;
+				padding: 3px 10px;
+				border-radius: 999px;
+				font-size: 12px;
+				margin-bottom: 6px;
+			}
+		}
+		@media (min-width: 1280px) {
+			body.agy-has-rail > .container {
+				margin-left: max(24px, calc(50vw - 590px)) !important;
+				margin-right: auto !important;
+				max-width: 820px !important;
+			}
+			.agy-desk-rail {
+				position: fixed;
+				top: 82px;
+				right: max(16px, calc(50vw - 590px));
+				width: 300px;
+				z-index: 20;
+				text-align: center;
+			}
+			.agy-desk-rail-lbl {
+				font: 11px/16px system-ui, sans-serif;
+				color: #64748b;
+				margin-bottom: 4px;
+			}
+		}
+		@media (max-width: 1279px) {
+			.agy-desk-rail {
+				display: none !important;
+			}
+		}
+	</style>
 </head>
-    <body>
-        <div class="container">
-            <h1>Windows 11 듀얼부팅 | 파티션·부트 메뉴 설정 확인</h1>
-<table data-w128-answer="1" aria-label="3줄 즉답" style="display:table;grid-column:1/-1;width:100%;max-width:720px;min-width:0;margin:12px auto;border-collapse:collapse;table-layout:fixed;word-break:keep-all;overflow-wrap:anywhere;font:normal 14px/1.35 system-ui,sans-serif;white-space:normal">
-	<tr><th scope="row" style="padding:5px 8px;border-bottom:1px solid #c9dbe6;vertical-align:top;text-align:left;width:34%;background:#e4f1ff;color:#123c68">설치 전</th><td style="padding:5px 8px;border-bottom:1px solid #c9dbe6;vertical-align:top;text-align:left;background:#fff;color:#162e42">백업과 파티션 계획</td></tr>
-	<tr><th scope="row" style="padding:5px 8px;border-bottom:1px solid #c9dbe6;vertical-align:top;text-align:left;width:34%;background:#e4f1ff;color:#123c68">부트</th><td style="padding:5px 8px;border-bottom:1px solid #c9dbe6;vertical-align:top;text-align:left;background:#fff;color:#162e42">Windows Boot Manager 보존</td></tr>
-	<tr><th scope="row" style="padding:5px 8px;border-bottom:1px solid #c9dbe6;vertical-align:top;text-align:left;width:34%;background:#e4f1ff;color:#123c68">도구</th><td style="padding:5px 8px;border-bottom:1px solid #c9dbe6;vertical-align:top;text-align:left;background:#fff;color:#162e42">부팅 USB와 복구 도구 준비</td></tr>
-</table>
+<body>
+	<div class="container">
+		<h1>Windows 11 듀얼부팅 설정: 파티션 분할 용량·부트 메뉴·오류 해결</h1>
 
-	<aside class="emfls-ad-slot" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:960px;min-height:110px;margin:16px auto 20px;text-align:center;clear:both;padding-top:93px!important;padding-bottom:78px!important;box-sizing:border-box;" data-w74-first="1">
-  <div style="font:11.5px/18px system-ui,sans-serif;color:#64748b;margin-bottom:4px">광고</div>
-  <ins class="adsbygoogle" style="display:block;min-height:100px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
-  <script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
-</aside>
-<div data-w132-top="1" style="display:block;clear:both;grid-column:1/-1;box-sizing:border-box;width:100%;padding:80px 0 4px">
-<nav data-w132-nav="1" aria-label="이어서 바로 확인" style="display:block;clear:both;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:720px;margin:0 auto;padding:0 12px">
-	<div class="google-anno-skip" style="display:grid;gap:9px">
-		<a href="/kor/report/window/windows11-boot-configuration-data-error-fix.html" style="display:block;box-sizing:border-box;min-height:52px;padding:13px 14px;border-radius:10px;background:#123b60;color:#fff!important;text-decoration:none;font-weight:700;line-height:1.45;word-break:keep-all">부팅 BCD 오류 →</a>
-		<a href="/kor/report/window/windows11-installation-failure-fix.html" style="display:block;box-sizing:border-box;min-height:52px;padding:13px 14px;border-radius:10px;background:#123b60;color:#fff!important;text-decoration:none;font-weight:700;line-height:1.45;word-break:keep-all">설치 실패 해결 →</a>
-	</div>
-</nav>
-</div>
-<div data-w74-instant="1" style="max-width:100%;margin:14px 0;text-align:left;color:#152f47;background:#f2f7fb;border-radius:10px">
-		<table aria-label="핵심 내용 세 가지" style="border-collapse:collapse;width:100%;min-width:0!important;table-layout:fixed;font-size:14px;line-height:1.5;white-space:normal"><tbody>
-			<tr><th scope="row" style="width:30px;padding:7px 0;text-align:center;background:#124a67;color:white">1</th><td style="overflow-wrap:anywhere;white-space:normal;padding:7px 10px;color:#152f47;background:#f2f7fb">시스템 이미지: Windows 백업 및 복원 도구 사용</td></tr>
-			<tr><th scope="row" style="width:30px;padding:7px 0;text-align:center;background:#124a67;color:white">2</th><td style="overflow-wrap:anywhere;white-space:normal;padding:7px 10px;color:#152f47;background:#f2f7fb">중요 파일: 개인 문서, 사진, 동영상 등</td></tr>
-			<tr><th scope="row" style="width:30px;padding:7px 0;text-align:center;background:#124a67;color:white">3</th><td style="overflow-wrap:anywhere;white-space:normal;padding:7px 10px;color:#152f47;background:#f2f7fb">Windows 11 · 64GB · 250GB 이상 · 시스템 + 프로그램</td></tr>
-		</tbody></table>
-	</div>
+		<table class="instant-answer-table" aria-label="핵심 결론 3줄 즉답">
+			<tbody>
+				<tr>
+					<th scope="row">권장 용량</th>
+					<td>Win11 250GB+ · 우분투 50GB+ 분할 (EFI 100MB 보존)</td>
+				</tr>
+				<tr>
+					<th scope="row">설치 전 필수</th>
+					<td>BitLocker 일시 중지 · 빠른 시작 해제 · 복원 지점 생성</td>
+				</tr>
+				<tr>
+					<th scope="row">부팅·시차</th>
+					<td>Windows 먼저 설치 후 GRUB 구성 · UTC 시간 레지스트리 통일</td>
+				</tr>
+			</tbody>
+		</table>
 
-<!-- agy-w48-pump-win-card -->
+		<nav class="google-anno-skip top-2hop-bar" aria-label="동일 주제 핵심 연계 가이드">
+			<a class="top-2hop-link" href="/kor/report/it/2026-windows11-create-restore-point-system-restore-point-in-time.html">
+				<span>파티션 분할 전 윈도우11 복원 지점 만들기</span>
+				<span aria-hidden="true">→</span>
+			</a>
+			<a class="top-2hop-link secondary" href="/kor/report/window/windows11-boot-configuration-data-error-fix.html">
+				<span>부트 메뉴 누락·BCD 부팅 오류 복구 순서</span>
+				<span aria-hidden="true">→</span>
+			</a>
+		</nav>
 
-	
+		<aside class="emfls-ad-slot" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:920px;min-height:110px;margin-left:auto;margin-right:auto;margin-top:84px!important;margin-bottom:84px!important;padding-top:0!important;padding-bottom:0!important;text-align:center;clear:both;" data-w74-first="1">
+			<div style="font:11.5px/18px system-ui,sans-serif;color:#64748b;margin-bottom:4px">광고</div>
+			<ins class="adsbygoogle" style="display:block;min-height:100px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+			<script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (window.adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+		</aside>
 
-
-
-
-
-            <div class="warning">
-                <strong>⚠️ 중요한 주의사항:</strong> 듀얼부팅 설정은 시스템에 중대한 변경을 가합니다. 작업 전 반드시
-                중요한 데이터를 백업하고, 복구 디스크를 준비하세요. 잘못된 설정으로 인해 기존 시스템이 부팅되지 않을 수
-                있습니다.
-            </div>
-
-
-<!-- agy-screen1-rescue-ad -->
-<nav data-w96-2hop="1" aria-label="윈도우 설치 중 어느 단계에서 막혔나요?" style="display:block;clear:both;grid-column:1/-1;width:100%;box-sizing:border-box;max-width:720px;margin:0 auto!important;padding:80px 12px 80px!important;position:static;text-align:left">
-	<div style="padding:14px;background:#f3f8fd;color:#102f51;border:1px solid #ccdae5;border-radius:14px"><strong style="display:block;font-size:17px;line-height:24px;margin-bottom:12px">윈도우 설치 중 어느 단계에서 막혔나요?</strong>
-		<div class="google-anno-skip" style="display:grid;grid-template-columns:minmax(0,1fr);gap:9px">
-			<a href="/kor/report/window/windows11-installation-failure-fix.html" style="display:flex!important;align-items:center;gap:9px;background:#123f75!important;color:white!important;padding:11px 13px;min-height:50px!important;border-radius:10px;text-align:left;line-height:1.4;font-weight:700;font-size:15px;box-sizing:border-box;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;word-break:keep-all"><span aria-hidden="true">1</span><span>윈도우 11 설치 실패 해결</span><span style="margin-left:auto" aria-hidden="true">›</span></a>
-			<a href="/kor/report/it/windows11-automatic-repair-loop-boot-failure-startup-repair-bitlocker-2026.html" style="display:flex!important;align-items:center;gap:9px;background:#085653!important;color:white!important;padding:11px 13px;min-height:50px!important;border-radius:10px;text-align:left;line-height:1.4;font-weight:700;font-size:15px;box-sizing:border-box;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;word-break:keep-all"><span aria-hidden="true">2</span><span>자동 복구 반복에서 빠져나오기</span><span style="margin-left:auto" aria-hidden="true">›</span></a>
-			<a href="/kor/report/it/windows11-bitlocker-recovery-key-48-digit-microsoft-account-key-id-2026.html" style="display:flex!important;align-items:center;gap:9px;background:#343961!important;color:white!important;padding:11px 13px;min-height:50px!important;border-radius:10px;text-align:left;line-height:1.4;font-weight:700;font-size:15px;box-sizing:border-box;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;word-break:keep-all"><span aria-hidden="true">3</span><span>비트로커 복구 절차 확인</span><span style="margin-left:auto" aria-hidden="true">›</span></a>
+		<div class="warning">
+			<strong>⚠️ 작업 전 필수 확인:</strong> 듀얼부팅은 디스크 파티션 테이블과 EFI 부트로더를 직접 변경합니다. Windows 11 24H2 이후 기본 활성화된 <strong>장치 암호화(BitLocker)</strong>를 일시 중지하지 않고 파티션을 줄이거나 부트로더를 설치하면 재부팅 즉시 48자리 복구 키 잠금이 걸릴 수 있으므로 백업과 암호화 해제를 가장 먼저 진행하세요.
 		</div>
+
+		<h2>🎯 듀얼부팅 시나리오별 가이드</h2>
+		<table>
+			<thead>
+				<tr>
+					<th style="width:28%">조합 유형</th>
+					<th style="width:16%">난이도</th>
+					<th style="width:22%">권장 대상</th>
+					<th style="width:34%">핵심 장점 · 소요 시간</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>Windows 10 + Windows 11</td>
+					<td>보통</td>
+					<td>구형 앱 호환 필요 사용자</td>
+					<td>Windows Boot Manager 자동 인식 · 약 1.5~2시간</td>
+				</tr>
+				<tr>
+					<td>Windows 11 + Ubuntu LTS</td>
+					<td>중간</td>
+					<td>개발자 · AI/리눅스 학습자</td>
+					<td>네이티브 GPU·커널 성능 100% 활용 · 약 2~3시간</td>
+				</tr>
+				<tr>
+					<td>보조 SSD 물리 분리 듀얼 OS</td>
+					<td>쉬움</td>
+					<td>안정성 최우선 데스크톱·노트북</td>
+					<td>독립 EFI 구성으로 업데이트 충돌 방지 · 약 1.5시간</td>
+				</tr>
+				<tr>
+					<td>멀티 Linux 배포판 + Win11</td>
+					<td>높음</td>
+					<td>시스템 엔지니어 · 배포판 검증</td>
+					<td>단일 GRUB·rEFInd 통합 부팅 제어 · 약 3~4시간</td>
+				</tr>
+			</tbody>
+		</table>
+
+		<h2>🚀 단계별 듀얼부팅 설정 가이드</h2>
+
+		<div class="timeline-item priority-high">
+			<div class="timeline-badge">1단계</div>
+			<h3>사전 준비·백업 및 BitLocker·빠른 시작 해제</h3>
+
+			<div class="danger">
+				<strong>🔒 필수 선행 작업:</strong> 파티션 축소 전 중요 데이터를 외장 드라이브에 백업하고, 아래 두 가지 Windows 전원·보안 설정을 해제해야 NTFS 파티션 잠금과 부팅 오류를 막을 수 있습니다.
+			</div>
+
+			<h4>설치 전 반드시 해제할 Windows 11 옵션 2가지:</h4>
+			<ul>
+				<li><span class="highlight">BitLocker / 장치 암호화 일시 중지:</span> 설정 → 개인정보 및 보안 → 장치 암호화(또는 제어판 BitLocker 드라이브 암호화)에서 보호 일시 중지 및 48자리 복구 키 백업</li>
+				<li><span class="highlight">빠른 시작(Fast Startup) 해제:</span> 제어판 → 전원 옵션 → 전원 단추 작동 설정 → <em>빠른 시작 켜기</em> 체크 해제 (켜져 있으면 Linux에서 Windows NTFS 파티션 접근이 거부됨)</li>
+			</ul>
+
+			<h4>백업해야 할 항목과 준비 도구:</h4>
+			<ul>
+				<li><strong>시스템 복원 지점 및 개인 파일:</strong> 바탕화면·문서 폴더 원본, 브라우저 프로필, 라이선스 제품키</li>
+				<li><strong>설치 및 복구 USB (8GB 이상 2개 권장):</strong> 공식 Windows 11 설치 USB 1개 + Ubuntu Live USB(Rufus GPT/UEFI 모드 제작)</li>
+				<li><strong>네트워크·스토리지 드라이버:</strong> 인텔 VMD/IRST 및 Wi-Fi 드라이버 설치 파일 별도 보관</li>
+			</ul>
+
+			<div class="code-block">
+				# 관리자 PowerShell로 현재 디스크 파티션 방식(GPT 여부) 및 드라이버 목록 백업<br />
+				Get-Disk | Select-Object Number, FriendlyName, PartitionStyle, Size<br />
+				pnputil /export-driver * D:\DriverBackup
+			</div>
+
+			<div class="checklist">
+				<strong>✅ 1단계 완료 점검</strong>
+				<ul>
+					<li>✔ 디스크 파티션 형식이 <code>GPT</code>(UEFI 부팅)인지 확인 완료</li>
+					<li>✔ BitLocker 보호 일시 중지 및 빠른 시작 해제 완료</li>
+					<li>✔ 외장 저장소 데이터 백업 및 설치 USB 부팅 테스트 완료</li>
+				</ul>
+			</div>
+		</div>
+
+		<div class="timeline-item priority-high">
+			<div class="timeline-badge">2단계</div>
+			<h3>디스크 파티션 계획 및 볼륨 분할</h3>
+
+			<div class="info">
+				<strong>💡 파티션 분할 핵심 원칙:</strong> 새 OS를 설치할 공간은 미리 포맷하기보다 <strong>할당되지 않은 공간(Unallocated Space)</strong> 상태로 비워 두는 편이 Windows 설치 프로그램과 Ubuntu 설치 마법사 모두에서 파티션 오선택 사고를 줄여 줍니다.
+			</div>
+
+			<h4>1TB 단일 SSD 기준 권장 파티션 구성 예시:</h4>
+			<div class="partition-grid" aria-label="1TB SSD 파티션 배분 예시">
+				<div class="partition-cell"><strong>EFI 시스템</strong>100~260MB (FAT32 · 절대 삭제 금지)</div>
+				<div class="partition-cell"><strong>기존 OS (C:)</strong>350~400GB (NTFS)</div>
+				<div class="partition-cell"><strong>신규 Win11 / OS</strong>250~350GB (NTFS)</div>
+				<div class="partition-cell"><strong>공유 데이터</strong>150GB (NTFS · 양쪽 공유)</div>
+				<div class="partition-cell"><strong>Ubuntu Linux</strong>50~100GB (ext4)</div>
+			</div>
+
+			<h4>운영체제별 파티션 크기 가이드라인:</h4>
+			<table>
+				<thead>
+					<tr>
+						<th style="width:26%">운영체제 / 영역</th>
+						<th style="width:16%">최소 용량</th>
+						<th style="width:24%">권장 용량</th>
+						<th style="width:34%">권장 사유 및 파일시스템</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td>Windows 11</td>
+						<td>64GB</td>
+						<td>250GB 이상</td>
+						<td>누적 업데이트·복원 지점 여유 확보 (NTFS)</td>
+					</tr>
+					<tr>
+						<td>Windows 10</td>
+						<td>32GB</td>
+						<td>150~200GB</td>
+						<td>구형 소프트웨어·전용 드라이버 구동 (NTFS)</td>
+					</tr>
+					<tr>
+						<td>Ubuntu Linux</td>
+						<td>25GB</td>
+						<td>60~100GB</td>
+						<td>루트(<code>/</code>) + Docker·개발 패키지 여유 (ext4)</td>
+					</tr>
+					<tr>
+						<td>공유 데이터 볼륨</td>
+						<td>선택</td>
+						<td>100GB 이상</td>
+						<td>양쪽 OS에서 문서·미디어 직접 읽고 쓰기 (NTFS)</td>
+					</tr>
+					<tr>
+						<td>Swap 영역 (Linux)</td>
+						<td>2GB</td>
+						<td>4~16GB (또는 스왑파일)</td>
+						<td>최신 Ubuntu는 별도 파티션 대신 <code>/swapfile</code> 자동 생성</td>
+					</tr>
+				</tbody>
+			</table>
+
+			<h4>디스크 관리 도구 및 DiskPart로 공간 확보하기:</h4>
+			<ol>
+				<li><kbd>Win</kbd> + <kbd>X</kbd> 키를 눌러 <strong>디스크 관리(diskmgmt.msc)</strong>를 실행합니다.</li>
+				<li>여유 공간이 충분한 기존 C: 또는 D: 볼륨을 우클릭하고 <strong>볼륨 축소</strong>를 선택합니다.</li>
+				<li>축소할 공간을 MB 단위로 입력합니다(예: 100GB 확보 시 <code>102400</code> 입력).</li>
+				<li>Windows 10+11 듀얼부팅이라면 새 단순 볼륨(NTFS, 라벨 <code>Win11_New</code>)으로 포맷해 구분하고, Ubuntu 듀얼부팅이라면 <strong>할당되지 않은 공간</strong> 그대로 둡니다.</li>
+			</ol>
+
+			<div class="code-block">
+				# 명령 프롬프트(관리자) DiskPart로 C드라이브를 100GB 축소하는 예시<br />
+				diskpart<br />
+				list volume<br />
+				select volume C<br />
+				shrink querymax<br />
+				shrink desired=102400<br />
+				exit
+			</div>
+
+			<div class="checklist">
+				<strong>✅ 2단계 완료 점검</strong>
+				<ul>
+					<li>✔ 기존 Windows C: 드라이브에 최소 40GB 이상 여유 공간 유지</li>
+					<li>✔ EFI 시스템 파티션(100~260MB) 및 복구 파티션 보존 확인</li>
+					<li>✔ 신규 OS용 볼륨 라벨 지정 또는 미할당 공간 확보 완료</li>
+				</ul>
+			</div>
+		</div>
+
+		<aside class="emfls-ad-slot" data-agy-top300-mid-inarticle="1" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:920px;min-height:278px;margin-left:auto;margin-right:auto;margin-top:84px!important;margin-bottom:84px!important;padding-top:0!important;padding-bottom:0!important;text-align:center;clear:both;" data-w104-ad="2">
+			<div style="font:11.5px/18px system-ui,sans-serif;color:#64748b;margin-bottom:6px">광고</div>
+			<ins class="adsbygoogle" style="display:block;text-align:center;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="3423411629" data-ad-format="fluid" data-ad-layout="in-article"></ins>
+			<script data-agy-lazy-ad="1">(function(){if(['127.0.0.1','localhost',''].includes(location.hostname))return;var sc=document.currentScript,p=sc&&sc.previousElementSibling,el=(p&&p.matches&&p.matches('ins.adsbygoogle'))?p:null;if(!el||el.dataset.agyPushed)return;function go(){if(el.dataset.agyPushed)return;el.dataset.agyPushed='1';try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(e){}}if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){if(es[i].isIntersecting){io.disconnect();go();break;}}},{rootMargin:'800px 0px',threshold:0.01});io.observe(el);}else{go();}})();</script>
+		</aside>
+
+		<div class="timeline-item priority-high">
+			<div class="timeline-badge">3단계</div>
+			<h3>Windows 11 설치 (Windows 듀얼부팅 구성 시)</h3>
+
+			<div class="warning">
+				<strong>⚠️ 설치 순서 원칙:</strong> Windows와 Linux를 함께 쓸 때는 항상 <strong>Windows를 먼저 설치한 뒤 Linux를 나중에 설치</strong>해야 Windows 설치 프로그램이 GRUB 부트로더를 덮어쓰는 번거로움을 피할 수 있습니다.
+			</div>
+
+			<h4>Windows 11 듀얼부팅 설치 절차:</h4>
+			<ol>
+				<li><strong>UEFI 부트 메뉴 진입:</strong> PC 전원 인가 직후 제조사 단축키(<kbd>F12</kbd>, <kbd>F8</kbd>, <kbd>F11</kbd>, <kbd>Esc</kbd>)로 UEFI USB 미디어를 선택합니다.</li>
+				<li><strong>설치 유형 선택:</strong> 업그레이드가 아닌 <strong>사용자 지정: Windows만 설치(고급)</strong>를 클릭합니다.</li>
+				<li><strong>목표 파티션 지정:</strong> 2단계에서 만든 신규 파티션(용량과 볼륨 라벨로 반드시 재확인)을 선택하고 다음을 누릅니다.</li>
+				<li><strong>자동 부트 등록:</strong> 설치가 끝나면 기존 EFI 파티션의 Windows Boot Manager에 두 개의 Windows 항목이 자동으로 등록됩니다.</li>
+			</ol>
+
+			<div class="boot-option">
+				<strong>파티션 선택 화면 사고 방지 수칙:</strong>
+				<ul>
+					<li>기존 운영체제가 담긴 주 파티션에 대해서는 삭제·포맷 버튼을 절대 누르지 마세요.</li>
+					<li>인텔 11~14세대·코어 Ultra 노트북에서 디스크 목록이 비어 보이면 USB에 담아 둔 <strong>IRST(VMD) 드라이버 로드</strong>로 인식시킵니다.</li>
+					<li>단일 디스크의 기존 EFI 시스템 파티션(100MB)은 그대로 유지해야 양쪽 OS가 모두 부팅됩니다.</li>
+				</ul>
+			</div>
+
+			<div class="checklist">
+				<strong>✅ 3단계 완료 점검</strong>
+				<ul>
+					<li>✔ 사용자 지정 설치에서 신규 파티션 용량·라벨 일치 확인</li>
+					<li>✔ 첫 재부팅 시 파란색 운영체제 선택 화면 정상 노출 확인</li>
+					<li>✔ 기존 OS와 신규 Windows 11 양쪽 부팅 및 정품 인증 정상 확인</li>
+				</ul>
+			</div>
+		</div>
+
+		<div class="timeline-item priority-medium">
+			<div class="timeline-badge">4단계</div>
+			<h3>부트로더 설정 및 대기 시간 관리 (BCDEdit · GRUB)</h3>
+
+			<div class="info">
+				<strong>💡 부트 메뉴가 너무 빨리 넘어가거나 이름이 헷갈릴 때:</strong> Windows끼리 듀얼부팅했다면 <code>bcdedit</code>(또는 <code>msconfig</code> 부팅 탭)으로, Linux와 듀얼부팅했다면 <code>/etc/default/grub</code>으로 기본 부팅 OS와 선택 대기 시간(초)을 제어합니다.
+			</div>
+
+			<h4>Windows 부트 관리자(BCDEdit) 핵심 명령어:</h4>
+			<div class="code-block">
+				# 관리자 권한 명령 프롬프트(cmd)에서 실행<br />
+				# 1) 현재 등록된 부팅 운영체제 식별자({current}, {guid}) 확인<br />
+				bcdedit<br /><br />
+				# 2) 부트 메뉴 선택 대기 시간을 10초로 변경 (기본 30초)<br />
+				bcdedit /timeout 10<br /><br />
+				# 3) 현재 접속한 Windows를 기본 부팅 OS로 지정<br />
+				bcdedit /default {current}<br /><br />
+				# 4) 부트 화면에 표시될 메뉴 이름을 직관적으로 변경<br />
+				bcdedit /set {current} description "Windows 11 업무용"
+			</div>
+
+			<h4>Linux 듀얼부팅 시 GRUB 핵심 설정 파일:</h4>
+			<table>
+				<thead>
+					<tr>
+						<th style="width:21%">설정 항목</th>
+						<th style="width:27%">파일 위치 · 도구</th>
+						<th style="width:24%">핵심 변수</th>
+						<th style="width:28%">역할 및 권장값</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td>대기 시간</td>
+						<td><code>/etc/default/grub</code></td>
+						<td><code>GRUB_TIMEOUT=10</code></td>
+						<td>부팅 시 OS 선택 대기 초(5~10초 권장)</td>
+					</tr>
+					<tr>
+						<td>기본 부팅 OS</td>
+						<td><code>/etc/default/grub</code></td>
+						<td><code>GRUB_DEFAULT=saved</code></td>
+						<td><code>GRUB_SAVEDEFAULT=true</code>와 함께 쓰면 직전 선택 OS 기억</td>
+					</tr>
+					<tr>
+						<td>Windows 탐색</td>
+						<td><code>os-prober</code></td>
+						<td><code>GRUB_DISABLE_OS_PROBER=false</code></td>
+						<td>Ubuntu 22.04+에서 Windows Boot Manager 자동 감지 허용</td>
+					</tr>
+					<tr>
+						<td>설정 반영</td>
+						<td>터미널 명령어</td>
+						<td><code>sudo update-grub</code></td>
+						<td>수정한 옵션을 <code>/boot/grub/grub.cfg</code>에 최종 생성</td>
+					</tr>
+				</tbody>
+			</table>
+
+			<div class="code-block">
+				# Ubuntu 터미널에서 Windows 11 부트 메뉴 감지 및 직전 선택 OS 기억 활성화<br />
+				sudo nano /etc/default/grub<br />
+				# 아래 항목 확인·추가 후 저장(Ctrl+O, Enter, Ctrl+X)<br />
+				GRUB_TIMEOUT=10<br />
+				GRUB_DEFAULT=saved<br />
+				GRUB_SAVEDEFAULT=true<br />
+				GRUB_DISABLE_OS_PROBER=false<br /><br />
+				sudo update-grub
+			</div>
+		</div>
+
+		<div data-w79-ad2-pulled="1" class="ad-slot-box wave9-ad-mid" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:920px;min-height:280px;margin-left:auto;margin-right:auto;margin-top:84px!important;margin-bottom:84px!important;padding-top:0!important;padding-bottom:0!important;text-align:center;clear:both;">
+			<div style="font:12px/20px system-ui,sans-serif;color:#64748b;margin-bottom:8px">광고</div>
+			<ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins>
+			<script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (adsbygoogle = window.adsbygoogle || []).push({}); }</script>
+		</div>
+
+		<div class="timeline-item priority-medium">
+			<div class="timeline-badge">5단계</div>
+			<h3>Ubuntu Linux 수동 파티션 설치 핵심 (Windows 공존)</h3>
+
+			<div class="warning">
+				<strong>⚠️ 수동 파티션 권장:</strong> Ubuntu 설치 마법사의 <em>디스크를 지우고 설치</em>를 고르면 Windows 11 전체가 삭제됩니다. 가장 안전한 방법은 <strong>수동 파티션(Something else / 수동 분할)</strong>을 선택해 2단계에서 비워 둔 미할당 공간만 지정하는 것입니다.
+			</div>
+
+			<h4>Ubuntu 수동 파티션 할당 기준:</h4>
+			<table>
+				<thead>
+					<tr>
+						<th style="width:22%">마운트 위치</th>
+						<th style="width:20%">파일시스템</th>
+						<th style="width:23%">권장 크기</th>
+						<th style="width:35%">설정 주의점</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td><code>/</code> (루트)</td>
+						<td>ext4</td>
+						<td>50~100GB</td>
+						<td>미할당 공간에 생성 · 포맷 체크 (단일 통합도 가능)</td>
+					</tr>
+					<tr>
+						<td><code>/home</code></td>
+						<td>ext4</td>
+						<td>선택 (50GB+)</td>
+						<td>배포판 재설치 시 개인 설정·코드 보존이 필요할 때 분리</td>
+					</tr>
+					<tr>
+						<td><code>/boot/efi</code></td>
+						<td>FAT32 (EFI)</td>
+						<td>기존 파티션 사용</td>
+						<td><strong>절대 포맷 금지!</strong> 기존 Windows EFI 파티션을 그대로 지정</td>
+					</tr>
+					<tr>
+						<td><code>swap</code></td>
+						<td>swap</td>
+						<td>선택 (RAM 수준)</td>
+						<td>최대 절전 모드 미사용 시 생략 가능(기본 스왑파일 작동)</td>
+					</tr>
+				</tbody>
+			</table>
+
+			<div class="boot-option">
+				<strong>부트로더 설치 장치 선택:</strong>
+				<ul>
+					<li><strong>단일 SSD 구성:</strong> Windows EFI 시스템 파티션이 위치한 디스크(예: <code>/dev/nvme0n1p1</code> 또는 해당 NVMe 디스크)를 선택합니다.</li>
+					<li><strong>보조 SSD 물리 분리 구성:</strong> 보조 SSD에 별도 300MB EFI 파티션을 만들고 부트로더도 보조 SSD로 지정하면, Windows 대규모 업데이트가 진행돼도 Linux 부트로더가 절대 영향을 받지 않습니다.</li>
+				</ul>
+			</div>
+		</div>
+
+		<div class="timeline-item priority-low">
+			<div class="timeline-badge">6단계</div>
+			<h3>9시간 시차(시간 오류) 동기화 및 공유 드라이브 최적화</h3>
+
+			<div class="info">
+				<strong>💡 Linux 부팅 후 Windows로 돌아오면 시계가 9시간 틀어지는 이유:</strong> Linux는 메인보드 하드웨어 시계(RTC)를 <strong>UTC(세계표준시)</strong>로 읽지만, Windows는 기본값으로 <strong>로컬 시간(KST, UTC+9)</strong>으로 해석하기 때문입니다. 시간이 어긋나면 HTTPS 인증서 날짜 오류와 Microsoft 계정 로그인 오류가 연쇄 발생합니다.
+			</div>
+
+			<div class="code-block">
+				# 방법 A (권장): Windows 11 관리자 명령 프롬프트에서 하드웨어 시계를 UTC 기준으로 통일<br />
+				reg add "HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /d 1 /t REG_DWORD /f<br /><br />
+				# 방법 B (대안): Windows 레지스트리 대신 Ubuntu 쪽을 로컬 시간 기준으로 변경할 때<br />
+				sudo timedatectl set-local-rtc 1 --adjust-system-clock
+			</div>
+
+			<h4>부팅 및 파티션 관리 보조 도구 비교:</h4>
+			<table>
+				<thead>
+					<tr>
+						<th style="width:24%">도구명</th>
+						<th style="width:18%">실행 환경</th>
+						<th style="width:38%">주요 용도</th>
+						<th style="width:20%">난이도</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td>BCDEdit / msconfig</td>
+						<td>Windows 내장</td>
+						<td>추가 설치 없이 Windows 부트 순서·대기 시간 즉시 변경</td>
+						<td>쉬움</td>
+					</tr>
+					<tr>
+						<td>rEFInd</td>
+						<td>UEFI 공통</td>
+						<td>아이콘 기반 그래픽 멀티 OS 선택 화면 구성</td>
+						<td>높음</td>
+					</tr>
+					<tr>
+						<td>Boot-Repair</td>
+						<td>Ubuntu Live USB</td>
+						<td>손상된 GRUB 및 EFI 부팅 항목 원클릭 자동 복구</td>
+						<td>보통</td>
+					</tr>
+					<tr>
+						<td>GParted Live</td>
+						<td>부팅 USB</td>
+						<td>OS 미마운트 상태에서 안전한 ext4·NTFS 크기 조절</td>
+						<td>보통</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<h2>🔧 듀얼부팅 주요 부팅 오류 복구 방법</h2>
+		<div class="danger">
+			<table>
+				<thead>
+					<tr>
+						<th style="width:22%">증상</th>
+						<th style="width:23%">핵심 원인</th>
+						<th style="width:55%">즉시 해결 순서</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td>메뉴 없이 Windows만 바로 부팅됨</td>
+						<td>UEFI 부팅 순서 역전 또는 타임아웃 0초</td>
+						<td>BIOS 부트 순서에서 <code>ubuntu</code>를 1순위로 올리거나 Windows에서 <code>bcdedit /timeout 10</code> 실행</td>
+					</tr>
+					<tr>
+						<td>GRUB 화면에 Windows 항목 누락</td>
+						<td>Ubuntu <code>os-prober</code> 비활성화</td>
+						<td><code>/etc/default/grub</code>에 <code>GRUB_DISABLE_OS_PROBER=false</code> 추가 후 <code>sudo update-grub</code></td>
+					</tr>
+					<tr>
+						<td>Windows BCD 손상 (0xc000000f)</td>
+						<td>EFI 부트 구성 데이터 누락</td>
+						<td>Windows 설치 USB → 컴퓨터 복구 → 명령 프롬프트에서 <code>bcdboot C:\Windows /l ko-kr</code> 실행</td>
+					</tr>
+					<tr>
+						<td>Linux 삭제 후 <code>grub rescue&gt;</code> 멈춤</td>
+						<td>파티션만 지우고 EFI의 GRUB 폴더 잔존</td>
+						<td>BIOS에서 <code>Windows Boot Manager</code>를 1순위로 변경 후 EFI 파티션 내 <code>EFI\ubuntu</code> 폴더 정리</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<div class="warning">
+			<h3>UEFI 환경 Windows 부트로더 재생성 명령어 (설치 USB 복구 콘솔)</h3>
+			<div class="code-block">
+				# 최신 UEFI(GPT) PC에서 Windows 부트 파일을 EFI 파티션(S:)에 깨끗이 다시 심는 표준 절차<br />
+				diskpart<br />
+				list vol<br />
+				# FAT32 형식의 100~260MB EFI 볼륨 번호 확인 후 선택 (예: Volume 2)<br />
+				select vol 2<br />
+				assign letter=S<br />
+				exit<br />
+				bcdboot C:\Windows /s S: /f UEFI /l ko-kr
+			</div>
+		</div>
+
+		<h2>⚠️ 듀얼부팅 실수 방지 및 성능 최적화 요약</h2>
+		<div class="success">
+			<ul>
+				<li><strong>SSD 여유 공간 15~20% 유지:</strong> 각 OS 파티션을 90% 이상 채우면 SSD 쓰기 속도 저하와 Windows 기능 업데이트 실패가 발생합니다.</li>
+				<li><strong>최대 절전 모드(Hibernation) 교차 부팅 금지:</strong> 한쪽 OS를 최대 절전 모드로 재운 뒤 다른 OS로 부팅해 공유 NTFS 드라이브 파일을 수정하면 파일시스템 손상이 일어납니다. 반드시 완전 종료 또는 다시 시작으로 전환하세요.</li>
+				<li><strong>Linux 파티션 드라이브 문자 숨김:</strong> Windows 디스크 관리에서 Linux 파티션에 실수로 문자가 붙어 포맷 경고창이 뜨지 않도록 문자 할당을 비워 둡니다.</li>
+			</ul>
+		</div>
+
+		<div class="ad-slot-box wave9-ad-bottom" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:920px;min-height:250px;margin-left:auto;margin-right:auto;margin-top:84px!important;margin-bottom:84px!important;padding-top:0!important;padding-bottom:0!important;text-align:center;clear:both;">
+			<div style="font:12px/20px system-ui,sans-serif;color:#64748b;margin-bottom:8px">광고</div>
+			<ins class="adsbygoogle" style="display:block;text-align:center;min-height:250px" data-ad-layout="in-article" data-ad-format="fluid" data-ad-client="ca-pub-8830524482034754" data-ad-slot="3423411629"></ins>
+			<script data-agy-lazy-ad="1">(function(){if(['127.0.0.1','localhost',''].includes(location.hostname))return;var sc=document.currentScript,p=sc&&sc.previousElementSibling,el=(p&&p.matches&&p.matches('ins.adsbygoogle'))?p:(p&&p.querySelector?p.querySelector('ins.adsbygoogle'):(sc&&sc.parentElement?sc.parentElement.querySelector('ins.adsbygoogle:not([data-agy-pushed])'):null));if(!el||el.dataset.agyPushed)return;function go(){if(el.dataset.agyPushed)return;el.dataset.agyPushed='1';try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(e){}}if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){if(es[i].isIntersecting){io.disconnect();go();break;}}},{rootMargin:'550px 0px',threshold:0.01});io.observe(el);}else{go();}})();</script>
+		</div>
+
+		<h2>📊 상황·조건·비용별 듀얼부팅 vs 가상환경(WSL2·VM) 선택 분기표</h2>
+		<p>무조건 내장 C드라이브를 쪼개기 전에 사용 목적과 여유 저장공간, 추가 SSD 장착 가능 여부에 따라 아래 5가지 방식 중 실패 위험이 가장 낮은 구성을 선택하세요.</p>
+		<table>
+			<thead>
+				<tr>
+					<th style="width:22%">구성 방식</th>
+					<th style="width:17%">추가 비용</th>
+					<th style="width:24%">권장 사양 · 여유 공간</th>
+					<th style="width:37%">적합 상황 및 핵심 장단점</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td><strong>단일 SSD 파티션 분할 듀얼부팅</strong></td>
+					<td>0원</td>
+					<td>내장 SSD 여유 150~300GB+</td>
+					<td>노트북 슬롯이 1개뿐일 때 적합 · 네이티브 성능 100%, 단 업데이트 시 부트 순서 점검 필요</td>
+				</tr>
+				<tr>
+					<td><strong>보조 SSD 추가 장착(물리 분리)</strong></td>
+					<td>약 5~8만 원 (500GB SSD)</td>
+					<td>여분 M.2·SATA 슬롯 보유 PC</td>
+					<td>가장 안전한 듀얼부팅 · 디스크별 독립 EFI로 Windows 업데이트 충돌·데이터 손실 위험 최소화</td>
+				</tr>
+				<tr>
+					<td><strong>WSL2 (윈도우 내장 리눅스)</strong></td>
+					<td>0원</td>
+					<td>RAM 16GB+ · 여유 30GB+</td>
+					<td>웹·AI 개발 및 Docker 구동 · 재부팅 없이 동시 실행, 순수 리눅스 커널 하드웨어 제어만 제한</td>
+				</tr>
+				<tr>
+					<td><strong>가상 머신 (Hyper-V · VMware)</strong></td>
+					<td>0원 (개인 무료)</td>
+					<td>RAM 16~32GB+ · CPU 6코어+</td>
+					<td>구형 Windows 10 앱 격리·테스트용 · 스냅샷 1초 복구 가능, 3D 그래픽·GPU 성능은 15~30% 손실</td>
+				</tr>
+				<tr>
+					<td><strong>외장 고속 SSD 휴대용 OS</strong></td>
+					<td>약 7~12만 원 (USB 3.2 SSD)</td>
+					<td>10Gbps+ USB-C / 썬더볼트 포트</td>
+					<td>회사·공용 PC 내장 디스크를 건드리지 않아야 할 때 적합 · 케이블 분리 시 기존 PC 완벽 원상 유지</td>
+				</tr>
+			</tbody>
+		</table>
+
+		<h2>❓ 실전 함정·예외 케이스 자주 묻는 질문 (FAQ)</h2>
+		<div class="faq-wrap">
+			<details>
+				<summary>C드라이브 여유 공간이 200GB 넘게 남았는데 디스크 관리에서 볼륨 축소 가능 용량이 몇 GB밖에 안 잡힐 때는 어떻게 하나요?</summary>
+				<p>최대 절전 모드 파일(<code>hiberfil.sys</code>), 가상 메모리 페이지 파일(<code>pagefile.sys</code>), 시스템 보호 스냅샷이 파티션 끝부분에 이동 불가 파일로 고정되어 있기 때문입니다. 관리자 권한 명령 프롬프트에서 <code>powercfg /h off</code> 명령으로 최대 절전 모드를 잠시 끄고, 고급 시스템 설정(<code>sysdm.cpl</code>) 성능 탭에서 페이징 파일을 일시 해제한 뒤 재부팅하면 실제 여유 공간만큼 볼륨을 축소할 수 있습니다. 분할이 끝난 뒤에는 안정성을 위해 가상 메모리와 시스템 보호를 다시 켜 두세요.</p>
+			</details>
+			<details>
+				<summary>우분투(Linux) 설치 후 GRUB 메뉴에 Windows Boot Manager가 안 뜨거나, Windows 업데이트 후 바로 윈도우로만 부팅될 때 해결법은?</summary>
+				<p>Ubuntu 22.04·24.04 LTS 이상은 보안상 타 OS 자동 탐색(<code>os-prober</code>)이 기본 비활성화되어 있으므로 <code>/etc/default/grub</code> 파일에 <code>GRUB_DISABLE_OS_PROBER=false</code>를 추가하고 <code>sudo update-grub</code>을 실행하면 Windows 11 항목이 즉시 복구됩니다. 반대로 Windows 누적 업데이트 직후 바로 윈도우로만 진입한다면 GRUB이 삭제된 것이 아니라 UEFI 부팅 우선순위만 바뀐 경우가 대부분이므로 메인보드 BIOS(<kbd>F2</kbd>·<kbd>Del</kbd>) 부팅 순서에서 <code>ubuntu</code>를 <code>Windows Boot Manager</code> 위로 올리면 곧바로 해결됩니다.</p>
+			</details>
+			<details>
+				<summary>듀얼부팅 작업 중 48자리 BitLocker 복구 키를 요구하거나 윈도우에서 리눅스 파티션을 포맷하라는 알림이 뜰 때는 어떻게 대처하나요?</summary>
+				<p>Windows 11(특히 24H2 이후 기본 장치 암호화 적용 PC)은 부트로더나 Secure Boot 설정이 바뀌면 보안 변경으로 감지해 BitLocker 잠금을 활성화합니다. 파티션 축소 전 반드시 설정의 장치 암호화 또는 BitLocker 관리에서 보호를 일시 중지하고 Microsoft 계정에 48자리 복구 키를 백업해야 합니다. 또한 Windows 탐색기가 Linux <code>ext4</code> 파티션을 읽지 못해 띄우는 디스크 포맷 알림창에서는 절대 포맷을 누르지 말고, 디스크 관리에서 해당 파티션의 드라이브 문자만 제거하면 팝업을 안전하게 차단할 수 있습니다.</p>
+			</details>
+		</div>
+
+		<section class="related-guides" aria-label="함께 확인하면 좋은 윈도우 11 문제 해결 가이드">
+			<h2>함께 확인하면 좋은 Windows 11 필수 가이드</h2>
+			<ul>
+				<li><a href="/kor/report/it/2026-windows11-create-restore-point-system-restore-point-in-time.html">윈도우 11 복원 지점 만들기: 시스템 보호 용량 설정과 오류 전 복구 순서</a></li>
+				<li><a href="/kor/report/it/computer-clock-wrong-cert-date-invalid-windows11-mac-time-sync-2026.html">듀얼부팅 후 컴퓨터 시간 틀어짐·인증서 날짜 오류 동기화 해결</a></li>
+				<li><a href="/kor/report/it/windows11-bitlocker-recovery-key-48-digit-microsoft-account-key-id-2026.html">윈도우 11 비트로커(BitLocker) 48자리 복구 키 조회 및 잠금 해제 절차</a></li>
+				<li><a href="/kor/report/it/windows11-automatic-repair-loop-boot-failure-startup-repair-bitlocker-2026.html">윈도우 11 자동 복구 무한 반복·부팅 실패 단계별 탈출 가이드</a></li>
+				<li><a href="/kor/report/window/windows11-installation-failure-fix.html">Windows 11 설치 실패 해결: USB 부팅·파티션 형식·호환성 점검</a></li>
+			</ul>
+		</section>
+
+		<footer style="text-align:center;margin-top:34px;padding-top:18px;border-top:1px solid #e2e8f0;color:#64748b;font-size:0.86rem;">
+			<p style="margin:0 0 6px;">듀얼부팅 작업 전에는 반드시 중요 데이터 백업과 BitLocker 보호 일시 중지, 복원 지점 생성을 먼저 완료하시기 바랍니다.</p>
+			<p style="margin:0;"><a href="/kor/contact.html" style="color:#475569;text-decoration:none;">편집 원칙 및 문의</a></p>
+		</footer>
 	</div>
-</nav>
 
-	<div data-w74-kr-intent="top" style="padding:78px 0!important;clear:both;max-width:100%;box-sizing:border-box">
-		<nav class="google-anno-skip" style="display:flex;gap:10px;flex-wrap:wrap">
-			<a style="flex:1 1 15rem;min-width:0;display:flex;align-items:center;min-height:48px;box-sizing:border-box;padding:12px 16px;line-height:1.5;font-weight:600;overflow-wrap:anywhere;white-space:normal;border:1px solid #8eb2c7;border-radius:10px;background:#eef7fb;color:#113d56;text-align:left" href="https://emfls.github.io/kor/report/window/windows11-installation-failure-fix.html">Windows 11 설치 실패 해결</a>
-			
-		</nav>
-	</div>
-
-<!-- agy-w65-data-w65-vignette-2hop -->
-
-	<details data-w74-saved="1"><summary>관련 글 더 보기</summary><ul></ul></details>
-
-
-<h2>🎯 듀얼부팅 시나리오별 가이드</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>듀얼부팅 유형</th>
-                        <th>난이도</th>
-                        <th>권장 대상</th>
-                        <th>주요 장점</th>
-                        <th>예상 시간</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Windows 10 + Windows 11</td>
-                        <td>⭐⭐</td>
-                        <td>Windows 사용자</td>
-                        <td>안정성 + 최신 기능</td>
-                        <td>2-3시간</td>
-                    </tr>
-                    <tr>
-                        <td>Windows 11 + Ubuntu</td>
-                        <td>⭐⭐⭐</td>
-                        <td>개발자, 학습자</td>
-                        <td>개발 환경 + 일반 사용</td>
-                        <td>3-4시간</td>
-                    </tr>
-                    <tr>
-                        <td>Windows 11 + macOS</td>
-                        <td>⭐⭐⭐⭐⭐</td>
-                        <td>고급 사용자</td>
-                        <td>모든 OS 경험</td>
-                        <td>5-8시간</td>
-                    </tr>
-                    <tr>
-                        <td>멀티 Linux 배포판</td>
-                        <td>⭐⭐⭐⭐</td>
-                        <td>Linux 전문가</td>
-                        <td>다양한 환경 테스트</td>
-                        <td>4-6시간</td>
-                    </tr>
-                </tbody>
-            </table>
-<!-- agy-w78-step2-action -->
-<section class="agy-w84-step2-action" data-w78-step2-action="1" data-w84-step2-upgraded="1" aria-label="다음 단계 즉시 해결 및 동일 맥락 가이드 바로가기" style="box-sizing:border-box;width:100%;max-width:920px;margin:28px auto!important;padding:14px 15px;border-radius:14px;background:linear-gradient(135deg,#0f172a 0%,#172554 100%);border:2px solid #f59e0b;color:#f8fafc;clear:both;text-align:left;grid-column:1/-1!important">
-	<div style="font-size:12px;font-weight:800;color:#fde68a;letter-spacing:-.01em;margin-bottom:5px">💻 [부팅·파티션 복구 후 데이터 보호] 시스템 복원 지점 생성 &amp; 바탕화면 원드라이브 증발 파일 복구</div>
-	<p style="margin:0 0 11px!important;font-size:12.9px;line-height:1.48;color:#e2e8f0!important;font-weight:600">부트 메뉴와 자동복구 루프를 해결했다면 재발 시 1분 만에 되돌리는 시스템 복원 지점 설정과 업데이트 후 사라진 바탕화면 파일 복구법을 확인하세요.</p>
-	<div style="display:grid;grid-template-columns:1fr;gap:9px">
-		<a href="/kor/report/it/2026-windows11-create-restore-point-system-restore-point-in-time.html" style="display:flex;align-items:center;justify-content:space-between;min-height:48px;box-sizing:border-box;padding:12px 14px;border-radius:11px;background:linear-gradient(90deg,#b45309,#d97706);border:1.5px solid #fde68a;color:#ffffff!important;text-decoration:none!important;font-weight:800;font-size:13.5px;line-height:1.4;box-shadow:0 4px 12px rgba(0,0,0,.28)"><span>👉 [재발 방지 필수] 윈도우11 오류 전 시점으로 되돌리는 복원 지점 만들기 →</span></a>
-		<a href="/kor/report/it/windows11-desktop-files-missing-onedrive-folder-path-recovery-2026.html" style="display:flex;align-items:center;justify-content:space-between;min-height:48px;box-sizing:border-box;padding:12px 14px;border-radius:11px;background:linear-gradient(90deg,#0369a1,#1d4ed8);border:1.5px solid #7dd3fc;color:#ffffff!important;text-decoration:none!important;font-weight:800;font-size:13.5px;line-height:1.4;box-shadow:0 4px 12px rgba(0,0,0,.28)"><span>📂 부팅 복구 후 바탕화면·문서 폴더 파일이 안 보일 때 경로 복원 순서 →</span></a>
-	</div>
-</section>
-<!-- agy-w32-top250-top -->
-<nav id="agy-w32-top250-top" class="w40-depth" aria-label="비용 계산과 다음 해결 단계" style="display:block!important;position:static!important;clear:both;box-sizing:border-box;width:100%;max-width:100%;grid-column:1/-1;margin:0 auto!important;padding:72px 0!important;overflow-wrap:anywhere"><div style="display:flex;gap:10px;flex-wrap:wrap;max-width:820px;margin:auto"><a style="display:flex;align-items:center;justify-content:center;min-height:48px;min-width:0;box-sizing:border-box;padding:12px 14px;flex:1 1 220px;border-radius:11px;white-space:normal;overflow-wrap:anywhere;line-height:1.45;text-align:center;text-decoration:none;font-size:15px;font-weight:650;background:#e0f2fe;color:#0c4a6e!important" href="/kor/report/window/windows11-boot-time-optimization.html">Windows 11 부팅이 느릴 때 →</a></div></nav>
-
-            <!-- agy-mid-bridge-v1 -->
-
-<!-- agy-bridge-v2 -->
-
-<h2>🚀 단계별 듀얼부팅 설정 가이드</h2>
-
-            <div class="timeline-item priority-high">
-                <div class="timeline-badge">1단계</div>
-                <h3>사전 준비 및 백업</h3>
-
-                <div class="danger">
-                    <strong>🔒 필수 백업 작업:</strong> 듀얼부팅 설정 전 시스템 전체 백업은 필수입니다. 파티션 작업 중
-                    데이터 손실이 발생할 수 있습니다.
-                </div>
-
-                <h4>백업해야 할 항목들:</h4>
-                <ul>
-                    <li><span class="highlight">시스템 이미지:</span> Windows 백업 및 복원 도구 사용</li>
-                    <li><span class="highlight">중요 파일:</span> 개인 문서, 사진, 동영상 등</li>
-                    <li><span class="highlight">프로그램 설정:</span> 브라우저 북마크, 게임 세이브 파일</li>
-                    <li><span class="highlight">드라이버:</span> 하드웨어 제조사 드라이버 파일</li>
-                    <li><span class="highlight">라이선스 키:</span> Windows 및 소프트웨어 제품키</li>
-                </ul>
-
-                <h4>필요한 도구 준비:</h4>
-                <ol>
-                    <li><strong>Windows 11 설치 미디어:</strong> 공식 ISO 파일 및 USB</li>
-                    <li><strong>파티션 관리 도구:</strong> GParted, EaseUS Partition Master</li>
-                    <li><strong>부트 복구 도구:</strong> Boot Repair Disk, Windows PE</li>
-                    <li><strong>외장 저장소:</strong> 백업용 외장 하드 또는 클라우드</li>
-                </ol>
-
-                <div class="checklist">
-                    <h4>✅ 사전 준비 체크리스트</h4>
-                    <label><input type="checkbox" /> 시스템 전체 백업 완료</label><br />
-                    <label><input type="checkbox" /> 중요 파일 별도 백업</label><br />
-                    <label><input type="checkbox" /> Windows 복구 디스크 생성</label><br />
-                    <label><input type="checkbox" /> 설치 미디어 준비</label><br />
-                    <label><input type="checkbox" /> 하드웨어 호환성 확인</label>
-                </div>
-
-                <div class="code-block">
-                    # PowerShell로 시스템 정보 백업<br />
-                    Get-ComputerInfo > system_info.txt<br />
-                    Get-WmiObject -Class Win32_Product | Export-Csv installed_programs.csv<br />
-                    wmic product get name,version /format:csv > software_list.csv
-                </div>
-            </div>
-
-            <div class="timeline-item priority-high">
-                <div class="timeline-badge">2단계</div>
-                <h3>디스크 파티션 계획 및 설정</h3>
-
-                <div class="info">
-                    <strong>💡 파티션 계획:</strong> 듀얼부팅을 위해서는 각 운영체제가 독립적인 파티션에 설치되어야
-                    합니다. 적절한 크기 배분이 중요합니다.
-                </div>
-<!-- agy-w32-viewable-inarticle -->
-
-
-
-                <h4>권장 파티션 구성:</h4>
-                <div class="partition-diagram">
-                    <strong>1TB SSD 기준 파티션 예시</strong><br />
-                    ┌─────────────────────────────────────────────────────┐<br />
-                    │ EFI System (100MB) │ MSR (16MB) │ Windows 10 (400GB) │<br />
-                    └─────────────────────────────────────────────────────┘<br />
-                    ┌─────────────────────────────────────────────────────┐<br />
-                    │ Windows 11 (400GB) │ Shared Data (150GB) │ Linux (50GB) │<br />
-                    └─────────────────────────────────────────────────────┘
-                </div>
-
-                <h4>파티션 크기 가이드라인:</h4>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>운영체제</th>
-                            <th>최소 크기</th>
-                            <th>권장 크기</th>
-                            <th>용도</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Windows 11</td>
-                            <td>64GB</td>
-                            <td>250GB 이상</td>
-                            <td>시스템 + 프로그램</td>
-                        </tr>
-                        <tr>
-                            <td>Windows 10</td>
-                            <td>32GB</td>
-                            <td>200GB 이상</td>
-                            <td>시스템 + 프로그램</td>
-                        </tr>
-                        <tr>
-                            <td>Ubuntu Linux</td>
-                            <td>25GB</td>
-                            <td>50GB 이상</td>
-                            <td>시스템 + 개발 도구</td>
-                        </tr>
-                        <tr>
-                            <td>공유 데이터</td>
-                            <td>-</td>
-                            <td>100GB 이상</td>
-                            <td>문서, 미디어 파일</td>
-                        </tr>
-                        <tr>
-                            <td>Swap (Linux)</td>
-                            <td>2GB</td>
-                            <td>RAM 크기와 동일</td>
-                            <td>가상 메모리</td>
-                        </tr>
-                    </tbody>
-                </table>
-
-                <h4>디스크 관리 도구로 파티션 생성:</h4>
-                <ol>
-                    <li><kbd>Windows</kbd> + <kbd>X</kbd> → "디스크 관리" 선택</li>
-                    <li>기존 파티션 축소 (C: 드라이브 우클릭 → "볼륨 축소")</li>
-                    <li>할당되지 않은 공간에서 새 파티션 생성</li>
-                    <li>각 OS용 파티션을 NTFS로 포맷</li>
-                </ol>
-<aside class="emfls-ad-slot" data-agy-top300-mid-inarticle="1" aria-label="광고" style="box-sizing:border-box;width:100%;max-width:960px;min-height:278px;margin:124px auto!important;padding:6px 0;text-align:center;clear:both;margin:0 auto!important;padding-top:80px!important;padding-bottom:80px!important;box-sizing:border-box;clear:both" data-w104-ad="2">
-  <div style="font:11.5px/18px system-ui,sans-serif;color:#64748b;margin-bottom:6px">광고</div>
-  <ins class="adsbygoogle" style="display:block;text-align:center;min-height:250px;width:100%;max-width:100%" data-ad-client="ca-pub-8830524482034754" data-ad-slot="3423411629" data-ad-format="fluid" data-ad-layout="in-article"></ins>
-  <script data-agy-lazy-ad="1">(function(){if(['127.0.0.1','localhost',''].includes(location.hostname))return;var sc=document.currentScript,p=sc&&sc.previousElementSibling,el=(p&&p.matches&&p.matches('ins.adsbygoogle'))?p:null;if(!el||el.dataset.agyPushed)return;function go(){if(el.dataset.agyPushed)return;el.dataset.agyPushed='1';try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(e){}}if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){if(es[i].isIntersecting){io.disconnect();go();break;}}},{rootMargin:'800px 0px',threshold:0.01});io.observe(el);}else{go();}})();</script>
-</aside>
-<div data-w79-ad2-pulled="1" class="ad-slot-box wave9-ad-mid" aria-label="광고" style="margin:28px 0;min-height:280px;text-align:center"><div style="font:12px/20px system-ui,sans-serif;color:#64748b;margin-bottom:8px">광고</div><ins class="adsbygoogle" style="display:block;min-height:250px" data-ad-client="ca-pub-8830524482034754" data-ad-slot="6016035748" data-ad-format="auto" data-full-width-responsive="true"></ins><script>if (!['127.0.0.1','localhost',''].includes(location.hostname)) { (adsbygoogle = window.adsbygoogle || []).push({}); }</script></div>
-
-
-                <div class="code-block">
-                    # DiskPart로 파티션 생성<br />
-                    diskpart<br />
-                    list disk<br />
-                    select disk 0<br />
-                    list partition<br />
-                    create partition primary size=250000<br />
-                    format fs=ntfs quick label="Windows11"<br />
-                    assign letter=D<br />
-                    exit
-                </div>
-
-                <div class="checklist">
-                    <h4>✅ 파티션 설정 체크리스트</h4>
-                    <label><input type="checkbox" /> 디스크 여유 공간 확인</label><br />
-                    <label><input type="checkbox" /> 기존 파티션 축소</label><br />
-                    <label><input type="checkbox" /> 새 파티션 생성</label><br />
-                    <label><input type="checkbox" /> 파티션 포맷 완료</label><br />
-                    <label><input type="checkbox" /> 드라이브 문자 할당</label>
-                </div>
-            </div>
-
-            <div class="timeline-item priority-high">
-                <div class="timeline-badge">3단계</div>
-                <h3>Windows 11 설치 (듀얼부팅 모드)</h3>
-
-                <div class="warning">
-                    <strong>⚠️ 설치 시 주의사항:</strong> Windows 11 설치 시 기존 부트로더를 덮어쓸 수 있습니다. 설치 후
-                    부트 메뉴 복구가 필요할 수 있습니다.
-                </div>
-
-                <h4>Windows 11 설치 과정:</h4>
-                <ol>
-                    <li><strong>부팅 순서 변경:</strong> BIOS에서 USB 우선 부팅 설정</li>
-                    <li><strong>설치 시작:</strong> Windows 11 설치 미디어로 부팅</li>
-                    <li><strong>파티션 선택:</strong> 미리 준비한 파티션 선택 (포맷하지 않음)</li>
-                    <li><strong>사용자 지정 설치:</strong> "사용자 지정" 옵션 선택</li>
-                    <li><strong>설치 진행:</strong> 자동 설치 과정 대기</li>
-                </ol>
-
-                <h4>설치 중 중요한 선택사항:</h4>
-                <div class="boot-option">
-                    <strong>파티션 선택 화면에서:</strong>
-                    <ul>
-                        <li>기존 Windows가 설치된 파티션은 건드리지 않기</li>
-                        <li>새로 만든 파티션만 선택하여 설치</li>
-                        <li>"드라이버 로드" 필요시에만 사용</li>
-                        <li>시스템 파티션(EFI) 건드리지 않기</li>
-                    </ul>
-                </div>
-
-                <h4>설치 후 확인사항:</h4>
-                <ul>
-                    <li><span class="highlight">부팅 메뉴:</span> 재시작 시 OS 선택 메뉴 확인</li>
-                    <li><span class="highlight">드라이버:</span> 하드웨어 정상 작동 확인</li>
-                    <li><span class="highlight">네트워크:</span> 인터넷 연결 상태 확인</li>
-                    <li><span class="highlight">활성화:</span> Windows 정품 인증 상태</li>
-                </ul>
-
-                <div class="checklist">
-                    <h4>✅ Windows 11 설치 체크리스트</h4>
-                    <label><input type="checkbox" /> 설치 미디어 부팅 성공</label><br />
-                    <label><input type="checkbox" /> 올바른 파티션 선택</label><br />
-                    <label><input type="checkbox" /> 설치 완료</label><br />
-                    <label><input type="checkbox" /> 기본 드라이버 설치</label><br />
-                    <label><input type="checkbox" /> 부팅 메뉴 확인</label>
-                </div>
-            </div>
-
-            <div class="timeline-item priority-medium">
-                <div class="timeline-badge">4단계</div>
-                <h3>부트로더 설정 및 관리</h3>
-
-                <div class="info">
-                    <strong>💡 부트로더란:</strong> 여러 운영체제 중 어느 것을 부팅할지 선택할 수 있게 해주는
-                    프로그램입니다. Windows는 BCDEdit, Linux는 GRUB을 주로 사용합니다.
-                </div>
-
-                <h4>Windows 부트 관리자 설정:</h4>
-                <ol>
-                    <li>관리자 권한으로 명령 프롬프트 실행</li>
-                    <li>현재 부트 옵션 확인</li>
-                    <li>부트 메뉴 시간 조정</li>
-                    <li>기본 OS 설정</li>
-                </ol>
-
-                <div class="code-block">
-                    # BCDEdit 명령어로 부트 관리<br />
-                    # 현재 부트 설정 확인<br />
-                    bcdedit<br />
-                    <br />
-                    # 부트 메뉴 표시 시간 설정 (30초)<br />
-                    bcdedit /timeout 30<br />
-                    <br />
-                    # 기본 부팅 OS 설정<br />
-                    bcdedit /default {current}<br />
-                    <br />
-                    # 부트 메뉴 항목 이름 변경<br />
-                    bcdedit /set {current} description "Windows 11 Pro"
-                </div>
-
-                <h4>Linux와 듀얼부팅 시 GRUB 설정:</h4>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>설정 항목</th>
-                            <th>파일 위치</th>
-                            <th>주요 옵션</th>
-                            <th>설명</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>GRUB 설정</td>
-                            <td>/etc/default/grub</td>
-                            <td>GRUB_TIMEOUT</td>
-                            <td>부트 메뉴 대기 시간</td>
-                        </tr>
-                        <tr>
-                            <td>메뉴 항목</td>
-                            <td>/boot/grub/grub.cfg</td>
-                            <td>menuentry</td>
-                            <td>부팅 옵션 목록</td>
-                        </tr>
-                        <tr>
-                            <td>기본 OS</td>
-                            <td>/etc/default/grub</td>
-                            <td>GRUB_DEFAULT</td>
-                            <td>기본 부팅 시스템</td>
-                        </tr>
-                        <tr>
-                            <td>Windows 감지</td>
-                            <td>os-prober</td>
-                            <td>자동 감지</td>
-                            <td>Windows 자동 인식</td>
-                        </tr>
-                    </tbody>
-                </table>
-
-                <div class="code-block">
-                    # Linux에서 GRUB 설정 업데이트<br />
-                    sudo nano /etc/default/grub<br />
-                    # GRUB_TIMEOUT=10 (10초 대기)<br />
-                    # GRUB_DEFAULT=0 (첫 번째 항목 기본)<br />
-                    <br />
-                    # Windows 자동 감지 활성화<br />
-                    sudo os-prober<br />
-                    <br />
-                    # GRUB 설정 업데이트<br />
-                    sudo update-grub
-                </div>
-
-                <div class="checklist">
-                    <h4>✅ 부트로더 설정 체크리스트</h4>
-                    <label><input type="checkbox" /> 부트 메뉴 정상 표시</label><br />
-                    <label><input type="checkbox" /> 모든 OS 인식 확인</label><br />
-                    <label><input type="checkbox" /> 대기 시간 적절히 설정</label><br />
-                    <label><input type="checkbox" /> 기본 OS 설정</label><br />
-                    <label><input type="checkbox" /> 메뉴 항목명 정리</label>
-                </div>
-            </div>
-
-            <div class="timeline-item priority-medium">
-                <div class="timeline-badge">5단계</div>
-                <h3>Linux 설치 (Ubuntu 기준)</h3>
-
-                <div class="warning">
-                    <strong>⚠️ Linux 설치 주의사항:</strong> Linux 설치 시 파티션을 잘못 선택하면 Windows 데이터가
-                    삭제될 수 있습니다. 수동 파티션 설정을 권장합니다.
-                </div>
-
-                <h4>Ubuntu 설치 과정:</h4>
-                <ol>
-                    <li><strong>Live USB 생성:</strong> Rufus 또는 Etcher로 부팅 USB 생성</li>
-                    <li><strong>Try Ubuntu:</strong> 먼저 Live 모드로 테스트</li>
-                    <li><strong>설치 시작:</strong> "Install Ubuntu" 선택</li>
-                    <li><strong>설치 유형:</strong> "기타" 또는 "Something else" 선택</li>
-                    <li><strong>파티션 설정:</strong> 수동으로 파티션 할당</li>
-                </ol>
-
-                <h4>Ubuntu 파티션 설정:</h4>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>마운트 포인트</th>
-                            <th>파일 시스템</th>
-                            <th>크기</th>
-                            <th>용도</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>/</td>
-                            <td>ext4</td>
-                            <td>30-50GB</td>
-                            <td>루트 파티션 (시스템)</td>
-                        </tr>
-                        <tr>
-                            <td>/home</td>
-                            <td>ext4</td>
-                            <td>50GB+</td>
-                            <td>사용자 데이터</td>
-                        </tr>
-                        <tr>
-                            <td>swap</td>
-                            <td>swap</td>
-                            <td>RAM 크기</td>
-                            <td>가상 메모리</td>
-                        </tr>
-                        <tr>
-                            <td>/boot/efi</td>
-                            <td>FAT32</td>
-                            <td>기존 사용</td>
-                            <td>EFI 시스템 파티션</td>
-                        </tr>
-                    </tbody>
-                </table>
-
-                <h4>GRUB 부트로더 설치:</h4>
-                <div class="boot-option">
-                    <strong>부트로더 설치 위치:</strong>
-                    <ul>
-                        <li><strong>UEFI 시스템:</strong> /boot/efi 파티션에 설치</li>
-                        <li><strong>Legacy BIOS:</strong> /dev/sda (전체 디스크)에 설치</li>
-                        <li><strong>주의:</strong> Windows Boot Manager를 덮어쓰지 않도록 주의</li>
-                    </ul>
-                </div>
-
-                <div class="checklist">
-                    <h4>✅ Linux 설치 체크리스트</h4>
-                    <label><input type="checkbox" /> Live USB 정상 부팅</label><br />
-                    <label><input type="checkbox" /> 하드웨어 호환성 확인</label><br />
-                    <label><input type="checkbox" /> 수동 파티션 설정</label><br />
-                    <label><input type="checkbox" /> GRUB 설치 완료</label><br />
-                    <label><input type="checkbox" /> Windows 부팅 확인</label>
-                </div>
-            </div>
-
-            <div class="timeline-item priority-low">
-                <div class="timeline-badge">6단계</div>
-                <h3>듀얼부팅 최적화 및 관리</h3>
-
-                <h4>시간 동기화 문제 해결:</h4>
-                <div class="info">
-                    <strong>💡 시간 문제:</strong> Windows와 Linux는 시간을 다르게 처리하여 듀얼부팅 시 시간이 맞지 않는
-                    문제가 발생할 수 있습니다.
-                </div>
-
-                <div class="code-block">
-                    # Windows에서 UTC 시간 사용하도록 설정<br />
-                    reg add "HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\TimeZoneInformation" /v
-                    RealTimeIsUniversal /d 1 /t REG_DWORD /f<br />
-                    <br />
-                    # 또는 Linux에서 로컬 시간 사용<br />
-                    sudo timedatectl set-local-rtc 1 --adjust-system-clock
-                </div>
-
-                <h4>공유 파티션 설정:</h4>
-                <ol>
-                    <li><strong>NTFS 파티션 생성:</strong> 양쪽 OS에서 읽기/쓰기 가능</li>
-                    <li><strong>Linux에서 NTFS 지원:</strong> ntfs-3g 패키지 설치</li>
-                    <li><strong>자동 마운트:</strong> /etc/fstab에 설정 추가</li>
-                    <li><strong>권한 설정:</strong> 사용자 권한 적절히 설정</li>
-                </ol>
-
-                <h4>부팅 관리 도구:</h4>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>도구명</th>
-                            <th>플랫폼</th>
-                            <th>기능</th>
-                            <th>난이도</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>EasyBCD</td>
-                            <td>Windows</td>
-                            <td>부트 메뉴 관리</td>
-                            <td>⭐⭐</td>
-                        </tr>
-                        <tr>
-                            <td>GRUB Customizer</td>
-                            <td>Linux</td>
-                            <td>GRUB 설정 GUI</td>
-                            <td>⭐⭐</td>
-                        </tr>
-                        <tr>
-                            <td>rEFInd</td>
-                            <td>UEFI</td>
-                            <td>고급 부트 관리자</td>
-                            <td>⭐⭐⭐⭐</td>
-                        </tr>
-                        <tr>
-                            <td>Boot Repair</td>
-                            <td>Linux</td>
-                            <td>부트 문제 자동 수정</td>
-                            <td>⭐⭐⭐</td>
-                        </tr>
-                    </tbody>
-                </table>
-
-                <div class="checklist">
-                    <h4>✅ 듀얼부팅 최적화 체크리스트</h4>
-                    <label><input type="checkbox" /> 시간 동기화 설정</label><br />
-                    <label><input type="checkbox" /> 공유 파티션 생성</label><br />
-                    <label><input type="checkbox" /> 부트 메뉴 커스터마이징</label><br />
-                    <label><input type="checkbox" /> 백업 시스템 구축</label><br />
-                    <label><input type="checkbox" /> 성능 최적화</label>
-                </div>
-            </div>
-
-
-
-<!-- agy-top300-mid-inarticle-v9 -->
-
-
-<h2>🔧 듀얼부팅 문제 해결</h2>
-
-            <div class="danger">
-                <h3>일반적인 문제와 해결책</h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>문제</th>
-                            <th>증상</th>
-                            <th>원인</th>
-                            <th>해결 방법</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>부팅 메뉴 없음</td>
-                            <td>한 OS만 부팅됨</td>
-                            <td>부트로더 설정 오류</td>
-                            <td>BCDEdit 또는 GRUB 재설정</td>
-                        </tr>
-                        <tr>
-                            <td>Windows 부팅 실패</td>
-                            <td>부팅 오류 메시지</td>
-                            <td>BCD 손상</td>
-                            <td>Windows 복구 환경 사용</td>
-                        </tr>
-                        <tr>
-                            <td>Linux 부팅 실패</td>
-                            <td>GRUB 오류</td>
-                            <td>GRUB 설정 문제</td>
-                            <td>Live USB로 GRUB 복구</td>
-                        </tr>
-                        <tr>
-                            <td>시간 불일치</td>
-                            <td>OS 전환 시 시간 변경</td>
-                            <td>시간 기준 차이</td>
-                            <td>UTC 시간 통일</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="warning">
-                <h3>부트 복구 명령어</h3>
-                <div class="code-block">
-                    # Windows 부트 복구<br />
-                    bootrec /fixmbr<br />
-                    bootrec /fixboot<br />
-                    bootrec /scanos<br />
-                    bootrec /rebuildbcd<br />
-                    <br />
-                    # Linux GRUB 복구<br />
-                    sudo mount /dev/sda1 /mnt<br />
-                    sudo grub-install --root-directory=/mnt /dev/sda<br />
-                    sudo update-grub
-                </div>
-            </div>
-
-
-<h2>⚠️ 듀얼부팅 주의사항</h2>
-
-            <div class="danger">
-                <h3>피해야 할 실수들</h3>
-                <ul>
-                    <li>❌ 백업 없이 파티션 작업</li>
-                    <li>❌ 시스템 파티션(EFI) 삭제</li>
-                    <li>❌ 잘못된 파티션에 OS 설치</li>
-                    <li>❌ 부트로더 위치 잘못 설정</li>
-                    <li>❌ 파티션 크기 부족</li>
-                    <li>❌ Fast Boot 활성화 상태에서 설치</li>
-                </ul>
-            </div>
-
-            <div class="success">
-                <h3>성공적인 듀얼부팅을 위한 팁</h3>
-                <ul>
-                    <li>✅ 충분한 디스크 공간 확보</li>
-                    <li>✅ 각 OS별 독립적인 파티션 사용</li>
-                    <li>✅ 정기적인 백업 수행</li>
-                    <li>✅ 부트로더 설정 문서화</li>
-                    <li>✅ 복구 디스크 항상 준비</li>
-                    <li>✅ 하드웨어 호환성 사전 확인</li>
-                </ul>
-            </div>
-
-            <h2>📊 듀얼부팅 성능 최적화</h2>
-
-            <div class="info">
-                <h3>성능 향상 방법</h3>
-                <ul>
-                    <li><strong>SSD 사용:</strong> 부팅 속도 및 전반적 성능 향상</li>
-                    <li><strong>충분한 RAM:</strong> 각 OS별 최소 8GB 권장</li>
-                    <li><strong>파티션 정렬:</strong> 4K 섹터 정렬로 성능 최적화</li>
-                    <li><strong>페이지 파일 관리:</strong> 각 OS별 적절한 가상 메모리 설정</li>
-                    <li><strong>불필요한 서비스 비활성화:</strong> 시작 프로그램 정리</li>
-                </ul>
-            </div>
-
-
-<div class="ad-slot-box wave9-ad-bottom" aria-label="광고" style="margin:28px 0;min-height:250px;text-align:center"><div style="font:12px/20px system-ui,sans-serif;color:#64748b;margin-bottom:8px">광고</div><ins class="adsbygoogle" style="display:block;text-align:center;min-height:250px" data-ad-layout="in-article" data-ad-format="fluid" data-ad-client="ca-pub-8830524482034754" data-ad-slot="3423411629"></ins><script data-agy-lazy-ad="1">(function(){if(['127.0.0.1','localhost',''].includes(location.hostname))return;var sc=document.currentScript,p=sc&&sc.previousElementSibling,el=(p&&p.matches&&p.matches('ins.adsbygoogle'))?p:(p&&p.querySelector?p.querySelector('ins.adsbygoogle'):(sc&&sc.parentElement?sc.parentElement.querySelector('ins.adsbygoogle:not([data-agy-pushed])'):null));if(!el||el.dataset.agyPushed)return;function go(){if(el.dataset.agyPushed)return;el.dataset.agyPushed='1';try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(e){}}if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){if(es[i].isIntersecting){io.disconnect();go();break;}}},{rootMargin:'550px 0px',threshold:0.01});io.observe(el);}else{go();}})();</script></div>
-<h2>📞 추가 지원 및 리소스</h2>
-
-            <div class="info">
-                <h3>유용한 리소스</h3>
-                <ul>
-                    <li><strong>공식 문서:</strong> Microsoft 및 Ubuntu 공식 가이드</li>
-                    <li><strong>커뮤니티:</strong> Reddit r/linux, r/windows</li>
-                    <li><strong>도구:</strong> GParted, Rufus, Etcher</li>
-                    <li><strong>백업 솔루션:</strong> Clonezilla, Macrium Reflect</li>
-                </ul>
-            </div>
-
-
-<section class="related-content wave9-cluster-funnel" aria-label="관련 가이드 및 유용한 계산기" style="margin:28px 0;padding:18px 20px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;color:#1e293b;box-sizing:border-box;line-height:1.6">
-  <h2 style="margin:0 0 10px;font-size:1.1rem;color:#0f172a">함께 보면 도움이 되는 가이드 · 계산기</h2>
-  <ul style="margin:0 0 10px;padding-left:20px">
-    <li style="margin:6px 0"><a href="/kor/report/window/windows11-battery-life-optimization.html" style="color:#0f4c81;text-decoration:none;font-weight:600">윈도우11 배터리 수명 최적화 가이드</a></li>
-    <li style="margin:6px 0"><a href="/kor/report/window/windows11-installation-failure-fix.html" style="color:#0f4c81;text-decoration:none;font-weight:600">윈도우11 설치·업데이트 오류 해결</a></li>
-    <li style="margin:6px 0"><a href="/kor/report/window/windows11-memory-usage-optimization.html" style="color:#0f4c81;text-decoration:none;font-weight:600">윈도우11 메모리·백그라운드 성능 정리</a></li>
-    <li style="margin:6px 0"><a href="/kor/report/window/windows11-folder-icon-customization.html" style="color:#0f4c81;text-decoration:none;font-weight:600">윈도우11 폴더 아이콘·화면 구성 팁</a></li>
-    <li style="margin:6px 0"><a href="/kor/report/window/windows11-first-30minutes-setup.html" style="color:#0f4c81;text-decoration:none;font-weight:600">Windows 11 설치 후 첫 30분 | 계정·업데이트·보안 확인</a></li>
-  </ul>
-  <p style="margin:0;font-size:0.86rem;color:#475569"><a href="/kor/contact.html" style="color:#334155">편집 원칙·문의</a> · </p>
-</section>
-<aside class="emfls-mid-recirc related-content" aria-label="함께 확인하면 좋은 다음 가이드" style="box-sizing:border-box;max-width:100%;margin:20px 0;padding:14px 16px;background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1;border-left:4px solid #2563eb;border-radius:10px;"><h2 style="margin:0 0 8px;font-size:1rem;color:#0f172a;">함께 확인하면 좋은 관련 가이드</h2><ul style="margin:0 0 8px;padding-left:18px;line-height:1.75;font-size:.9rem;"><li><a href="/kor/report/window/windows11-installation-failure-fix.html" style="color:#1d4ed8;font-weight:700;text-decoration:none;">Windows 11 설치 실패 해결 | 오류 코드·USB 부팅·호환성 확인 →</a></li><li><a href="/kor/report/window/windows11-start-menu-windows10-style.html" style="color:#1d4ed8;font-weight:700;text-decoration:none;">Windows 11 시작 메뉴 Windows 10처럼 바꾸는 방법 →</a></li><li><a href="/kor/report/window/windows11-folder-icon-customization.html" style="color:#1d4ed8;font-weight:700;text-decoration:none;">Windows 11 폴더 아이콘 예쁘게 바꾸는 법 →</a></li></ul><p style="margin:0;font-size:.84rem;color:#334155;">더 보기:  · <a href="/kor/contact.html#methodology" style="color:#475569;">편집·검증 기준</a></p></aside>
-
-<!-- agy-w32-top250-bottom -->
-<nav id="agy-w32-top250-bottom" class="agy-w32-top250-card" data-pos="bottom" role="navigation" aria-label="💻 윈도우11 정품인증·클라우드 백업 계산기 &amp; PC 오류 즉시 해결" style="box-sizing:border-box;width:100%;max-width:900px;margin:26px auto!important;padding:14px 16px;border-radius:14px;background:#0f172a;border:1.5px solid #2dd4bf;color:#f8fafc;clear:both;text-align:left">
-	<div style="font-size:12.8px;font-weight:800;color:#5eead4;margin-bottom:9px;line-height:1.4">같은 주제의 다음 확인</div>
-	<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:9px"><a class="" href="/kor/report/window/windows11-activation-error-0xc004f074-0x803fa067-motherboard-fpp-esd-dsp-license-checker-2026.html" style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:11px 13px;border-radius:10px;text-decoration:none!important;font-size:13.8px;line-height:1.42;background:#1e293b;border:1px solid #38bdf8;color:#f0f9ff!important;font-weight:700"><span>💻 포맷·부품 교체 후 윈도우11 정품인증 오류(0xC004F074) &amp; FPP·DSP 판별기</span><span aria-hidden="true">→</span></a></div>
-</nav>
-<details class="agy-w32-more-links" style="box-sizing:border-box;width:100%;max-width:900px;margin:14px auto 26px!important;padding:8px 14px;border-radius:10px;background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.25);color:#94a3b8;font-size:13px;clear:both"><summary style="cursor:pointer;font-weight:700;color:#cbd5e1">관련 참고 가이드 더 보기</summary><div style="margin-top:8px;line-height:1.7"><a class="" href="/kor/report/it/windows11-update-failed-26h2-0x800f0922-0x80070002-stuck-2026.html" style="color:#93c5fd;text-decoration:none">윈도우 업데이트 오류 코드별 해결 순서 확인</a> · </div></details>
-<!-- agy-crawl-ring-v1 -->
-<nav class="agy-crawl-ring google-anno-skip" aria-label="이전·다음 가이드 탐색" style="max-width:820px;margin:16px auto 10px;padding:10px 14px;border-radius:10px;background:rgba(15,23,42,.5);border:1px solid rgba(148,163,184,.22);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:.82rem"><a href="/kor/report/window/windows11-driver-problem-error-0xc1900101-fix.html" style="color:#79c0ff;text-decoration:none">← Windows 11 설치 오류 0xC1900101 | 드라이버 충</a><a href="/kor/report/it/top50.html" style="color:#93c5fd;font-weight:700;text-decoration:none">PC·IT 해결 핵심 50선</a><a href="/kor/report/window/windows11-file-not-found-2-error-0x20009-fix.html" style="color:#79c0ff;text-decoration:none">Windows 11 설치 오류 0x20009 | 파일 누락 확인  →</a></nav>
-
-	<div data-w74-kr-intent="bottom" style="padding:78px 0!important;clear:both;max-width:100%;box-sizing:border-box">
-		<nav class="google-anno-skip" style="display:flex;gap:10px;flex-wrap:wrap">
-			<a style="flex:1 1 15rem;min-width:0;display:flex;align-items:center;min-height:48px;box-sizing:border-box;padding:12px 16px;line-height:1.5;font-weight:600;overflow-wrap:anywhere;white-space:normal;border:1px solid #8eb2c7;border-radius:10px;background:#eef7fb;color:#113d56;text-align:left" href="https://emfls.github.io/kor/report/window/windows11-installation-failure-fix.html">Windows 11 설치 실패 해결</a>
-			
-		</nav>
-	</div>
-<footer
-                style="
-                    text-align: center;
-                    margin-top: 50px;
-                    padding-top: 20px;
-                    border-top: 1px solid #ddd;
-                    color: #666;">
-                <p>
-                    듀얼부팅은 복잡한 과정이지만 이 가이드를 차근차근 따라하시면 성공적으로 설정할 수 있습니다. 항상
-                    백업을 우선하고, 문제 발생 시 복구 방법을 미리 숙지하시기 바랍니다. 추가 도움이 필요하시면 관련
-                    커뮤니티나 전문가에게 문의하세요.
-                </p>
-            </footer>
-        </div>
-    <!-- emfls-internal-links-added -->
-
-    <!-- 사이트 내부 링크 (자동 생성) -->
-    <div style="background:white;border-radius:10px;padding:20px 24px;margin-bottom:18px;box-shadow:0 2px 8px rgba(0,0,0,.07);">
-        <p style="font-size:.85rem;color:#888;font-weight:600;margin-bottom:10px;">🔗 emfls.github.io 다른 콘텐츠 보기</p>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <a href="https://emfls.github.io/kor/report/stock/2025/index.html" style="display:inline-block;background:#e3f2fd;color:#1565c0;padding:5px 13px;border-radius:20px;font-size:.82rem;text-decoration:none;font-weight:500;">🇰🇷 한국 주식 분석</a>
-            
-            <a href="https://emfls.github.io/report/sec/index.html" style="display:inline-block;background:#e8f5e9;color:#2e7d32;padding:5px 13px;border-radius:20px;font-size:.82rem;text-decoration:none;font-weight:500;">📋 SEC 보고서</a>
-            
-            
-            <a href="https://emfls.github.io" style="display:inline-block;background:#f5f5f5;color:#424242;padding:5px 13px;border-radius:20px;font-size:.82rem;text-decoration:none;font-weight:500;">🎮 미니게임</a>
-        </div>
-    </div>
-<!-- agy-desk-rail-v1 -->
-<aside class="agy-desk-rail" id="agy-desk-rail" aria-label="광고"></aside>
-<script>
-(function(){
-  if (['127.0.0.1','localhost',''].includes(location.hostname)) return;
-  if (!window.matchMedia || !window.matchMedia('(min-width: 1280px)').matches) return;
-  var rail = document.getElementById('agy-desk-rail');
-  if (!rail || rail.dataset.init) return;
-  rail.dataset.init = '1';
-  document.body.classList.add('agy-has-rail');
-  var h = window.innerHeight >= 700 ? 600 : 250;
-  var lbl = document.createElement('div'); lbl.className = 'agy-desk-rail-lbl'; lbl.textContent = '광고'; var ins = document.createElement('ins'); ins.className = 'adsbygoogle'; ins.style.cssText = 'display:inline-block;width:300px;height:' + h + 'px'; ins.setAttribute('data-ad-client', 'ca-pub-8830524482034754'); ins.setAttribute('data-ad-slot', '6016035748'); rail.replaceChildren(lbl, ins);
-  try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
-})();
-</script>
-
-<!--w90-checked-->
-<nav data-w132-hop="1" aria-label="다음 단계 바로 확인" style="display:block;clear:both;grid-column:1/-1;box-sizing:border-box;width:100%;max-width:720px;margin:0 auto;padding:80px 12px">
-	<div class="google-anno-skip" style="display:grid;gap:9px">
-		<a href="/kor/report/it/windows11-automatic-repair-loop-boot-failure-startup-repair-bitlocker-2026.html" style="display:block;box-sizing:border-box;min-height:52px;padding:13px 14px;border-radius:10px;background:#123b60;color:#fff!important;text-decoration:none;font-weight:700;line-height:1.45;word-break:keep-all">자동 복구 반복 →</a>
-		<a href="/kor/report/window/windows11-boot-time-optimization.html" style="display:block;box-sizing:border-box;min-height:52px;padding:13px 14px;border-radius:10px;background:#123b60;color:#fff!important;text-decoration:none;font-weight:700;line-height:1.45;word-break:keep-all">부팅 시간 줄이기 →</a>
-	</div>
-</nav>
+	<aside class="agy-desk-rail" id="agy-desk-rail" aria-label="광고"></aside>
+	<script>
+	(function(){
+		if (['127.0.0.1','localhost',''].includes(location.hostname)) return;
+		if (!window.matchMedia || !window.matchMedia('(min-width: 1280px)').matches) return;
+		var rail = document.getElementById('agy-desk-rail');
+		if (!rail || rail.dataset.init) return;
+		rail.dataset.init = '1';
+		document.body.classList.add('agy-has-rail');
+		var h = window.innerHeight >= 700 ? 600 : 250;
+		var lbl = document.createElement('div');
+		lbl.className = 'agy-desk-rail-lbl';
+		lbl.textContent = '광고';
+		var ins = document.createElement('ins');
+		ins.className = 'adsbygoogle';
+		ins.style.cssText = 'display:inline-block;width:300px;height:' + h + 'px';
+		ins.setAttribute('data-ad-client', 'ca-pub-8830524482034754');
+		ins.setAttribute('data-ad-slot', '6016035748');
+		rail.replaceChildren(lbl, ins);
+		try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+	})();
+	</script>
 </body>
 </html>
