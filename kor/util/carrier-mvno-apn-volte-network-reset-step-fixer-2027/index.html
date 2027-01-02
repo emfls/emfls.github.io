@@ -19,12 +19,14 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "통신3사·알뜰폰 APN·VoLTE·네트워크 초기화 기기별 복구 가이드", "description": "SKT·KT·LGU+ 본사 및 알뜰폰 망별 공식 LTE/5G APN·MMSC 설정값과 갤럭시·아이폰 사진 유실 없는 모바일 네트워크 설정 초기화 절차를 기기 맞춤으로 출력합니다.", "datePublished": "2027-01-02", "dateModified": "2027-01-02", "inLanguage": "ko", "mainEntityOfPage": "https://emfls.github.io/kor/util/carrier-mvno-apn-volte-network-reset-step-fixer-2027/", "author": {"@type": "Organization", "name": "emfls"}, "publisher": {"@type": "Organization", "name": "emfls"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "5G 요금제를 쓰는데 APN에 'lte.sktelecom.com'처럼 lte가 들어간 주소를 넣어도 5G가 터지나요?", "acceptedAnswer": {"@type": "Answer", "text": "네! 국내 상용 5G(NSA 비단독모드 주력)와 LTE 코어망은 위 공식 표준 APN 주소를 공통 게이트웨이로 사용하므로 알뜰폰·본사 5G/LTE 요금제 모두 위 주소를 그대로 쓰면 정상 최고 속도가 나옵니다."}}, {"@type": "Question", "name": "내 알뜰폰 브랜드가 SKT망인지 KT망인지 LGU+망인지 헷갈릴 때는 어떻게 확인하나요?", "acceptedAnswer": {"@type": "Answer", "text": "유심 카드 뒷면 플라스틱이나 가입 문자 안내를 보면 가장 정확하며, 하나의 알뜰폰 회사(예: 헬로모바일, 티플러스, 프리티, 스마텔 등)가 3사 망 요금제를 모두 판매하므로 내가 가입한 요금제의 모회선 망을 기준으로 선택해야 합니다."}}, {"@type": "Question", "name": "짧은 단문 문자(SMS)는 잘 가는데 길게 쓴 장문 문자(LMS)나 사진 문자(MMS)만 전송 실패가 떠요!", "acceptedAnswer": {"@type": "Answer", "text": "장문·사진 문자(MMS)는 일반 통화망이 아니라 '모바일 데이터(APN 내 MMSC 서버)'를 통해 전송됩니다! ① 모바일 데이터가 꺼져 있지 않은지(Wi-Fi만 켜고 모바일 데이터를 꺼 두면 MMS 수발신 불가!), ② 위 표의 MMSC 주소 오타가 없는지 확인하면 즉시 해결됩니다."}}, {"@type": "Question", "name": "갤럭시에서 '액세스 포인트 이름(APN)' 메뉴가 회색으로 비활성화되어 안 눌려요!", "acceptedAnswer": {"@type": "Answer", "text": "유심이 제대로 인식되지 않았거나 비행기 모드가 켜진 상태, 혹은 일부 기업 보안 MDM 앱이 걸려 있을 때 비활성화됩니다. 비행기 모드를 끄고 유심을 재장착해 안테나 기지국 표시가 뜬 상태에서 진입하세요."}}]}</script>
 <link rel="stylesheet" href="/kor/assets/css/agy-w162-tools.css">
+<meta name="author" content="emfls 편집팀">
+<style id="w167-resp-tbl">.responsive-table{display:table;width:100%;max-width:100%;overflow-x:auto}</style>
 </head>
 <body>
 <main class="agy-w162-main">
-<div class="agy-w162-meta agy-w162-noprint"><span class="agy-w162-flowbadge">플로우 B · 유심·eSIM·통신 복구 (2/3)</span><a href="/kor/">홈</a> › <a href="/kor/hub/smart-revenue-tools-2027.html">진단·계산 허브</a></div>
+<div class="agy-w162-meta agy-w162-noprint breadcrumb"><span class="agy-w162-flowbadge">플로우 B · 유심·eSIM·통신 복구 (2/3)</span><a href="/kor/">홈</a> › <a href="/kor/hub/smart-revenue-tools-2027.html">진단·계산 허브</a></div>
 <h1 class="agy-w162-noprint">통신3사·알뜰폰 APN·VoLTE·네트워크 초기화 기기별 복구 가이드</h1>
-<table id="agy-w162-top-summary" class="agy-w162-answer agy-w162-noprint" aria-label="즉답 진단 요약">
+<table id="agy-w162-top-summary" class="agy-w162-answer agy-w162-noprint responsive-table" aria-label="즉답 진단 요약">
 	<tr><th scope="row">망별 공식 APN 탑재</th><td data-sum="0">SKT(lte.sktelecom.com) · KT(lte.ktfwing.com) · U+(internet.lguplus.co.kr)</td></tr>
 	<tr><th scope="row">사진·앱 삭제 0건</th><td data-sum="1">[네트워크 설정 초기화]는 사진·카톡 손실 없이 통신값만 복구</td></tr>
 	<tr><th scope="row">MMS 사진문자 복구</th><td data-sum="2">장문·사진 문자 발송 실패를 고치는 망별 공식 MMSC 포트 내장</td></tr>
@@ -76,7 +78,7 @@
 </div>
 
 <h2>대한민국 통신 3사 망(알뜰폰 공통) 공식 APN · MMSC 수동 입력 기준표</h2>
-<table>
+<table class="responsive-table">
 	<thead>
 		<tr><th>통신망 구분</th><th>공식 APN 이름</th><th>MMSC (사진·장문 문자)</th><th>MMS 프록시 / 포트</th></tr>
 	</thead>
@@ -119,7 +121,18 @@
 	</div>
 </nav>
 </article>
+
+<section class="related-content" aria-label="연관 가이드 및 도구" style="clear:both;box-sizing:border-box;max-width:860px;margin:84px auto 24px;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;color:#0f172a">
+  <h2 style="margin:0 0 10px;font-size:18px;line-height:1.4;color:#0f172a">함께 확인하면 좋은 연관 가이드·진단기</h2>
+  <div class="google-anno-skip" style="display:grid;gap:9px">
+    <a href="/kor/util/inheritance-renunciation-vs-limited-acceptance-2026/" style="display:block;box-sizing:border-box;min-height:48px;padding:12px 14px;border-radius:10px;background:#123b60;color:#ffffff!important;text-decoration:none;font:700 15px/1.42 system-ui,-apple-system,sans-serif;word-break:keep-all;overflow-wrap:anywhere">상속포기·한정승인 비교 계산기 →</a>
+    <a href="/kor/util/inheritance-spouse-allocation-2027/" style="display:block;box-sizing:border-box;min-height:48px;padding:12px 14px;border-radius:10px;background:#123b60;color:#ffffff!important;text-decoration:none;font:700 15px/1.42 system-ui,-apple-system,sans-serif;word-break:keep-all;overflow-wrap:anywhere">상속세 일괄공제와 배우자 분할액 →</a>
+    <a href="/kor/util/inheritance-tax-5ok-spouse-30ok-financial-2ok-2026/" style="display:block;box-sizing:border-box;min-height:48px;padding:12px 14px;border-radius:10px;background:#123b60;color:#ffffff!important;text-decoration:none;font:700 15px/1.42 system-ui,-apple-system,sans-serif;word-break:keep-all;overflow-wrap:anywhere">2026 상속세 계산기 →</a>
+  </div>
+</section>
 </main>
 <script src="/kor/assets/js/agy-w162-tools.js" defer></script>
+
+<footer class="emfls-trust-footer" style="clear:both;box-sizing:border-box;max-width:860px;margin:28px auto 18px;padding:14px 16px 0;border-top:1px solid rgba(148,163,184,0.28);font:13px/1.6 system-ui,-apple-system,sans-serif;color:#475569;text-align:center">편집·검증 안내: <a href="/kor/about.html" style="color:#0b5cad">사이트 소개</a> · <a href="/kor/methodology.html" style="color:#0b5cad">검증 방법론</a> · <a href="/kor/disclaimer.html" style="color:#0b5cad">면책 고지</a> · <a href="/kor/privacy-policy.html" style="color:#0b5cad">개인정보처리방침</a></footer>
 </body>
 </html>

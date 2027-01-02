@@ -42,7 +42,7 @@ def render_site_markdown(site, pages, previous=None):
         lines.append("- 자동 감사에서 집계된 문제가 없습니다.")
     lines.extend(("", "## 가장 먼저 개선할 페이지", ""))
     for index, page in enumerate(_priority_pages(pages)[:10], 1):
-        recommendation = page.get("recommendations", ["수동 검토가 필요합니다."])[0]
+        recommendation = (page.get("recommendations") or ["수동 검토가 필요합니다."])[0]
         priority = page.get("priority", {})
         lines.append(
             f"{index}. `{page['url']}` — PAGE_SCORE {page['score']}, priority {priority.get('score', 0):.2f} "

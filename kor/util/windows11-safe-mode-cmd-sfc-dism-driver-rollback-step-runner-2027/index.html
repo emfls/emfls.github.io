@@ -19,12 +19,14 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "안전모드·CMD(SFC·DISM)·드라이버 롤백 5분 복구 실행표", "description": "포맷 없이 깨진 윈도우11 시스템 파일을 새 원본으로 교체하는 DISM·SFC 표준 명령어 순서와 부팅 불가 WinRE 오프라인 복구 옵션, 안전모드(F4/F5) 그래픽 드라이버 롤백 절차를 제공합니다.", "datePublished": "2027-01-02", "dateModified": "2027-01-02", "inLanguage": "ko", "mainEntityOfPage": "https://emfls.github.io/kor/util/windows11-safe-mode-cmd-sfc-dism-driver-rollback-step-runner-2027/", "author": {"@type": "Organization", "name": "emfls"}, "publisher": {"@type": "Organization", "name": "emfls"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "DISM이나 sfc /scannow를 돌리면 내 바탕화면 문서나 설치해 둔 한글·엑셀·게임이 지워지나요?", "acceptedAnswer": {"@type": "Answer", "text": "단 1바이트도 지워지지 않습니다! 두 명령어는 오직 C:\\Windows 시스템 핵심 운영체제 파일의 무결성만 검증하고 수리할 뿐 개인 문서, 사진, 설치된 응용프로그램이나 설정값은 전혀 건드리지 않는 100% 비파괴 안전 도구입니다."}}, {"@type": "Question", "name": "드라이버 롤백 버튼이 회색으로 비활성화되어 안 눌릴 때는 어떻게 이전 버전으로 돌리나요?", "acceptedAnswer": {"@type": "Answer", "text": "윈도우가 이전 버전 백업 캐시를 보관하지 않은 상태입니다. 이때는 장치 관리자에서 해당 드라이버 우클릭 › [디바이스 제거('이 장치의 드라이버 소프트웨어를 삭제합니다' 체크)] 후 재부팅해 윈도우 기본 표준 드라이버로 띄운 뒤, 제조사 공식 홈페이지에서 한 단계 이전 날짜의 WHQL 안정화 드라이버를 받아 설치하면 깔끔하게 해결됩니다."}}, {"@type": "Question", "name": "안전모드로 부팅했는데 바탕화면은 멀쩡하면 원인이 뭔가요?", "acceptedAnswer": {"@type": "Answer", "text": "안전모드에서 아무 오류가 없다면 윈도우 핵심 코어나 하드웨어 고장이 아니라 100% '부팅 시 자동 실행되는 서드파티 프로그램·보안 플러그인·외장 그래픽 드라이버' 중 하나가 범인이라는 뜻입니다! 작업 관리자 시작 앱을 모두 끄고 절반씩 켜 보거나 그래픽 드라이버를 재설치하면 즉시 잡힙니다."}}, {"@type": "Question", "name": "chkdsk C: /r 과 chkdsk C: /f 중 무엇을 쓰는 게 좋나요?", "acceptedAnswer": {"@type": "Answer", "text": "SSD에서는 논리적 파일시스템 오류만 빠르게 고쳐 주는 chkdsk C: /f 만으로 충분합니다. /r 옵션은 구형 하드디스크(HDD) 물리 섹터 전체를 샅샅이 읽느라 대용량 디스크에서 1~3시간 이상 걸리고 SSD에 불필요한 읽기 부하를 주므로 일반 부팅 오류에는 /f를 권장합니다."}}]}</script>
 <link rel="stylesheet" href="/kor/assets/css/agy-w164-tools.css">
+<meta name="author" content="emfls 편집팀">
+<style id="w167-resp-tbl">.responsive-table{display:table;width:100%;max-width:100%;overflow-x:auto}</style>
 </head>
 <body>
 <main class="agy-w164-main">
-<div class="agy-w164-meta agy-w164-noprint"><span class="agy-w164-flowbadge">플로우 A · PC·윈도우11·맥 치명오류 복구 (2/3)</span><a href="/kor/">홈</a> › <a href="/kor/hub/smart-revenue-tools-2027.html">진단·계산 허브</a></div>
+<div class="agy-w164-meta agy-w164-noprint breadcrumb"><span class="agy-w164-flowbadge">플로우 A · PC·윈도우11·맥 치명오류 복구 (2/3)</span><a href="/kor/">홈</a> › <a href="/kor/hub/smart-revenue-tools-2027.html">진단·계산 허브</a></div>
 <h1 class="agy-w164-noprint">안전모드·CMD(SFC·DISM)·드라이버 롤백 5분 복구 실행표</h1>
-<table id="agy-w164-top-summary" class="agy-w164-answer agy-w164-noprint" aria-label="즉답 진단 요약">
+<table id="agy-w164-top-summary" class="agy-w164-answer agy-w164-noprint responsive-table" aria-label="즉답 진단 요약">
 	<tr><th>명령어 절대 순서</th><td>① DISM /Restorehealth (원본 치료) → ② sfc /scannow (파일 복구)</td></tr>
 	<tr><th>안전모드 단축키</th><td>Shift 누른 채 [다시 시작] 클릭 → 고급 옵션 → 시작 설정 → F4/F5</td></tr>
 	<tr><th>부팅불가 주의점</th><td>WinRE CMD에서는 단순 sfc 대신 /offbootdir 옵션 및 드라이브 문자 확인</td></tr>
@@ -76,7 +78,7 @@
 </div>
 
 <h2>상황별 윈도우11 무포맷 핵심 복구 명령어 &amp; 단축키 한눈 요약표</h2>
-<table>
+<table class="responsive-table">
 	<thead>
 		<tr><th>복구 목적</th><th>정확한 입력 명령어 (띄어쓰기 주의)</th><th>기대 효과 · 소요 시간</th></tr>
 	</thead>
@@ -94,7 +96,7 @@
 </ul>
 
 <h2>서비스센터·출장 수리 호출 전 데이터 무손실 4단계 최종 점검표</h2>
-<table>
+<table class="responsive-table">
 	<thead>
 		<tr><th>순서</th><th>점검 항목</th><th>안전 확인 기준</th></tr>
 	</thead>
@@ -120,7 +122,18 @@
 	</div>
 </nav>
 </article>
+
+<section class="related-content" aria-label="연관 가이드 및 도구" style="clear:both;box-sizing:border-box;max-width:860px;margin:84px auto 24px;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;color:#0f172a">
+  <h2 style="margin:0 0 10px;font-size:18px;line-height:1.4;color:#0f172a">함께 확인하면 좋은 연관 가이드·진단기</h2>
+  <div class="google-anno-skip" style="display:grid;gap:9px">
+    <a href="/kor/util/online-lecture-study-pad-english-year-cost-matcher-2027/" style="display:block;box-sizing:border-box;min-height:48px;padding:12px 14px;border-radius:10px;background:#123b60;color:#ffffff!important;text-decoration:none;font:700 15px/1.42 system-ui,-apple-system,sans-serif;word-break:keep-all;overflow-wrap:anywhere">인강·학습지·화상영어 1년 총비용 비교 →</a>
+    <a href="/kor/util/ott-music-membership-bundle-monthly-subscription-diet-matcher-2027/" style="display:block;box-sizing:border-box;min-height:48px;padding:12px 14px;border-radius:10px;background:#123b60;color:#ffffff!important;text-decoration:none;font:700 15px/1.42 system-ui,-apple-system,sans-serif;word-break:keep-all;overflow-wrap:anywhere">OTT·음원·멤버십(넷플릭스·유튜브·와우·네이버·통신번들) 월 구독료 다이어트 매칭기 →</a>
+    <a href="/kor/util/overdraft-usage-dsr-headroom-2027/" style="display:block;box-sizing:border-box;min-height:48px;padding:12px 14px;border-radius:10px;background:#123b60;color:#ffffff!important;text-decoration:none;font:700 15px/1.42 system-ui,-apple-system,sans-serif;word-break:keep-all;overflow-wrap:anywhere">마이너스통장·신용대출 일별 이자와 DSR 여력 →</a>
+  </div>
+</section>
 </main>
 <script src="/kor/assets/js/agy-w164-tools.js" defer></script>
+
+<footer class="emfls-trust-footer" style="clear:both;box-sizing:border-box;max-width:860px;margin:28px auto 18px;padding:14px 16px 0;border-top:1px solid rgba(148,163,184,0.28);font:13px/1.6 system-ui,-apple-system,sans-serif;color:#475569;text-align:center">편집·검증 안내: <a href="/kor/about.html" style="color:#0b5cad">사이트 소개</a> · <a href="/kor/methodology.html" style="color:#0b5cad">검증 방법론</a> · <a href="/kor/disclaimer.html" style="color:#0b5cad">면책 고지</a> · <a href="/kor/privacy-policy.html" style="color:#0b5cad">개인정보처리방침</a></footer>
 </body>
 </html>

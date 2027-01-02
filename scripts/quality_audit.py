@@ -100,6 +100,31 @@ def _connection_state(period, as_of):
     return "STALE_DATA" if age > 30 else "CSV_CONNECTED"
 
 
+def _three_click_access(pages, threshold=0.85):
+    if not pages:
+        return False
+    adj = {
+        normalize_url(page["url"]): [normalize_url(target) for target in (page.get("internal_link_targets") or [])]
+        for page in pages
+    }
+    if "/" not in adj:
+        return False
+    visited = {"/": 0}
+    frontier = ["/"]
+    while frontier:
+        next_frontier = []
+        for cur in frontier:
+            depth = visited[cur]
+            if depth >= 3:
+                continue
+            for nxt in adj.get(cur, ()):
+                if nxt in adj and nxt not in visited:
+                    visited[nxt] = depth + 1
+                    next_frontier.append(nxt)
+        frontier = next_frontier
+    return (len(visited) / len(adj)) >= threshold
+
+
 def _system_context(pages, performance, sitemap_urls, inbound, root, as_of):
     total = len(pages) or 1
     periods = performance.get("periods") or {}
@@ -117,6 +142,7 @@ def _system_context(pages, performance, sitemap_urls, inbound, root, as_of):
         "breadcrumb_ratio": sum(bool(page.get("has_breadcrumb")) for page in pages) / total,
         "structured_data_ratio": sum(bool(page.get("structured_data_types")) for page in pages) / total,
         "orphan_ratio": sum(inbound.get(normalize_url(page["url"]), 0) == 0 for page in pages) / total,
+        "three_click_access": _three_click_access(pages),
         "trust_pages": _trust_pages(pages),
         "adsense_policy_safe": False,
         "ad_ux_safe": True,

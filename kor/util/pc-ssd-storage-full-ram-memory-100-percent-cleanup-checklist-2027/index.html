@@ -19,12 +19,14 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SSD 용량 급감·메모리(RAM) 점유율 100% 정리 체크리스트", "description": "개인 문서 삭제 없이 C드라이브 빨간불 용량을 15~45GB 즉시 되찾는 Windows.old·hiberfil.sys·카톡/임시캐시 안전 정리법과 윈도우11·맥북 RAM·디스크 점유율 100% 버벅임 해결 시트입니다.", "datePublished": "2027-01-02", "dateModified": "2027-01-02", "inLanguage": "ko", "mainEntityOfPage": "https://emfls.github.io/kor/util/pc-ssd-storage-full-ram-memory-100-percent-cleanup-checklist-2027/", "author": {"@type": "Organization", "name": "emfls"}, "publisher": {"@type": "Organization", "name": "emfls"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "powercfg -h off 로 최대절전 모드를 끄면 노트북 덮개를 닫을 때 쓰는 일반 '절전 모드(Sleep)'도 안 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "일반 절전 모드(Sleep, 덮개 닫았다 열면 1초 만에 켜지는 기능)는 100% 그대로 정상 작동합니다! 꺼지는 것은 RAM 내용을 SSD에 통째로 구워 전원을 완전 차단하는 '최대 절전 모드(Hibernate)'와 '빠른 시작'뿐이며, 요즘 NVMe SSD는 일반 부팅도 7~10초면 충분해 데스크톱과 일반 노트북에서는 끄는 편이 용량과 SSD 수명 모두에 유리합니다."}}, {"@type": "Question", "name": "작업 관리자에서 아무것도 안 켜도 RAM 점유율이 기본 45~55%인데 비정상인가요?", "acceptedAnswer": {"@type": "Answer", "text": "지극히 정상입니다! 최신 윈도우 11과 macOS는 빈 RAM을 놀리지 않고 자주 쓰는 앱을 미리 올려 두는 캐시(SuperFetch/SysMain)로 활용하다가, 무거운 프로그램을 켜면 즉시 메모리를 양보하도록 설계되어 있습니다. 평상시 50%대는 걱정할 필요가 없으며 작업 중 85~95%를 넘길 때만 시작앱과 브라우저 탭 절전을 적용하세요."}}, {"@type": "Question", "name": "맥북 저장 공간에서 회색 '시스템 데이터'가 100GB 넘게 부풀어 올랐을 때는 어디를 비우나요?", "acceptedAnswer": {"@type": "Answer", "text": "맥북 Finder 상단 메뉴 [이동 › 폴더로 이동]에 ~/Library/Caches 및 ~/Library/Application Support 를 입력해 이미 삭제한 옛 앱(어도비 Premiere/After Effects 미디어 캐시, 구형 iOS 기기 백업 MobileSync, 카카오톡 맥 캐시) 용량 순으로 내부 캐시만 비워 주면 수십 GB의 시스템 데이터가 즉시 줄어듭니다."}}, {"@type": "Question", "name": "디스크 조각 모음을 SSD에 돌려도 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "윈도우 11의 기본 '드라이브 조각 모음 및 최적화' 도구는 장착된 디스크가 SSD임을 자동 인식해 구형 조각 모음 대신 SSD 속도 회복에 필수적인 'TRIM 명령'만 안전하게 실행하므로 기본 자동 주간 최적화를 그대로 켜 두시면 됩니다(사설 강제 조각모음 유틸리티는 사용 금지)."}}]}</script>
 <link rel="stylesheet" href="/kor/assets/css/agy-w164-tools.css">
+<meta name="author" content="emfls 편집팀">
+<style id="w167-resp-tbl">.responsive-table{display:table;width:100%;max-width:100%;overflow-x:auto}</style>
 </head>
 <body>
 <main class="agy-w164-main">
-<div class="agy-w164-meta agy-w164-noprint"><span class="agy-w164-flowbadge">플로우 A · PC·윈도우11·맥 치명오류 복구 (3/3)</span><a href="/kor/">홈</a> › <a href="/kor/hub/smart-revenue-tools-2027.html">진단·계산 허브</a></div>
+<div class="agy-w164-meta agy-w164-noprint breadcrumb"><span class="agy-w164-flowbadge">플로우 A · PC·윈도우11·맥 치명오류 복구 (3/3)</span><a href="/kor/">홈</a> › <a href="/kor/hub/smart-revenue-tools-2027.html">진단·계산 허브</a></div>
 <h1 class="agy-w164-noprint">SSD 용량 급감·메모리(RAM) 점유율 100% 정리 체크리스트</h1>
-<table id="agy-w164-top-summary" class="agy-w164-answer agy-w164-noprint" aria-label="즉답 진단 요약">
+<table id="agy-w164-top-summary" class="agy-w164-answer agy-w164-noprint responsive-table" aria-label="즉답 진단 요약">
 	<tr><th>무손실 회수량</th><td>내 문서 삭제 0건으로 15GB ~ 48GB 즉시 확보 (Windows.old + hiberfil.sys)</td></tr>
 	<tr><th>SSD 빨간불 위험선</th><td>잔여 용량 10~15% 미만 시 SLC 캐시 고갈로 쓰기 속도 80% 급락·프리징</td></tr>
 	<tr><th>RAM 100% 즉시해소</th><td>작업관리자 시작앱 차단 + 크롬/엣지 [메모리 절약 모드] 활성화</td></tr>
@@ -82,7 +84,7 @@
 </div>
 
 <h2>C드라이브 안전 삭제 가능 항목 vs 절대 삭제 금지 항목 구분표</h2>
-<table>
+<table class="responsive-table">
 	<thead>
 		<tr><th>경로 / 항목명</th><th>예상 회수 용량</th><th>직접 삭제 안전도</th><th>올바른 정리 방법</th></tr>
 	</thead>
@@ -100,7 +102,7 @@
 </ul>
 
 <h2>서비스센터·출장 수리 호출 전 데이터 무손실 4단계 최종 점검표</h2>
-<table>
+<table class="responsive-table">
 	<thead>
 		<tr><th>순서</th><th>점검 항목</th><th>안전 확인 기준</th></tr>
 	</thead>
@@ -126,7 +128,18 @@
 	</div>
 </nav>
 </article>
+
+<section class="related-content" aria-label="연관 가이드 및 도구" style="clear:both;box-sizing:border-box;max-width:860px;margin:84px auto 24px;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;color:#0f172a">
+  <h2 style="margin:0 0 10px;font-size:18px;line-height:1.4;color:#0f172a">함께 확인하면 좋은 연관 가이드·진단기</h2>
+  <div class="google-anno-skip" style="display:grid;gap:9px">
+    <a href="/kor/util/cx161-draw/" style="display:block;box-sizing:border-box;min-height:48px;padding:12px 14px;border-radius:10px;background:#123b60;color:#ffffff!important;text-decoration:none;font:700 15px/1.42 system-ui,-apple-system,sans-serif;word-break:keep-all;overflow-wrap:anywhere">사다리·제비뽑기와 팀 나누기 →</a>
+    <a href="/kor/util/cx161-lines/" style="display:block;box-sizing:border-box;min-height:48px;padding:12px 14px;border-radius:10px;background:#123b60;color:#ffffff!important;text-decoration:none;font:700 15px/1.42 system-ui,-apple-system,sans-serif;word-break:keep-all;overflow-wrap:anywhere">중복 줄과 초성 정리 →</a>
+    <a href="/kor/util/cx161-palette/" style="display:block;box-sizing:border-box;min-height:48px;padding:12px 14px;border-radius:10px;background:#123b60;color:#ffffff!important;text-decoration:none;font:700 15px/1.42 system-ui,-apple-system,sans-serif;word-break:keep-all;overflow-wrap:anywhere">색상 변환과 명도 대비 →</a>
+  </div>
+</section>
 </main>
 <script src="/kor/assets/js/agy-w164-tools.js" defer></script>
+
+<footer class="emfls-trust-footer" style="clear:both;box-sizing:border-box;max-width:860px;margin:28px auto 18px;padding:14px 16px 0;border-top:1px solid rgba(148,163,184,0.28);font:13px/1.6 system-ui,-apple-system,sans-serif;color:#475569;text-align:center">편집·검증 안내: <a href="/kor/about.html" style="color:#0b5cad">사이트 소개</a> · <a href="/kor/methodology.html" style="color:#0b5cad">검증 방법론</a> · <a href="/kor/disclaimer.html" style="color:#0b5cad">면책 고지</a> · <a href="/kor/privacy-policy.html" style="color:#0b5cad">개인정보처리방침</a></footer>
 </body>
 </html>

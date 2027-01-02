@@ -19,12 +19,14 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "복합기·스캐너 오프라인·인쇄 스풀러 멈춤 복구 가이드", "description": "프린터 전원은 켜져 있는데 윈도우11에서 '오프라인'으로 뜨는 유령 잠금(SNMP 해제·고정 IP)과 대기열 '삭제 중...' 무한 멈춤(Print Spooler 초기화), 네트워크 스캔(SMB) 연결 실패를 2분 만에 복구합니다.", "datePublished": "2027-01-02", "dateModified": "2027-01-02", "inLanguage": "ko", "mainEntityOfPage": "https://emfls.github.io/kor/util/printer-scanner-offline-print-spooler-stuck-queue-fixer-2027/", "author": {"@type": "Organization", "name": "emfls"}, "publisher": {"@type": "Organization", "name": "emfls"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Print Spooler 폴더(spool\\PRINTERS) 안의 파일을 지우면 내가 작성하던 원래 한글·엑셀 문서도 지워지나요?", "acceptedAnswer": {"@type": "Answer", "text": "절대 안 지워집니다! 그 폴더에 있는 .spl 과 .shd 파일은 이미 저장된 원본 문서에서 프린터로 쏘기 위해 임시로 구워 놓은 인쇄 명령 사본일 뿐이어서 전부 지워도 내 바탕화면 원본 문서에는 털끝만큼의 영향도 없습니다."}}, {"@type": "Question", "name": "인쇄를 눌렀더니 내가 쓴 글자 대신 외계어 기호 적힌 종이가 수십 장씩 멈추지 않고 쏟아져 나와요!", "acceptedAnswer": {"@type": "Answer", "text": "복합기 모델과 드라이버 언어(PCL6 vs PostScript vs 전용 드라이버)가 꼬였거나 스풀 캐시가 깨진 상태에서 나타나는 폭주 현상입니다. 즉시 복합기 용지함을 반쯤 빼서 종이 급지를 멈추고 본체 취소 버튼을 누른 뒤, 위 가이드대로 PC의 Print Spooler 캐시를 비우고 제조사 정식 모델 전용 드라이버로 재지정하면 해결됩니다."}}, {"@type": "Question", "name": "프린터 드라이버를 다시 깔았는데도 '기본 프린터'가 자꾸 OneNote나 PDF로 바뀌어 있어요!", "acceptedAnswer": {"@type": "Answer", "text": "윈도우 11의 'Windows에서 내 기본 프린터 관리' 옵션이 켜져 있으면 마지막에 썼던 PDF 저장을 기본 프린터로 멋대로 바꿔 놓습니다. 설정 › Bluetooth 및 장치 › 프린터 및 스캐너 맨 아래 [Windows에서 내 기본 프린터 관리 → 끔(OFF)]으로 바꾸고 내 실물 복합기를 기본 프린터로 고정하세요."}}, {"@type": "Question", "name": "집 공유기 와이파이 비밀번호를 바꿨더니 무선 프린터가 완전히 끊겼어요!", "acceptedAnswer": {"@type": "Answer", "text": "공유기 이름(SSID)이나 비밀번호를 바꾸면 프린터에 저장된 옛 와이파이 정보가 무효가 됩니다. 프린터 본체 Wi-Fi 버튼을 길게 눌러 무선 설정 마법사(또는 WPS 버튼 연결 / 스마트폰 제조사 앱 HP Smart·Canon PRINT·Epson Smart Panel)로 새 와이파이 비밀번호를 다시 한 번 입력해 주어야 합니다."}}]}</script>
 <link rel="stylesheet" href="/kor/assets/css/agy-w164-tools.css">
+<meta name="author" content="emfls 편집팀">
+<style id="w167-resp-tbl">.responsive-table{display:table;width:100%;max-width:100%;overflow-x:auto}</style>
 </head>
 <body>
 <main class="agy-w164-main">
-<div class="agy-w164-meta agy-w164-noprint"><span class="agy-w164-flowbadge">플로우 D · 문서·PDF·프린터 먹통 복구 (3/3)</span><a href="/kor/">홈</a> › <a href="/kor/hub/smart-revenue-tools-2027.html">진단·계산 허브</a></div>
+<div class="agy-w164-meta agy-w164-noprint breadcrumb"><span class="agy-w164-flowbadge">플로우 D · 문서·PDF·프린터 먹통 복구 (3/3)</span><a href="/kor/">홈</a> › <a href="/kor/hub/smart-revenue-tools-2027.html">진단·계산 허브</a></div>
 <h1 class="agy-w164-noprint">복합기·스캐너 오프라인·인쇄 스풀러 멈춤 복구 가이드</h1>
-<table id="agy-w164-top-summary" class="agy-w164-answer agy-w164-noprint" aria-label="즉답 진단 요약">
+<table id="agy-w164-top-summary" class="agy-w164-answer agy-w164-noprint responsive-table" aria-label="즉답 진단 요약">
 	<tr><th>유령 오프라인 특효약</th><td>프린터 속성 › 포트 탭 › 포트 구성 › [SNMP 상태 사용 체크 해제]</td></tr>
 	<tr><th>대기열 &#x27;삭제 중&#x27; 멈춤</th><td>services.msc › [Print Spooler 중지] → spool\PRINTERS 비우기 → 시작</td></tr>
 	<tr><th>복합기 스캔만 먹통</th><td>윈도우 Wi-Fi/이더넷 네트워크 프로필을 [공용 → 개인(Private)] 전환</td></tr>
@@ -77,7 +79,7 @@
 </div>
 
 <h2>연결 방식별 프린터·스캐너 먹통 핵심 점검 매트릭스</h2>
-<table>
+<table class="responsive-table">
 	<thead>
 		<tr><th>연결 환경</th><th>단골 장애 원인</th><th>재발 0% 근본 해결책</th></tr>
 	</thead>
@@ -94,7 +96,7 @@
 </ul>
 
 <h2>서비스센터·출장 수리 호출 전 데이터 무손실 4단계 최종 점검표</h2>
-<table>
+<table class="responsive-table">
 	<thead>
 		<tr><th>순서</th><th>점검 항목</th><th>안전 확인 기준</th></tr>
 	</thead>
@@ -120,7 +122,18 @@
 	</div>
 </nav>
 </article>
+
+<section class="related-content" aria-label="연관 가이드 및 도구" style="clear:both;box-sizing:border-box;max-width:860px;margin:84px auto 24px;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;color:#0f172a">
+  <h2 style="margin:0 0 10px;font-size:18px;line-height:1.4;color:#0f172a">함께 확인하면 좋은 연관 가이드·진단기</h2>
+  <div class="google-anno-skip" style="display:grid;gap:9px">
+    <a href="/kor/util/domestic-ktx-srt-express-bus-car-fuel-toll-route-cost-matcher-2027/" style="display:block;box-sizing:border-box;min-height:48px;padding:12px 14px;border-radius:10px;background:#123b60;color:#ffffff!important;text-decoration:none;font:700 15px/1.42 system-ui,-apple-system,sans-serif;word-break:keep-all;overflow-wrap:anywhere">국내 기차(KTX·SRT)·고속버스·자가용(통행료+유류/충전비) 인원별 최저가 교통 매칭기 →</a>
+    <a href="/kor/util/donation-four-pools-tax-room-2027/" style="display:block;box-sizing:border-box;min-height:48px;padding:12px 14px;border-radius:10px;background:#123b60;color:#ffffff!important;text-decoration:none;font:700 15px/1.42 system-ui,-apple-system,sans-serif;word-break:keep-all;overflow-wrap:anywhere">고향사랑·정치자금·법정·지정 기부금 공제 →</a>
+    <a href="/kor/util/donation-tax-balance-split-2027/" style="display:block;box-sizing:border-box;min-height:48px;padding:12px 14px;border-radius:10px;background:#123b60;color:#ffffff!important;text-decoration:none;font:700 15px/1.42 system-ui,-apple-system,sans-serif;word-break:keep-all;overflow-wrap:anywhere">연말정산 고향사랑·일반 기부금 환급 여력 →</a>
+  </div>
+</section>
 </main>
 <script src="/kor/assets/js/agy-w164-tools.js" defer></script>
+
+<footer class="emfls-trust-footer" style="clear:both;box-sizing:border-box;max-width:860px;margin:28px auto 18px;padding:14px 16px 0;border-top:1px solid rgba(148,163,184,0.28);font:13px/1.6 system-ui,-apple-system,sans-serif;color:#475569;text-align:center">편집·검증 안내: <a href="/kor/about.html" style="color:#0b5cad">사이트 소개</a> · <a href="/kor/methodology.html" style="color:#0b5cad">검증 방법론</a> · <a href="/kor/disclaimer.html" style="color:#0b5cad">면책 고지</a> · <a href="/kor/privacy-policy.html" style="color:#0b5cad">개인정보처리방침</a></footer>
 </body>
 </html>
