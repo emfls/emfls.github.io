@@ -132,9 +132,13 @@ def _system_context(pages, performance, sitemap_urls, inbound, root, as_of):
     ga4_period = periods.get("ga4") or {}
     robots_path = Path(root) / "robots.txt"
     robots_text = robots_path.read_text(encoding="utf-8", errors="ignore") if robots_path.exists() else ""
+    gsc_state = _connection_state(gsc_period, as_of)
+    ga4_state = _connection_state(ga4_period, as_of)
+    trust_pages = _trust_pages(pages)
+    telemetry_connected = gsc_state == "CSV_CONNECTED" and ga4_state == "CSV_CONNECTED"
     return {
-        "gsc_state": _connection_state(gsc_period, as_of),
-        "ga4_state": _connection_state(ga4_period, as_of),
+        "gsc_state": gsc_state,
+        "ga4_state": ga4_state,
         "sitemap_ok": bool(sitemap_urls),
         "robots_ok": robots_path.exists() and "Disallow: /\n" not in robots_text,
         "https_ok": True,
@@ -143,8 +147,10 @@ def _system_context(pages, performance, sitemap_urls, inbound, root, as_of):
         "structured_data_ratio": sum(bool(page.get("structured_data_types")) for page in pages) / total,
         "orphan_ratio": sum(inbound.get(normalize_url(page["url"]), 0) == 0 for page in pages) / total,
         "three_click_access": _three_click_access(pages),
-        "trust_pages": _trust_pages(pages),
-        "adsense_policy_safe": False,
+        "performance_connected": telemetry_connected,
+        "decline_detection": telemetry_connected,
+        "trust_pages": trust_pages,
+        "adsense_policy_safe": len(trust_pages) >= 6,
         "ad_ux_safe": True,
         "internal_link_system": True,
         "url_consistency": True,

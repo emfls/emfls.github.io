@@ -337,7 +337,11 @@ def audit_site(root):
             continue
         if relative.parts[:3] == ("kor", "stockwiki", "dist"):
             continue
+        if relative.parts[:2] == ("scripts", "templates"):
+            continue
         if relative.as_posix() == "reports/site-quality-dashboard.html":
+            continue
+        if re.fullmatch(r"(?:google[0-9a-f]{16}|naver[0-9a-f]{32})\.html", path.name.lower()):
             continue
         try:
             pages.append(parse_html(path.read_text(encoding="utf-8"), relative))
