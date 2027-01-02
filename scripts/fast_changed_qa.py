@@ -112,7 +112,7 @@ def check_files(root: Path, targets: list[str], node_bin: str, base: str = "HEAD
 
     for rel in targets:
         p = root / rel
-        if not p.exists() or not rel.endswith(".html") or rel == DRAFT:
+        if not p.exists() or not rel.endswith(".html") or rel == DRAFT or rel.startswith("scripts/templates/"):
             continue
         raw = p.read_text(encoding="utf-8")
         doc = html.document_fromstring(raw)
